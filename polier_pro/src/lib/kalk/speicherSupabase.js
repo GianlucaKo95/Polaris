@@ -357,6 +357,24 @@ export function supabaseSpeicher({ session, firmaId }) {
       if (stufe) pruefe(await db().from("kalk_rechte").insert({ firma_id: firmaId, profil_id: profilId, gesellschaft_id: gesellschaftId || null, stufe }), "Recht nicht gespeichert");
     },
 
+    // ── Abschnittsmeldungen von der Baustelle ──
+    // Polier und Vorarbeiter haben keine Kalkulationsrechte. Sie lesen nur die
+    // Achsen und melden über zwei schmale Datenbankfunktionen.
+    async abschnittAchsen(baustelleId) {
+      return pruefe(await db().rpc("abschnitt_achsen", { p_baustelle: Number(baustelleId) }), "Planachsen nicht geladen");
+    },
+    async abschnittMelden(baustelleId, satz, notiz = "") {
+      return pruefe(await db().rpc("abschnitt_melden", { p_baustelle: Number(baustelleId), p_satz: satz, p_notiz: notiz }), "Meldung nicht gespeichert");
+    },
+    async abschnittsmeldungenLaden(kalkProjektId) {
+      return pruefe(await db().from("kalk_abschnittsmeldungen").select("*").eq("kalk_projekt_id", kalkProjektId).order("gemeldet_am", { ascending: false }), "Meldungen nicht geladen");
+    },
+    async abschnittsmeldungAendern(id, felder) {
+      const erlaubt = Object.fromEntries(Object.entries(felder).filter(([k]) => ["status", "antwort"].includes(k)));
+      return pruefe(await db().from("kalk_abschnittsmeldungen").update({ ...erlaubt, bearbeitet_von: session?.user?.id ?? null, bearbeitet_am: new Date().toISOString() })
+        .eq("id", id).select().single(), "Meldung nicht gespeichert");
+    },
+
     async meinRecht(gesellschaftId) {
       return Number(pruefe(await db().rpc("kalk_recht", { p_gesellschaft: gesellschaftId }), "Recht nicht geprüft")) || 0;
     },

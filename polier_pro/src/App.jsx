@@ -4,8 +4,8 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck } from "lucide-react";
-import { useIstDesktop } from "./hooks/useIstDesktop.js";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3 } from "lucide-react";
+import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
 import { terminListe, dringend, abnahmeJeProjekt } from "./lib/fristen.js";
@@ -16,7 +16,7 @@ import { AngeboteListeView } from "./views/AngeboteListeView.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useBackButton } from "./hooks/useBackButton.js";
-import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN } from "./config/konstanten.js";
+import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS } from "./config/konstanten.js";
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
 import { useOfflineSync } from "./hooks/useOfflineSync.js";
@@ -77,6 +77,7 @@ const CockpitView            = React.lazy(() => import("./views/CockpitView.jsx"
 const LohnView               = React.lazy(() => import("./views/LohnView.jsx").then(m => ({ default: m.LohnView })));
 const StundenExportView      = React.lazy(() => import("./views/StundenExportView.jsx").then(m => ({ default: m.StundenExportView })));
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
+const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
 const LeistungView           = React.lazy(() => import("./views/LeistungView.jsx").then(m => ({ default: m.LeistungView })));
 const RechnungenView         = React.lazy(() => import("./views/RechnungenView.jsx").then(m => ({ default: m.RechnungenView })));
 const AdminParameterView     = React.lazy(() => import("./views/AdminParameterView.jsx").then(m => ({ default: m.AdminParameterView })));
@@ -154,7 +155,7 @@ export default function PolierApp() {
   const theme   = useTheme();
   const auth    = useAuth();
   // Ab 1024 px: Desktop-Layout mit Seitenleiste (components/DesktopShell.jsx).
-  const istDesktop = useIstDesktop();
+  const istDesktop = useIstDesktop({ breite: true });
   // Desktop ohne gewählte Baustelle: "cockpit" oder eine Firmen-Seite (Finanzen, Lohn …)
   // #kalkulation in der Adresse öffnet direkt den Kalkulationsbereich (Neuladen, Lesezeichen)
   const [desktopSeite, setDesktopSeite] = useState(() => (typeof location !== "undefined" && location.hash.startsWith("#kalkulation") ? "kalkulation" : "cockpit"));
@@ -605,6 +606,12 @@ export default function PolierApp() {
   } : null);
   const aktiveRolle  = aktiveProfil?.rolle || null;
   const rolleConfig  = aktiveRolle ? ROLLEN[aktiveRolle] : null;
+  // Websicht nur fürs Büro (Admin, GF, Bauleiter). Alle anderen bekommen auch
+  // am großen Bildschirm die App — mittig in Handybreite. Vor der Anmeldung
+  // (keine Rolle) entscheidet weiter die Breite.
+  const webRolle = !aktiveRolle || WEB_ROLLEN.includes(aktiveRolle);
+  const desktopAnsicht = istDesktop && webRolle;
+  useEffect(() => { setzeNurApp(!webRolle); }, [webRolle]);
 
   // Erstmaliges Sperren nach Login/App-Start, sobald ein Profil mit
   // hinterlegter PIN feststeht (pro Profil nur einmal, nicht bei jedem
@@ -1146,10 +1153,17 @@ export default function PolierApp() {
     // (Browser/Android) tat das zufällig mit, in einer installierten iOS-PWA
     // ganz ohne Browser-Chrome also faktisch nie.
     { id:"firmen",        icon:"🏢",  label:"Unternehmen", rollen:["administrator"] },
+    // Abschnitt fertig melden (Polier) und im Büro übernehmen (views/AbschnitteView.jsx).
+    { id:"abschnitte",    icon:"📐",  label:"Abschnitte",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"abwesenheiten", icon:"🌴",  label:"Abwesenheit", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"profil",        icon:"👤",  label:"Mein Profil", rollen:["geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
   ];
-  const TABS = ALLE_TABS.filter(t => !aktiveRolle || t.rollen.includes(aktiveRolle));
+  // GF und Admin arbeiten Büro-Themen (Kosten, Rechnungen, Finanzen, Fristen,
+  // Lohn, Stammdaten) in der Webansicht. In der App behalten sie Cockpit,
+  // Baustellenstatus, Freigaben und die Baustellen-Funktionen des Poliers.
+  const appSchlank = !desktopAnsicht && (aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer");
+  const TABS = ALLE_TABS.filter(t => (!aktiveRolle || t.rollen.includes(aktiveRolle))
+    && !(appSchlank && NUR_WEB_TABS.includes(t.id)));
 
   // ── Navigation gruppieren: Hauptfunktionen sichtbar, Rest unter "Mehr" ──
   const HAUPT_TAB_IDS = ["dashboard", "aufgaben", "tagebuch", "kolonnen", "stempeln"];
@@ -1167,7 +1181,7 @@ export default function PolierApp() {
   const TAB_ICONS = { dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
-    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck };
+    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3 };
 
   // Inhalt des aktiven Tabs — von der Handy-Ansicht und vom Desktop-Rahmen genutzt.
   function tabInhalt() {
@@ -1263,6 +1277,7 @@ export default function PolierApp() {
         {tab === "lohn"          && <LohnView session={auth.session} firmaId={firma?.id} projekte={projekte} einstellungen={lohnEinstellungen}
             setEinstellungen={setLohnEinstellungen} status={lohnEinstellungenStatus} darfEinstellen={aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer"} />}
         {tab === "ki_frage"      && <KiFrageView key={kiStartFrage} startFrage={kiStartFrage} projekt={projekt} aufgaben={felder} kolonnen={kolonnen} tagesberichte={aktProjektBerichte} kommentare={aktProjektKommentare} session={auth.session} />}
+        {tab === "abschnitte"    && <AbschnitteView key={projekt?.id} projekt={projekt} rolle={aktiveRolle} session={auth.session} firmaId={firma?.id} />}
         {tab === "abschluss"     && <BaustellenAbschlussView projekt={projekt} aufgaben={felder} tagesberichte={berichte} eigeneFirma={eigeneFirma} session={auth.session} onAbgeschlossen={changes => updateProjekt(projekt.id, changes)} />}
         {tab === "simulation"    && <SimulationView aufgaben={felder} kolonnen={kolonnen} projekt={projekt} projekte={projekte} session={auth.session} />}
         {tab === "angebot"       && <AngebotView projekt={projekt} aufgaben={felder} einheitspreise={einheitspreise} lvVorlagen={lvVorlagen} angebotVorlage={angebotVorlage} kalkulationspreise={kalkulationspreise} standardZuschlaege={standardZuschlaege} stammpositionen={stammpositionen} onStammpositionenAendern={stammpositionenStatus === "ok" ? setStammpositionen : null} eigeneFirma={eigeneFirma} angebote={angebote} onAngebotSpeichern={angebotSpeichern} firmaId={firma?.id} profil={aktiveProfil} rolle={aktiveRolle} angebotRegeln={angebotRegeln} kalkulationsgrundlagen={kalkulationsgrundlagen} onTerminplanErzeugen={aufgabenAusKalkulationAnlegen} co2Faktoren={co2Faktoren || []} oeffneAngebotId={angebotOeffnen} onGeoeffnet={() => setAngebotOeffnen(null)} session={auth.session} />}
@@ -1283,7 +1298,7 @@ export default function PolierApp() {
   // Navigation nach Arbeitsbereichen; eine Baustelle ist eine Detailseite mit
   // Reitern. Firmen-Seiten (Finanzen, Lohn …) nutzen die Ansichten aus
   // tabInhalt() über den passenden tab-Wert.
-  if (istDesktop && !editProjekt && !neuProjekt) {
+  if (desktopAnsicht && !editProjekt && !neuProjekt) {
     const erlaubt = id => TABS.some(t => t.id === id);
     const istBuero = ["administrator", "geschaeftsfuehrer", "bauleiter"].includes(aktiveRolle);
     const UNTERSEITEN = {
@@ -1329,7 +1344,7 @@ export default function PolierApp() {
       setTab(erlaubt(tabId) ? tabId : (["aufgaben", "stempeln", "tagebuch", "kolonnen"].find(erlaubt) || tabId));
     };
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (
@@ -1519,7 +1534,7 @@ export default function PolierApp() {
                 App.jsx ("Der Supervisor soll Zugriff auf keine Unternehmen
                 haben, nur diese Fenster sehen"). */}
             <div style={{ display:"flex", gap:22, marginTop:18 }}>
-              {[["projekte","Baustellen"],["firmen","Unternehmen"],["archiv","Archiv"]]
+              {[["projekte","Baustellen"],["firmen","Unternehmen"],["archiv","Archiv"]].filter(([id]) => !(id === "firmen" && appSchlank))
                 .map(([id,label]) => (
                 <button key={id} onClick={() => setHomeTab(id)}
                   style={{ background:"none", border:"none", cursor:"pointer",
@@ -1686,7 +1701,7 @@ export default function PolierApp() {
               <ArchivView firmaId={firma?.id} session={auth.session} onOeffnen={archivProjektOeffnen} />
             )}
 
-            {homeTab === "firmen" && (
+            {homeTab === "firmen" && !appSchlank && (
               <React.Suspense fallback={<TabLadeFallback />}>
                 <FirmenView
                   owneFirma={eigeneFirma}

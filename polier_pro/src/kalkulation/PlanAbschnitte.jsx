@@ -8,25 +8,20 @@ import { useMemo, useRef, useState } from "react";
 import { Upload, Undo2, Check, Minus, Plus, Trash2, Grid3x3, ScanSearch, Wand2 } from "lucide-react";
 import { Knopf, Dialog, Meldung, menge as mengeText } from "./ui.jsx";
 import { schluessel } from "../lib/kalk/abrechnung.js";
+import { planMitBezuegen } from "../lib/kalk/abschnittsmeldung.js";
 import { PROFILE, profil as profilNach, profilVorschlagen, planErkennen, zuordnen } from "../lib/kalk/planAssistent.js";
 import { planAusPdf, bereichAusAchsen, ErkennungOverlay } from "./planBild.jsx";
 import { rasterAusAchsen, abschnittBerechnen, abschnittInsAufmass, korrekturZeilen, gebuchtAusAufmass, fortschritt,
-  bezugGesamt, zellenDesBereichs, oeffnungenFinden, polygonFlaeche } from "../lib/kalk/planAbschnitt.js";
+  bezugGesamt, zellenDesBereichs, oeffnungenFinden, polygonFlaeche, artFuerEinheit } from "../lib/kalk/planAbschnitt.js";
+export { artFuerEinheit };
 
 const ART = { flaeche: "Fläche", strecke: "Linie", zaehlen: "Stückpunkte" };
-const EINHEIT_ART = [[/^(m2|m²|qm)$/i, "flaeche"], [/^(m|lfm|lfdm)$/i, "strecke"], [/^(st|stk|stck|stück|stueck|psch)$/i, "zaehlen"]];
-export const artFuerEinheit = e => (EINHEIT_ART.find(([re]) => re.test(String(e || "").trim().replace(/\.$/, ""))) || [])[1] || null;
 const pz = x => `${(x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`;
 const FARBE = { flaeche: "rgba(37, 99, 235, 0.18)", linie: "#2563eb", abzug: "rgba(220, 38, 38, 0.2)", feld: "rgba(234, 88, 12, 0.16)" };
 
-export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjektAendern, onUebernehmen, onSchliessen }) {
+export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjektAendern, onUebernehmen, onSchliessen, meldungen = [], onMeldungAblehnen }) {
   // Positionen, die aus „LV aus Plan“ stammen, bringen ihre Plangeometrie schon mit
-  const [plan, setPlan] = useState(() => {
-    const p = { achsen: [], bezuege: {}, ...(projekt.planraster || {}) };
-    const bezuege = { ...p.bezuege };
-    for (const z of zeilen) { const k = schluessel(z.standId, z.knotenId); if (!bezuege[k] && z.planBezug?.teile?.length) bezuege[k] = { ...z.planBezug, quelle: "lv" }; }
-    return { ...p, bezuege };
-  });
+  const [plan, setPlan] = useState(() => planMitBezuegen(projekt.planraster, zeilen));
   const [geaendert, setGeaendert] = useState(false);
   const [reiter, setReiter] = useState(plan.achsen?.length ? "melden" : "einrichten");
   const [bild, setBild] = useState(null);          // { url, breite, hoehe, transform, f, punkte }
@@ -37,6 +32,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
   const [ab, setAb] = useState(() => new Set());   // abgewählte Positionen
   const [korr, setKorr] = useState({});            // posKey → angepasste Menge im Abschnitt
   const [grund, setGrund] = useState("");
+  const [ausMeldung, setAusMeldung] = useState(null); // gewählte Meldung von der Baustelle
   const [aktiv, setAktiv] = useState(null);
   const [teil, setTeil] = useState([]);            // Punkte des Teils in Arbeit
   const [abzug, setAbzug] = useState(false);
@@ -247,8 +243,10 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
         {darf && <Knopf haupt disabled={!gewaehlt.length || geaendert} title={geaendert ? "Erst die Einrichtung speichern" : ""}
           onClick={() => {
             const teil = { ...ergebnis, zeilen: gewaehlt };
-            onUebernehmen([...abschnittInsAufmass(teil, { neueZeile: f => f, satz }), ...korrekturZeilen(teil, korr, { neueZeile: f => f, grund: grund.trim(), satz })]);
-            setSatz(""); setAb(new Set()); setKorr({}); setGrund("");
+            const datum = ausMeldung?.gemeldet_am ? String(ausMeldung.gemeldet_am).slice(0, 10) : undefined;
+            onUebernehmen([...abschnittInsAufmass(teil, { neueZeile: f => f, satz, datum }), ...korrekturZeilen(teil, korr, { neueZeile: f => f, grund: grund.trim(), satz, datum })],
+              { meldung: ausMeldung });
+            setSatz(""); setAb(new Set()); setKorr({}); setGrund(""); setAusMeldung(null);
           }}>
           {gewaehlt.length ? `${gewaehlt.length} Aufmaßzeilen anlegen` : "Aufmaßzeilen anlegen"}</Knopf>}
       </> : <>
@@ -271,6 +269,24 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
 
       {reiter === "melden" && <>
         {!plan.achsen?.length ? <Meldung art="info">Erst unter „Einrichten“ den Plan laden und den Positionen ihre Flächen, Linien und Stückpunkte zuordnen.</Meldung> : <>
+          {meldungen.length > 0 && <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px" }}>
+            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Von der Baustelle gemeldet</div>
+            {meldungen.map(m => (
+              <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "4px 0", borderTop: "1px solid var(--border)", fontSize: 13,
+                background: ausMeldung?.id === m.id ? "var(--surface2)" : "none" }}>
+                <span className="kb-zahl" style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{new Date(m.gemeldet_am).toLocaleDateString("de-DE")}</span>
+                <span style={{ color: "var(--text2)", whiteSpace: "nowrap" }}>{m.gemeldet_name || "Baustelle"}</span>
+                <span style={{ flex: 1 }}>{m.satz}{m.notiz ? <span style={{ color: "var(--muted)" }}> · {m.notiz}</span> : null}</span>
+                {darf && <Knopf klein onClick={() => { setAusMeldung(m); setSatz(m.satz); setAb(new Set()); setKorr({}); setGrund(""); }}>Prüfen</Knopf>}
+                {darf && onMeldungAblehnen && <Knopf klein leise onClick={() => {
+                  const g = window.prompt("Warum wird die Meldung abgelehnt? Der Polier sieht die Antwort in der App.", "");
+                  if (g == null) return;
+                  if (ausMeldung?.id === m.id) { setAusMeldung(null); setSatz(""); }
+                  onMeldungAblehnen(m, g.trim());
+                }}>Ablehnen</Knopf>}
+              </div>))}
+            {ausMeldung && <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>Die Aufmaßzeilen bekommen das Meldedatum {new Date(ausMeldung.gemeldet_am).toLocaleDateString("de-DE")}; die Meldung gilt danach als übernommen.</div>}
+          </div>}
           <div>
             <input className="kb-eingabe" value={satz} onChange={e => { setSatz(e.target.value); setAb(new Set()); setKorr({}); }} autoFocus
               placeholder="z. B. S–T / 13–15 Abdichtung fertig · ohne Kies · zu 50 %" aria-label="Abschnitt melden" style={{ width: "100%", height: 40, fontSize: 15 }} />

@@ -137,6 +137,11 @@ body::after {
   height: 100dvh;
   overflow-x: hidden;
 }
+/* App-Ansicht am großen Bildschirm (Rollen ohne Websicht): mittig in Handybreite */
+:root[data-layout="app-breit"] body { background: var(--surface2, #e4e4e7); }
+:root[data-layout="app-breit"] body::before,
+:root[data-layout="app-breit"] body::after { display: none; }
+:root[data-layout="app-breit"] #root { min-height: 100vh; max-width: 480px; margin: 0 auto; background: var(--bg); box-shadow: 0 0 0 1px var(--border, #d4d4d8); }
 input, textarea, select, button {
   font-family: var(--font-ui);
 }

@@ -846,3 +846,68 @@ grant select on kalk_export_controlling, kalk_export_ergebnis, kalk_export_rechn
 -- dem PDF-Plan und Geometrie je LV-Position in Metern. Der Plan selbst wird
 -- nicht gespeichert. Gebuchte Felder stehen in kalk_aufmass.extra.abschnitt.
 alter table kalk_projekte add column if not exists planraster jsonb not null default '{}'::jsonb;
+
+-- ═══ Abschnittsmeldungen von der Baustelle (lib/kalk/abschnittsmeldung.js) ═══
+-- Polier/Vorarbeiter melden in der App „S–T / 13–15 Abdichtung fertig“. Das
+-- Büro (Kalkulationsrecht ≥ 2) prüft und übernimmt ins Aufmaß oder lehnt ab.
+-- Die Baustelle hat kein Kalkulationsrecht: gemeldet wird nur über die
+-- Funktion abschnitt_melden, gelesen nur die eigenen Meldungen.
+create table if not exists kalk_abschnittsmeldungen (
+  id               uuid primary key default gen_random_uuid(),
+  firma_id         int not null references firmen(id) on delete cascade,
+  kalk_projekt_id  uuid not null references kalk_projekte(id) on delete cascade,
+  satz             text not null check (length(satz) between 3 and 500),
+  notiz            text not null default '' check (length(notiz) <= 2000),
+  status           text not null default 'offen' check (status in ('offen','uebernommen','abgelehnt')),
+  gemeldet_von     uuid default auth.uid(),
+  gemeldet_name    text not null default '',
+  gemeldet_am      timestamptz not null default now(),
+  bearbeitet_von   uuid,
+  bearbeitet_am    timestamptz,
+  antwort          text not null default '',
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+create index if not exists kalk_abschnittsmeldungen_projekt on kalk_abschnittsmeldungen(kalk_projekt_id, status);
+drop trigger if exists kalk_abschnittsmeldungen_updated on kalk_abschnittsmeldungen;
+create trigger kalk_abschnittsmeldungen_updated before update on kalk_abschnittsmeldungen for each row execute function update_updated_at();
+
+alter table kalk_abschnittsmeldungen enable row level security;
+drop policy if exists kalk_abschnittsmeldungen_lesen on kalk_abschnittsmeldungen;
+create policy kalk_abschnittsmeldungen_lesen on kalk_abschnittsmeldungen for select
+  using (firma_id = eigene_firma_id() and (gemeldet_von = auth.uid() or kalk_projekt_recht(kalk_projekt_id) >= 1));
+drop policy if exists kalk_abschnittsmeldungen_bearbeiten on kalk_abschnittsmeldungen;
+create policy kalk_abschnittsmeldungen_bearbeiten on kalk_abschnittsmeldungen for update
+  using (firma_id = eigene_firma_id() and kalk_projekt_recht(kalk_projekt_id) >= 2)
+  with check (firma_id = eigene_firma_id() and kalk_projekt_recht(kalk_projekt_id) >= 2);
+grant select, update on kalk_abschnittsmeldungen to authenticated;
+
+-- Achsen der Baustelle für die App (nur Achsen, keine Mengen oder Preise)
+create or replace function abschnitt_achsen(p_baustelle bigint)
+returns jsonb language plpgsql security definer stable set search_path = public as $$
+declare v_firma int := eigene_firma_id(); v jsonb;
+begin
+  if v_firma is null then raise exception 'Nicht angemeldet'; end if;
+  select jsonb_build_object('kalk_projekt_id', k.id, 'achsen', coalesce(k.planraster->'achsen', '[]'::jsonb))
+    into v from kalk_projekte k join projekte p on p.id = k.projekt_id
+    where k.projekt_id = p_baustelle and k.firma_id = v_firma and p.firma_id = v_firma;
+  return v;   -- null: keine Kalkulation mit dieser Baustelle verknüpft
+end $$;
+
+create or replace function abschnitt_melden(p_baustelle bigint, p_satz text, p_notiz text default '')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_firma int := eigene_firma_id(); v_kp uuid; v_name text; v_rolle text; v_id uuid;
+begin
+  if v_firma is null then raise exception 'Nicht angemeldet'; end if;
+  select rolle, trim(coalesce(vorname,'') || ' ' || coalesce(nachname,'')) into v_rolle, v_name from profile where id = auth.uid();
+  if v_rolle not in ('administrator','geschaeftsfuehrer','bauleiter','polier','vorarbeiter') then raise exception 'Keine Berechtigung zum Melden'; end if;
+  select k.id into v_kp from kalk_projekte k join projekte p on p.id = k.projekt_id
+    where k.projekt_id = p_baustelle and k.firma_id = v_firma and p.firma_id = v_firma;
+  if v_kp is null then raise exception 'Für diese Baustelle gibt es noch keine Kalkulation mit Planachsen'; end if;
+  insert into kalk_abschnittsmeldungen (firma_id, kalk_projekt_id, satz, notiz, gemeldet_name)
+    values (v_firma, v_kp, left(trim(p_satz), 500), left(coalesce(p_notiz, ''), 2000), coalesce(v_name, ''))
+    returning id into v_id;
+  return v_id;
+end $$;
+revoke all on function abschnitt_achsen(bigint), abschnitt_melden(bigint, text, text) from public;
+grant execute on function abschnitt_achsen(bigint), abschnitt_melden(bigint, text, text) to authenticated;

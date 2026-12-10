@@ -88,6 +88,15 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
   const [messen, setMessen] = useState(false);
   const [bim, setBim] = useState(false);
   const [meldung, setMeldung] = useState(null);
+  // Abschnitt-fertig-Meldungen aus der App (Polier). Fehlt die Tabelle noch,
+  // bleibt die Liste einfach leer.
+  const [baustellenMeldungen, setBaustellenMeldungen] = useState([]);
+  const meldungenLaden = useCallback(async () => {
+    if (!speicher.abschnittsmeldungenLaden) return;
+    try { setBaustellenMeldungen(await speicher.abschnittsmeldungenLaden(projekt.id)); } catch { setBaustellenMeldungen([]); }
+  }, [speicher, projekt.id]);
+  useEffect(() => { meldungenLaden(); }, [meldungenLaden]);
+  const offeneMeldungen = baustellenMeldungen.filter(m => m.status === "offen");
   const x31Datei = useRef(null);
   const timer = useRef({});
   const zeilen = useMemo(() => abrechnungsZeilen(alleTeile, d.aufmass), [alleTeile, d.aufmass]);
@@ -97,7 +106,7 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
   const aktivZeilen = aktiv ? d.aufmass.filter(a => a.stand_id === aktiv.standId && a.knoten_id === aktiv.knotenId).sort((a, b) => a.sort - b.sort) : [];
 
   const speichern = async ae => {
-    try { await speicher.aufmassSpeichern(projekt.id, ae); } catch (e) { onFehler(e.nutzerText || e.message); }
+    try { await speicher.aufmassSpeichern(projekt.id, ae); return true; } catch (e) { onFehler(e.nutzerText || e.message); return false; }
   };
   const neu = async (felder = {}) => {
     const letzte = aktivZeilen.at(-1);
@@ -154,7 +163,7 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
             <Knopf klein leise Icon={Download} onClick={x31Export} title="Aufmaß als GAEB X31">X31</Knopf>
             {darf && <Knopf klein leise Icon={Upload} onClick={() => x31Datei.current?.click()} title="Aufmaß aus GAEB X31 übernehmen">X31</Knopf>}
             {darf && <Knopf klein leise Icon={Box} onClick={() => setBim(true)} title="Aufmaß aus einem IFC-Modell">BIM</Knopf>}
-            {(darf || projekt.planraster?.achsen?.length > 0) && <Knopf klein leise Icon={Grid3x3} onClick={() => setAbschnitte(true)} title="Abschnitt nach Planachsen fertig melden">Abschnitte</Knopf>}
+            {(darf || projekt.planraster?.achsen?.length > 0) && <Knopf klein leise Icon={Grid3x3} onClick={() => setAbschnitte(true)} title="Abschnitt nach Planachsen fertig melden">{offeneMeldungen.length ? `Abschnitte · ${offeneMeldungen.length} neu` : "Abschnitte"}</Knopf>}
             <input ref={x31Datei} type="file" hidden accept=".x31,.xml" onChange={e => e.target.files?.[0] && x31Import(e.target.files[0])} />
           </div>
         </div>
@@ -237,11 +246,20 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
       {abschnitte && <Suspense fallback={null}><PlanAbschnitteDialog projekt={projekt} darf={darf} aufmass={d.aufmass}
         zeilen={zeilen.filter(z => !z.nachtrag || istBeauftragt(alleTeile.find(t => t.nachtrag?.id === z.nachtrag.id)?.nachtrag))}
         onProjektAendern={onProjektAendern} onSchliessen={() => setAbschnitte(false)}
-        onUebernehmen={async roh => {
-          const n = roh.map(f => neueAufmassZeile(f));
+        meldungen={offeneMeldungen}
+        onMeldungAblehnen={async (m, antwort) => {
+          try { await speicher.abschnittsmeldungAendern(m.id, { status: "abgelehnt", antwort }); await meldungenLaden(); }
+          catch (e) { onFehler(e.nutzerText || e.message); }
+        }}
+        onUebernehmen={async (roh, { meldung: aus } = {}) => {
+          const n = roh.map(f => neueAufmassZeile(aus ? { ...f, extra: { ...(f.extra || {}), abschnitt: { ...(f.extra?.abschnitt || {}), meldungId: aus.id } } } : f));
           setD(x => ({ ...x, aufmass: [...x.aufmass, ...n] }));
-          await speichern({ neu: n });
-          setMeldung(`${n.length} Aufmaßzeilen für Abschnitt ${n[0]?.ort || ""} angelegt (Blatt „Abschnitte“).`);
+          const ok = await speichern({ neu: n });
+          if (ok && aus) {
+            try { await speicher.abschnittsmeldungAendern(aus.id, { status: "uebernommen", antwort: `${n.length} ${n.length === 1 ? "Aufmaßzeile" : "Aufmaßzeilen"} angelegt` }); await meldungenLaden(); }
+            catch (e) { onFehler(e.nutzerText || e.message); }
+          }
+          setMeldung(`${n.length} Aufmaßzeilen für Abschnitt ${n[0]?.ort || ""} angelegt (Blatt „Abschnitte“)${aus ? ` · Meldung von ${aus.gemeldet_name || "der Baustelle"} übernommen` : ""}.`);
         }} /></Suspense>}
       {messen && aktiv && <Suspense fallback={null}><AufmassWerkzeug ziel={{ bez: aktiv.kurztext, einheit: aktiv.einheit }} session={sd.session || null} onUebernehmen={ausWerkzeug} onClose={() => setMessen(false)} /></Suspense>}
     </div>

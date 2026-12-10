@@ -20,8 +20,19 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
   if (!d) d = start ? { ...leer(), ...kopie(start) } : leer();
   if (!d.ansaetze) d.ansaetze = [];
   if (!d.vergaben) d.vergaben = [];
-  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen"]) if (!d[t]) d[t] = [];
-  const sichern = () => { try { speicher?.setItem(SCHLUESSEL, JSON.stringify(d)); } catch { /* voll */ } };
+  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen"]) if (!d[t]) d[t] = [];
+  // Meldungen kommen auch aus der App-Ansicht (eigene Speicher-Instanz im
+  // selben Browser). Vor jedem Sichern mit dem gespeicherten Stand mischen,
+  // damit keine Instanz die Meldungen der anderen überschreibt.
+  const geloeschteMeldungen = new Set();
+  const meldungenMischen = () => {
+    let fremd = [];
+    try { fremd = JSON.parse(speicher?.getItem(SCHLUESSEL) || "null")?.abschnittsmeldungen || []; } catch { fremd = []; }
+    const je = new Map(d.abschnittsmeldungen.map(m => [m.id, m]));
+    for (const m of fremd) { if (geloeschteMeldungen.has(m.id)) continue; const e = je.get(m.id); if (!e || String(m.updated_at) > String(e.updated_at)) je.set(m.id, m); }
+    d.abschnittsmeldungen = [...je.values()];
+  };
+  const sichern = () => { meldungenMischen(); try { speicher?.setItem(SCHLUESSEL, JSON.stringify(d)); } catch { /* voll */ } };
   const warte = () => (verzoegerung ? new Promise(r => setTimeout(r, verzoegerung)) : Promise.resolve());
   const fehler = text => { const e = new Error(text); e.nutzerText = text; throw e; };
   const protokoll = (tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung) =>
@@ -117,6 +128,9 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       d.knoten = d.knoten.filter(k => !st.has(k.stand_id));
       d.ansaetze = d.ansaetze.filter(a => !st.has(a.stand_id));
       for (const t of ["vergaben", "aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen"]) d[t] = d[t].filter(v => v.kalk_projekt_id !== id);
+      meldungenMischen();
+      for (const m of d.abschnittsmeldungen) if (m.kalk_projekt_id === id) geloeschteMeldungen.add(m.id);
+      d.abschnittsmeldungen = d.abschnittsmeldungen.filter(m => m.kalk_projekt_id !== id);
       d.staende = d.staende.filter(s => !st.has(s.id));
       d.projekte = d.projekte.filter(p => p.id !== id);
       sichern();
@@ -381,6 +395,41 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       if (stufe) d.rechte.push({ id: neueId(), profil_id: profilId, gesellschaft_id: gesellschaftId || null, stufe });
       sichern();
     },
+    // ── Abschnittsmeldungen von der Baustelle ──
+    async abschnittAchsen(baustelleId) {
+      await warte();
+      const p = d.projekte.find(x => x.projekt_id != null && String(x.projekt_id) === String(baustelleId));
+      return p?.planraster?.achsen?.length ? kopie({ kalk_projekt_id: p.id, achsen: p.planraster.achsen }) : null;
+    },
+    async abschnittMelden(baustelleId, satz, notiz = "", { name = "" } = {}) {
+      await warte();
+      const p = d.projekte.find(x => x.projekt_id != null && String(x.projekt_id) === String(baustelleId));
+      if (!p?.planraster?.achsen?.length) fehler("Für diese Baustelle gibt es noch keine Kalkulation mit Planachsen");
+      if (!String(satz || "").trim()) fehler("Bitte angeben, welcher Abschnitt fertig ist");
+      meldungenMischen();
+      const m = { id: neueId(), kalk_projekt_id: p.id, satz: String(satz).trim(), notiz: String(notiz || "").trim(), status: "offen",
+        gemeldet_von: "demo", gemeldet_name: name || "Demo", gemeldet_am: jetzt(), bearbeitet_von: null, bearbeitet_am: null, antwort: "",
+        created_at: jetzt(), updated_at: jetzt() };
+      d.abschnittsmeldungen.push(m);
+      sichern();
+      return m.id;
+    },
+    async abschnittsmeldungenLaden(kalkProjektId) {
+      await warte();
+      meldungenMischen();
+      return kopie(d.abschnittsmeldungen.filter(m => m.kalk_projekt_id === kalkProjektId).sort((a, b) => String(b.gemeldet_am).localeCompare(String(a.gemeldet_am))));
+    },
+    async abschnittsmeldungAendern(id, felder) {
+      await warte();
+      meldungenMischen();
+      const m = d.abschnittsmeldungen.find(x => x.id === id) || fehler("Meldung nicht gefunden");
+      if (felder.status && !["offen", "uebernommen", "abgelehnt"].includes(felder.status)) fehler("Unbekannter Status");
+      for (const k of ["status", "antwort"]) if (k in felder) m[k] = felder[k];
+      Object.assign(m, { bearbeitet_von: "demo", bearbeitet_am: jetzt(), updated_at: jetzt() });
+      sichern();
+      return kopie(m);
+    },
+
     async meinRecht() { return 4; },
 
     // ── Migration ──

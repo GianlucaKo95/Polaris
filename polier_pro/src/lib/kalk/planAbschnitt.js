@@ -550,3 +550,7 @@ export function korrekturZeilen(ergebnis, korrekturen = {}, { neueZeile, grund =
   }
   return aus;
 }
+
+// Mengenart aus der LV-Einheit: Fläche, Linie oder Stück.
+const EINHEIT_ART = [[/^(m2|m²|qm)$/i, "flaeche"], [/^(m|lfm|lfdm)$/i, "strecke"], [/^(st|stk|stck|stück|stueck|psch)$/i, "zaehlen"]];
+export const artFuerEinheit = e => (EINHEIT_ART.find(([re]) => re.test(String(e || "").trim().replace(/\.$/, ""))) || [])[1] || null;
