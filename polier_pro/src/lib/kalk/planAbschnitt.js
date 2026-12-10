@@ -530,3 +530,23 @@ export function abschnittsplanHtml(planraster, aufmass, opt = {}) {
 <div style="margin:6px 0 10px">${e.svg}</div>
 <table><thead><tr><th>Nr.</th><th>Gemeldet</th><th>Achsbereich</th><th>Meldung</th><th class="r">Positionen</th><th>Stand</th></tr></thead><tbody>${zeilen}</tbody></table></div>`;
 }
+
+// Mehr-/Mindermengen zur Abschnittsmeldung: Die Planzeile bleibt unverändert,
+// die Abweichung kommt als eigene, begründete Aufmaßzeile dazu (für den Prüfer
+// nachvollziehbar). korrekturen: { posKey: neue Gesamtmenge im Abschnitt }
+export function korrekturZeilen(ergebnis, korrekturen = {}, { neueZeile, grund = "", satz = "", datum } = {}) {
+  const aus = [];
+  for (const z of ergebnis.zeilen || []) {
+    if (!(z.key in korrekturen)) continue;
+    const soll = Number(String(korrekturen[z.key]).replace(",", "."));
+    if (!Number.isFinite(soll)) continue;
+    const delta = r3(soll - z.menge);
+    if (Math.abs(delta) < 0.0005) continue;
+    const art = delta > 0 ? "Mehrmenge" : "Mindermenge";
+    aus.push(neueZeile({ stand_id: z.standId, knoten_id: z.knotenId, blatt: "Abschnitte", ort: ergebnis.bereich,
+      bezeichnung: `${art} zur Planmenge${grund ? `: ${grund}` : ""} (Plan ${zahlDe(z.menge)}, gesamt ${zahlDe(soll)})`,
+      formel: zahlDe(Math.abs(delta)), abzug: delta < 0, quelle: "hand", sort: Date.now() + 500 + aus.length, ...(datum ? { datum } : {}),
+      extra: { abschnittKorrektur: { satz, plan: z.menge, soll } } }));
+  }
+  return aus;
+}

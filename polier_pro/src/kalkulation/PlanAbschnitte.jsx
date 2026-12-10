@@ -10,7 +10,7 @@ import { Knopf, Dialog, Meldung, menge as mengeText } from "./ui.jsx";
 import { schluessel } from "../lib/kalk/abrechnung.js";
 import { PROFILE, profil as profilNach, profilVorschlagen, planErkennen, zuordnen } from "../lib/kalk/planAssistent.js";
 import { planAusPdf, bereichAusAchsen, ErkennungOverlay } from "./planBild.jsx";
-import { rasterAusAchsen, abschnittBerechnen, abschnittInsAufmass, gebuchtAusAufmass, fortschritt,
+import { rasterAusAchsen, abschnittBerechnen, abschnittInsAufmass, korrekturZeilen, gebuchtAusAufmass, fortschritt,
   bezugGesamt, zellenDesBereichs, oeffnungenFinden, polygonFlaeche } from "../lib/kalk/planAbschnitt.js";
 
 const ART = { flaeche: "Fläche", strecke: "Linie", zaehlen: "Stückpunkte" };
@@ -35,6 +35,8 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
   const [hinweis, setHinweis] = useState(null);
   const [satz, setSatz] = useState("");
   const [ab, setAb] = useState(() => new Set());   // abgewählte Positionen
+  const [korr, setKorr] = useState({});            // posKey → angepasste Menge im Abschnitt
+  const [grund, setGrund] = useState("");
   const [aktiv, setAktiv] = useState(null);
   const [teil, setTeil] = useState([]);            // Punkte des Teils in Arbeit
   const [abzug, setAbzug] = useState(false);
@@ -243,7 +245,11 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
       fuss={reiter === "melden" ? <>
         <Knopf leise onClick={schliessen}>Schließen</Knopf>
         {darf && <Knopf haupt disabled={!gewaehlt.length || geaendert} title={geaendert ? "Erst die Einrichtung speichern" : ""}
-          onClick={() => { onUebernehmen(abschnittInsAufmass({ ...ergebnis, zeilen: gewaehlt }, { neueZeile: f => f, satz })); setSatz(""); setAb(new Set()); }}>
+          onClick={() => {
+            const teil = { ...ergebnis, zeilen: gewaehlt };
+            onUebernehmen([...abschnittInsAufmass(teil, { neueZeile: f => f, satz }), ...korrekturZeilen(teil, korr, { neueZeile: f => f, grund: grund.trim(), satz })]);
+            setSatz(""); setAb(new Set()); setKorr({}); setGrund("");
+          }}>
           {gewaehlt.length ? `${gewaehlt.length} Aufmaßzeilen anlegen` : "Aufmaßzeilen anlegen"}</Knopf>}
       </> : <>
         <Knopf leise onClick={schliessen}>Schließen</Knopf>
@@ -266,7 +272,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
       {reiter === "melden" && <>
         {!plan.achsen?.length ? <Meldung art="info">Erst unter „Einrichten“ den Plan laden und den Positionen ihre Flächen, Linien und Stückpunkte zuordnen.</Meldung> : <>
           <div>
-            <input className="kb-eingabe" value={satz} onChange={e => { setSatz(e.target.value); setAb(new Set()); }} autoFocus
+            <input className="kb-eingabe" value={satz} onChange={e => { setSatz(e.target.value); setAb(new Set()); setKorr({}); }} autoFocus
               placeholder="z. B. S–T / 13–15 Abdichtung fertig · ohne Kies · zu 50 %" aria-label="Abschnitt melden" style={{ width: "100%", height: 40, fontSize: 15 }} />
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>Achsen je Richtung von–bis. Ein Wort wie „Abdichtung“ wählt Positionen nach dem Kurztext, „ohne Kies“ schließt aus. Randachsen schließen den Überstand bis zur Außenkante ein.</div>
           </div>
@@ -284,10 +290,21 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
                   <td style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 420 }}>{z.kurztext}</td>
                   <td className="r kb-zahl" style={{ whiteSpace: "nowrap" }}>{mengeText(z.planNeu)} <span style={{ color: "var(--muted)" }}>/ {mengeText(z.planGesamt)}</span></td>
                   <td className="r kb-zahl">{pz(z.quote)}</td>
-                  <td className="r kb-zahl" style={{ fontWeight: 500, whiteSpace: "nowrap" }}>{mengeText(z.menge)} {z.einheit}</td>
+                  <td className="r" style={{ whiteSpace: "nowrap" }}>
+                    <input className="kb-eingabe kb-zahl" aria-label={`Aufmaß ${z.oz}`} disabled={!darf || ab.has(z.key)}
+                      value={korr[z.key] ?? String(z.menge).replace(".", ",")} onChange={e => setKorr(k => ({ ...k, [z.key]: e.target.value }))}
+                      style={{ width: 84, height: 28, textAlign: "right", fontWeight: 500, borderColor: z.key in korr && Number(String(korr[z.key]).replace(",", ".")) !== z.menge ? "var(--akzent, #b45309)" : undefined }} /> {z.einheit}
+                    {z.key in korr && Number.isFinite(Number(String(korr[z.key]).replace(",", "."))) && Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge) >= 0.0005 &&
+                      <div style={{ fontSize: 11, color: "var(--akzent, #b45309)" }}>{Number(String(korr[z.key]).replace(",", ".")) > z.menge ? "+" : "−"}{mengeText(Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge))} gegenüber Plan</div>}
+                  </td>
                   <td style={{ fontSize: 12, color: "var(--text2)" }}>{z.modus === "plan" ? "Planmenge" : `Anteil × LV ${mengeText(z.mengeLv)}`}</td>
                 </tr>))}</tbody>
             </table>}
+            {ergebnis.zeilen?.some(z => z.key in korr && Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge) >= 0.0005) && <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+              Grund der Abweichung
+              <input className="kb-eingabe" value={grund} onChange={e => setGrund(e.target.value)} placeholder="z. B. zusätzliche Aufkantung am Lichtschacht, Anordnung Bauleitung 12.12." aria-label="Grund der Abweichung" style={{ flex: 1, height: 32 }} />
+            </label>}
+            {ergebnis.zeilen?.length > 0 && <div style={{ fontSize: 12, color: "var(--muted)" }}>Menge änderbar: Die Planmenge bleibt als Zeile stehen, die Abweichung kommt als eigene Zeile „Mehr-/Mindermenge“ mit Grund dazu. Später jederzeit im Aufmaß änderbar.</div>}
           </>}
           {!satz && Object.keys(stand).length > 0 && <div style={{ fontSize: 13, color: "var(--text2)" }}>
             Gemeldet bisher: {positionen.filter(p => stand[p.key] != null).map(p => `${p.oz} ${pz(stand[p.key])}`).join(" · ")}</div>}

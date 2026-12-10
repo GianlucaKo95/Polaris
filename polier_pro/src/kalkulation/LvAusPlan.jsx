@@ -27,6 +27,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
   const [text, setText] = useState("");
   const [geaendert, setGeaendert] = useState({});    // Merkmal → vom Nutzer gesetzter Wert
   const [antworten, setAntworten] = useState({});
+  const [mengeAend, setMengeAend] = useState({});   // Kurztext → eigene Menge
 
   const aktProfil = profilId || profilVorschlagen([], planDaten.current?.texte || []);
   const erkennen = (start, profilJetzt = aktProfil) => {
@@ -67,7 +68,13 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
 
   const uebernehmen = () => {
     if (knoten.length && !window.confirm(`Das LV hat schon ${knoten.length} Zeilen. Die ${positionen.length} neuen Positionen werden hinten angehängt. Fortfahren?`)) return;
-    onUebernehmen(lv.knoten, bild?.achsen?.length ? { achsen: bild.achsen, datei: bild.datei, massstab: bild.massstab, ansicht: bild.transform.slice(0, 4) } : null);
+    const zahl = v => Number(String(v).replace(",", "."));
+    const neu = lv.knoten.map(k => {
+      const v = k.typ === "position" ? mengeAend[k.kurztext] : undefined;
+      if (v === undefined || !Number.isFinite(zahl(v)) || zahl(v) === k.menge) return k;
+      return { ...k, menge: zahl(v), extra: { ...k.extra, ausPlan: { ...k.extra.ausPlan, planMenge: k.menge, quelle: "angepasst" } } };
+    });
+    onUebernehmen(neu, bild?.achsen?.length ? { achsen: bild.achsen, datei: bild.datei, massstab: bild.massstab, ansicht: bild.transform.slice(0, 4) } : null);
   };
 
   return (
@@ -143,12 +150,19 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
             : <tr key={k.id} title={k.langtext}>
                 <td className="kb-zahl" style={{ color: "var(--muted)" }}>{k.oz}</td>
                 <td>{k.kurztext}{k.art !== "normal" && <span style={{ color: "var(--muted)", fontSize: 12 }}> · {k.art === "zulage" ? "Zulage" : "Bedarf"}</span>}</td>
-                <td className="r kb-zahl" style={{ color: k.menge ? "var(--text)" : "var(--danger, #dc2626)" }}>{mengeText(k.menge)}</td>
+                <td className="r">{(() => {
+                  const v = mengeAend[k.kurztext], geaendert = v !== undefined && Number(String(v).replace(",", ".")) !== k.menge;
+                  return <input className="kb-eingabe kb-zahl" aria-label={`Menge ${k.oz}`} value={v ?? String(k.menge).replace(".", ",")}
+                    onChange={e => setMengeAend(m => ({ ...m, [k.kurztext]: e.target.value }))} title={geaendert ? `Plan: ${mengeText(k.menge)}` : ""}
+                    style={{ width: 90, height: 28, textAlign: "right", color: !k.menge && !geaendert ? "var(--danger, #dc2626)" : undefined, borderColor: geaendert ? "var(--akzent, #b45309)" : undefined }} />;
+                })()}</td>
                 <td>{k.einheit}</td>
-                <td style={{ fontSize: 12, color: "var(--text2)" }}>{k.extra.ausPlan.quelle === "offen" ? "offen — oben angeben" : k.extra.ausPlan.quelle === "fest" ? "" : k.extra.ausPlan.quelle}</td>
+                <td style={{ fontSize: 12, color: "var(--text2)" }}>{mengeAend[k.kurztext] !== undefined && Number(String(mengeAend[k.kurztext]).replace(",", ".")) !== k.menge
+                  ? <span style={{ color: "var(--akzent, #b45309)" }}>eigene Menge (Plan {mengeText(k.menge)})</span>
+                  : k.extra.ausPlan.quelle === "offen" ? "offen — oben angeben oder hier eintragen" : k.extra.ausPlan.quelle === "fest" ? "" : k.extra.ausPlan.quelle}</td>
               </tr>)}</tbody>
         </table>
-        <div style={{ flex: "none", fontSize: 12, color: "var(--muted)" }}>Langtexte herstellerneutral, Mengen netto aus dem Plan. Preise kommen danach aus der Kalkulation (Ansätze, KI-Vorkalkulation) — nicht aus diesem Dialog.</div>
+        <div style={{ flex: "none", fontSize: 12, color: "var(--muted)" }}>Langtexte herstellerneutral, Mengen netto aus dem Plan und in der Tabelle änderbar (z. B. Zuschläge, Mehrmengen). Preise kommen danach aus der Kalkulation (Ansätze, KI-Vorkalkulation) — nicht aus diesem Dialog.</div>
       </>}
     </Dialog>
   );

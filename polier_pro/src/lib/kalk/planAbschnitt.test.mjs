@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { achsenAusBlasen, rasterAusAchsen, satzVerstehen, abschnittBerechnen, abschnittInsAufmass, gebuchtAusAufmass,
-  fortschritt, bezugGesamt, mengeInZelle, oeffnungenFinden, abschnittsMeldungen, abschnittsplanSvg, abschnittsplanHtml, zellPolygon } from "./planAbschnitt.js";
+  fortschritt, bezugGesamt, mengeInZelle, oeffnungenFinden, abschnittsMeldungen, abschnittsplanSvg, abschnittsplanHtml, zellPolygon, korrekturZeilen } from "./planAbschnitt.js";
 import { massstabFinden, pdfOperatorenAuswerten } from "../pdfPlan.js";
 
 const nah = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`);
@@ -186,4 +186,19 @@ test("Abschnittsplan: Meldungen gruppiert, Felder auf die Fläche zugeschnitten,
   assert.match(html, /dieser Abschlag/);
   assert.equal(abschnittsplanHtml(p, []), "");
   assert.equal(abschnittsplanSvg({ achsen: [] }, auf), null);
+});
+
+test("Mehr-/Mindermenge: Planzeile bleibt, Abweichung als begründete Zeile", () => {
+  const p = einrichtung();
+  const e = abschnittBerechnen({ planraster: p, positionen, satz: "A–B 1–2 fertig" });
+  const dach = e.zeilen.find(z => z.key === "dach"), att = e.zeilen.find(z => z.key === "attika");
+  const k = korrekturZeilen(e, { dach: String(dach.menge + 3.5).replace(".", ","), attika: att.menge - 2, gully: "1" }, { neueZeile: f => f, grund: "Aufkantung Lichtschacht" });
+  assert.equal(k.length, 2);
+  const kd = k.find(x => x.knoten_id === "k1"), ka = k.find(x => x.knoten_id === "k2");
+  assert.equal(kd.formel, "3,5"); assert.equal(kd.abzug, false);
+  assert.match(kd.bezeichnung, /^Mehrmenge zur Planmenge: Aufkantung Lichtschacht/);
+  assert.equal(ka.formel, "2"); assert.equal(ka.abzug, true);
+  assert.match(ka.bezeichnung, /^Mindermenge/);
+  assert.equal(kd.extra.abschnitt, undefined);
+  assert.equal(korrekturZeilen(e, { dach: "abc" }, { neueZeile: f => f }).length, 0);
 });
