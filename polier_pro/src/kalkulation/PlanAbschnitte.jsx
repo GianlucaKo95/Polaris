@@ -70,7 +70,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
       planDaten.current = m;
       setBild(b);
       const alt = (plan.achsen || []).map(a => a.tag).sort().join(",");
-      if (!ohneAchsen) aendern(p => ({ ...p, datei: f.name, massstab: ms, achsen }));
+      if (!ohneAchsen) aendern(p => ({ ...p, datei: f.name, massstab: ms, achsen, ansicht: b.transform.slice(0, 4) }));
       setDach(null);
       if (ohneAchsen) setHinweis("Keine Achsen erkannt (Achsbeschriftungen in Kreisen an beiden Linienenden). Der Plan-Assistent funktioniert trotzdem; für „Abschnitt melden“ braucht es einen Plan mit Achsen.");
       else if (alt && alt !== achsen.map(a => a.tag).sort().join(",")) setFehler(`Achsen weichen von der bisherigen Einrichtung ab (${alt}). Gezeichnete Geometrie bitte prüfen.`);

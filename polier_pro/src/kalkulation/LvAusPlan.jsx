@@ -67,7 +67,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
 
   const uebernehmen = () => {
     if (knoten.length && !window.confirm(`Das LV hat schon ${knoten.length} Zeilen. Die ${positionen.length} neuen Positionen werden hinten angehängt. Fortfahren?`)) return;
-    onUebernehmen(lv.knoten, bild?.achsen?.length ? { achsen: bild.achsen, datei: bild.datei, massstab: bild.massstab } : null);
+    onUebernehmen(lv.knoten, bild?.achsen?.length ? { achsen: bild.achsen, datei: bild.datei, massstab: bild.massstab, ansicht: bild.transform.slice(0, 4) } : null);
   };
 
   return (

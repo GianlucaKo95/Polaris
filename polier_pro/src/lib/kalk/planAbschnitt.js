@@ -431,3 +431,102 @@ export function oeffnungenFinden(flaeche, { texte = [], umrisse = [] } = {}) {
   }
   return aus.map(({ punkte, flaeche: f, text }) => ({ punkte, flaeche: f, text }));
 }
+
+// ── Abschnittsplan (Anlage zur Abschlagsrechnung) ──────────────────────
+// Zeichnet Achsraster, Umriss der größten Fläche und jede Abschnittsmeldung
+// als farbige Felder mit Nummer; Legende als HTML. Alles aus planraster und
+// Aufmaß — der Plan selbst wird nicht gebraucht.
+export function zellPolygon(raster, id, rahmen) {
+  let poly = rahmen;
+  for (const g of grenzenDerZelle(raster, id)) {
+    if (g.von > -Infinity) poly = halbebene(poly, g.n, g.von, true);
+    if (g.bis < Infinity && poly.length) poly = halbebene(poly, g.n, g.bis, false);
+    if (poly.length < 3) return [];
+  }
+  return poly;
+}
+
+// Meldungen aus dem Aufmaß: je Übernahme (Satz, Achsbereich, Datum) eine Gruppe
+export function abschnittsMeldungen(aufmass) {
+  const gruppen = new Map();
+  for (const z of aufmass || []) {
+    const a = z.extra?.abschnitt;
+    if (!a?.zellen) continue;
+    const key = `${a.satz || ""}|${z.ort || ""}|${z.datum || ""}`;
+    const g = gruppen.get(key) || { satz: a.satz || "", ort: z.ort || "", datum: z.datum || "", zellen: new Set(), positionen: new Set(), sort: z.sort ?? 0, teil: false };
+    for (const [id, anteil] of Object.entries(a.zellen)) { g.zellen.add(id); if (anteil < 0.999) g.teil = true; }
+    g.positionen.add(`${z.stand_id}|${z.knoten_id}`);
+    g.sort = Math.min(g.sort, z.sort ?? 0);
+    gruppen.set(key, g);
+  }
+  return [...gruppen.values()].sort((a, b) => (a.datum || "").localeCompare(b.datum || "") || a.sort - b.sort).map((g, i) => ({ ...g, nr: i + 1 }));
+}
+
+const FARBEN = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#0891b2", "#ca8a04", "#db2777", "#4f46e5"];
+const escS = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// planraster: { achsen, bezuege, ansicht? [a,b,c,d] (Meter → Bildschirm, wie im Plan) }
+// neuAb: Datum (JJJJ-MM-TT); Meldungen ab diesem Datum kräftig, ältere blass
+export function abschnittsplanSvg(planraster, aufmass, { breite = 680, maxHoehe = 720, neuAb = null } = {}) {
+  const raster = rasterAusAchsen(planraster?.achsen || []);
+  const meldungen = abschnittsMeldungen(aufmass);
+  if (raster.fehler.length || !meldungen.length) return null;
+  // Ansicht: Lage wie im Plan (nur Drehung/Spiegelung), sonst Norden oben
+  const [a, b, c, d] = planraster.ansicht?.length === 4 ? planraster.ansicht : [1, 0, 0, -1];
+  const nrm = Math.hypot(a, b) || 1;
+  const T = p => ({ x: (a * p.x + c * p.y) / nrm, y: (b * p.x + d * p.y) / nrm });
+  // Rahmen in Metern: Geometrie aller Positionen, sonst Achsen; +1,5 m
+  const punkte = Object.values(planraster.bezuege || {}).flatMap(bz => (bz.art === "zaehlen" ? [] : bz.teile.flatMap(t => t.punkte)));
+  const alle = punkte.length ? punkte : planraster.achsen.flatMap(x => [x.p1, x.p2]);
+  const xs = alle.map(p => p.x), ys = alle.map(p => p.y);
+  const r = 1.5, rahmen = [{ x: Math.min(...xs) - r, y: Math.min(...ys) - r }, { x: Math.max(...xs) + r, y: Math.min(...ys) - r }, { x: Math.max(...xs) + r, y: Math.max(...ys) + r }, { x: Math.min(...xs) - r, y: Math.max(...ys) + r }];
+  const achsPunkte = planraster.achsen.flatMap(x => [x.p1, x.p2]);
+  const sicht = [...rahmen, ...achsPunkte].map(T);
+  const sx0 = Math.min(...sicht.map(p => p.x)) - 0.6, sx1 = Math.max(...sicht.map(p => p.x)) + 0.6, sy0 = Math.min(...sicht.map(p => p.y)) - 0.6, sy1 = Math.max(...sicht.map(p => p.y)) + 0.6;
+  const k = Math.min(breite / (sx1 - sx0), maxHoehe / (sy1 - sy0)), hoehe = Math.round((sy1 - sy0) * k);
+  breite = Math.round((sx1 - sx0) * k);
+  const P = p => { const q = T(p); return [(q.x - sx0) * k, (q.y - sy0) * k]; };
+  const pts = poly => poly.map(p => P(p).map(v => v.toFixed(1)).join(",")).join(" ");
+  const teile = [];
+  // Umriss: Fläche mit der größten Gesamtmenge
+  const flaechen = Object.values(planraster.bezuege || {}).filter(bz => bz.art === "flaeche" && bz.teile?.length);
+  const haupt = flaechen.sort((x, y) => bezugGesamt(y) - bezugGesamt(x))[0];
+  if (haupt) for (const t of haupt.teile) teile.push(`<polygon points="${pts(t.punkte)}" fill="${t.abzug ? "#fff" : "#f4f4f5"}" stroke="#52525b" stroke-width="${t.abzug ? 1 : 1.6}"/>`);
+  // Meldungen nur innerhalb der Fläche: Umriss je Feld zuschneiden (geometrisch,
+  // weil die PDF-Rasterung kein clipPath kann)
+  const umrisse = haupt ? haupt.teile.filter(t => !t.abzug).map(t => t.punkte) : [rahmen];
+  const marken = [], markenOrte = [];
+  // Meldungen
+  meldungen.forEach((m, i) => {
+    const farbe = FARBEN[i % FARBEN.length], neu = !neuAb || (m.datum && m.datum >= neuAb);
+    const polys = [...m.zellen].flatMap(id => umrisse.map(u => zellPolygon(raster, id, u))).filter(p => p.length >= 3);
+    for (const p of polys) teile.push(`<polygon points="${pts(p)}" fill="${farbe}" fill-opacity="${neu ? 0.26 : 0.1}" stroke="${farbe}" stroke-width="${neu ? 1.6 : 0.8}"${m.teil ? ' stroke-dasharray="5 3"' : ""}/>`);
+    const alleP = polys.flat();
+    if (alleP.length) {
+      const cx = alleP.reduce((s, p) => s + p.x, 0) / alleP.length, cy = alleP.reduce((s, p) => s + p.y, 0) / alleP.length;
+      let [x, y] = P({ x: cx, y: cy });
+      while (markenOrte.some(([mx, my]) => Math.hypot(mx - x, my - y) < 24)) x += 26;
+      markenOrte.push([x, y]);
+      marken.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${farbe}" fill-opacity="${neu ? 1 : 0.5}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${m.nr}</text>`);
+    }
+  });
+  teile.push(...marken);
+  // Achsen mit Blasen
+  for (const x of planraster.achsen) {
+    const [x1, y1] = P(x.p1), [x2, y2] = P(x.p2);
+    teile.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#71717a" stroke-width="0.8" stroke-dasharray="6 4"/>`);
+    for (const [bx, by] of [[x1, y1], [x2, y2]]) teile.push(`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" fill="#fff" stroke="#52525b" stroke-width="1"/><text x="${bx.toFixed(1)}" y="${(by + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#27272a">${escS(x.tag)}</text>`);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" width="${breite}" height="${hoehe}" font-family="Helvetica, Arial, sans-serif">${teile.join("")}</svg>`;
+  return { svg, meldungen, breite, hoehe };
+}
+
+export function abschnittsplanHtml(planraster, aufmass, opt = {}) {
+  const e = abschnittsplanSvg(planraster, aufmass, opt);
+  if (!e) return "";
+  const datumDe = s => (s ? s.split("-").reverse().join(".") : "");
+  const zeilen = e.meldungen.map((m, i) => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${FARBEN[i % FARBEN.length]};margin-right:6px"></span>${m.nr}</td><td>${datumDe(m.datum)}</td><td>${escS(m.ort)}</td><td>${escS(m.satz)}${m.teil ? " (anteilig)" : ""}</td><td class="r">${m.positionen.size}</td><td>${!opt.neuAb || (m.datum && m.datum >= opt.neuAb) ? "dieser Abschlag" : "früher abgerechnet"}</td></tr>`).join("");
+  return `<div class="neue-seite"><h2>Anlage: Abschnittsplan</h2><p style="font-size:11px;color:#52525b">Gemeldete Abschnitte nach Achsen. Kräftig: in diesem Abschlag, blass: früher abgerechnet, gestrichelt: anteilig fertig. Mengen siehe Anlage Aufmaß (Blatt „Abschnitte“).</p>
+<div style="margin:6px 0 10px">${e.svg}</div>
+<table><thead><tr><th>Nr.</th><th>Gemeldet</th><th>Achsbereich</th><th>Meldung</th><th class="r">Positionen</th><th>Stand</th></tr></thead><tbody>${zeilen}</tbody></table></div>`;
+}

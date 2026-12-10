@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Plus, Printer, Check, AlertTriangle, Upload, Trash2, Ban, Banknote } from "lucide-react";
 import { Knopf, Feld, Dialog, Meldung, Leer, BetragFeld, euro, menge as mengeText, datum, zahlLesen } from "./ui.jsx";
+import { abschnittsplanHtml } from "../lib/kalk/planAbschnitt.js";
 import {
   abrechnungsZeilen, rechnungBerechnen, pruefbarkeit, rechnungHtml, rechnungsNummer, rechnungTitel, zaehltAlsVorherig, aufmassJePosition, schluessel,
   nuRechnungPruefen, nuRechnungEinlesen, pruefvermerkHtml, RECHNUNG_ART_LABEL, RECHNUNG_STATUS_LABEL,
@@ -61,7 +62,12 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
   const drucken = async () => {
     try {
       const { druckePDF } = await import("../lib/pdf.jsx");
-      await druckePDF(rechnungHtml(ansicht, { projekt, firma, aufmass: d.aufmass, alle: d.rechnungen }), `${dateiName(ansicht.nummer)}.pdf`);
+      const posSchluessel = new Set((ansicht.positionen || []).map(p => `${p.standId}|${p.knotenId}`));
+      // Plangeometrie: Einrichtung im Projekt, sonst aus den LV-Positionen („LV aus Plan“)
+      const bezuege = { ...(projekt.planraster?.bezuege || {}) };
+      for (const z of zeilen) { const k = `${z.standId}|${z.knotenId}`; if (!bezuege[k] && z.planBezug?.teile?.length) bezuege[k] = z.planBezug; }
+      const abschnittsplan = abschnittsplanHtml(projekt.planraster ? { ...projekt.planraster, bezuege } : null, d.aufmass.filter(a => posSchluessel.has(`${a.stand_id}|${a.knoten_id}`)), { neuAb: ansicht.leistung_von || null });
+      await druckePDF(rechnungHtml(ansicht, { projekt, firma, aufmass: d.aufmass, alle: d.rechnungen, weitereAnlagen: abschnittsplan }), `${dateiName(ansicht.nummer)}.pdf`);
     } catch (e) { onFehler(`Drucken fehlgeschlagen: ${e.message}`); }
   };
   const offenGesamt = rundeCent(d.rechnungen.filter(r => r.status === "gestellt").reduce((s, r) => s + (Number(r.brutto) || 0) - (Number(r.bezahlt_betrag) || 0), 0));

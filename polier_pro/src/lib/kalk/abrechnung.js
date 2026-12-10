@@ -211,7 +211,7 @@ const eurD = x => (Number(x) || 0).toLocaleString("de-DE", { minimumFractionDigi
 const mng = x => (Number(x) || 0).toLocaleString("de-DE", { maximumFractionDigits: 3 });
 const datumDe = s => (s ? new Date(String(s).length <= 10 ? `${s}T12:00:00` : s).toLocaleDateString("de-DE") : "");
 
-export function rechnungHtml(r, { projekt = {}, firma = {}, aufmass = [], alle = [], zahlungszielTage = 21 } = {}) {
+export function rechnungHtml(r, { projekt = {}, firma = {}, aufmass = [], alle = [], zahlungszielTage = 21, weitereAnlagen = "" } = {}) {
   const titel = rechnungTitel(r, alle);
   const s = r.summen || {};
   const gruppen = [];
@@ -259,6 +259,7 @@ ${summe(s.umkehr ? "Rechnungsbetrag" : "Rechnungsbetrag brutto", `${eurD(s.brutt
 ${s.umkehr ? `<p>Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG). Die Umsatzsteuer schuldet der Leistungsempfänger.</p>` : ""}
 <p>Zahlbar ${r.art === "schluss" ? "gemäß § 16 Abs. 3 VOB/B" : `innerhalb von ${zahlungszielTage} Tagen`} ohne Abzug${firma.iban ? ` auf das Konto IBAN ${esc(firma.iban)}` : ""}. Das Aufmaß liegt als Anlage bei.</p>
 ${aufmassAnlage ? `<h2>Anlage: Aufmaß</h2><table><thead><tr><th>Blatt</th><th>Ort</th><th>Bezeichnung</th><th>Rechenansatz</th><th class="r">Menge</th><th>ME</th></tr></thead><tbody>${aufmassAnlage}</tbody></table>` : ""}
+${weitereAnlagen}
 </body></html>`;
 }
 

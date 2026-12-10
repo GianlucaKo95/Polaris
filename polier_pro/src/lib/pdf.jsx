@@ -329,6 +329,19 @@ export async function druckePDF(htmlContent, dateiname) {
     });
 
     const quelle = idoc.querySelector(".page") || idoc.body;
+    // Seitenumbruch: Elemente mit class="neue-seite" beginnen oben auf einer
+    // neuen A4-Seite (die Streifen unten werden exakt nach A4-Höhe geschnitten).
+    // html2canvas rastert body samt Rand: Bezug ist dann das Dokument (Breite inkl. Rand)
+    const bezug = quelle === idoc.body ? idoc.documentElement : quelle;
+    const seiteCss = bezug.getBoundingClientRect().width * 297 / 210;
+    for (const el of idoc.querySelectorAll(".neue-seite")) {
+      const top = el.getBoundingClientRect().top - bezug.getBoundingClientRect().top;
+      const rest = top % seiteCss;
+      // padding statt margin: kein Zusammenfallen mit dem Rand der ersten Überschrift
+      // + Seitenrand oben (wie der Rand der ersten Seite)
+      const rand = quelle === idoc.body ? parseFloat(idoc.defaultView.getComputedStyle(idoc.body).marginTop) || 0 : 0;
+      if (rest > 1 && seiteCss - rest > 1) el.style.paddingTop = `${(parseFloat(idoc.defaultView.getComputedStyle(el).paddingTop) || 0) + seiteCss - rest + rand}px`;
+    }
     const canvas = await html2canvas(quelle, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
 
     // canvas.width entspricht der festen Vorlagenbreite von 210mm (A4) —

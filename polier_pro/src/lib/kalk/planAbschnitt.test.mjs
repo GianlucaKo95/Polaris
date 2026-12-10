@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { achsenAusBlasen, rasterAusAchsen, satzVerstehen, abschnittBerechnen, abschnittInsAufmass, gebuchtAusAufmass,
-  fortschritt, bezugGesamt, mengeInZelle, oeffnungenFinden } from "./planAbschnitt.js";
+  fortschritt, bezugGesamt, mengeInZelle, oeffnungenFinden, abschnittsMeldungen, abschnittsplanSvg, abschnittsplanHtml, zellPolygon } from "./planAbschnitt.js";
 import { massstabFinden, pdfOperatorenAuswerten } from "../pdfPlan.js";
 
 const nah = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`);
@@ -157,4 +157,33 @@ test("Öffnungen: nur beschriftete Umrisse, Maß wählt den passenden Rahmen", (
   assert.match(o[0].text, /120 x 120/);
   nah(o[1].flaeche, 0.24, 1e-9);
   assert.deepEqual(oeffnungenFinden(dach, { texte: [], umrisse }), []);
+});
+
+test("Abschnittsplan: Meldungen gruppiert, Felder auf die Fläche zugeschnitten, neu/früher", () => {
+  const p = einrichtung();
+  const z = f => ({ ...f });
+  let auf = abschnittInsAufmass(abschnittBerechnen({ planraster: p, positionen, satz: "A–B 1–2 fertig" }), { neueZeile: f => z({ ...f, datum: "2026-11-20" }), satz: "A–B 1–2 fertig" });
+  auf = [...auf, ...abschnittInsAufmass(abschnittBerechnen({ planraster: p, positionen, satz: "B–C 2–3 Attika zu 50 %", gebucht: gebuchtAusAufmass(auf) }), { neueZeile: f => z({ ...f, datum: "2026-12-05" }), satz: "B–C 2–3 Attika zu 50 %" })];
+  const m = abschnittsMeldungen(auf);
+  assert.equal(m.length, 2);
+  assert.deepEqual(m.map(x => x.nr), [1, 2]);
+  assert.equal(m[0].positionen.size, 4);
+  assert.equal(m[1].teil, true);
+  // Feld A–B/1–2 auf den Dachumriss (−0,5…12,5 × −0,5…10,5) zugeschnitten: x −0,5…6, y −0,5…5
+  const r = rasterAusAchsen(p.achsen);
+  const zelle = [...m[0].zellen][0];
+  const poly = zellPolygon(r, zelle, p.bezuege.dach.teile[0].punkte);
+  assert.ok(Math.abs(Math.min(...poly.map(q => q.x)) + 0.5) < 1e-9 && Math.abs(Math.max(...poly.map(q => q.y)) - 5) < 1e-9);
+  const svg = abschnittsplanSvg(p, auf, { neuAb: "2026-12-01", maxHoehe: 300 });
+  assert.ok(svg.hoehe <= 300);
+  assert.equal((svg.svg.match(/fill-opacity="0.26"/g) || []).length > 0, true);
+  assert.equal((svg.svg.match(/fill-opacity="0.1"/g) || []).length > 0, true);
+  assert.ok(!/clip-path|clipPath/.test(svg.svg));
+  assert.ok(/stroke-dasharray="5 3"/.test(svg.svg));
+  const html = abschnittsplanHtml(p, auf, { neuAb: "2026-12-01" });
+  assert.match(html, /class="neue-seite"/);
+  assert.match(html, /früher abgerechnet/);
+  assert.match(html, /dieser Abschlag/);
+  assert.equal(abschnittsplanHtml(p, []), "");
+  assert.equal(abschnittsplanSvg({ achsen: [] }, auf), null);
 });
