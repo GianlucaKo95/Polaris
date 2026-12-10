@@ -123,6 +123,8 @@ export function dachErkennen(plan, { start, bereich, randstreifen } = {}) {
     neu("rand_mitte", "Randstreifen, Mittellinie", "strecke", "m", { art: "strecke", teile: [{ punkte: zu(versatz(innen.punkte, rs / 2)) }] }, { annahme: rsAngenommen });
   }
   neu("attika_innen", "Attika innen (Anschluss)", "strecke", "m", { art: "strecke", teile: [{ punkte: zu(innen.punkte) }] });
+  const seil = versatz(innen.punkte, 2);
+  if (polygonFlaeche(seil) > 0 && polygonFlaeche(seil) < innen.flaeche) neu("seil_2m", "Linie 2 m innerhalb Dachrand (Seilsystem)", "strecke", "m", { art: "strecke", teile: [{ punkte: zu(seil) }] }, { annahme: true, info: "Schätzung für Seilsicherung" });
   if (aussen) {
     neu("attika_aussen", "Attika außen", "strecke", "m", { art: "strecke", teile: [{ punkte: zu(aussen.punkte) }] });
     neu("attika_mitte", `Attika Mittellinie (Breite ${String(attikaBreite).replace(".", ",")} m)`, "strecke", "m", { art: "strecke", teile: [{ punkte: zu(versatz(innen.punkte, -attikaBreite / 2)) }] });

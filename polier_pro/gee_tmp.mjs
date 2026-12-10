@@ -1,0 +1,17 @@
+import fs from "fs";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+const { pdfOperatorenAuswerten, texteZusammenfassen, pdfObjekteInMeter, massstabFinden } = await import("./src/lib/pdfPlan.js");
+const PA = await import("./src/lib/kalk/planAssistent.js");
+const L = await import("./src/lib/kalk/lvAusPlan.js");
+const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync("/home/claude/geesthacht/57ac5ea6-GEE_HS5_ARC_5_GR_DA_007_F01_Grundriss_Dachaufsicht.pdf")), verbosity: 0 }).promise;
+const page = await doc.getPage(1);
+const geo = pdfOperatorenAuswerten(await page.getOperatorList(), pdfjs.OPS);
+const texte = texteZusammenfassen((await page.getTextContent()).items);
+const m = pdfObjekteInMeter({ ...geo, texte }, massstabFinden(texte));
+const e = PA.planErkennen("flachdach", m, {});
+const satz = process.argv[2] || "Umkehrdach auf WU-Beton mit Extensivbegrünung, XPS 24 cm, Flüssigabdichtung an den Anschlüssen, Attika mit Zinkabdeckung, Kiesrandstreifen, Attikaabläufe mit Notüberlauf, Absturzsicherung";
+const v = L.leistungVerstehen("flachdach", satz, Object.fromEntries(e.mengen.map(x => [x.id, x.menge])));
+const lv = L.lvErzeugen("flachdach", v.werte, e.mengen, { randstreifen: e.randstreifen });
+fs.writeFileSync("/home/claude/gee_lvneu.json", JSON.stringify(lv));
+console.log("Annahmen", v.annahmen.join(", "), "| Fragen", lv.fragen.map(f => f.frage).join("; "));
+for (const k of lv.knoten) console.log(k.typ === "titel" ? `\n${k.oz} ${k.kurztext}` : `  ${k.oz} ${String(k.menge).padStart(7)} ${k.einheit.padEnd(4)} ${k.kurztext}  [${k.extra.ausPlan.quelle}]${k.art !== "normal" ? " (" + k.art + ")" : ""}`);

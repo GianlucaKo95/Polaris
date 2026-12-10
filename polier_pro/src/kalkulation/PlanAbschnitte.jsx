@@ -9,10 +9,10 @@ import { Upload, Undo2, Check, Minus, Plus, Trash2, Grid3x3, ScanSearch, Wand2 }
 import { Knopf, Dialog, Meldung, menge as mengeText } from "./ui.jsx";
 import { schluessel } from "../lib/kalk/abrechnung.js";
 import { PROFILE, profil as profilNach, profilVorschlagen, planErkennen, zuordnen } from "../lib/kalk/planAssistent.js";
-import { achsenAusBlasen, rasterAusAchsen, abschnittBerechnen, abschnittInsAufmass, gebuchtAusAufmass, fortschritt,
+import { planAusPdf, bereichAusAchsen, ErkennungOverlay } from "./planBild.jsx";
+import { rasterAusAchsen, abschnittBerechnen, abschnittInsAufmass, gebuchtAusAufmass, fortschritt,
   bezugGesamt, zellenDesBereichs, oeffnungenFinden, polygonFlaeche } from "../lib/kalk/planAbschnitt.js";
 
-const PT_IN_M = 25.4 / 72 / 1000;
 const ART = { flaeche: "Fläche", strecke: "Linie", zaehlen: "Stückpunkte" };
 const EINHEIT_ART = [[/^(m2|m²|qm)$/i, "flaeche"], [/^(m|lfm|lfdm)$/i, "strecke"], [/^(st|stk|stck|stück|stueck|psch)$/i, "zaehlen"]];
 export const artFuerEinheit = e => (EINHEIT_ART.find(([re]) => re.test(String(e || "").trim().replace(/\.$/, ""))) || [])[1] || null;
@@ -20,7 +20,13 @@ const pz = x => `${(x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 
 const FARBE = { flaeche: "rgba(37, 99, 235, 0.18)", linie: "#2563eb", abzug: "rgba(220, 38, 38, 0.2)", feld: "rgba(234, 88, 12, 0.16)" };
 
 export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjektAendern, onUebernehmen, onSchliessen }) {
-  const [plan, setPlan] = useState(() => ({ achsen: [], bezuege: {}, ...(projekt.planraster || {}) }));
+  // Positionen, die aus „LV aus Plan“ stammen, bringen ihre Plangeometrie schon mit
+  const [plan, setPlan] = useState(() => {
+    const p = { achsen: [], bezuege: {}, ...(projekt.planraster || {}) };
+    const bezuege = { ...p.bezuege };
+    for (const z of zeilen) { const k = schluessel(z.standId, z.knotenId); if (!bezuege[k] && z.planBezug?.teile?.length) bezuege[k] = { ...z.planBezug, quelle: "lv" }; }
+    return { ...p, bezuege };
+  });
   const [geaendert, setGeaendert] = useState(false);
   const [reiter, setReiter] = useState(plan.achsen?.length ? "melden" : "einrichten");
   const [bild, setBild] = useState(null);          // { url, breite, hoehe, transform, f, punkte }
@@ -59,19 +65,10 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
   const laden = async f => {
     setLaeuft(`Lese ${f.name} …`); setFehler(null);
     try {
-      const { pdfPlanLesen, pdfSeiteRendern, pdfObjekteInMeter } = await import("../lib/pdfPlan.js");
-      const geo = await pdfPlanLesen(f);
-      const ms = geo.massstab || plan.massstab;
-      if (!ms) throw new Error("Kein Maßstab im Plan gefunden (z. B. „M 1:50“ im Schriftfeld).");
-      const m = pdfObjekteInMeter(geo, ms);
-      const { achsen, einzeln } = achsenAusBlasen(m);
-      const ohneAchsen = rasterAusAchsen(achsen).fehler.length > 0;
-      setLaeuft("Zeichne den Plan …");
-      const r = await pdfSeiteRendern(f, 1, 4000);
-      const punkte = [];
-      for (const l of m.linien) punkte.push(l.p1, l.p2);
+      const { m, achsen, einzeln, ohneAchsen, bild: b } = await planAusPdf(f, { massstabAlt: plan.massstab });
+      const ms = b.massstab;
       planDaten.current = m;
-      setBild({ ...r, f: PT_IN_M * ms, punkte, datei: f.name, massstab: ms, achsen: ohneAchsen ? [] : achsen, plan: { texte: m.texte, umrisse: m.umrisse } });
+      setBild(b);
       const alt = (plan.achsen || []).map(a => a.tag).sort().join(",");
       if (!ohneAchsen) aendern(p => ({ ...p, datei: f.name, massstab: ms, achsen }));
       setDach(null);
@@ -86,9 +83,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
   const aktProfil = profilId || profilVorschlagen(positionen, planDaten.current?.texte || []);
   const erkennen = start => {
     if (!planDaten.current) return;
-    const xs = (bild?.achsen || []).flatMap(a => [a.p1.x, a.p2.x]), ys = (bild?.achsen || []).flatMap(a => [a.p1.y, a.p2.y]);
-    const bereich = xs.length ? [{ x: Math.min(...xs) - 3, y: Math.min(...ys) - 3 }, { x: Math.max(...xs) + 3, y: Math.min(...ys) - 3 },
-      { x: Math.max(...xs) + 3, y: Math.max(...ys) + 3 }, { x: Math.min(...xs) - 3, y: Math.max(...ys) + 3 }] : undefined;
+    const bereich = bereichAusAchsen(bild?.achsen);
     const opt = {};
     for (const o of profilNach(aktProfil).optionen) {
       const v = String(optWerte[`${aktProfil}.${o.id}`] ?? "").trim();
@@ -218,18 +213,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
           return <line key={a.tag} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ea580c" strokeWidth={3} strokeDasharray="18 10" opacity={0.55} />;
         }))}
         {reiter === "melden" && feldPolygon && <polygon points={feldPolygon.map(p => zuPx(p).join(",")).join(" ")} fill={FARBE.feld} stroke="#ea580c" strokeWidth={5} />}
-        {reiter === "assistent" && dach && !dach.fehler && <>
-          {dach.aussen && <polygon points={dach.aussen.punkte.map(p => zuPx(p).join(",")).join(" ")} fill="none" stroke="#7c3aed" strokeWidth={4} />}
-          <polygon points={dach.innen.punkte.map(p => zuPx(p).join(",")).join(" ")} fill="rgba(22,163,74,0.14)" stroke="#16a34a" strokeWidth={5} />
-          {dach.feld && <polygon points={dach.feld.map(p => zuPx(p).join(",")).join(" ")} fill="none" stroke="#16a34a" strokeWidth={3} strokeDasharray="14 8" />}
-          {dach.kanten?.filter(k => k.typ === "ortgang").map((k, i) => { const [x1, y1] = zuPx(k.a), [x2, y2] = zuPx(k.b); return <line key={`o${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#0891b2" strokeWidth={8} />; })}
-          {dach.dachlinien?.map((d, i) => { const [x1, y1] = zuPx(d.p1), [x2, y2] = zuPx(d.p2);
-            return <line key={`d${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={{ first: "#ea580c", grat: "#7c3aed", kehle: "#2563eb" }[d.typ]} strokeWidth={7} />; })}
-          {dach.stellplaetze?.markierung.map(([a, b], i) => { const [x1, y1] = zuPx(a), [x2, y2] = zuPx(b); return <line key={`m${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ea580c" strokeWidth={5} />; })}
-          {dach.stellplaetze?.plaetze.map((sp, i) => { const [x, y] = zuPx(sp.c); return <circle key={`s${i}`} cx={x} cy={y} r={12} fill="#ea580c" opacity={0.8} />; })}
-          {dach.oeffnungen.map((o, i) => <polygon key={i} points={o.punkte.map(p => zuPx(p).join(",")).join(" ")} fill={FARBE.abzug} stroke="#dc2626" strokeWidth={4} />)}
-          {dach.mengen.filter(m => m.id.startsWith("df_") || m.id === "ablaeufe").flatMap(m => m.bezug.teile[0].punkte.map((p, i) => { const [x, y] = zuPx(p); return <circle key={m.id + i} cx={x} cy={y} r={12} fill="#2563eb" opacity={0.8} />; }))}
-        </>}
+        {reiter === "assistent" && <ErkennungOverlay e={dach} zuPx={zuPx} />}
         {reiter === "einrichten" && Object.entries(plan.bezuege).map(([key, b]) => {
           const an = key === aktiv;
           return b.teile.map((t, i) => {

@@ -102,7 +102,7 @@ export function abrechnungsZeilen(teile, aufmass) {
         const zaehlt = k.art !== "bedarf" && k.art !== "alternativ";
         const abw = mengeLv > 0 ? (mengeKum - mengeLv) / mengeLv : null;
         aus.push({
-          standId: stand.id, knotenId: k.id, oz: k.oz || "", kurztext: k.kurztext || "", langtext: k.langtext || "", einheit: k.einheit || "", art: k.art || "normal",
+          standId: stand.id, knotenId: k.id, oz: k.oz || "", kurztext: k.kurztext || "", langtext: k.langtext || "", einheit: k.einheit || "", art: k.art || "normal", planBezug: k.extra?.plan?.bezug || null,
           mengeLv, mengeKum, up, gpLv: zaehlt ? gpCent({ ...k, menge: mengeLv }) / 100 : 0,
           betragKum: gpCent({ ...k, menge: mengeKum }) / 100,
           aufmassZeilen: a?.zeilen || 0, unsicher: a && a.menge ? Math.round(a.unsicher / Math.abs(a.menge) * 100) / 100 : 0,

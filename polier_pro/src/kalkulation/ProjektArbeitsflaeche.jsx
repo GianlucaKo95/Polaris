@@ -1,9 +1,10 @@
 // Arbeitsfläche eines Kalkulationsprojekts: Übersicht, LV & Kalkulation, Protokoll.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Plus, FolderPlus, MessageSquareText, Trash2, Undo2, Redo2, ListOrdered, Upload, Download, Lock, Copy, Search, AlertTriangle, ChevronLeft, Printer, Sparkles, Box,
+  Plus, FolderPlus, MessageSquareText, Trash2, Undo2, Redo2, ListOrdered, Upload, Download, Lock, Copy, Search, AlertTriangle, ChevronLeft, Printer, Sparkles, Box, Wand2,
 } from "lucide-react";
 import { BimDialog } from "./Bim.jsx";
+const LvAusPlanDialog = lazy(() => import("./LvAusPlan.jsx").then(m => ({ default: m.LvAusPlanDialog })));
 import { bimInsLv } from "../lib/kalk/bim.js";
 import { KiPanel } from "./KiPanel.jsx";
 import { BefehlZeile } from "./BefehlZeile.jsx";
@@ -100,7 +101,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         {reiter === "uebersicht" && <Uebersicht projekt={projekt} staende={staende} onAendern={projektAendern} darf={recht >= 2} onStand={id => { setStandId(id); setReiter("lv"); }} />}
         {["lv", "zuschlaege", "auswertung"].includes(reiter) && stand && (
-          <LvBereich key={stand.id} ansicht={reiter} staende={staende} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv}
+          <LvBereich onProjektAendern={projektAendern} key={stand.id} ansicht={reiter} staende={staende} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv}
             onStandGeaendert={async neuId => { await ladeProjekt(); if (neuId) setStandId(neuId); onProjektGeaendert?.(); }} onFehler={setFehler} />
         )}
         {reiter === "vergabe" && stand && (
@@ -172,7 +173,7 @@ function Uebersicht({ projekt, staende, onAendern, darf, onStand }) {
 }
 
 // ── LV & Kalkulation ───────────────────────────────────────────────────────
-function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, onStandGeaendert, onFehler }) {
+function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, onStandGeaendert, onFehler, onProjektAendern }) {
   const sd = useStammdaten();
   const gesperrt = stand.gesperrt || !darf;
   const [zLokal, setZLokal] = useState(() => zuschlaegeNormalisieren(stand.zuschlaege));
@@ -190,6 +191,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
   const [auswahl, setAuswahl] = useState(null);
   const [kiOffen, setKiOffen] = useState(false);
   const [bimOffen, setBimOffen] = useState(false);
+  const [ausPlanOffen, setAusPlanOffen] = useState(false);
   const datei = useRef(null);
 
   useEffect(() => {
@@ -346,6 +348,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
           {stand.gesperrt ? <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Lock size={13} /> Gesperrt am {datum(stand.gesperrt_am)}</span> : statusText}
           {lv.status === "fehler" && <button className="kb-knopf leise klein" onClick={lv.erneutSpeichern}>Erneut versuchen</button>}
         </span>
+        {!gesperrt && <Knopf klein leise Icon={Wand2} onClick={() => setAusPlanOffen(true)} title="LV aus Plan und Leistungsbeschreibung erzeugen">Aus Plan</Knopf>}
         {!gesperrt && <Knopf klein leise Icon={Box} onClick={() => setBimOffen(true)} title="Mengen aus einem IFC-Modell">BIM</Knopf>}
         {kiAktiv && <Knopf klein Icon={Sparkles} onClick={() => setKiOffen(o => !o)} aria-pressed={kiOffen} style={{ color: "var(--akzent)" }}>KI</Knopf>}
         <button className="kb-symbol" style={{ width: 32, height: 28 }} onClick={drucken} aria-label="Angebot drucken" title="Angebot als PDF drucken"><Printer size={16} /></button>
@@ -353,6 +356,17 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
         {darf && !stand.gesperrt && <Knopf klein Icon={Lock} onClick={sperren}>Sperren</Knopf>}
       </div>
 
+      {ausPlanOffen && <Suspense fallback={null}><LvAusPlanDialog knoten={knoten} onSchliessen={() => setAusPlanOffen(false)}
+        onUebernehmen={async (neu, raster) => {
+          lv.anwenden({ neu });
+          // Achsraster gleich ins Projekt: Abschnitte melden geht später ohne Einrichten
+          if (raster && !(projekt.planraster?.achsen?.length)) {
+            try { await onProjektAendern?.({ planraster: { ...(projekt.planraster || {}), ...raster, bezuege: projekt.planraster?.bezuege || {} } }); } catch { /* Achsen sind Komfort, kein Muss */ }
+          }
+          setAusPlanOffen(false);
+          const n = neu.filter(k => k.typ === "position").length, offen = neu.filter(k => k.typ === "position" && !k.menge && k.art === "normal").length;
+          setDialog({ art: "info", text: `${n} Positionen aus dem Plan übernommen${offen ? `, ${offen} davon noch ohne Menge` : ""}. Nächster Schritt: kalkulieren — Ansätze je Position oder „KI“ → Vorkalkulation.` });
+        }} /></Suspense>}
       {bimOffen && <BimDialog knoten={knoten} ziel="lv" sd={sd} kiAktiv={kiAktiv} onSchliessen={() => setBimOffen(false)}
         onUebernehmen={({ gruppen, zuordnung, datei }) => { lv.anwenden(bimInsLv(knoten, gruppen, zuordnung, { datei })); setBimOffen(false); }} />}
       {kiAktiv && !gesperrt && (
