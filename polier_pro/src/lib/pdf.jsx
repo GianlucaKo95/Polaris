@@ -302,16 +302,13 @@ export function buildBetonprotokollHTML(feld, projekt, eigeneFirma, wetter) {
 // Textseite wog unkomprimiert mehrere MB (PNG kommt mit den vielen
 // Schriftkanten schlecht klar), als JPEG (q=0.92) nur noch ein Bruchteil
 // davon, ohne sichtbaren Qualitätsverlust bei Lesegröße.
-export async function druckePDF(htmlContent, dateiname) {
-  const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
-    import("jspdf"),
-    import("html2canvas"),
-  ]);
-
+// HTML in A4-Seitenbilder rastern (JPEG). Gemeinsame Grundlage für druckePDF
+// und das ZUGFeRD-PDF (lib/kalk/zugferd.js).
+export async function seitenBilder(htmlContent) {
+  const { default: html2canvas } = await import("html2canvas");
   const iframe = document.createElement("iframe");
   iframe.style.cssText = "position:fixed;top:-10000px;left:-10000px;width:794px;height:1123px;border:none;";
   document.body.appendChild(iframe);
-
   try {
     const idoc = iframe.contentDocument;
     idoc.open();
@@ -351,9 +348,8 @@ export async function druckePDF(htmlContent, dateiname) {
     const pxZuMm = SEITE_BREITE_MM / canvas.width;
     const seitenHoehePx = Math.floor(SEITE_HOEHE_MM / pxZuMm);
 
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const seiten = [];
     let offsetPx = 0;
-    let seite = 0;
     while (offsetPx < canvas.height) {
       const streifenHoehePx = Math.min(seitenHoehePx, canvas.height - offsetPx);
       const streifen = document.createElement("canvas");
@@ -362,18 +358,35 @@ export async function druckePDF(htmlContent, dateiname) {
       streifen.getContext("2d").drawImage(
         canvas, 0, offsetPx, canvas.width, streifenHoehePx, 0, 0, canvas.width, streifenHoehePx
       );
-      if (seite > 0) doc.addPage();
-      doc.addImage(
-        streifen.toDataURL("image/jpeg", 0.92), "JPEG",
-        0, 0, SEITE_BREITE_MM, streifenHoehePx * pxZuMm
-      );
+      seiten.push({ url: streifen.toDataURL("image/jpeg", 0.92), breiteMm: SEITE_BREITE_MM, hoeheMm: streifenHoehePx * pxZuMm });
       offsetPx += streifenHoehePx;
-      seite++;
     }
-    doc.save(dateiname);
-  } catch (e) {
-    alert("PDF-Export fehlgeschlagen: " + (e?.message || e));
+    return seiten;
   } finally {
     document.body.removeChild(iframe);
   }
+}
+
+export async function druckePDF(htmlContent, dateiname) {
+  try {
+    const [{ default: jsPDF }, seiten] = await Promise.all([import("jspdf"), seitenBilder(htmlContent)]);
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    seiten.forEach((s, i) => {
+      if (i > 0) doc.addPage();
+      doc.addImage(s.url, "JPEG", 0, 0, s.breiteMm, s.hoeheMm);
+    });
+    doc.save(dateiname);
+  } catch (e) {
+    alert("PDF-Export fehlgeschlagen: " + (e?.message || e));
+  }
+}
+
+// Rechnung als ZUGFeRD-PDF (PDF/A-3b mit eingebetteter XML) herunterladen
+export async function zugferdHerunterladen(htmlContent, xml, dateiname, meta = {}) {
+  const [{ zugferdPdf }, seiten] = await Promise.all([import("./kalk/zugferd.js"), seitenBilder(htmlContent)]);
+  const jpeg = url => Uint8Array.from(atob(url.split(",")[1]), c => c.charCodeAt(0));
+  const bytes = await zugferdPdf({ ...meta, xml, seiten: seiten.map(s => ({ jpeg: jpeg(s.url), breiteMm: s.breiteMm, hoeheMm: s.hoeheMm })) });
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a"); a.href = url; a.download = dateiname; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

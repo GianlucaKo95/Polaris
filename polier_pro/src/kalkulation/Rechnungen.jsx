@@ -60,15 +60,18 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
     const { positionen, summen, netto, brutto } = ansicht;
     await speichern({ ...aktiv, positionen, summen, netto, brutto, status: "gestellt" });
   };
-  const drucken = async () => {
-    try {
-      const { druckePDF } = await import("../lib/pdf.jsx");
+  const rechnungsHtml = () => {
       const posSchluessel = new Set((ansicht.positionen || []).map(p => `${p.standId}|${p.knotenId}`));
       // Plangeometrie: Einrichtung im Projekt, sonst aus den LV-Positionen („LV aus Plan“)
       const bezuege = { ...(projekt.planraster?.bezuege || {}) };
       for (const z of zeilen) { const k = `${z.standId}|${z.knotenId}`; if (!bezuege[k] && z.planBezug?.teile?.length) bezuege[k] = z.planBezug; }
       const abschnittsplan = abschnittsplanHtml(projekt.planraster ? { ...projekt.planraster, bezuege } : null, d.aufmass.filter(a => posSchluessel.has(`${a.stand_id}|${a.knoten_id}`)), { neuAb: ansicht.leistung_von || null });
-      await druckePDF(rechnungHtml(ansicht, { projekt, firma, aufmass: d.aufmass, alle: d.rechnungen, weitereAnlagen: abschnittsplan }), `${dateiName(ansicht.nummer)}.pdf`);
+      return rechnungHtml(ansicht, { projekt, firma, aufmass: d.aufmass, alle: d.rechnungen, weitereAnlagen: abschnittsplan });
+  };
+  const drucken = async () => {
+    try {
+      const { druckePDF } = await import("../lib/pdf.jsx");
+      await druckePDF(rechnungsHtml(), `${dateiName(ansicht.nummer)}.pdf`);
     } catch (e) { onFehler(`Drucken fehlgeschlagen: ${e.message}`); }
   };
   // E-Rechnung (XRechnung 3.0, CII) aus derselben Momentaufnahme wie die PDF
@@ -82,6 +85,19 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
       const a = document.createElement("a"); a.href = url; a.download = eRechnungDateiname(ansicht); a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) { onFehler(e.nutzerText || e.message); }
+  };
+  // ZUGFeRD (EN 16931): dieselbe PDF-Rechnung als PDF/A-3 mit eingebetteter XML
+  const [zugferdLaeuft, setZugferdLaeuft] = useState(false);
+  const zugferd = async () => {
+    if (!eCheck?.ok) { onFehler(`ZUGFeRD noch nicht möglich: ${(eCheck?.fehler || []).join(" ")}`); return; }
+    setZugferdLaeuft(true);
+    try {
+      const [{ zugferdHerunterladen }, { zugferdXml }] = await Promise.all([import("../lib/pdf.jsx"), import("../lib/kalk/zugferd.js")]);
+      const xml = zugferdXml(xrechnungCii(ansicht, { firma, empfaenger, projekt, alle: d.rechnungen }));
+      await zugferdHerunterladen(rechnungsHtml(), xml, `${dateiName(ansicht.nummer)}_ZUGFeRD.pdf`,
+        { titel: `${rechnungTitel(ansicht, d.rechnungen)} ${ansicht.nummer}`, autor: firma.name || "", datum: new Date() });
+    } catch (e) { onFehler(e.nutzerText || `ZUGFeRD fehlgeschlagen: ${e.message}`); }
+    setZugferdLaeuft(false);
   };
   const offenGesamt = rundeCent(d.rechnungen.filter(r => r.status === "gestellt").reduce((s, r) => s + (Number(r.brutto) || 0) - (Number(r.bezahlt_betrag) || 0), 0));
 
@@ -109,8 +125,10 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
               <div style={{ fontSize: 13, color: "var(--text2)" }}><Punkt s={ansicht.status} label={RECHNUNG_STATUS_LABEL[ansicht.status]} />{ansicht.bezahlt_am ? ` · bezahlt ${datum(ansicht.bezahlt_am)} (${euro(ansicht.bezahlt_betrag)})` : ""}</div>
             </div>
             <Knopf leise Icon={Printer} onClick={drucken}>{ansicht.status === "entwurf" ? "Vorschau" : "PDF"}</Knopf>
-            {ansicht.status !== "entwurf" && <Knopf leise Icon={FileCode} onClick={eRechnung}
-              title={eCheck?.ok ? "XRechnung 3.0 (EN 16931) herunterladen" : `Fehlt noch: ${(eCheck?.fehler || []).join(" ")}`}>E-Rechnung</Knopf>}
+            {ansicht.status !== "entwurf" && <Knopf leise Icon={FileCode} onClick={zugferd} disabled={zugferdLaeuft}
+              title={eCheck?.ok ? "PDF mit eingebetteter Rechnungs-XML (ZUGFeRD, EN 16931): lesbar wie jede Rechnung und maschinell einlesbar" : `Fehlt noch: ${(eCheck?.fehler || []).join(" ")}`}>{zugferdLaeuft ? "Erstellt …" : "ZUGFeRD"}</Knopf>}
+            {ansicht.status !== "entwurf" && <Knopf leise onClick={eRechnung}
+              title={eCheck?.ok ? "XRechnung 3.0 (reine XML, z. B. für öffentliche Auftraggeber)" : `Fehlt noch: ${(eCheck?.fehler || []).join(" ")}`}>XRechnung</Knopf>}
             {darf && ansicht.status === "entwurf" && <Knopf leise gefahr Icon={Trash2} aria-label="Entwurf löschen" onClick={async () => { try { await speicher.rechnungLoeschen(ansicht.id); setD(x => ({ ...x, rechnungen: x.rechnungen.filter(r => r.id !== ansicht.id) })); setAktivId(null); } catch (e) { onFehler(e.nutzerText || e.message); } }} />}
             {darf && ansicht.status === "gestellt" && <Knopf leise Icon={Banknote} onClick={() => setZahlung({ betrag: ansicht.brutto, am: heute() })}>Zahlung erfassen</Knopf>}
             {darf && ["gestellt", "bezahlt"].includes(ansicht.status) && <Knopf leise Icon={Ban} onClick={() => window.confirm("Rechnung stornieren? Sie zählt dann nicht mehr als bisherige Rechnung; die nächste rechnet wieder gegen die vorletzte.") && speichern({ ...aktiv, status: "storniert" })}>Stornieren</Knopf>}
