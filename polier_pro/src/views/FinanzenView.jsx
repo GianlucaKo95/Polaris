@@ -77,6 +77,20 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
     if (!datei) return;
     setScan({ laeuft: true, hinweise: [] });
     try {
+      // E-Rechnung (XRechnung oder ZUGFeRD): Werte exakt aus der XML, ohne KI
+      const { eRechnungAusDatei } = await import("../lib/eRechnungLesen.js");
+      const er = await eRechnungAusDatei(datei).catch(e => { if (/\.xml$/i.test(datei.name)) throw e; return null; });
+      if (er) {
+        const bezug = String(er.projekt || er.kaeuferReferenz || "").toLowerCase();
+        const p = bezug ? projekte.find(x => (x.name || "").toLowerCase().includes(bezug.slice(0, 12)) || bezug.includes((x.name || "").toLowerCase().slice(0, 12))) : null;
+        setForm({ ...LEER, lieferant: er.verkaeufer?.name || "", rechnungsnr: er.nummer, datum: er.datum || heute(), faellig_am: er.faellig || "",
+          netto: er.gutschrift ? -(er.summen.netto ?? 0) : er.summen.netto ?? "", brutto: er.gutschrift ? -(er.summen.brutto ?? 0) : er.summen.brutto ?? "",
+          ust_satz: er.umkehr ? 0 : er.steuersatz ?? 19, bauleistung: er.umkehr, projekt_id: p?.id || "",
+          notiz: [`E-Rechnung (${er.quelle === "pdf" ? "ZUGFeRD" : "XRechnung"}, ${er.format})`, er.umkehr ? "§ 13b UStG (Reverse Charge)" : "", er.iban ? `IBAN ${er.iban}` : "", er.zahlungsbedingung].filter(Boolean).join(" · ") });
+        setScan({ laeuft: false, hinweise: er.hinweise });
+        return;
+      }
+      if (/\.xml$/i.test(datei.name)) throw new Error("Die XML ist keine XRechnung oder ZUGFeRD-Rechnung.");
       const { kiToolAufruf } = await import("../lib/ai.js");
       const block = datei.type === "application/pdf"
         ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: await base64(datei) } }
@@ -209,9 +223,9 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
         <>
           <div style={{ display:"flex", gap:6, marginBottom:10 }}>
             <button onClick={() => scanRef.current?.click()} disabled={scan.laeuft} style={knopf(true)}>
-              {scan.laeuft ? <Loader2 size={13} style={{ animation:"polaris-spin 0.8s linear infinite" }} /> : <ScanLine size={13} />} Foto/PDF scannen
+              {scan.laeuft ? <Loader2 size={13} style={{ animation:"polaris-spin 0.8s linear infinite" }} /> : <ScanLine size={13} />} E-Rechnung, PDF oder Foto
             </button>
-            <input ref={scanRef} type="file" accept="image/*,application/pdf" capture="environment" style={{ display:"none" }} onChange={ev => { scannen(ev.target.files?.[0]); ev.target.value = ""; }} />
+            <input ref={scanRef} type="file" accept="image/*,application/pdf,.xml,application/xml,text/xml" style={{ display:"none" }} onChange={ev => { scannen(ev.target.files?.[0]); ev.target.value = ""; }} />
             <button onClick={() => { setForm({ ...LEER }); setScan({ laeuft: false, hinweise: [] }); }} style={knopf()}><Plus size={13} /> Manuell</button>
           </div>
           {form && (

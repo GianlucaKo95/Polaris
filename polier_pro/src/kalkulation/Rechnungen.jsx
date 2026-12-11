@@ -239,10 +239,30 @@ export function NuRechnungenBereich({ speicher, projekt, auftrag, darf, kiAktiv,
     setAktivId(r.id);
     setAlle(!felder.positionen);
   };
+  // E-Rechnung (XRechnung oder ZUGFeRD): exakt aus der XML, ohne KI
+  const eRechnungLesen = async (file, vg) => {
+    const { eRechnungAusDatei, eRechnungZuordnen } = await import("../lib/eRechnungLesen.js");
+    const r = await eRechnungAusDatei(file);
+    if (!r) return false;
+    const letzte = d.nuRechnungen.filter(x => x.vergabe_id === vg.id && x.status !== "abgelehnt").sort((a, b) => String(a.datum || a.eingang).localeCompare(String(b.datum || b.eingang))).at(-1);
+    const vorherKum = new Map((letzte?.positionen || []).map(p => [p.key, Number(p.menge) || 0]));
+    const z = eRechnungZuordnen(r, vg.zeilen, { vorherKum });
+    const art = ["abschlag", "teilschluss", "schluss"].includes(r.art) ? r.art : "abschlag";
+    const notiz = [`Aus ${r.quelle === "pdf" ? "ZUGFeRD-PDF" : "E-Rechnung"} (${r.format}) übernommen: ${r.verkaeufer?.name || ""}, netto ${r.summen.netto == null ? "?" : euro(r.summen.netto)} €, Zahlbetrag ${r.summen.zahlbetrag == null ? "?" : euro(r.summen.zahlbetrag)} €.`,
+      letzte && art !== "schluss" ? `Mengen dieser Rechnung zu ${letzte.nummer || "der letzten Rechnung"} addiert (kumuliert).` : "",
+      z.offen.length ? `Nicht zugeordnet: ${z.offen.map(p => `${p.artikel || p.nr} ${p.text}`).join("; ")}.` : "",
+      ...r.hinweise].filter(Boolean).join(" ");
+    await neu(vg.id, { nummer: r.nummer, datum: r.datum, art, positionen: z.positionen, gefordert: r.summen.netto, notiz });
+    setEinlesen(null);
+    return true;
+  };
   const kiLesen = async ({ file, text }) => {
     const vg = d.vergaben.find(x => x.id === einlesen.vergabeId);
     setEinlesen(e => ({ ...e, laeuft: true }));
     try {
+      if (file && await eRechnungLesen(file, vg)) return;
+      if (file && /\.xml$/i.test(file.name)) throw new Error("Die XML ist keine XRechnung oder ZUGFeRD-Rechnung.");
+      if (!kiAktiv || !sd.rufeKi) throw new Error("Das PDF enthält keine E-Rechnungsdaten. Ohne KI bitte von Hand erfassen.");
       const { anhangAusDatei } = await import("../lib/anhaenge.js");
       const { dokumentInhalt } = await import("../lib/angebotEinlesen.js");
       const anhang = file ? await anhangAusDatei(file) : null;
@@ -338,19 +358,19 @@ export function NuRechnungenBereich({ speicher, projekt, auftrag, darf, kiAktiv,
           </>}
         </>}
       </main>
-      <input ref={datei} type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.heic" onChange={e => e.target.files?.[0] && kiLesen({ file: e.target.files[0] })} />
+      <input ref={datei} type="file" hidden accept=".pdf,.xml,.png,.jpg,.jpeg,.webp,.heic" onChange={e => e.target.files?.[0] && kiLesen({ file: e.target.files[0] })} />
       {einlesen && (
         <Dialog titel="NU-Rechnung erfassen" onSchliessen={() => !einlesen.laeuft && setEinlesen(null)}
           fuss={<><Knopf leise disabled={einlesen.laeuft} onClick={() => setEinlesen(null)}>Abbrechen</Knopf>
             <Knopf leise disabled={einlesen.laeuft} onClick={async () => { await neu(einlesen.vergabeId); setEinlesen(null); }}>Von Hand erfassen</Knopf>
-            {kiAktiv && sd.rufeKi && <>
-              <Knopf leise disabled={einlesen.laeuft || !einlesen.mail.trim()} onClick={() => kiLesen({ text: einlesen.mail })}>Mailtext lesen</Knopf>
-              <Knopf haupt Icon={Upload} disabled={einlesen.laeuft} onClick={() => datei.current?.click()}>PDF oder Foto</Knopf></>}</>}>
-          {einlesen.laeuft ? <Meldung>Die KI liest die Rechnung …</Meldung> : <>
+            {kiAktiv && sd.rufeKi && <Knopf leise disabled={einlesen.laeuft || !einlesen.mail.trim()} onClick={() => kiLesen({ text: einlesen.mail })}>Mailtext lesen</Knopf>}
+            <Knopf haupt Icon={Upload} disabled={einlesen.laeuft} onClick={() => datei.current?.click()}>{kiAktiv && sd.rufeKi ? "E-Rechnung, PDF oder Foto" : "E-Rechnung (XML/ZUGFeRD)"}</Knopf></>}>
+          {einlesen.laeuft ? <Meldung>Die Rechnung wird gelesen …</Meldung> : <>
             <Feld label="Paket"><select className="kb-eingabe" value={einlesen.vergabeId} onChange={e => setEinlesen({ ...einlesen, vergabeId: e.target.value })}>
               {vergeben.map(x => <option key={x.id} value={x.id}>{x.titel} · {x.bieter.find(b => b.id === x.vergeben_an)?.name}</option>)}</select></Feld>
             {kiAktiv && sd.rufeKi && <Feld label="Mailtext (optional)"><textarea className="kb-eingabe" rows={5} value={einlesen.mail} onChange={e => setEinlesen({ ...einlesen, mail: e.target.value })} /></Feld>}
             <div style={{ fontSize: 13, color: "var(--text2)" }}>Geprüft wird Position für Position: Menge gegen dein Aufmaß, Einheitspreis gegen den Auftrag, dazu Nachlass, Einbehalt und bisherige Zahlungen.</div>
+            <div style={{ fontSize: 13, color: "var(--text2)" }}>XRechnung und ZUGFeRD werden exakt aus den Rechnungsdaten übernommen. Andere PDFs und Fotos liest die KI.</div>
           </>}
         </Dialog>
       )}
