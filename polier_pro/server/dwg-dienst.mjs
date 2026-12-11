@@ -1,4 +1,5 @@
-// DWG-Dienst: nimmt eine DWG-Datei an und liefert die Planobjekte (Linien,
+// Polaris-Dienst im Add-on-Container (Name aus historischen Gründen dwg-dienst).
+// 1) /api/dwg: DWG-Datei annehmen und liefert die Planobjekte (Linien,
 // Texte, Kreise, Umrisse in Metern) für Plan-Assistent, „LV aus Plan“ und
 // Abschnitte. Läuft im Add-on-Container als eigener Prozess hinter nginx
 // (/api/dwg). Die DWG-Bibliothek libredwg-web steht unter GPL-3.0 und wird
@@ -87,7 +88,75 @@ async function umwandeln(bytes) {
   try { return dwgPlanObjekte(lib.convert(dwg)); } finally { lib.dwg_free(dwg); }
 }
 
+// ── Großhandel: Rückgabe des Warenkorbs (IDS-Connect / OCI) ──
+// Der Shop schickt den Warenkorb per Formular an /api/grosshandel/rueckgabe/<token>.
+// Polaris holt ihn mit /api/grosshandel/korb/<token> ab (einmalig, 30 Minuten gültig).
+const koerbe = new Map();
+const TOKEN_RE = /^[0-9a-f]{32}$/;
+function aufraeumen() { const grenze = Date.now() - 30 * 60_000; for (const [k, v] of koerbe) if (v.zeit < grenze) koerbe.delete(k); }
+function textAusBytes(b) { try { return new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { return new TextDecoder("latin1").decode(b); } }
+function prozentBytes(s) {
+  const out = []; const t = s.replace(/\+/g, " ");
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === "%" && /^[0-9a-f]{2}$/i.test(t.slice(i + 1, i + 3))) { out.push(parseInt(t.slice(i + 1, i + 3), 16)); i += 2; }
+    else out.push(...Buffer.from(t[i], "utf8"));
+  }
+  return Uint8Array.from(out);
+}
+function formularLesen(body, typ) {
+  const felder = {};
+  if (/multipart\/form-data/i.test(typ)) {
+    const grenze = (typ.match(/boundary=("?)([^";]+)\1/i) || [])[2];
+    if (!grenze) return felder;
+    const roh = body.toString("latin1");
+    for (const teil of roh.split(`--${grenze}`)) {
+      const m = teil.match(/name="([^"]+)"[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n([\s\S]*?)\r?\n?$/);
+      if (m) felder[m[1]] = textAusBytes(Buffer.from(m[2], "latin1"));
+    }
+    return felder;
+  }
+  if (/xml/i.test(typ) || /^\s*<\?xml|^\s*<Warenkorb/i.test(body.toString("latin1", 0, 200))) return { warenkorb: textAusBytes(body) };
+  for (const paar of body.toString("latin1").split("&")) {
+    if (!paar) continue;
+    const i = paar.indexOf("=");
+    const k = textAusBytes(prozentBytes(i < 0 ? paar : paar.slice(0, i)));
+    felder[k] = textAusBytes(prozentBytes(i < 0 ? "" : paar.slice(i + 1)));
+  }
+  return felder;
+}
+async function grosshandel(req, res, pfad) {
+  aufraeumen();
+  const [, art, token] = pfad.match(/^\/api\/grosshandel\/(rueckgabe|korb)\/([^/?]+)/) || [];
+  if (!art || !TOKEN_RE.test(token)) return antwort(req, res, 404, { fehler: "Nicht gefunden" });
+  if (art === "korb") {
+    const k = koerbe.get(token);
+    if (!k) { res.writeHead(204, { "cache-control": "no-store" }); return res.end(); }
+    koerbe.delete(token);
+    return antwort(req, res, 200, k.daten);
+  }
+  if (req.method !== "POST" && req.method !== "GET") return antwort(req, res, 405, { fehler: "Methode nicht erlaubt" });
+  let felder = {};
+  if (req.method === "POST") {
+    const teile = []; let n = 0;
+    for await (const d of req) { n += d.length; if (n > 5 * 1024 * 1024) return antwort(req, res, 413, { fehler: "zu groß" }); teile.push(d); }
+    felder = formularLesen(Buffer.concat(teile), req.headers["content-type"] || "");
+  } else {
+    felder = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  }
+  const korb = Object.keys(felder).find(k => /^warenkorb$/i.test(k));
+  const daten = korb ? { warenkorb: felder[korb] } : { felder };
+  if (koerbe.size > 500) koerbe.clear();
+  koerbe.set(token, { daten, zeit: Date.now() });
+  console.log(`Warenkorb empfangen (${korb ? "IDS" : "OCI"}, ${Object.keys(felder).length} Felder)`);
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  res.end(`<!doctype html><html lang="de"><meta charset="utf-8"><title>Polaris</title><body style="font:16px system-ui;margin:40px;color:#222">
+<p>Der Warenkorb wurde an Polaris übergeben.</p><p>Dieses Fenster kann geschlossen werden.</p>
+<script>try{window.opener&&window.opener.postMessage({polarisWarenkorb:${JSON.stringify(token)}},location.origin)}catch(e){}setTimeout(function(){window.close()},1200)</script></body></html>`);
+}
+
 const server = http.createServer(async (req, res) => {
+  const pfad = (req.url || "").split("?")[0];
+  if (pfad.startsWith("/api/grosshandel/")) return grosshandel(req, res, pfad).catch(e => antwort(req, res, 500, { fehler: e.message }));
   if (req.url === "/api/dwg/status") return antwort(req, res, 200, { ok: true });
   if (req.url !== "/api/dwg" || req.method !== "POST") return antwort(req, res, 404, { fehler: "Nicht gefunden" });
   const nutzer = await nutzerVon(req);

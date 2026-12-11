@@ -3,7 +3,7 @@
 // Budget aus der Kalkulation, Vergabe mit Begründung, NU-Auftrag und
 // Übernahme der Preise in die Kalkulation. Logik: lib/kalk/vergabe.js.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Trash2, Upload, Mail, Download, Printer, Sparkles, Check, AlertTriangle, ArrowDownToLine, Pencil } from "lucide-react";
+import { Plus, Trash2, Upload, Mail, Download, Printer, Sparkles, Check, AlertTriangle, ArrowDownToLine, Pencil, ShoppingCart } from "lucide-react";
 import { useStammdaten } from "./stammdaten.js";
 import { useLvStand } from "./useLvStand.js";
 import { Knopf, Feld, Dialog, Meldung, Leer, euro, menge as mengeText, datum, zahlLesen } from "./ui.jsx";
@@ -15,6 +15,7 @@ import {
   auftragHtml, preisspiegelHtml, anfrageZeilen, budgetSumme, VERGABE_STATUS, VERGABE_STATUS_LABEL, BIETER_STATUS_LABEL, STANDARD_BEDINGUNGEN, LIEFER_BEDINGUNGEN,
 } from "../lib/kalk/vergabe.js";
 import { anfrageText, paketeVorschlagen } from "../lib/anfragen.js";
+import { GrosshandelDialog } from "../components/GrosshandelDialog.jsx";
 
 const STATUS_FARBE = { entwurf: "var(--muted)", angefragt: "var(--blue)", ausgewertet: "var(--akzent)", vergeben: "var(--green)", aufgehoben: "var(--muted)" };
 const dateiName = s => String(s || "Vergabe").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
@@ -218,8 +219,29 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
   const [bieterDialog, setBieterDialog] = useState(null); // bieter | "neu"
   const [import_, setImport] = useState(null);           // { bieterId?, laeuft, mail }
   const [meldung, setMeldung] = useState(null);
+  const [shop, setShop] = useState(false);
   const datei = useRef(null);
   const ps = useMemo(() => preisspiegel(v), [v]);
+  // Lieferantenpaket → Großhandels-Shop: Artikelnummern aus den Kalkulationspreisen (Datanorm/Shop)
+  const shopPositionen = useMemo(() => {
+    if (v.art === "nu") return [];
+    const kp = new Map((sd.kalkulationspreise || []).map(p => [String(p.id), p]));
+    return v.zeilen.map(z => ({ key: z.key, bezeichnung: z.kurztext, menge: z.menge, einheit: z.einheit, artikelnummer: kp.get(String(z.ressourceId))?.artikelnummer || "" }));
+  }, [v.art, v.zeilen, sd.kalkulationspreise]);
+  const shopRueckgabe = korb => {
+    const nachNr = new Map(shopPositionen.filter(p => p.artikelnummer).map(p => [p.artikelnummer, p.key]));
+    const preise = {};
+    for (const p of korb.positionen) {
+      const key = nachNr.get(p.artikelnummer) || shopPositionen.find(x => x.bezeichnung && x.bezeichnung.toLowerCase() === String(p.bezeichnung).toLowerCase())?.key;
+      if (key && p.preisNetto != null) preise[key] = p.preisNetto;
+    }
+    const vorhanden = v.bieter.find(b => b.name === korb.lieferant);
+    const felder = { preise, quelle: korb.format === "OCI" ? "oci" : "ids", status: "abgegeben", eingang: new Date().toISOString().slice(0, 10) };
+    if (vorhanden) bieterSetzen(vorhanden.id, { ...felder, preise: { ...vorhanden.preise, ...preise } }, { sofort: true });
+    else onAendern({ ...v, status: ["entwurf", "angefragt"].includes(v.status) ? "ausgewertet" : v.status, bieter: [...v.bieter, neuerBieter({ ...felder, name: korb.lieferant })] }, { sofort: true });
+    const fehlt = korb.positionen.length - Object.keys(preise).length;
+    setMeldung(`${Object.keys(preise).length} Preise von ${korb.lieferant} übernommen${fehlt > 0 ? `, ${fehlt} Artikel ohne passende Position` : ""}. Bestellt wird im Shop des Händlers.`);
+  };
   const vorschlag = useMemo(() => vergabeVorschlag(v), [v]);
   const vergebenAn = v.bieter.find(b => b.id === v.vergeben_an);
   const offen = darf && v.status !== "vergeben" && v.status !== "aufgehoben";
@@ -349,6 +371,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
       </div>
 
       {meldung && <Meldung art="ok" onSchliessen={() => setMeldung(null)}>{meldung}</Meldung>}
+      {shop && <GrosshandelDialog modus="bestellen" positionen={shopPositionen} onRueckgabe={shopRueckgabe} onSchliessen={() => setShop(false)} />}
 
       <section>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
@@ -357,6 +380,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
             <Knopf klein leise Icon={Upload} onClick={() => setImport({ bieterId: null })}>Angebot einlesen</Knopf>
             <Knopf klein leise Icon={Plus} onClick={() => setBieterDialog("neu")}>Bieter</Knopf>
           </>}
+          {darf && v.art !== "nu" && <Knopf klein leise Icon={ShoppingCart} onClick={() => setShop(true)} title="Preise und Bestellung über den Shop des Händlers (IDS-Connect/OCI)">Großhandel</Knopf>}
         </div>
         {!v.zeilen.length && <Meldung art="fehler">Das Paket hat keine Zeilen.</Meldung>}
         {!v.bieter.length && <div style={{ color: "var(--muted)", fontSize: 13 }}>Bieter anlegen und anfragen, oder ein Angebot (GAEB X84/D84, PDF, Foto, Mailtext) direkt einlesen.</div>}

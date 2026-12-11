@@ -121,7 +121,7 @@ export function artikelSuchen(artikel, suche, max = 200) {
 
 // Übernahme in die Kalkulationspreise (Kategorie Material). Bestehende Preise
 // desselben Lieferanten und derselben Artikelnummer werden aktualisiert.
-export function inKalkulationspreise(bestehend, auswahl, { lieferant = "", rabatte = [], pauschalRabatt = 0, datum = new Date().toISOString().slice(0, 10), neueId = () => Date.now() + Math.random() } = {}) {
+export function inKalkulationspreise(bestehend, auswahl, { lieferant = "", rabatte = [], pauschalRabatt = 0, datum = new Date().toISOString().slice(0, 10), neueId = () => Date.now() + Math.random(), quelle = "datanorm" } = {}) {
   const liste = [...(bestehend || [])];
   let neu = 0, aktualisiert = 0;
   for (const a of auswahl) {
@@ -129,7 +129,7 @@ export function inKalkulationspreise(bestehend, auswahl, { lieferant = "", rabat
     if (preis == null) continue;
     const i = liste.findIndex(p => p.artikelnummer === a.artikelnummer && (p.lieferant || "") === lieferant);
     const eintrag = { kategorie: "material", bezeichnung: a.bezeichnung || liste[i]?.bezeichnung || a.artikelnummer, einheit: a.einheit, preis,
-      artikelnummer: a.artikelnummer, lieferant, quelle: "datanorm", preisstand: datum, ...(a.ean ? { ean: a.ean } : {}) };
+      artikelnummer: a.artikelnummer, lieferant, quelle, preisstand: datum, ...(a.ean ? { ean: a.ean } : {}) };
     if (i >= 0) { liste[i] = { ...liste[i], ...eintrag, bezeichnung: liste[i].bezeichnung || eintrag.bezeichnung }; aktualisiert++; }
     else { liste.push({ id: neueId(), ...eintrag }); neu++; }
   }
