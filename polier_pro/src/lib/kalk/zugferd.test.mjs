@@ -62,3 +62,23 @@ test("PDF: Seiten, Metadaten, Farbprofil, eingebettete XML, Datei-ID", async () 
   assert.equal(doc.getTitle(), "AR-1");
   assert.equal(doc.getProducer(), "Polaris (pdf-lib)");
 });
+
+test("Unsichtbare Textebene mit eingebetteter Schrift (durchsuchbar)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const schrift = readFileSync(new URL("../../../node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf", import.meta.url));
+  const texte = [{ text: "Abschlagsrechnung AR-2026-001", xMm: 20, yMm: 20, wMm: 80, hMm: 6 }, { text: "Summe 1.234,56 € · m² ✓", xMm: 20, yMm: 30, wMm: 60, hMm: 4 }];
+  const bytes = await zugferdPdf({ seiten: [{ jpeg: JPEG, texte }], xml: "<x/>", titel: "T", schrift: new Uint8Array(schrift) });
+  const roh = new TextDecoder("latin1").decode(bytes);
+  assert.match(roh, /\/FontFile2/, "Schrift eingebettet");
+  assert.match(roh, /\/ToUnicode/);
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
+  const seite = await doc.getPage(1);
+  const text = (await seite.getTextContent()).items.map(i => i.str).join(" ");
+  assert.match(text, /Abschlagsrechnung AR-2026-001/);
+  assert.match(text, /1\.234,56 € · m²/);
+  const ops = await seite.getOperatorList();
+  assert.ok(ops.fnArray.includes(pdfjs.OPS.setTextRenderingMode), "Darstellungsmodus gesetzt");
+  assert.ok(ops.argsArray.some((a, i) => ops.fnArray[i] === pdfjs.OPS.setTextRenderingMode && a[0] === 3), "unsichtbar");
+  assert.ok(bytes.length < 120000, `Teilmenge statt ganzer Schrift (${bytes.length} Bytes)`);
+});

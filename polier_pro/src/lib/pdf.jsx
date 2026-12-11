@@ -304,7 +304,35 @@ export function buildBetonprotokollHTML(feld, projekt, eigeneFirma, wetter) {
 // davon, ohne sichtbaren Qualitätsverlust bei Lesegröße.
 // HTML in A4-Seitenbilder rastern (JPEG). Gemeinsame Grundlage für druckePDF
 // und das ZUGFeRD-PDF (lib/kalk/zugferd.js).
-export async function seitenBilder(htmlContent) {
+// Textstücke mit Position (CSS-Pixel relativ zu bezug), je Zeile zusammengefasst.
+// Dient als unsichtbare Textebene im ZUGFeRD-PDF (durchsuchbar, markierbar).
+function textLaeufe(quelle, bezug) {
+  const idoc = quelle.ownerDocument;
+  const b = bezug.getBoundingClientRect();
+  const laeufe = [];
+  const walker = idoc.createTreeWalker(quelle, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n.nodeValue;
+    if (!t || !t.trim()) continue;
+    const stil = idoc.defaultView.getComputedStyle(n.parentElement);
+    if (stil.visibility === "hidden" || stil.display === "none") continue;
+    const groesse = parseFloat(stil.fontSize) || 12;
+    let lauf = null;
+    for (const m of t.matchAll(/\S+/g)) {
+      const r = idoc.createRange();
+      r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      const box = r.getClientRects()[0];
+      if (!box || box.width <= 0) continue;
+      const x = box.left - b.left, y = box.top - b.top;
+      if (lauf && Math.abs(lauf.y - y) < 2 && x >= lauf.x + lauf.w - 1) { lauf.text += ` ${m[0]}`; lauf.w = x + box.width - lauf.x; lauf.h = Math.max(lauf.h, box.height); }
+      else { if (lauf) laeufe.push(lauf); lauf = { text: m[0], x, y, w: box.width, h: box.height, groesse }; }
+    }
+    if (lauf) laeufe.push(lauf);
+  }
+  return laeufe;
+}
+
+export async function seitenBilder(htmlContent, { mitText = false } = {}) {
   const { default: html2canvas } = await import("html2canvas");
   const iframe = document.createElement("iframe");
   iframe.style.cssText = "position:fixed;top:-10000px;left:-10000px;width:794px;height:1123px;border:none;";
@@ -339,6 +367,8 @@ export async function seitenBilder(htmlContent) {
       const rand = quelle === idoc.body ? parseFloat(idoc.defaultView.getComputedStyle(idoc.body).marginTop) || 0 : 0;
       if (rest > 1 && seiteCss - rest > 1) el.style.paddingTop = `${(parseFloat(idoc.defaultView.getComputedStyle(el).paddingTop) || 0) + seiteCss - rest + rand}px`;
     }
+    const laeufe = mitText ? textLaeufe(quelle, bezug) : [];
+    const bezugBreiteCss = bezug.getBoundingClientRect().width;
     const canvas = await html2canvas(quelle, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
 
     // canvas.width entspricht der festen Vorlagenbreite von 210mm (A4) —
@@ -358,8 +388,15 @@ export async function seitenBilder(htmlContent) {
       streifen.getContext("2d").drawImage(
         canvas, 0, offsetPx, canvas.width, streifenHoehePx, 0, 0, canvas.width, streifenHoehePx
       );
-      seiten.push({ url: streifen.toDataURL("image/jpeg", 0.92), breiteMm: SEITE_BREITE_MM, hoeheMm: streifenHoehePx * pxZuMm });
+      seiten.push({ url: streifen.toDataURL("image/jpeg", 0.92), breiteMm: SEITE_BREITE_MM, hoeheMm: streifenHoehePx * pxZuMm, texte: [] });
       offsetPx += streifenHoehePx;
+    }
+    // Textläufe den Seiten zuordnen (CSS-Pixel → Canvas-Pixel → mm)
+    const k = canvas.width / (bezugBreiteCss || canvas.width);
+    for (const l of laeufe) {
+      const yPx = l.y * k, seite = Math.floor(yPx / seitenHoehePx);
+      if (!seiten[seite]) continue;
+      seiten[seite].texte.push({ text: l.text, xMm: l.x * k * pxZuMm, yMm: (yPx - seite * seitenHoehePx) * pxZuMm, wMm: l.w * k * pxZuMm, hMm: l.h * k * pxZuMm, groesseMm: l.groesse * k * pxZuMm });
     }
     return seiten;
   } finally {
@@ -383,9 +420,11 @@ export async function druckePDF(htmlContent, dateiname) {
 
 // Rechnung als ZUGFeRD-PDF (PDF/A-3b mit eingebetteter XML) herunterladen
 export async function zugferdHerunterladen(htmlContent, xml, dateiname, meta = {}) {
-  const [{ zugferdPdf }, seiten] = await Promise.all([import("./kalk/zugferd.js"), seitenBilder(htmlContent)]);
+  const [{ zugferdPdf }, seiten, schrift] = await Promise.all([import("./kalk/zugferd.js"), seitenBilder(htmlContent, { mitText: true }),
+    import("dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url").then(m => fetch(m.default)).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]);
   const jpeg = url => Uint8Array.from(atob(url.split(",")[1]), c => c.charCodeAt(0));
-  const bytes = await zugferdPdf({ ...meta, xml, seiten: seiten.map(s => ({ jpeg: jpeg(s.url), breiteMm: s.breiteMm, hoeheMm: s.hoeheMm })) });
+  const bytes = await zugferdPdf({ ...meta, xml, schrift: schrift ? new Uint8Array(schrift) : null,
+    seiten: seiten.map(s => ({ jpeg: jpeg(s.url), breiteMm: s.breiteMm, hoeheMm: s.hoeheMm, texte: s.texte })) });
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const a = document.createElement("a"); a.href = url; a.download = dateiname; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

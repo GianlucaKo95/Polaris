@@ -8,7 +8,8 @@
 // pdfaid und Factur-X-Erweiterung, Datei-ID im Trailer und die XML als
 // zugeordnete Datei (AF) mit AFRelationship.
 
-import { PDFDocument, PDFName, PDFHexString, AFRelationship } from "pdf-lib";
+import { PDFDocument, PDFName, PDFHexString, AFRelationship, pushGraphicsState, popGraphicsState, beginText, endText, setFontAndSize,
+  setTextRenderingMode, TextRenderingMode, setTextMatrix, showText, setCharacterSqueeze } from "pdf-lib";
 import { XRECHNUNG_ID } from "./eRechnung.js";
 
 export const EN16931_ID = "urn:cen.eu:en16931:2017";
@@ -84,16 +85,27 @@ export function xmpMetadaten({ titel, autor, datum }) {
 <?xpacket end="w"?>`;
 }
 
-// seiten: [{ jpeg: Uint8Array, breiteMm, hoeheMm }] – A4-Seiten, Bild oben bündig
-export async function zugferdPdf({ seiten, xml, titel = "Rechnung", autor = "", datum = new Date() }) {
+// seiten: [{ jpeg: Uint8Array, breiteMm, hoeheMm, texte?: [{ text, xMm, yMm, wMm, hMm, groesseMm }] }]
+// A4-Seiten, Bild oben bündig. Mit schrift (TTF-Bytes) kommt eine unsichtbare
+// Textebene über das Bild (Darstellungsmodus 3): Text ist durchsuchbar und
+// markierbar, das Aussehen bleibt das des Rechnungsdrucks. Die Schrift wird
+// als Teilmenge eingebettet, wie PDF/A es verlangt.
+export async function zugferdPdf({ seiten, xml, titel = "Rechnung", autor = "", datum = new Date(), schrift = null }) {
   if (!seiten?.length) throw new Error("Keine Seiten für das PDF");
   const doc = await PDFDocument.create({ updateMetadata: false });
   const mmZuPt = 72 / 25.4;
+  let font = null;
+  if (schrift && seiten.some(s => s.texte?.length)) {
+    const { default: fontkit } = await import("@pdf-lib/fontkit");
+    doc.registerFontkit(fontkit);
+    font = await doc.embedFont(schrift, { subset: true });
+  }
   for (const s of seiten) {
     const seite = doc.addPage([210 * mmZuPt, 297 * mmZuPt]);
     const bild = await doc.embedJpg(s.jpeg);
     const h = (s.hoeheMm ?? 297) * mmZuPt;
     seite.drawImage(bild, { x: 0, y: 297 * mmZuPt - h, width: (s.breiteMm ?? 210) * mmZuPt, height: h });
+    if (font && s.texte?.length) textEbene(seite, font, s.texte, mmZuPt);
   }
   const ctx = doc.context;
   // Info-Verzeichnis passend zu den XMP-Daten
@@ -115,4 +127,24 @@ export async function zugferdPdf({ seiten, xml, titel = "Rechnung", autor = "", 
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
   ctx.trailerInfo.ID = ctx.obj([PDFHexString.of(id), PDFHexString.of(id)]);
   return doc.save({ useObjectStreams: false });
+}
+
+function textEbene(seite, font, texte, mmZuPt) {
+  seite.setFont(font);
+  const schluessel = seite.fontKey;
+  const hoehe = seite.getHeight();
+  const ops = [pushGraphicsState(), beginText(), setTextRenderingMode(TextRenderingMode.Invisible)];
+  for (const t of texte) {
+    const text = [...String(t.text)].filter(c => { try { font.encodeText(c); return true; } catch { return false; } }).join("");
+    if (!text.trim()) continue;
+    const groesse = Math.max(1, (t.hMm || t.groesseMm || 3) * 0.8 * mmZuPt);
+    const breite = font.widthOfTextAtSize(text, groesse);
+    const ziel = (t.wMm || 0) * mmZuPt;
+    // Grundlinie etwa bei 80 % der Zeilenbox
+    const x = t.xMm * mmZuPt, y = hoehe - (t.yMm + (t.hMm || 3) * 0.8) * mmZuPt;
+    ops.push(setFontAndSize(schluessel, groesse), setCharacterSqueeze(breite > 0 && ziel > 0 ? Math.max(10, Math.min(400, ziel / breite * 100)) : 100),
+      setTextMatrix(1, 0, 0, 1, x, y), showText(font.encodeText(text)));
+  }
+  ops.push(endText(), popGraphicsState());
+  seite.pushOperators(...ops);
 }
