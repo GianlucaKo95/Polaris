@@ -431,3 +431,72 @@ export function dxfObjekteLesen(dxfText) {
   }
   return { linien, texte, flaechen };
 }
+
+// ── DXF als Plan für Plan-Assistent, „LV aus Plan“ und Abschnitte ─────────
+// Liefert dieselben Objekte wie pdfObjekteInMeter: linien, flaechen, texte,
+// kreise (Achsblasen) und umrisse, alle in Metern. Ein Maßstab ist nicht
+// nötig, weil DXF in echten Längen gezeichnet ist; die Zeichnungseinheit
+// kommt aus $INSUNITS, sonst aus der Größe der Zeichnung.
+const EINHEIT_IN_M = { 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 14: 0.1 };
+
+export function dxfEinheit(dxfText, ausdehnung = 0) {
+  const t = dxfSplitSections(dxfTokenize(dxfText)).HEADER || [];
+  const i = t.findIndex(x => x.code === 9 && x.value === "$INSUNITS");
+  const code = i >= 0 ? Number(t[i + 1]?.value) : 0;
+  if (EINHEIT_IN_M[code]) return { faktor: EINHEIT_IN_M[code], quelle: "INSUNITS" };
+  // ohne Angabe: Gebäude über 500 Einheiten breit sind in mm gezeichnet, sonst in m
+  return { faktor: ausdehnung > 500 ? 0.001 : 1, quelle: "geschätzt" };
+}
+
+const mtextBereinigen = s => String(s || "").replace(/\\P/g, " ").replace(/\\[A-Za-z][^;\\{}]*;/g, "").replace(/[{}]/g, "").replace(/\\~/g, " ").trim();
+
+function kreisAusPunkten(pts) {
+  if (pts.length < 16 || pts.length > 40) return null;
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length, cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  const r = pts.map(p => Math.hypot(p.x - cx, p.y - cy));
+  const rm = r.reduce((s, x) => s + x, 0) / r.length;
+  return rm > 0 && r.every(x => Math.abs(x - rm) < rm * 0.03) ? { x: cx, y: cy, r: rm } : null;
+}
+
+export function dxfPlanObjekte(dxfText) {
+  const roh = { linien: [], flaechen: [], texte: [], kreise: [], umrisse: [] };
+  for (const e of dxfEntitaetenLesen(dxfText)) {
+    if (["TEXT", "MTEXT", "ATTRIB"].includes(e.type) && e.tags) {
+      const text = e.type === "MTEXT" ? mtextBereinigen(dxfGetAll(e.tags, 3).join("") + dxfGet(e.tags, 1, "")) : dxfGet(e.tags, 1, "").trim();
+      if (!text) continue;
+      // ausgerichteter TEXT/ATTRIB: Ausrichtpunkt 11/21 liegt in der Mitte der Blase
+      const ausgerichtet = e.type !== "MTEXT" && (Number(dxfGet(e.tags, 72, 0)) || Number(dxfGet(e.tags, 74, 0)) || Number(dxfGet(e.tags, 73, 0)));
+      const x = ausgerichtet ? dxfGetNum(e.tags, 11, dxfGetNum(e.tags, 10, 0)) : dxfGetNum(e.tags, 10, 0);
+      const y = ausgerichtet ? dxfGetNum(e.tags, 21, dxfGetNum(e.tags, 20, 0)) : dxfGetNum(e.tags, 20, 0);
+      const h = dxfGetNum(e.tags, 40, 0);
+      roh.texte.push({ text, x, y, h, layer: dxfGet(e.tags, 8, "0") });
+      continue;
+    }
+    if (e.type === "CIRCLE" && e.tags) { roh.kreise.push({ x: dxfGetNum(e.tags, 10, 0), y: dxfGetNum(e.tags, 20, 0), r: dxfGetNum(e.tags, 40, 0) }); continue; }
+    const geo = e.__precomputed || dxfEntityToPolyline(e);
+    if (!geo || geo.points.length < 2) continue;
+    const pts = geo.points;
+    const k = geo.closed ? kreisAusPunkten(pts) : null;
+    if (k) { roh.kreise.push(k); continue; }
+    if (geo.type === "HATCH") { if (pts.length >= 3) roh.flaechen.push({ layer: geo.layer, punkte: pts, fuellung: true }); continue; }
+    const kanten = geo.closed ? pts.length : pts.length - 1;
+    for (let i = 0; i < kanten; i++) roh.linien.push({ layer: geo.layer, p1: pts[i], p2: pts[(i + 1) % pts.length] });
+    if (geo.closed && pts.length >= 3) {
+      roh.flaechen.push({ layer: geo.layer, punkte: pts });
+      if (pts.length <= 24) roh.umrisse.push(pts);
+    }
+  }
+  const xs = roh.linien.flatMap(l => [l.p1.x, l.p2.x]), ys = roh.linien.flatMap(l => [l.p1.y, l.p2.y]);
+  const ausdehnung = xs.length ? Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) : 0;
+  const einheit = dxfEinheit(dxfText, ausdehnung);
+  const f = einheit.faktor;
+  const m = p => ({ x: p.x * f, y: p.y * f });
+  return {
+    einheit,
+    linien: roh.linien.filter(l => Math.hypot(l.p2.x - l.p1.x, l.p2.y - l.p1.y) > 0).map(l => ({ ...l, p1: m(l.p1), p2: m(l.p2) })),
+    flaechen: roh.flaechen.map(fl => ({ ...fl, punkte: fl.punkte.map(m) })),
+    texte: roh.texte.map(t => ({ ...t, ...m(t), h: t.h * f })),
+    kreise: roh.kreise.map(k => ({ ...m(k), r: k.r * f })),
+    umrisse: roh.umrisse.map(u => u.map(m)),
+  };
+}

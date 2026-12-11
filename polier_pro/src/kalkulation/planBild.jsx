@@ -24,6 +24,44 @@ export async function planAusPdf(datei, { massstabAlt } = {}) {
   };
 }
 
+// DXF: echte Längen, kein Maßstab. Hintergrundbild wird aus den Linien gezeichnet;
+// f = 1, weil die Objekte schon in Metern vorliegen.
+export async function planAusDxf(datei, { maxPx = 3000 } = {}) {
+  const { dxfPlanObjekte } = await import("../lib/dxf.js");
+  const m = dxfPlanObjekte(await datei.text());
+  if (!m.linien.length) throw new Error("In der DXF-Datei wurden keine Linien gefunden.");
+  const { achsen, einzeln } = achsenAusBlasen(m);
+  const ohneAchsen = rasterAusAchsen(achsen).fehler.length > 0;
+  const xs = m.linien.flatMap(l => [l.p1.x, l.p2.x]), ys = m.linien.flatMap(l => [l.p1.y, l.p2.y]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const rand = Math.max(x1 - x0, y1 - y0) * 0.02;
+  const s = maxPx / Math.max(x1 - x0 + 2 * rand, y1 - y0 + 2 * rand);
+  const transform = [s, 0, 0, -s, -(x0 - rand) * s, (y1 + rand) * s];
+  const breite = Math.round((x1 - x0 + 2 * rand) * s), hoehe = Math.round((y1 - y0 + 2 * rand) * s);
+  const canvas = document.createElement("canvas");
+  canvas.width = breite; canvas.height = hoehe;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, breite, hoehe);
+  ctx.strokeStyle = "#333"; ctx.lineWidth = 1; ctx.beginPath();
+  const px = p => [transform[0] * p.x + transform[4], transform[3] * p.y + transform[5]];
+  for (const l of m.linien) { const [a, b] = px(l.p1), [c, d] = px(l.p2); ctx.moveTo(a, b); ctx.lineTo(c, d); }
+  ctx.stroke();
+  for (const k of m.kreise) { const [a, b] = px(k); ctx.beginPath(); ctx.arc(a, b, k.r * s, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.fillStyle = "#333";
+  for (const t of m.texte) { const [a, b] = px(t); ctx.font = `${Math.max(8, (t.h || 0.25) * s)}px sans-serif`; ctx.fillText(t.text, a, b); }
+  const punkte = [];
+  for (const l of m.linien) punkte.push(l.p1, l.p2);
+  return {
+    m, achsen, einzeln, ohneAchsen,
+    bild: { url: canvas.toDataURL("image/png"), breite, hoehe, renderFaktor: s, transform, f: 1, punkte, datei: datei.name, massstab: null, einheit: m.einheit,
+      achsen: ohneAchsen ? [] : achsen, plan: { texte: m.texte, umrisse: m.umrisse } },
+  };
+}
+
+export const istDxf = datei => /\.dxf$/i.test(datei?.name || "");
+export const planAusDatei = (datei, opt) => (istDxf(datei) ? planAusDxf(datei, opt) : planAusPdf(datei, opt));
+export const planQuelleText = b => (b?.massstab ? `M 1:${b.massstab}` : b?.einheit ? `DXF in ${({ 1: "m", 0.001: "mm", 0.01: "cm" })[b.einheit.faktor] || "Einheiten"}` : "DXF");
+
 // Meter → Bildpunkte (PDF-Punkte über die Viewport-Matrix) und zurück
 export const zuPxFuer = bild => p => { const t = bild.transform, x = p.x / bild.f, y = p.y / bild.f; return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]; };
 export const ausPxFuer = bild => (px, py) => {

@@ -7,7 +7,7 @@ import { Knopf, Dialog, Meldung, menge as mengeText } from "./ui.jsx";
 import { PROFILE, profil as profilNach, profilVorschlagen, planErkennen } from "../lib/kalk/planAssistent.js";
 import { leistungVerstehen, lvErzeugen, MERKMALE } from "../lib/kalk/lvAusPlan.js";
 import { baumIndex } from "../lib/kalk/lvBaum.js";
-import { planAusPdf, bereichAusAchsen, ausschnittUm, PlanSvg, ErkennungOverlay } from "./planBild.jsx";
+import { planAusDatei, planQuelleText, bereichAusAchsen, ausschnittUm, PlanSvg, ErkennungOverlay } from "./planBild.jsx";
 
 const BEISPIEL = {
   flachdach: "z. B. Umkehrdach auf WU-Beton, extensiv begrünt, XPS 24 cm, Flüssigabdichtung an den Anschlüssen, Attika mit Zinkabdeckung, Attikaabläufe mit Notüberlauf, Seilsystem",
@@ -43,7 +43,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
   const laden = async f => {
     setLaeuft(`Lese ${f.name} …`); setFehler(null); setErk(null);
     try {
-      const r = await planAusPdf(f);
+      const r = await planAusDatei(f);
       planDaten.current = { ...r.m, achsen: r.bild.achsen };
       setBild(r.bild);
       const p = profilId || profilVorschlagen([], r.m.texte);
@@ -85,7 +85,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
       </>}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Knopf Icon={Upload} disabled={!!laeuft} onClick={() => datei.current?.click()}>{bild ? "Anderen Plan laden" : "Plan laden"}</Knopf>
-        <input ref={datei} type="file" hidden accept=".pdf,application/pdf" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
+        <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
         <select className="kb-eingabe" aria-label="Profil" value={aktProfil} style={{ width: 160, height: 36 }}
           onChange={e => { setProfilId(e.target.value); if (planDaten.current) erkennen(undefined, e.target.value); }}>
           {PROFILE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -94,7 +94,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
           <input className="kb-eingabe" value={optWerte[`${aktProfil}.${o.id}`] ?? ""} onChange={e => setOptWerte(w => ({ ...w, [`${aktProfil}.${o.id}`]: e.target.value }))}
             placeholder={String((o.id === "neigung" ? erk?.neigung : erk?.randstreifen) ?? o.platzhalter).replace(".", ",")} aria-label={`${o.name} in ${o.einheit}`} style={{ width: 64, height: 30 }} /> {o.einheit}</label>)}
         {bild && <Knopf Icon={Wand2} disabled={!!laeuft} onClick={() => erkennen()}>Neu erkennen</Knopf>}
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>{bild ? `${bild.datei} · M 1:${bild.massstab}` : "Vektor-PDF (Dachaufsicht oder Parkebene) mit Maßstab im Schriftfeld"}</span>
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>{bild ? `${bild.datei} · ${planQuelleText(bild)}` : "Vektor-PDF mit Maßstab im Schriftfeld oder DXF (Dachaufsicht oder Parkebene)"}</span>
       </div>
       {fehler && <Meldung art="fehler" onSchliessen={() => setFehler(null)}>{fehler}</Meldung>}
       {laeuft && <div style={{ color: "var(--text2)", fontSize: 13 }}>{laeuft}</div>}
