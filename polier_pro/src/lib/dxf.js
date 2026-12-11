@@ -437,7 +437,7 @@ export function dxfObjekteLesen(dxfText) {
 // kreise (Achsblasen) und umrisse, alle in Metern. Ein Maßstab ist nicht
 // nötig, weil DXF in echten Längen gezeichnet ist; die Zeichnungseinheit
 // kommt aus $INSUNITS, sonst aus der Größe der Zeichnung.
-const EINHEIT_IN_M = { 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 14: 0.1 };
+export const EINHEIT_IN_M = { 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 14: 0.1 };
 
 export function dxfEinheit(dxfText, ausdehnung = 0) {
   const t = dxfSplitSections(dxfTokenize(dxfText)).HEADER || [];
@@ -448,9 +448,9 @@ export function dxfEinheit(dxfText, ausdehnung = 0) {
   return { faktor: ausdehnung > 500 ? 0.001 : 1, quelle: "geschätzt" };
 }
 
-const mtextBereinigen = s => String(s || "").replace(/\\P/g, " ").replace(/\\[A-Za-z][^;\\{}]*;/g, "").replace(/[{}]/g, "").replace(/\\~/g, " ").trim();
+export const mtextBereinigen = s => String(s || "").replace(/\\P/g, " ").replace(/\\[A-Za-z][^;\\{}]*;/g, "").replace(/[{}]/g, "").replace(/\\~/g, " ").trim();
 
-function kreisAusPunkten(pts) {
+export function kreisAusPunkten(pts) {
   if (pts.length < 16 || pts.length > 40) return null;
   const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length, cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
   const r = pts.map(p => Math.hypot(p.x - cx, p.y - cy));
@@ -486,9 +486,17 @@ export function dxfPlanObjekte(dxfText) {
       if (pts.length <= 24) roh.umrisse.push(pts);
     }
   }
-  const xs = roh.linien.flatMap(l => [l.p1.x, l.p2.x]), ys = roh.linien.flatMap(l => [l.p1.y, l.p2.y]);
-  const ausdehnung = xs.length ? Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) : 0;
-  const einheit = dxfEinheit(dxfText, ausdehnung);
+  return planObjekteInMeter(roh, a => dxfEinheit(dxfText, a));
+}
+
+// Gemeinsamer Abschluss für DXF und DWG: Einheit bestimmen, in Meter umrechnen.
+export function ausdehnungVon(linien) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const l of linien) for (const p of [l.p1, l.p2]) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  return linien.length ? Math.max(x1 - x0, y1 - y0) : 0;
+}
+export function planObjekteInMeter(roh, einheitFuer) {
+  const einheit = einheitFuer(ausdehnungVon(roh.linien));
   const f = einheit.faktor;
   const m = p => ({ x: p.x * f, y: p.y * f });
   return {

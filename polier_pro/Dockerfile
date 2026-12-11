@@ -39,8 +39,23 @@ RUN echo "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" > .env && \
 
 RUN npm run build
 
-RUN mkdir -p /var/www/html && cp -r dist/* /var/www/html/ && rm -rf node_modules dist .env
+RUN mkdir -p /var/www/html && cp -r dist/* /var/www/html/
 
-RUN mkdir -p /etc/services.d/nginx
+# DWG-Dienst: wandelt DWG-Pläne auf dem Server in Planobjekte um (/api/dwg).
+# Die Bibliothek libredwg-web steht unter GPL-3.0 und läuft nur hier als
+# eigener Prozess; an Browser wird sie nicht ausgeliefert (siehe server/README.md).
+# Supabase-URL und Anon-Key (öffentlich, stehen ohnehin im JS-Bundle) dienen
+# nur zur Prüfung der Anmeldung.
+RUN mkdir -p /opt/dwg-dienst/server /opt/dwg-dienst/src/lib \
+ && cp server/dwg-dienst.mjs server/README.md /opt/dwg-dienst/server/ \
+ && cp src/lib/dwg.js src/lib/dxf.js /opt/dwg-dienst/src/lib/ \
+ && cd /opt/dwg-dienst \
+ && printf '{"name":"dwg-dienst","private":true,"type":"module","dependencies":{"@mlightcad/libredwg-web":"0.9.11"}}\n' > package.json \
+ && npm install --omit=dev --no-audit --no-fund \
+ && printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_ANON_KEY" > /opt/dwg-dienst/env
+
+RUN rm -rf node_modules dist .env
+
+RUN mkdir -p /etc/services.d/nginx /etc/services.d/dwg
 COPY rootfs/ /
-RUN chmod a+x /etc/services.d/nginx/run /etc/services.d/nginx/finish
+RUN chmod a+x /etc/services.d/nginx/run /etc/services.d/nginx/finish /etc/services.d/dwg/run /etc/services.d/dwg/finish

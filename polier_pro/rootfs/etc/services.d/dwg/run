@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bashio
+bashio::log.info "Starte DWG-Dienst auf 127.0.0.1:8098 ..."
+cd /opt/dwg-dienst || exit 1
+set -a
+[ -f ./env ] && . ./env
+set +a
+exec node server/dwg-dienst.mjs

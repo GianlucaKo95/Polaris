@@ -26,10 +26,32 @@ export async function planAusPdf(datei, { massstabAlt } = {}) {
 
 // DXF: echte Längen, kein Maßstab. Hintergrundbild wird aus den Linien gezeichnet;
 // f = 1, weil die Objekte schon in Metern vorliegen.
-export async function planAusDxf(datei, { maxPx = 3000 } = {}) {
+export async function planAusDxf(datei, opt) {
   const { dxfPlanObjekte } = await import("../lib/dxf.js");
   const m = dxfPlanObjekte(await datei.text());
   if (!m.linien.length) throw new Error("In der DXF-Datei wurden keine Linien gefunden.");
+  return planAusObjekten(m, datei.name, opt);
+}
+
+// DWG: Umwandlung auf dem Server (Add-on-Container, /api/dwg), weil die
+// DWG-Bibliothek nicht im Browser-Code ausgeliefert werden darf.
+let planSitzung = null;
+export const setzePlanSitzung = s => { planSitzung = s || null; };
+export async function planAusDwg(datei, opt) {
+  if (datei.size > 60 * 1024 * 1024) throw new Error("Die DWG-Datei ist größer als 60 MB.");
+  let r;
+  try {
+    r = await fetch("/api/dwg", { method: "POST", body: datei, headers: { "content-type": "application/octet-stream", ...(planSitzung?.access_token ? { authorization: `Bearer ${planSitzung.access_token}` } : {}) } });
+  } catch {
+    throw new Error("Der DWG-Dienst ist nicht erreichbar. Bitte den Plan als DXF oder PDF laden.");
+  }
+  const daten = await r.json().catch(() => null);
+  if (!r.ok || !daten?.linien) throw new Error(daten?.fehler || (r.status === 404 ? "DWG-Umwandlung gibt es nur in der Web-Version von Polaris. Bitte den Plan als DXF oder PDF laden." : "Die DWG-Datei ließ sich nicht lesen. Bitte als DXF oder PDF laden."));
+  if (!daten.linien.length) throw new Error("In der DWG-Datei wurden keine Linien gefunden.");
+  return planAusObjekten(daten, datei.name, opt);
+}
+
+function planAusObjekten(m, name, { maxPx = 3000 } = {}) {
   const { achsen, einzeln } = achsenAusBlasen(m);
   const ohneAchsen = rasterAusAchsen(achsen).fehler.length > 0;
   const xs = m.linien.flatMap(l => [l.p1.x, l.p2.x]), ys = m.linien.flatMap(l => [l.p1.y, l.p2.y]);
@@ -53,14 +75,15 @@ export async function planAusDxf(datei, { maxPx = 3000 } = {}) {
   for (const l of m.linien) punkte.push(l.p1, l.p2);
   return {
     m, achsen, einzeln, ohneAchsen,
-    bild: { url: canvas.toDataURL("image/png"), breite, hoehe, renderFaktor: s, transform, f: 1, punkte, datei: datei.name, massstab: null, einheit: m.einheit,
+    bild: { url: canvas.toDataURL("image/png"), breite, hoehe, renderFaktor: s, transform, f: 1, punkte, datei: name, massstab: null, einheit: m.einheit, format: /\.dwg$/i.test(name) ? "DWG" : "DXF",
       achsen: ohneAchsen ? [] : achsen, plan: { texte: m.texte, umrisse: m.umrisse } },
   };
 }
 
 export const istDxf = datei => /\.dxf$/i.test(datei?.name || "");
-export const planAusDatei = (datei, opt) => (istDxf(datei) ? planAusDxf(datei, opt) : planAusPdf(datei, opt));
-export const planQuelleText = b => (b?.massstab ? `M 1:${b.massstab}` : b?.einheit ? `DXF in ${({ 1: "m", 0.001: "mm", 0.01: "cm" })[b.einheit.faktor] || "Einheiten"}` : "DXF");
+export const istDwg = datei => /\.dwg$/i.test(datei?.name || "");
+export const planAusDatei = (datei, opt) => (istDwg(datei) ? planAusDwg(datei, opt) : istDxf(datei) ? planAusDxf(datei, opt) : planAusPdf(datei, opt));
+export const planQuelleText = b => (b?.massstab ? `M 1:${b.massstab}` : b?.einheit ? `${b.format || "DXF"} in ${({ 1: "m", 0.001: "mm", 0.01: "cm" })[b.einheit.faktor] || "Einheiten"}` : b?.format || "DXF");
 
 // Meter → Bildpunkte (PDF-Punkte über die Viewport-Matrix) und zurück
 export const zuPxFuer = bild => p => { const t = bild.transform, x = p.x / bild.f, y = p.y / bild.f; return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]; };

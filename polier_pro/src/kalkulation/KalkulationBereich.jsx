@@ -12,6 +12,7 @@ import { Gesellschaften } from "./Gesellschaften.jsx";
 import { KonzernBereich } from "./Konzern.jsx";
 import { Meldung } from "./ui.jsx";
 import { StammdatenKontext } from "./stammdaten.js";
+import { setzePlanSitzung } from "./planBild.jsx";
 import { kiToolAufruf } from "../lib/ai.js";
 import { migrationsPlan, planZusammenfassung } from "../lib/kalk/migration.js";
 
@@ -26,6 +27,8 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   const speicher = useMemo(() => speicherVorgabe
     || (session?.access_token && firmaId ? supabaseSpeicher({ session, firmaId }) : lokalSpeicher({ speicher: typeof localStorage !== "undefined" ? localStorage : null })),
   [speicherVorgabe, session?.access_token, firmaId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // DWG-Pläne werden auf dem Server umgewandelt; dafür braucht der Abruf die Anmeldung
+  useEffect(() => { setzePlanSitzung(session?.access_token ? session : null); }, [session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [ort, setOrt] = useState(ortAusHash);
   const [projekte, setProjekte] = useState(null);

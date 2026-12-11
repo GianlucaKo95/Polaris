@@ -259,7 +259,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
             style={{ background: reiter === id ? "var(--surface2)" : "none", border: "none", fontWeight: reiter === id ? 500 : 400 }}>{l}</button>)}
         <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--text2)" }}>
           {bild ? `${bild.datei} · ${planQuelleText(bild)}${bild.achsen.length ? ` · Achsen ${raster.felder.map(f => f.achsen.map(a => a.tag).join(" ")).join(" | ")}` : " · ohne Achsen"}`
-            : plan.achsen?.length ? `${plan.datei || "Plan"} · ${plan.massstab ? `M 1:${plan.massstab}` : "DXF"} · Achsen ${raster.felder.map(f => f.achsen.map(a => a.tag).join(" ")).join(" | ")}` : "Noch kein Plan eingerichtet"}
+            : plan.achsen?.length ? `${plan.datei || "Plan"} · ${plan.massstab ? `M 1:${plan.massstab}` : "CAD"} · Achsen ${raster.felder.map(f => f.achsen.map(a => a.tag).join(" ")).join(" | ")}` : "Noch kein Plan eingerichtet"}
         </span>
         {zoomLeiste}
       </div>
@@ -330,8 +330,8 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
       {reiter === "einrichten" && <div style={{ display: "grid", gridTemplateColumns: "360px 1fr", gap: 16, minHeight: 0 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
           {darf && <Knopf Icon={Upload} disabled={!!laeuft} onClick={() => datei.current?.click()}>{bild ? "Anderen Plan laden" : plan.achsen?.length ? "Plan zum Bearbeiten laden" : "PDF-Plan laden"}</Knopf>}
-          <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
-          <div style={{ fontSize: 12, color: "var(--muted)" }}>Vektor-PDF aus dem CAD mit Maßstab im Schriftfeld oder DXF. Gespeichert werden nur Achsen und Geometrie, nicht der Plan.</div>
+          <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf,.dwg" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>Vektor-PDF aus dem CAD mit Maßstab im Schriftfeld, DWG oder DXF. Gespeichert werden nur Achsen und Geometrie, nicht der Plan.</div>
           <div style={{ border: "1px solid var(--border)", borderRadius: 8, overflowY: "auto", maxHeight: "50vh" }}>
             {positionen.map(p => {
               const b = plan.bezuege[p.key];
@@ -388,7 +388,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
       {reiter === "assistent" && <>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
           {darf && <Knopf Icon={Upload} disabled={!!laeuft} onClick={() => datei.current?.click()}>{bild ? "Anderen Plan laden" : "Plan laden"}</Knopf>}
-          <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
+          <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf,.dwg" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
           <select className="kb-eingabe" aria-label="Profil" value={aktProfil} style={{ width: 160, height: 36 }}
             onChange={e => { setProfilId(e.target.value); setDach(null); }}>
             {PROFILE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -399,7 +399,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
               placeholder={o.platzhalter} aria-label={`${o.name} in ${o.einheit}`} style={{ width: 64, height: 30 }} /> {o.einheit}</label>)}
           <span style={{ fontSize: 12, color: "var(--muted)" }}>{profilNach(aktProfil).hinweis}{profilId ? "" : " · Vorschlag aus dem LV"}. Klappt die Erkennung nicht, einmal in die Fläche klicken.</span>
         </div>
-        {!bild && <Meldung art="info">Plan als Vektor-PDF oder DXF laden (Dachaufsicht oder Parkebene). Je nach Profil sucht der Assistent Fläche, Ränder, Dachlinien oder Stellplätze, Öffnungen und Durchführungen und schlägt die Zuordnung zu den LV-Positionen vor.</Meldung>}
+        {!bild && <Meldung art="info">Plan als Vektor-PDF, DWG oder DXF laden (Dachaufsicht oder Parkebene). Je nach Profil sucht der Assistent Fläche, Ränder, Dachlinien oder Stellplätze, Öffnungen und Durchführungen und schlägt die Zuordnung zu den LV-Positionen vor.</Meldung>}
         {dach?.fehler && <Meldung art="fehler">{dach.fehler}</Meldung>}
         {bild && (!dach || dach.fehler) && planAnsicht}
         {dach && !dach.fehler && <div style={{ display: "grid", gridTemplateColumns: "380px 1fr", gap: 16 }}>

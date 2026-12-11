@@ -2,6 +2,9 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
+  // Entwicklung: DWG-Dienst lokal starten (node server/dwg-dienst.mjs), dann
+  // leitet der Dev-Server /api/dwg dorthin weiter wie nginx im Container.
+  server: { proxy: { "/api/dwg": "http://127.0.0.1:8098" } },
   build: {
     outDir: "dist",
     target: ["es2015", "safari14"],

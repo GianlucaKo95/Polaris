@@ -137,14 +137,35 @@ function startpunkte(plan, bereich) {
   return aus;
 }
 
+// CAD-Zeichnungen (DXF/DWG) tragen Layer. Zerschneiden Belags- oder
+// Detaillinien die Fläche (zackiger Umriss), wird der Umriss je Layer
+// gesucht: genommen wird der schlichteste Linienzug um denselben Punkt,
+// der größer ist als der zackige und höchstens anderthalbmal so groß.
+function nachLayerSuchen(linien, punkt, zackig, minFlaeche) {
+  const laenge = new Map();
+  for (const l of linien) if (l.layer) laenge.set(l.layer, (laenge.get(l.layer) || 0) + Math.hypot(l.p2.x - l.p1.x, l.p2.y - l.p1.y));
+  if (laenge.size < 2) return null;
+  let best = null;
+  for (const [layer] of [...laenge].sort((a, b) => b[1] - a[1]).slice(0, 10)) {
+    const g = linienGraph(linien.filter(l => l.layer === layer));
+    const u = umrissUmPunkt(g, punkt, { minFlaeche });
+    if (!u || u.punkte.length > 16 || u.flaeche < zackig.flaeche * 0.98 || u.flaeche > zackig.flaeche * 1.5) continue;
+    if (!best || u.punkte.length < best.u.punkte.length || (u.punkte.length === best.u.punkte.length && u.flaeche < best.u.flaeche)) best = { u, g, layer };
+  }
+  return best;
+}
+
 // Hauptfläche: kleinster geschlossener Linienzug um den Startpunkt.
 export function flaecheFinden(plan, { start, bereich, minFlaeche = 10 } = {}) {
-  const g = linienGraph(linienImBereich(plan.linien || [], bereich));
+  const linien = linienImBereich(plan.linien || [], bereich);
+  const g = linienGraph(linien);
   const versuche = start ? [{ punkt: start }] : startpunkte(plan, bereich);
   for (const v of versuche) {
     const u = umrissUmPunkt(g, v.punkt, { minFlaeche });
     if (!u) continue;
     if (v.erwartet && (u.flaeche < v.erwartet * 0.6 || u.flaeche > v.erwartet * 1.4)) continue;
+    const sauber = u.punkte.length > 16 ? nachLayerSuchen(linien, v.punkt, u, minFlaeche) : null;
+    if (sauber) return { innen: { ...sauber.u, start: v.punkt }, g: sauber.g, layer: sauber.layer };
     return { innen: { ...u, start: v.punkt }, g };
   }
   return { g, fehler: start ? "Um den Punkt liegt kein geschlossener Linienzug. Näher an die Kante klicken oder den Umriss zeichnen." : "Keine Fläche erkannt. Bitte einmal in die Fläche klicken." };
