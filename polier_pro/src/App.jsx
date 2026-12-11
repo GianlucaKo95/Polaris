@@ -376,6 +376,9 @@ export default function PolierApp() {
             setKalkulationspreise(d[0].kalkulationspreise || []);
             setStandardZuschlaege(d[0].standard_zuschlaege || null);
             setParameterGeladen(true);
+            // Rechnungsdaten (E-Rechnung) separat: fehlt die Spalte noch, bleibt der Rest unberührt.
+            client.from("firmen").select("rechnung_stammdaten").eq("id", auth.profil.firma_id)
+              .then(({ data: r, error: e }) => { if (!e && r?.[0]?.rechnung_stammdaten) setEigeneFirma(prev => ({ ...prev, rechnung: r[0].rechnung_stammdaten })); });
           } else {
             setFirmaLadeFehler(`Keine Firma mit ID ${auth.profil.firma_id} gefunden — profile.firma_id zeigt ins Leere.`);
           }

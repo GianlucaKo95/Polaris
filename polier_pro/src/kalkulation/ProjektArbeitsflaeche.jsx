@@ -149,6 +149,7 @@ function Uebersicht({ projekt, staende, onAendern, darf, onStand }) {
         </div>
         <Feld label="Notiz"><textarea className="kb-eingabe" rows={4} value={f.notiz} disabled={!darf} onChange={e => setF({ ...f, notiz: e.target.value })} /></Feld>
         {darf && <div><Knopf haupt disabled={!geaendert || !f.name.trim()} onClick={() => onAendern({ ...f, abgabe_am: f.abgabe_am || null })}>Speichern</Knopf></div>}
+        <Rechnungsempfaenger projekt={projekt} darf={darf} onAendern={onAendern} />
       </section>
       <section>
         <h2 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 500 }}>Stände</h2>
@@ -168,6 +169,40 @@ function Uebersicht({ projekt, staende, onAendern, darf, onStand }) {
           </tbody>
         </table>
       </section>
+    </div>
+  );
+}
+
+// Rechnungsempfänger für die E-Rechnung (XRechnung). Getrennt vom
+// Auftraggeber-Feld, weil Rechnungen oft an eine andere Stelle gehen.
+const EMPFAENGER_FELDER = [
+  ["name", "Name", 2], ["strasse", "Straße und Nr.", 2], ["plz", "PLZ", 1], ["ort", "Ort", 1],
+  ["email", "E-Mail für E-Rechnungen", 2], ["ust_id", "USt-IdNr. (nötig bei § 13b)", 1], ["leitweg_id", "Leitweg-ID (öffentliche AG)", 1],
+  ["bestellnummer", "Bestellnummer", 1], ["vertragsnummer", "Vertragsnummer", 1],
+];
+function Rechnungsempfaenger({ projekt, darf, onAendern }) {
+  const start = () => ({ name: projekt.auftraggeber || "", ...(projekt.rechnungsempfaenger || {}) });
+  const [e, setE] = useState(start);
+  const [offen, setOffen] = useState(false);
+  useEffect(() => { setE(start()); }, [projekt.rechnungsempfaenger, projekt.auftraggeber]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vorher = start();
+  const geaendert = EMPFAENGER_FELDER.some(([k]) => (e[k] || "") !== (vorher[k] || ""));
+  const vollstaendig = ["name", "plz", "ort", "email"].every(k => String(e[k] || "").trim());
+  return (
+    <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
+      <button type="button" onClick={() => setOffen(o => !o)} aria-expanded={offen}
+        style={{ all: "unset", cursor: "pointer", display: "flex", gap: 8, alignItems: "baseline", width: "100%" }}>
+        <span style={{ fontSize: 16, fontWeight: 500 }}>Rechnungsempfänger</span>
+        <span style={{ fontSize: 13, color: vollstaendig ? "var(--text2)" : "var(--muted)" }}>{vollstaendig ? "bereit für E-Rechnung" : "für E-Rechnung noch unvollständig"}</span>
+        <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--text2)" }}>{offen ? "Schließen" : "Bearbeiten"}</span>
+      </button>
+      {offen && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
+        {EMPFAENGER_FELDER.map(([k, l, breite]) => (
+          <div key={k} style={{ gridColumn: breite === 2 ? "1 / -1" : "auto" }}>
+            <Feld label={l}><input className="kb-eingabe" value={e[k] || ""} disabled={!darf} onChange={ev => setE({ ...e, [k]: ev.target.value })} /></Feld>
+          </div>))}
+        {darf && <div><Knopf haupt disabled={!geaendert} onClick={() => onAendern({ rechnungsempfaenger: Object.fromEntries(EMPFAENGER_FELDER.map(([k]) => [k, String(e[k] || "").trim()])) })}>Speichern</Knopf></div>}
+      </div>}
     </div>
   );
 }

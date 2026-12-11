@@ -1,8 +1,9 @@
 // Rechnungen an den Auftraggeber und Prüfung der NU-Rechnungen (Phase 5).
 import { useMemo, useRef, useState } from "react";
-import { Plus, Printer, Check, AlertTriangle, Upload, Trash2, Ban, Banknote } from "lucide-react";
+import { Plus, Printer, Check, AlertTriangle, Upload, Trash2, Ban, Banknote, FileCode } from "lucide-react";
 import { Knopf, Feld, Dialog, Meldung, Leer, BetragFeld, euro, menge as mengeText, datum, zahlLesen } from "./ui.jsx";
 import { abschnittsplanHtml } from "../lib/kalk/planAbschnitt.js";
+import { xrechnungCii, eRechnungPruefen, eRechnungDateiname } from "../lib/kalk/eRechnung.js";
 import {
   abrechnungsZeilen, rechnungBerechnen, pruefbarkeit, rechnungHtml, rechnungsNummer, rechnungTitel, zaehltAlsVorherig, aufmassJePosition, schluessel,
   nuRechnungPruefen, nuRechnungEinlesen, pruefvermerkHtml, RECHNUNG_ART_LABEL, RECHNUNG_STATUS_LABEL,
@@ -70,6 +71,18 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
       await druckePDF(rechnungHtml(ansicht, { projekt, firma, aufmass: d.aufmass, alle: d.rechnungen, weitereAnlagen: abschnittsplan }), `${dateiName(ansicht.nummer)}.pdf`);
     } catch (e) { onFehler(`Drucken fehlgeschlagen: ${e.message}`); }
   };
+  // E-Rechnung (XRechnung 3.0, CII) aus derselben Momentaufnahme wie die PDF
+  const empfaenger = { name: projekt.auftraggeber || "", ...(projekt.rechnungsempfaenger || {}) };
+  const eCheck = ansicht && ansicht.status !== "entwurf" ? eRechnungPruefen(ansicht, { firma, empfaenger }) : null;
+  const eRechnung = () => {
+    if (!eCheck?.ok) { onFehler(`E-Rechnung noch nicht möglich: ${(eCheck?.fehler || []).join(" ")}`); return; }
+    try {
+      const x = xrechnungCii(ansicht, { firma, empfaenger, projekt, alle: d.rechnungen });
+      const url = URL.createObjectURL(new Blob([x], { type: "application/xml" }));
+      const a = document.createElement("a"); a.href = url; a.download = eRechnungDateiname(ansicht); a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { onFehler(e.nutzerText || e.message); }
+  };
   const offenGesamt = rundeCent(d.rechnungen.filter(r => r.status === "gestellt").reduce((s, r) => s + (Number(r.brutto) || 0) - (Number(r.bezahlt_betrag) || 0), 0));
 
   return (
@@ -92,10 +105,12 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
         {!ansicht ? <Leer titel="Rechnung wählen oder anlegen" /> : <>
           <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
             <div style={{ flex: 1 }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 500 }}>{rechnungTitel(ansicht, d.rechnungen)}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 500, whiteSpace: "nowrap" }}>{rechnungTitel(ansicht, d.rechnungen)}</h2>
               <div style={{ fontSize: 13, color: "var(--text2)" }}><Punkt s={ansicht.status} label={RECHNUNG_STATUS_LABEL[ansicht.status]} />{ansicht.bezahlt_am ? ` · bezahlt ${datum(ansicht.bezahlt_am)} (${euro(ansicht.bezahlt_betrag)})` : ""}</div>
             </div>
             <Knopf leise Icon={Printer} onClick={drucken}>{ansicht.status === "entwurf" ? "Vorschau" : "PDF"}</Knopf>
+            {ansicht.status !== "entwurf" && <Knopf leise Icon={FileCode} onClick={eRechnung}
+              title={eCheck?.ok ? "XRechnung 3.0 (EN 16931) herunterladen" : `Fehlt noch: ${(eCheck?.fehler || []).join(" ")}`}>E-Rechnung</Knopf>}
             {darf && ansicht.status === "entwurf" && <Knopf leise gefahr Icon={Trash2} aria-label="Entwurf löschen" onClick={async () => { try { await speicher.rechnungLoeschen(ansicht.id); setD(x => ({ ...x, rechnungen: x.rechnungen.filter(r => r.id !== ansicht.id) })); setAktivId(null); } catch (e) { onFehler(e.nutzerText || e.message); } }} />}
             {darf && ansicht.status === "gestellt" && <Knopf leise Icon={Banknote} onClick={() => setZahlung({ betrag: ansicht.brutto, am: heute() })}>Zahlung erfassen</Knopf>}
             {darf && ["gestellt", "bezahlt"].includes(ansicht.status) && <Knopf leise Icon={Ban} onClick={() => window.confirm("Rechnung stornieren? Sie zählt dann nicht mehr als bisherige Rechnung; die nächste rechnet wieder gegen die vorletzte.") && speichern({ ...aktiv, status: "storniert" })}>Stornieren</Knopf>}

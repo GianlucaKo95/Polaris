@@ -101,6 +101,12 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
         if (error) {
           setSpeicherFehler("Änderungen konnten nicht auf dem Server gespeichert werden.");
         }
+        // Rechnungsdaten für die E-Rechnung in eigener Spalte, damit ein noch
+        // nicht ausgeführtes SQL-Update die übrigen Firmendaten nicht blockiert.
+        if (tmpFirma.rechnung) {
+          const { error: e2 } = await client.from("firmen").update({ rechnung_stammdaten: tmpFirma.rechnung }).eq("id", firmaId);
+          if (e2 && !error) setSpeicherFehler("Rechnungsdaten nicht gespeichert. Bitte das SQL-Update „E-Rechnung“ ausführen.");
+        }
       } catch {
         setSpeicherFehler("Netzwerkfehler beim Speichern.");
       }
@@ -276,6 +282,24 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
             <div key={key} style={{ marginBottom:9 }}>
               <Label>{label}</Label>
               <input value={tmpFirma[key]||""} onChange={e => setTmpFirma(p=>({...p,[key]:e.target.value}))}
+                placeholder={ph} style={inputStyle()} />
+            </div>
+          ))}
+
+          {/* Rechnungsdaten für E-Rechnung (XRechnung) */}
+          <div style={{ fontWeight:600, fontSize:14, margin:"16px 0 4px" }}>Rechnungsdaten für E-Rechnung</div>
+          <div style={{ color:"var(--muted)", fontSize:12, marginBottom:9 }}>Pflicht für XRechnung: IBAN, Ansprechpartner, Telefon und E-Mail. Die USt-IdNr. ersetzt die Steuernummer in der Rechnung und ist bei § 13b nötig.</div>
+          {[
+            ["USt-IdNr.",               "ust_id",          "DE123456789"],
+            ["IBAN",                    "iban",            "DE02 1203 0000 0000 2020 51"],
+            ["BIC",                     "bic",             "BYLADEM1001"],
+            ["Kontoinhaber",            "kontoinhaber",    "Bauunternehmen GmbH"],
+            ["Ansprechpartner Rechnung","ansprechpartner", "Max Mustermann"],
+            ["E-Mail für Rechnungen",   "email",           "rechnung@firma.de"],
+          ].map(([label, key, ph]) => (
+            <div key={"r-" + key} style={{ marginBottom:9 }}>
+              <Label>{label}</Label>
+              <input value={tmpFirma.rechnung?.[key]||""} onChange={e => setTmpFirma(p=>({...p, rechnung: { ...(p.rechnung || {}), [key]: e.target.value }}))}
                 placeholder={ph} style={inputStyle()} />
             </div>
           ))}

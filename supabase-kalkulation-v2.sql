@@ -911,3 +911,9 @@ begin
 end $$;
 revoke all on function abschnitt_achsen(bigint), abschnitt_melden(bigint, text, text) from public;
 grant execute on function abschnitt_achsen(bigint), abschnitt_melden(bigint, text, text) to authenticated;
+
+-- ═══ E-Rechnung (XRechnung) ═══════════════════════════════════════════════
+-- Eigene Rechnungsdaten der Firma: { ust_id, iban, bic, kontoinhaber, ansprechpartner, email }
+alter table firmen add column if not exists rechnung_stammdaten jsonb;
+-- Rechnungsempfänger je Projekt: { name, strasse, plz, ort, email, ust_id, leitweg_id, bestellnummer, vertragsnummer }
+alter table kalk_projekte add column if not exists rechnungsempfaenger jsonb;
