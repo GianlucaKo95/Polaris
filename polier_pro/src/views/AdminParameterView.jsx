@@ -15,6 +15,7 @@ import { KalkulationspreisFormular, KALKULATIONSPREIS_KATEGORIEN } from "./Kalku
 import { VorlageFormular } from "./VorlageFormular.jsx";
 import { useBackButton } from "../hooks/useBackButton.js";
 import { VorlagenUploadPanel } from "../components/VorlagenUploadPanel.jsx";
+import { DatanormImport } from "../components/DatanormImport.jsx";
 import { kiAngebotVorlageAnalysieren, kiTagebuchVorlageAnalysieren } from "../lib/ai.js";
 import { parseGaeb90, gaeb90ZuPositionen, gaeb90DateiLesen, parseGaeb90Preise, gaeb90PreiseEinspielen } from "../lib/gaeb90.js";
 import { parseGaebXml, gaebXmlDateiLesen } from "../lib/gaebXml.js";
@@ -141,6 +142,7 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
     setNeuPreis(null); setEditPreis(null);
   }
 
+  const [datanormOffen, setDatanormOffen] = useState(false);
   function kalkPreisLoeschen(id) {
     setKalkulationspreise(prev => prev.filter(p => p.id !== id));
   }
@@ -156,6 +158,7 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
 
   return (
     <div>
+      {datanormOffen && <DatanormImport kalkulationspreise={kalkulationspreise} setKalkulationspreise={setKalkulationspreise} onSchliessen={() => setDatanormOffen(false)} />}
       <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight:700, fontSize:15, marginBottom:10,
         display:"flex", alignItems:"center", gap:7 }}>
         <Settings size={16} /> Angebots-Parameter
@@ -270,10 +273,16 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
             <section>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, marginBottom:12 }}>
                 <h2 style={{ margin:0, fontSize:16, lineHeight:"24px", fontWeight:500 }}>Preise <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color:"var(--muted)", fontWeight:400 }}>{kalkulationspreise.length}</span></h2>
+<span style={{ display:"flex", gap:8 }}>
+                <button onClick={() => setDatanormOffen(true)}
+                  style={{ height:36, padding:"0 12px", borderRadius:8, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontFamily:"inherit", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:8 }}>
+                  <Upload size={16} strokeWidth={1.5} /> Datanorm
+                </button>
                 <button onClick={() => setNeuKalkPreis({ kategorie:"lohn", bezeichnung:"", einheit:"h", preis:0 })}
                   style={{ height:36, padding:"0 12px", borderRadius:8, border:"none", background:"var(--text)", color:"var(--surface)", fontFamily:"inherit", fontSize:14, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", gap:8 }}>
                   <Plus size={16} strokeWidth={1.5} /> Preis
                 </button>
+                </span>
               </div>
               {kalkulationspreise.length === 0 && <div className="desk-leer">Noch keine Kalkulationspreise</div>}
               {kalkulationspreise.length > 0 && (
@@ -286,6 +295,7 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
                       <span style={{ minWidth:0 }}>
                         <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.bezeichnung}</span>
                         {p.herkunft && <span style={{ fontSize:13, color:"var(--muted)" }}>automatisch aus „Lohn &amp; Geräte“</span>}
+                        {p.quelle === "datanorm" && <span style={{ fontSize:13, color:"var(--muted)" }}>{[p.lieferant, p.artikelnummer, p.preisstand && `Stand ${new Date(p.preisstand).toLocaleDateString("de-DE")}`].filter(Boolean).join(" · ")}</span>}
                       </span>
                       <span style={{ color:"var(--text2)" }}>{kLabel}</span>
                       <span className="num" style={{ fontFamily:"var(--font-zahl)", textAlign:"right" }}>{p.preis.toLocaleString("de-DE", { minimumFractionDigits:2, maximumFractionDigits:2 })} €</span>
@@ -357,6 +367,9 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
             <div style={{ color:"var(--muted)", fontSize:12 }}>
               {kalkulationspreise.length} Preise
             </div>
+            <button onClick={() => setDatanormOffen(true)} style={{ marginLeft:"auto", marginRight:8, background:"none", border:"1px solid var(--border2)", color:"var(--text)", borderRadius:10, padding:"7px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+              <Upload size={13} /> Datanorm
+            </button>
             <button onClick={() => setNeuKalkPreis({ kategorie:"lohn", bezeichnung:"", einheit:"h", preis:0 })}
               style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
                 borderRadius:10, padding:"7px 14px", fontWeight:700,
