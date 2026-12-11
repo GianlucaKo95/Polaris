@@ -15,7 +15,7 @@ import {
 // onUebernehmen({ zeilen, abzugsregel, summe, einheit, toleranz }), onClose
 
 const WERKZEUGE = [
-  ["kalibrieren", "Maßstab"], ["strecke", "Strecke"], ["linienzug", "Linienzug"], ["flaeche", "Fläche"], ["zaehlen", "Zählen"],
+  ["kalibrieren", "Maßstab"], ["strecke", "Strecke"], ["linienzug", "Linienzug"], ["flaeche", "Fläche"], ["klick", "Fläche per Klick"], ["zaehlen", "Zählen"],
 ];
 const PUNKTE_FUER = { kalibrieren: 2, strecke: 2 };
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
@@ -86,15 +86,43 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
     const r = svgRef.current.getBoundingClientRect();
     return { x: (e.clientX - r.left) / r.width * bild.breite, y: (e.clientY - r.top) / r.height * bild.hoehe };
   }
+  // Fläche per Klick (Scans, Fotos, Rasterpläne): Bildpunkte einmal je Bild auslesen
+  const pixelRef = useRef(null);
+  async function bildPixel() {
+    if (pixelRef.current?.url === bild.url) return pixelRef.current.daten;
+    const img = new Image();
+    img.src = bild.url;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = bild.breite; c.height = bild.hoehe;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, bild.breite, bild.hoehe);
+    const daten = ctx.getImageData(0, 0, bild.breite, bild.hoehe);
+    pixelRef.current = { url: bild.url, daten };
+    return daten;
+  }
+  async function flaecheKlick(p) {
+    if (!mProPx) { setFehler("Zuerst den Maßstab festlegen: zwei Punkte mit bekanntem Abstand anklicken"); return; }
+    setFehler(null);
+    try {
+      const { flaecheAusBild } = await import("../lib/rasterFlaeche.js");
+      const r = flaecheAusBild(await bildPixel(), p);
+      if (r.fehler) { setFehler(r.fehler); return; }
+      const m = { id: `m${Date.now()}`, art: "flaeche", punkte: r.punkte, bez: "Fläche" };
+      setMessungen(ms => [...ms, m]);
+      setZeilen(zs => [...zs, zeileAusMessung(m, mProPx, { foto: bild.art === "foto", referenzPx })]);
+    } catch (err) { setFehler(`Fläche nicht erkannt: ${err.message}`); }
+  }
   function klick(e) {
     if (!bild) return;
     const p = punktAus(e);
+    if (werkzeug === "klick") { flaecheKlick(p); return; }
     const neu = [...punkte, p];
     setPunkte(neu);
     if (PUNKTE_FUER[werkzeug] && neu.length === PUNKTE_FUER[werkzeug] && werkzeug === "strecke") abschliessen(neu);
   }
   function abschliessen(roh = punkte) {
-    if (werkzeug === "kalibrieren") return;
+    if (werkzeug === "kalibrieren" || werkzeug === "klick") return;
     // Ein Doppelklick zum Abschließen setzt vorher noch zwei Klickpunkte an dieselbe Stelle
     const pkt = roh.filter((p, i) => i === 0 || abstand(p, roh[i - 1]) > strich * 3);
     const noetig = { strecke: 2, linienzug: 2, flaeche: 3, zaehlen: 1 }[werkzeug];
@@ -200,7 +228,7 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
                 </>}
               </>) : (
                 <span>
-                  {{ strecke: "Anfang und Ende anklicken", linienzug: "Punkte anklicken, mit Enter abschließen", flaeche: "Ecken anklicken, mit Enter abschließen", zaehlen: "Jedes Stück anklicken, mit Enter abschließen" }[werkzeug]}
+                  {{ strecke: "Anfang und Ende anklicken", linienzug: "Punkte anklicken, mit Enter abschließen", flaeche: "Ecken anklicken, mit Enter abschließen", klick: "In die Fläche klicken. Linien sind die Grenzen, kleine Lücken wie Türen werden geschlossen", zaehlen: "Jedes Stück anklicken, mit Enter abschließen" }[werkzeug]}
                   {punkte.length > 0 && werkzeug !== "strecke" && <> · <button onClick={() => abschliessen()} style={{ ...knopf(), height: 24, verticalAlign: "middle" }}>Fertig</button></>}
                 </span>
               )}
