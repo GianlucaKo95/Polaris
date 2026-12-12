@@ -33,6 +33,52 @@ async function inBloecken(liste, fn) {
   for (let i = 0; i < liste.length; i += BLOCK) await fn(liste.slice(i, i + BLOCK));
 }
 
+// Alle Zeilen einer Abfrage: erste Seite mit Gesamtzahl, die übrigen Seiten
+// parallel (höchstens PARALLEL gleichzeitig). Ein GU-LV mit 10.000 Positionen
+// und 30.000 Ansätzen braucht so wenige Rundläufe statt 40 nacheinander.
+// baue(): frische, sortierte Abfrage (select(..., { count }) + Filter + order)
+export const SEITE = 1000, PARALLEL = 4;
+export async function alleSeiten(baue, standard) {
+  const erste = await baue(true).range(0, SEITE - 1);
+  const daten = pruefe(erste, standard);
+  const gesamt = erste.count ?? daten.length;
+  if (daten.length < SEITE || gesamt <= SEITE) return daten;
+  const starts = [];
+  for (let von = SEITE; von < gesamt; von += SEITE) starts.push(von);
+  const teile = new Array(starts.length);
+  let naechste = 0;
+  const arbeiter = async () => {
+    while (naechste < starts.length) {
+      const i = naechste++;
+      teile[i] = pruefe(await baue(false).range(starts[i], starts[i] + SEITE - 1), standard);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, starts.length) }, arbeiter));
+  const alle = daten.concat(...teile);
+  // Kamen während des Ladens Zeilen dazu, den Rest nachholen
+  if (teile.at(-1)?.length === SEITE) {
+    for (let von = gesamt; ; von += SEITE) {
+      const t = pruefe(await baue(false).range(von, von + SEITE - 1), standard);
+      alle.push(...t);
+      if (t.length < SEITE) break;
+    }
+  }
+  return alle;
+}
+
+// Ab dieser Zahl geänderter Zeilen läuft ein Speichern als ein Massenaufruf
+// (eine Funktion in der Datenbank, ein Protokolleintrag) statt als Upsert je Zeile
+export const MASSE = 300;
+let massenFehlt = false; // Datenbank ohne die Funktionen aus „Große LVs (2.19)“: dann wie bisher je Zeile
+
+async function massenAufruf(db, fn, args, standard) {
+  if (massenFehlt) return false;
+  const r = await db().rpc(fn, args);
+  if (r.error && /PGRST202|Could not find the function|does not exist/i.test(`${r.error.code || ""} ${r.error.message || ""}`)) { massenFehlt = true; return false; }
+  pruefe(r, standard);
+  return true;
+}
+
 export function supabaseSpeicher({ session, firmaId }) {
   const db = () => sbClientMitToken(session);
 
@@ -107,18 +153,13 @@ export function supabaseSpeicher({ session, firmaId }) {
     },
 
     async knotenLaden(standId) {
-      // Seitenweise, damit auch LVs mit 20.000 Zeilen vollständig ankommen
-      const alle = [];
-      for (let von = 0; ; von += 1000) {
-        const teil = pruefe(await db().from("lv_knoten").select(KNOTEN_FELDER.join(",")).eq("stand_id", standId).order("id").range(von, von + 999), "LV nicht geladen");
-        alle.push(...teil);
-        if (teil.length < 1000) break;
-      }
+      // Seitenweise (parallel), damit auch LVs mit 20.000 Zeilen vollständig und schnell ankommen
+      const alle = await alleSeiten(mitZahl => db().from("lv_knoten").select(KNOTEN_FELDER.join(","), mitZahl ? { count: "exact" } : undefined).eq("stand_id", standId).order("id"), "LV nicht geladen");
       return alle.map(k => ({ ...k, menge: Number(k.menge), ep: Number(k.ep), rabatt: Number(k.rabatt) }));
     },
 
     // aktuell: Knotenliste NACH der Änderung (für vollständige Zeilen beim Upsert)
-    async knotenSpeichern(standId, { neu = [], aendern = [], loeschen = [] }, { aktuell = [] } = {}) {
+    async knotenSpeichern(standId, { neu = [], aendern = [], loeschen = [] }, { aktuell = [], anlass = "Massenänderung" } = {}) {
       const nachId = new Map(aktuell.map(k => [k.id, k]));
       if (loeschen.length) await inBloecken(loeschen, async ids => pruefe(await db().from("lv_knoten").delete().in("id", ids).eq("stand_id", standId)));
       const geaendert = aendern.map(a => nachId.get(a.id) || null).filter(Boolean);
@@ -127,6 +168,13 @@ export function supabaseSpeicher({ session, firmaId }) {
       const ids = new Set(schreiben.map(k => k.id));
       const tiefe = k => { let t = 0; for (let p = k.parent_id; p && ids.has(p) && t < 50; p = nachId.get(p)?.parent_id) t++; return t; };
       schreiben.sort((a, b) => tiefe(a) - tiefe(b));
+      // Viele Änderungen auf einmal (EP neu nach Zuschlägen, OZ neu, Preisübernahme): ein Aufruf je 2000 Zeilen
+      if (schreiben.length >= MASSE && !neu.length) {
+        let ok = true;
+        for (let i = 0; ok && i < schreiben.length; i += 2000)
+          ok = await massenAufruf(db, "kalk_knoten_aendern", { p_stand: standId, p_knoten: schreiben.slice(i, i + 2000).map(k => Object.fromEntries(KNOTEN_FELDER.map(f => [f, k[f] ?? null]))), p_anlass: anlass }, "LV nicht gespeichert");
+        if (ok) return;
+      }
       await inBloecken(schreiben.map(k => zeile(k, standId, firmaId)), async rows => pruefe(await db().from("lv_knoten").upsert(rows)));
     },
 
@@ -146,20 +194,21 @@ export function supabaseSpeicher({ session, firmaId }) {
     },
 
     async ansaetzeLaden(standId) {
-      const alle = [];
-      for (let von = 0; ; von += 1000) {
-        const teil = pruefe(await db().from("kalk_ansaetze").select(ANSATZ_FELDER.join(",")).eq("stand_id", standId).order("id").range(von, von + 999), "Ansätze nicht geladen");
-        alle.push(...teil);
-        if (teil.length < 1000) break;
-      }
+      const alle = await alleSeiten(mitZahl => db().from("kalk_ansaetze").select(ANSATZ_FELDER.join(","), mitZahl ? { count: "exact" } : undefined).eq("stand_id", standId).order("id"), "Ansätze nicht geladen");
       return alle.map(a => ({ ...a, menge_je_me: Number(a.menge_je_me), faktor: Number(a.faktor), preis: Number(a.preis) }));
     },
 
-    async ansaetzeSpeichern(standId, { neu = [], aendern = [], loeschen = [] }, { aktuell = [] } = {}) {
+    async ansaetzeSpeichern(standId, { neu = [], aendern = [], loeschen = [] }, { aktuell = [], anlass = "Massenänderung" } = {}) {
       const nachId = new Map(aktuell.map(a => [a.id, a]));
       if (loeschen.length) await inBloecken(loeschen, async ids => pruefe(await db().from("kalk_ansaetze").delete().in("id", ids).eq("stand_id", standId)));
       const schreiben = [...neu.filter(a => !loeschen.includes(a.id)).map(a => nachId.get(a.id) || a), ...aendern.map(x => nachId.get(x.id)).filter(Boolean)];
       const zeilen = schreiben.map(a => ({ ...Object.fromEntries(ANSATZ_FELDER.map(f => [f, a[f] ?? null])), faktor: a.faktor ?? 1, stand_id: standId, firma_id: firmaId }));
+      if (zeilen.length >= MASSE && !neu.length) {
+        let ok = true;
+        for (let i = 0; ok && i < zeilen.length; i += 2000)
+          ok = await massenAufruf(db, "kalk_ansaetze_aendern", { p_stand: standId, p_ansaetze: zeilen.slice(i, i + 2000).map(a => Object.fromEntries(ANSATZ_FELDER.map(f => [f, a[f] ?? null]))), p_anlass: anlass }, "Ansätze nicht gespeichert");
+        if (ok) return;
+      }
       await inBloecken(zeilen, async rows => pruefe(await db().from("kalk_ansaetze").upsert(rows)));
     },
 
@@ -214,12 +263,7 @@ export function supabaseSpeicher({ session, firmaId }) {
 
     // ── Abrechnung (Phase 5) ──
     async aufmassLaden(projektId) {
-      const alle = [];
-      for (let von = 0; ; von += 1000) {
-        const teil = pruefe(await db().from("kalk_aufmass").select("*").eq("kalk_projekt_id", projektId).order("id").range(von, von + 999), "Aufmaß nicht geladen");
-        alle.push(...teil);
-        if (teil.length < 1000) return alle;
-      }
+      return alleSeiten(mitZahl => db().from("kalk_aufmass").select("*", mitZahl ? { count: "exact" } : undefined).eq("kalk_projekt_id", projektId).order("id"), "Aufmaß nicht geladen");
     },
     async aufmassSpeichern(projektId, { neu = [], aendern = [], loeschen = [] }) {
       const zeile = a => ({ ...Object.fromEntries(AUFMASS_FELDER.map(f => [f, a[f] ?? null])), extra: a.extra || {}, firma_id: firmaId, kalk_projekt_id: projektId });

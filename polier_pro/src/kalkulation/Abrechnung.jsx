@@ -16,6 +16,7 @@ import { QUELLE } from "../lib/aufmass.js";
 
 const PlanAbschnitteDialog = lazy(() => import("./PlanAbschnitte.jsx").then(m => ({ default: m.PlanAbschnitteDialog })));
 const AufmassWerkzeug = lazy(() => import("../components/AufmassWerkzeug.jsx").then(m => ({ default: m.AufmassWerkzeug })));
+const POS_HOEHE = 50, KOPF_HOEHE = 33;
 const UNTER = [["aufmass", "Aufmaß"], ["nachtraege", "Nachträge"], ["rechnungen", "Rechnungen"], ["nu", "NU-Rechnungen"]];
 const heute = () => new Date().toISOString().slice(0, 10);
 const dateiName = s => String(s || "Datei").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
@@ -102,6 +103,18 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
   const zeilen = useMemo(() => abrechnungsZeilen(alleTeile, d.aufmass), [alleTeile, d.aufmass]);
   const mv = useMemo(() => mengenvergleich(zeilen.filter(z => !z.nachtrag || istBeauftragt(alleTeile.find(t => t.nachtrag?.id === z.nachtrag.id)?.nachtrag))), [zeilen, alleTeile]);
   const gefiltert = suche ? zeilen.filter(z => `${z.oz} ${z.kurztext}`.toLowerCase().includes(suche.toLowerCase())) : zeilen;
+  // Große LVs: nur sichtbare Positionen zeichnen (Kopfzeile bei Wechsel Hauptauftrag/Nachtrag)
+  const [listeScroll, setListeScroll] = useState(0);
+  const fenster = useMemo(() => {
+    const n = gefiltert.length;
+    if (n <= 300) return { aktiv: false, von: 0, bis: n };
+    const oben = new Array(n + 1); oben[0] = 0;
+    for (let i = 0; i < n; i++) oben[i + 1] = oben[i] + POS_HOEHE + ((gefiltert[i].nachtrag?.id || null) !== (gefiltert[i - 1]?.nachtrag?.id || null) || i === 0 ? KOPF_HOEHE : 0);
+    let von = 0, lo = 0, hi = n;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (oben[m + 1] < listeScroll) lo = m + 1; else hi = m; }
+    von = Math.max(0, lo - 10);
+    return { aktiv: true, oben, von, bis: Math.min(n, von + 60) };
+  }, [gefiltert, listeScroll]);
   const aktiv = zeilen.find(z => schluessel(z.standId, z.knotenId) === auswahl) || null;
   const aktivZeilen = aktiv ? d.aufmass.filter(a => a.stand_id === aktiv.standId && a.knoten_id === aktiv.knotenId).sort((a, b) => a.sort - b.sort) : [];
 
@@ -167,14 +180,16 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
             <input ref={x31Datei} type="file" hidden accept=".x31,.xml" onChange={e => e.target.files?.[0] && x31Import(e.target.files[0])} />
           </div>
         </div>
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          {gefiltert.map((z, i) => {
+        <div style={{ flex: 1, overflowY: "auto", position: "relative" }} onScroll={fenster.aktiv ? e => setListeScroll(e.currentTarget.scrollTop) : undefined}>
+          {fenster.aktiv && <div style={{ height: fenster.oben[fenster.von] }} />}
+          {gefiltert.slice(fenster.von, fenster.bis).map((z, j) => {
+            const i = fenster.von + j;
             const vorher = gefiltert[i - 1];
             const kopf = (z.nachtrag?.id || null) !== (vorher?.nachtrag?.id || null) || i === 0;
             const nt = z.nachtrag && alleTeile.find(t => t.nachtrag?.id === z.nachtrag.id)?.nachtrag;
             const anteil = z.mengeLv > 0 ? z.mengeKum / z.mengeLv : z.mengeKum ? 1 : 0;
             return (
-              <div key={schluessel(z.standId, z.knotenId)}>
+              <div key={schluessel(z.standId, z.knotenId)} style={fenster.aktiv ? { height: fenster.oben[i + 1] - fenster.oben[i], overflow: "hidden" } : undefined}>
                 {kopf && <div className="am-kopf">{z.nachtrag ? `Nachtrag ${z.nachtrag.nummer}: ${z.nachtrag.titel}${nt && !istBeauftragt(nt) ? ` · ${NACHTRAG_STATUS_LABEL[nt.status]}` : ""}` : "Hauptauftrag"}</div>}
                 <button className="am-pos" aria-current={auswahl === schluessel(z.standId, z.knotenId)} onClick={() => setAuswahl(schluessel(z.standId, z.knotenId))}>
                   <span className="kb-zahl" style={{ color: "var(--muted)", width: 76, flex: "none" }}>{z.oz}</span>
@@ -189,6 +204,7 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
               </div>
             );
           })}
+          {fenster.aktiv && <div style={{ height: fenster.oben[gefiltert.length] - fenster.oben[fenster.bis] }} />}
         </div>
       </aside>
       <main style={{ minWidth: 0, overflow: "auto", padding: 24 }}>

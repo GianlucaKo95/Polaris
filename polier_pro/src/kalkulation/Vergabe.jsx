@@ -26,7 +26,8 @@ function herunterladen(name, inhalt, typ = "application/xml") {
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const prozentText = x => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`);
+const PROZENT = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+const prozentText = x => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : "±"}${PROZENT.format(Math.abs(x * 100))} %`);
 
 export function VergabeBereich({ speicher, projekt, stand, darf, kiAktiv, onFehler }) {
   const sd = useStammdaten();
@@ -126,6 +127,9 @@ function NeuDialog({ lv, stand, zuschlaege, sd, kiAktiv, onAnlegen, onSchliessen
   const ressourcen = useMemo(() => ressourcenFuerAnfrage(lv.knoten, lv.ansaetze, zuschlaege), [lv.knoten, lv.ansaetze, zuschlaege]);
   const baum = useMemo(() => lvZeilen(lv.knoten).filter(z => z.k.typ !== "hinweis"), [lv.knoten]);
   const umschalten = id => setAuswahl(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [wahlScroll, setWahlScroll] = useState(0);
+  const wVon = baum.length > SPIEGEL_FENSTER ? Math.max(0, Math.floor(wahlScroll / WAHL_ZEILE) - 10) : 0;
+  const wBis = baum.length > SPIEGEL_FENSTER ? Math.min(baum.length, wVon + 40) : baum.length;
 
   const paketBauen = (a, t, ids) => {
     const zeilen = a === "nu" ? zeilenNu(lv.knoten, lv.ansaetze, zuschlaege, ids) : zeilenLieferant(lv.knoten, lv.ansaetze, zuschlaege, ids);
@@ -178,9 +182,10 @@ function NeuDialog({ lv, stand, zuschlaege, sd, kiAktiv, onAnlegen, onSchliessen
         </Feld>
       </div>
       <div style={{ fontSize: 13, color: "var(--text2)" }}>{art === "nu" ? "Titel oder einzelne Positionen wählen. Das Budget je Position sind die Einzelkosten der Kalkulation." : "Stoffe und Geräte aus den Ansätzen wählen. Budget ist der kalkulierte Preis, die Menge der Gesamtbedarf."}</div>
-      <div style={{ border: "1px solid var(--border)", borderRadius: 8, maxHeight: 340, overflowY: "auto" }}>
-        {art === "nu" ? baum.map(({ k, tiefe }) => (
-          <label key={k.id} className="vg-wahl" style={{ paddingLeft: 12 + tiefe * 16, fontWeight: k.typ === "titel" ? 500 : 400 }}>
+      <div style={{ border: "1px solid var(--border)", borderRadius: 8, maxHeight: 340, overflowY: "auto" }} onScroll={e => setWahlScroll(e.currentTarget.scrollTop)}>
+        {art === "nu" && wVon > 0 && <div style={{ height: wVon * WAHL_ZEILE }} />}
+        {art === "nu" ? baum.slice(wVon, wBis).map(({ k, tiefe }) => (
+          <label key={k.id} className="vg-wahl" style={{ paddingLeft: 12 + tiefe * 16, fontWeight: k.typ === "titel" ? 500 : 400, height: WAHL_ZEILE, boxSizing: "border-box", overflow: "hidden" }}>
             <input type="checkbox" checked={auswahl.has(k.id)} onChange={() => umschalten(k.id)} />
             <span className="kb-zahl" style={{ color: "var(--muted)", width: 72, flex: "none" }}>{k.oz}</span>
             <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.kurztext}</span>
@@ -194,6 +199,7 @@ function NeuDialog({ lv, stand, zuschlaege, sd, kiAktiv, onAnlegen, onSchliessen
             <span className="kb-zahl" style={{ color: "var(--text2)" }}>{mengeText(r.menge)} {r.einheit}</span>
           </label>
         ))}
+        {art === "nu" && wBis < baum.length && <div style={{ height: (baum.length - wBis) * WAHL_ZEILE }} />}
         {art === "lieferant" && !ressourcen.length && <div style={{ padding: 12, color: "var(--muted)", fontSize: 13 }}>Keine Stoffe oder Geräte in den Ansätzen.</div>}
       </div>
     </Dialog>
@@ -201,7 +207,14 @@ function NeuDialog({ lv, stand, zuschlaege, sd, kiAktiv, onAnlegen, onSchliessen
 }
 
 // ── Paket ──────────────────────────────────────────────────────────────────
-const preisText = (w, nk = 2) => (w == null ? "" : Number(w).toLocaleString("de-DE", { minimumFractionDigits: nk, maximumFractionDigits: Math.max(nk, 4) }));
+const PREIS = new Map();
+const preisText = (w, nk = 2) => {
+  if (w == null) return "";
+  if (!PREIS.has(nk)) PREIS.set(nk, new Intl.NumberFormat("de-DE", { minimumFractionDigits: nk, maximumFractionDigits: Math.max(nk, 4) }));
+  return PREIS.get(nk).format(Number(w));
+};
+// Große Pakete (GU-LVs mit Tausenden Positionen): nur die sichtbaren Zeilen zeichnen
+const SPIEGEL_ZEILE = 37, SPIEGEL_FENSTER = 300, WAHL_ZEILE = 36;
 function PreisZelle({ wert, onSetzen, disabled, klasse, nk = 2 }) {
   const [text, setText] = useState(preisText(wert, nk));
   useEffect(() => { setText(preisText(wert, nk)); }, [wert, nk]);
@@ -223,6 +236,13 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
   const [shop, setShop] = useState(false);
   const datei = useRef(null);
   const ps = useMemo(() => preisspiegel(v), [v]);
+  const [nurAuffaellig, setNurAuffaellig] = useState(false);
+  const [spiegelScroll, setSpiegelScroll] = useState(0);
+  const auffaellig = useMemo(() => ps.zeilen.filter(z => z.ausreisser.some(Boolean) || z.spekulation.some(Boolean) || (z.inSumme !== false && z.preise.some(p => p == null))), [ps]);
+  const spiegelZeilen = nurAuffaellig ? auffaellig : ps.zeilen;
+  const gefenstert = spiegelZeilen.length > SPIEGEL_FENSTER;
+  const fVon = gefenstert ? Math.max(0, Math.floor(spiegelScroll / SPIEGEL_ZEILE) - 20) : 0;
+  const fBis = gefenstert ? Math.min(spiegelZeilen.length, fVon + 80) : spiegelZeilen.length;
   // Lieferantenpaket → Großhandels-Shop: Artikelnummern aus den Kalkulationspreisen (Datanorm/Shop)
   const shopPositionen = useMemo(() => {
     if (v.art === "nu") return [];
@@ -444,16 +464,23 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
       </section>
 
       <section>
-        <h2 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 500 }}>Preisspiegel</h2>
-        <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Preisspiegel</h2>
+          {ps.zeilen.length > 20 && <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 6, alignItems: "center" }}>
+            <input type="checkbox" checked={nurAuffaellig} onChange={e => { setNurAuffaellig(e.target.checked); setSpiegelScroll(0); }} />
+            Nur Auffälligkeiten ({auffaellig.length} von {ps.zeilen.length})</label>}
+        </div>
+        <div style={{ overflow: "auto", border: "1px solid var(--border)", borderRadius: 8, maxHeight: gefenstert ? "65vh" : undefined }}
+          onScroll={gefenstert ? e => setSpiegelScroll(e.currentTarget.scrollTop) : undefined}>
           <table className="vg-spiegel">
             <thead><tr>
               <th style={{ width: 88 }}>{v.art === "nu" ? "OZ" : "Art"}</th><th style={{ minWidth: 220 }}>Leistung</th><th className="r">Menge</th><th className="r" title="Einzelkosten je Einheit aus der Kalkulation">Budget EP</th>
               {ps.bieter.map(b => <th key={b.id} className="r" style={{ minWidth: 112 }}>{b.name}</th>)}
             </tr></thead>
             <tbody>
-              {ps.zeilen.map(z => (
-                <tr key={z.key} style={{ opacity: z.inSumme === false ? 0.65 : 1 }}>
+              {fVon > 0 && <tr aria-hidden="true" style={{ height: fVon * SPIEGEL_ZEILE }} />}
+              {spiegelZeilen.slice(fVon, fBis).map(z => (
+                <tr key={z.key} style={{ opacity: z.inSumme === false ? 0.65 : 1, height: SPIEGEL_ZEILE }}>
                   <td className="kb-zahl" style={{ color: "var(--text2)" }}>{v.art === "nu" ? z.oz : KOSTENART_LABEL[z.kostenart]}</td>
                   <td title={z.langtext || z.kurztext}>{z.kurztext}{z.inSumme === false && <span style={{ color: "var(--muted)" }}> · nicht in der Summe</span>}</td>
                   <td className="r kb-zahl">{mengeText(z.menge)} {z.einheit}</td>
@@ -470,6 +497,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
                   })}
                 </tr>
               ))}
+              {fBis < spiegelZeilen.length && <tr aria-hidden="true" style={{ height: (spiegelZeilen.length - fBis) * SPIEGEL_ZEILE }} />}
             </tbody>
             <tfoot>
               <FussZeile label="Summe netto" hinweis="Rechnerisch: Menge × Einheitspreis (VOB/A § 16c)" budget={euro(ps.budget)} werte={ps.bieter.map(b => g(b, x => euro(x.brutto)))} />

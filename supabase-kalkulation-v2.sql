@@ -1007,3 +1007,66 @@ revoke all on function public.kalk_bieterportal_daten(text) from public;
 revoke all on function public.kalk_bieterportal_abgeben(text, jsonb) from public;
 grant execute on function public.kalk_bieterportal_daten(text) to anon, authenticated;
 grant execute on function public.kalk_bieterportal_abgeben(text, jsonb) to anon, authenticated;
+
+-- ═══ Große LVs (2.19) ════════════════════════════════════════════════════════
+-- GU-LVs mit 10.000+ Positionen: Seiten nach id laden (Index), viele Änderungen
+-- auf einmal speichern (EP neu nach Zuschlägen, OZ neu, Preisübernahme) mit einem
+-- Protokolleintrag statt tausender.
+create index if not exists lv_knoten_stand_id on lv_knoten(stand_id, id);
+create index if not exists kalk_ansaetze_stand_id on kalk_ansaetze(stand_id, id);
+create index if not exists kalk_aufmass_projekt_id on kalk_aufmass(kalk_projekt_id, id);
+
+-- p_knoten: vollständige Zeilen bestehender Knoten dieses Stands (Felder wie kalk_knoten_einfuegen)
+create or replace function kalk_knoten_aendern(p_stand uuid, p_knoten jsonb, p_anlass text default 'Massenänderung')
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  f int; n int; projekt uuid;
+begin
+  if kalk_stand_recht(p_stand) < 2 then raise exception 'Keine Berechtigung für diesen Stand'; end if;
+  select firma_id, kalk_projekt_id into f, projekt from kalk_staende where id = p_stand;
+  if exists (select 1 from jsonb_to_recordset(p_knoten) as r(id uuid, parent_id uuid)
+             where not exists (select 1 from lv_knoten k where k.id = r.id and k.stand_id = p_stand)
+                or (r.parent_id is not null and not exists (select 1 from lv_knoten p where p.id = r.parent_id and p.stand_id = p_stand))) then
+    raise exception 'Ein Knoten gehört nicht zu diesem Stand';
+  end if;
+  perform set_config('kalk.massenkopie', 'an', true);
+  update lv_knoten k set parent_id = r.parent_id, sort = coalesce(r.sort, 0), typ = r.typ, oz = coalesce(r.oz, ''), art = coalesce(r.art, 'normal'),
+         kurztext = coalesce(r.kurztext, ''), langtext = coalesce(r.langtext, ''), menge = coalesce(r.menge, 0), einheit = coalesce(r.einheit, ''),
+         ep = coalesce(r.ep, 0), rabatt = coalesce(r.rabatt, 0), stlk = r.stlk, extra = coalesce(r.extra, '{}'::jsonb)
+  from jsonb_to_recordset(p_knoten) as r(id uuid, parent_id uuid, sort double precision, typ text, oz text, art text, kurztext text,
+       langtext text, menge numeric, einheit text, ep numeric, rabatt numeric, stlk text, extra jsonb)
+  where k.id = r.id and k.stand_id = p_stand;
+  get diagnostics n = row_count;
+  perform set_config('kalk.massenkopie', 'aus', true);
+  insert into kalk_protokoll (firma_id, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id)
+  values (f, 'lv_knoten', p_stand, projekt, p_stand, 'aendern', jsonb_build_object('kurz', p_anlass || ': ' || n || ' Zeilen'), auth.uid());
+  return n;
+end $$;
+grant execute on function kalk_knoten_aendern(uuid, jsonb, text) to authenticated;
+
+create or replace function kalk_ansaetze_aendern(p_stand uuid, p_ansaetze jsonb, p_anlass text default 'Massenänderung')
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  f int; n int; projekt uuid;
+begin
+  if kalk_stand_recht(p_stand) < 2 then raise exception 'Keine Berechtigung für diesen Stand'; end if;
+  select firma_id, kalk_projekt_id into f, projekt from kalk_staende where id = p_stand;
+  if exists (select 1 from jsonb_to_recordset(p_ansaetze) as r(id uuid, knoten_id uuid)
+             where not exists (select 1 from kalk_ansaetze a where a.id = r.id and a.stand_id = p_stand)
+                or not exists (select 1 from lv_knoten k where k.id = r.knoten_id and k.stand_id = p_stand)) then
+    raise exception 'Ein Ansatz gehört nicht zu diesem Stand';
+  end if;
+  perform set_config('kalk.massenkopie', 'an', true);
+  update kalk_ansaetze a set knoten_id = r.knoten_id, sort = coalesce(r.sort, 0), kostenart = r.kostenart, ressource_id = r.ressource_id,
+         bezeichnung = coalesce(r.bezeichnung, ''), einheit = coalesce(r.einheit, ''), menge_je_me = coalesce(r.menge_je_me, 0),
+         faktor = coalesce(r.faktor, 1), preis = coalesce(r.preis, 0), formel = r.formel, kommentar = coalesce(r.kommentar, '')
+  from jsonb_to_recordset(p_ansaetze) as r(id uuid, knoten_id uuid, sort double precision, kostenart text, ressource_id text, bezeichnung text,
+       einheit text, menge_je_me numeric, faktor numeric, preis numeric, formel text, kommentar text)
+  where a.id = r.id and a.stand_id = p_stand;
+  get diagnostics n = row_count;
+  perform set_config('kalk.massenkopie', 'aus', true);
+  insert into kalk_protokoll (firma_id, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id)
+  values (f, 'kalk_ansaetze', p_stand, projekt, p_stand, 'aendern', jsonb_build_object('kurz', p_anlass || ': ' || n || ' Ansätze'), auth.uid());
+  return n;
+end $$;
+grant execute on function kalk_ansaetze_aendern(uuid, jsonb, text) to authenticated;
