@@ -100,9 +100,14 @@ test("Kataloge vollständig: jedes Merkmal hat Werte oder Zahl, jeder Baustein E
   const viel = new Proxy({}, { get: () => 10 });
   const texte = { flachdach: ["", "Umkehrdach WU Extensiv Seilsystem", "Warmdach Bitumen Kies Absturzsicherung Gefälle", "Kunststoff intensiv Dachrandprofil", "EPDM Platten Alu", "Flüssigkunststoff vollflächig Kupfer Gully Sanierung Lichtkuppel liefern"],
     steildach: ["", "Schiefer Aufsparren Kupfer Dachfenster liefern", "Stehfalz Zwischensparren Schneefang ohne Rinne", "Betondachstein Sanierung"],
-    parkflaeche: ["", "OS 8 Fahrgasse OS 11b Fräsen Nummerierung", "Gussasphalt Schleifen", "Pflaster ohne Markierung", "OS 10"] };
-  for (const [p, bs] of Object.entries(BAUSTEINE)) for (const t of texte[p]) {
+    parkflaeche: ["", "OS 8 Fahrgasse OS 11b Fräsen Nummerierung", "Gussasphalt Schleifen", "Pflaster ohne Markierung", "OS 10"],
+    rohbau: ["", "C30/37 120 kg/m³ Sichtbeton Aushub Ortbetontreppe XPS unter der Bodenplatte 12 cm"],
+    ausbau: ["", "Fließestrich Fußbodenheizung Kalkzement abgehängt Silikat Parkett Innentüren", "ohne Estrich kein Putz Teppich", "Linoleum Deckenputz Fliesen in allen Räumen"],
+    fassade: ["", "vorgehängt Faserzement Mineralwolle 20 cm Naturstein", "Klinker Kerndämmung", "Außenputz ohne Dämmung Fenster liefern", "WDVS EPS Brandriegel Mineralputz"] };
+  const beispielMengen = [{ id: "wand_beton_1_volumen", menge: 5, meta: { art: "betonwand", dicke: 25, gruppe: 1 } }, { id: "wand_mw_2", menge: 40, meta: { art: "mauerwerk", dicke: 24, material: "KS", gruppe: 2 } }];
+  for (const [p, alle] of Object.entries(BAUSTEINE)) for (const t of texte[p]) {
     const w = leistungVerstehen(p, t).werte;
+    const bs = typeof alle === "function" ? alle(w, viel, beispielMengen) : alle;
     for (const b of bs) if (b.wenn(w, viel)) assert.ok(b.einheit && b.kurz(w).length > 3 && b.lang(w).length > 20 && !/undefined/.test(b.kurz(w) + b.lang(w)), `${p} „${t}“: ${b.kurz(w)}`);
   }
 });

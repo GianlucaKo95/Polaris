@@ -45,9 +45,42 @@ function dachTeile(api, m, typen) {
   return { teile, mitTeilen };
 }
 
+// Fenster/Tür → Wand, in der sie sitzt (IfcRelFillsElement + IfcRelVoidsElement)
+function wirtWaende(api, m, typen) {
+  const wandVonOeffnung = new Map(), wirt = new Map();
+  const voids = api.GetLineIDsWithType(m, typen.IFCRELVOIDSELEMENT);
+  for (let i = 0; i < voids.size(); i++) {
+    const r = api.GetLine(m, voids.get(i), false);
+    if (r?.RelatedOpeningElement?.value) wandVonOeffnung.set(r.RelatedOpeningElement.value, r.RelatingBuildingElement?.value);
+  }
+  const fills = api.GetLineIDsWithType(m, typen.IFCRELFILLSELEMENT);
+  for (let i = 0; i < fills.size(); i++) {
+    const r = api.GetLine(m, fills.get(i), false);
+    const w = wandVonOeffnung.get(r?.RelatingOpeningElement?.value);
+    if (w && r?.RelatedBuildingElement?.value) wirt.set(r.RelatedBuildingElement.value, w);
+  }
+  return wirt;
+}
+
+// Räume (IfcSpace) für den Ausbau: Mengen aus dem Export und aus der Geometrie
+async function raeumeLesen(api, m, typen, roh, vonElement, einheiten) {
+  const raeume = [];
+  const ids = api.GetLineIDsWithType(m, typen.IFCSPACE);
+  for (let i = 0; i < ids.size(); i++) {
+    const id = ids.get(i);
+    const z = api.GetLine(m, id, false);
+    const n = roh.get(id);
+    const { mengen } = await mengenUndMaterial(api, m, id, einheiten);
+    raeume.push({ id, name: z?.LongName?.value || z?.Name?.value || "", nummer: z?.Name?.value || "", geschoss: vonElement.get(id) || "",
+      mengen, geo: n?.idx.length ? netzKennwerte(n.pos, n.idx) : null });
+  }
+  return raeume;
+}
+
 export async function ifcModellLesen(api, modelID, typen, { mitNetzen = true } = {}) {
   const einheiten = ifcEinheiten(api, modelID, typen);
   const dach = dachTeile(api, modelID, typen);
+  const wirt = wirtWaende(api, modelID, typen);
   const { vonElement, geschosse } = geschosseLesen(api, modelID, typen);
   const roh = mitNetzen ? netzeLesen(api, modelID) : new Map();
   const elemente = [], netze = new Map();
@@ -61,10 +94,13 @@ export async function ifcModellLesen(api, modelID, typen, { mitNetzen = true } =
       const geo = n?.idx.length ? netzKennwerte(n.pos, n.idx) : null;
       const zeile = api.GetLine(modelID, id, false);
       const bauteil = dach.teile.has(id) || (name === "IFCSLAB" && zeile?.PredefinedType?.value === "ROOF") ? "Dächer" : BAUTEILARTEN[name];
-      elemente.push({ typ: name, bauteil, id, name: zeile?.Name?.value || "", geschoss: vonElement.get(id) || "",
-        ...(await mengenUndMaterial(api, modelID, id, einheiten)), geoMengen: geometrieMengen(bauteil, geo) });
+      const masse = name === "IFCWINDOW" || name === "IFCDOOR"
+        ? { breite: (Number(zeile?.OverallWidth?.value) || 0) * einheiten.laenge, hoehe: (Number(zeile?.OverallHeight?.value) || 0) * einheiten.laenge, wand: wirt.get(id) ?? null } : {};
+      elemente.push({ typ: name, bauteil, id, name: zeile?.Name?.value || "", geschoss: vonElement.get(id) || "", predef: zeile?.PredefinedType?.value || "",
+        ...(await mengenUndMaterial(api, modelID, id, einheiten)), geoMengen: geometrieMengen(bauteil, geo), geo, ...masse });
       if (n?.idx.length) netze.set(id, { pos: Float32Array.from(n.pos), idx: Uint32Array.from(n.idx), farbe: n.farbe });
     }
   }
-  return { elemente, netze, geschosse };
+  const raeume = await raeumeLesen(api, modelID, typen, roh, vonElement, einheiten);
+  return { elemente, netze, geschosse, raeume };
 }

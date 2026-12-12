@@ -109,9 +109,13 @@ export async function ifcElementeLesen(api, modelID, typen) {
 // Mengenangaben (IfcElementQuantity) und erstes Material eines Bauteils.
 // einheiten: Umrechnungsfaktoren auf m / m² / m³ (siehe ifcEinheiten()).
 export async function mengenUndMaterial(api, modelID, id, einheiten = { laenge: 1, flaeche: 1, volumen: 1 }) {
-  const mengen = {};
+  const mengen = {}, eigenschaften = {};
   const sets = await api.properties.getPropertySets(modelID, id, true);
   for (const s of sets || []) {
+    for (const p of s?.HasProperties || []) {
+      const n = p?.Name?.value;
+      if (n === "IsExternal" || n === "LoadBearing") eigenschaften[n] = p?.NominalValue?.value === true || p?.NominalValue?.value === "T" || p?.NominalValue?.value === ".T.";
+    }
     for (const q of s?.Quantities || []) {
       const n = q?.Name?.value;
       const wert = q?.AreaValue?.value != null ? q.AreaValue.value * einheiten.flaeche
@@ -133,7 +137,7 @@ export async function mengenUndMaterial(api, modelID, id, einheiten = { laenge: 
     const t = (await api.properties.getTypeProperties(modelID, id, false))?.[0];
     typname = t?.Name?.value || "";
   } catch { /* Typ optional */ }
-  return { mengen, material, typname };
+  return { mengen, material, typname, eigenschaften };
 }
 
 // Eine Fläche, ein Volumen, eine Länge je Bauteil (Netto vor Brutto).

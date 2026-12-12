@@ -16,6 +16,7 @@
 // eigene Kalkulationen, Einheitspreiskatalog).
 
 import { leererKnoten, rundeMenge } from "./lvBaum.js";
+import { GEWERKE_MERKMALE, GEWERKE_BAUSTEINE } from "./lvGewerke.js";
 
 const norm = s => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
 
@@ -90,7 +91,7 @@ const PARK = [
   { id: "nummern", name: "Nummerierung", werte: [[false, "ohne"], [true, "Stellplatznummern", /nummer|beschrift/]], standard: false },
 ];
 
-export const MERKMALE = { flachdach: FLACHDACH, steildach: STEILDACH, parkflaeche: PARK };
+export const MERKMALE = { flachdach: FLACHDACH, steildach: STEILDACH, parkflaeche: PARK, ...GEWERKE_MERKMALE };
 
 // Beschreibung lesen. mengen: { id: Menge } (für Standardwerte, z. B. Attika vorhanden)
 export function leistungVerstehen(profil, text, mengen = {}) {
@@ -311,7 +312,9 @@ const B_PARK = [
   { titel: "Stundenlohnarbeiten", wenn: () => true, kurz: () => "Stundenlohn Helfer", einheit: "h", menge: 10, art: "bedarf", lang: () => "Stundenlohnarbeiten nur auf besondere Anordnung der Bauleitung, Helfer." },
 ];
 
-export const BAUSTEINE = { flachdach: B_FLACH, steildach: B_STEIL, parkflaeche: B_PARK };
+// Ein Profil kann statt einer Liste eine Funktion (werte, mengenZahl, mengen) → Liste haben,
+// wenn die Positionen von den Mengen abhängen (Rohbau: je Wanddicke eine Position).
+export const BAUSTEINE = { flachdach: B_FLACH, steildach: B_STEIL, parkflaeche: B_PARK, ...GEWERKE_BAUSTEINE };
 
 // ── LV erzeugen ─────────────────────────────────────────────────────────
 // mengen: [{ id, menge, bezug, name }] aus dem Plan-Assistenten
@@ -323,13 +326,14 @@ export function lvErzeugen(profil, werte, mengen = [], { antworten = {}, randstr
   const knoten = [], fragen = [], titelId = new Map();
   let tNr = titelNrStart;
   const posNr = new Map();
-  for (const b of BAUSTEINE[profil] || []) {
+  const liste = typeof BAUSTEINE[profil] === "function" ? BAUSTEINE[profil](w, zahl, mengen) : BAUSTEINE[profil] || [];
+  for (const b of liste) {
     if (!b.wenn(w, zahl)) continue;
     let menge = 0, quelle = null, plan = null;
-    const spec = typeof b.menge === "function" ? b.menge(w) : b.menge;
-    if (typeof spec === "number") { menge = b.menge; quelle = "fest"; }
-    else if (typeof b.menge === "string" || Array.isArray(b.menge)) {
-      const id = [b.menge].flat().find(i => nachId[i]?.menge > 0);
+    const spec = typeof b.menge === "function" ? b.menge(w, zahl) : b.menge;
+    if (typeof spec === "number") { menge = spec; quelle = typeof b.menge === "function" ? "berechnet" : "fest"; }
+    else if (typeof spec === "string" || Array.isArray(spec)) {
+      const id = [spec].flat().find(i => nachId[i]?.menge > 0);
       if (id) { menge = nachId[id].menge; quelle = nachId[id].name; plan = { mengeId: id, bezug: nachId[id].bezug }; }
       else { quelle = "fehlt im Plan"; fragen.push({ frage: `Menge für „${b.kurz(w)}“`, einheit: b.einheit }); }
     } else if (spec?.frage) {

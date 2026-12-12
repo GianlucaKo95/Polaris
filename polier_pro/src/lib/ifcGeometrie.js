@@ -3,6 +3,8 @@
 // Mengen. Arbeitet auf dem Dreiecksnetz von web-ifc in Weltkoordinaten
 // (Meter, Y nach oben). Ohne WebAssembly testbar.
 
+import { konvexeHuelle } from "./achsraster.js";
+
 const dreieck = (p, a, b, c) => {
   const ux = p[b * 3] - p[a * 3], uy = p[b * 3 + 1] - p[a * 3 + 1], uz = p[b * 3 + 2] - p[a * 3 + 2];
   const vx = p[c * 3] - p[a * 3], vy = p[c * 3 + 1] - p[a * 3 + 1], vz = p[c * 3 + 2] - p[a * 3 + 2];
@@ -24,8 +26,10 @@ function weitesterPunkt(p, von) {
 // flaecheOben: wahre Fläche der nach oben zeigenden Dreiecke (Decke, Dach, auch geneigt)
 // flaecheSeite: eine Ansichtsseite (Wand, Fenster): größte Richtung senkrechter Flächen, halbiert
 // laenge: größte Ausdehnung (Stütze, Träger, Wandlänge näherungsweise)
+// flaecheSenkrecht: alle senkrechten Flächen (Schalung von Stützen, Raum-Wandflächen)
+// grundriss: konvexe Hülle in der Draufsicht (x, y = −z), yMin/yMax: Höhenlage
 export function netzKennwerte(pos, idx) {
-  let vol = 0, oben = 0;
+  let vol = 0, oben = 0, senkrecht = 0;
   const richtung = new Array(36).fill(0); // 5°-Schritte, gegenüberliegende Seiten zusammen
   for (let k = 0; k + 2 < idx.length; k += 3) {
     const a = idx[k], b = idx[k + 1], c = idx[k + 2];
@@ -36,6 +40,7 @@ export function netzKennwerte(pos, idx) {
     const d = dreieck(pos, a, b, c);
     if (d.ny > 0.1) oben += d.flaeche;
     else if (Math.abs(d.ny) < 0.3) {
+      senkrecht += d.flaeche;
       let w = Math.atan2(d.nz, d.nx) * 180 / Math.PI;
       if (w < 0) w += 180;
       richtung[Math.floor(w / 5) % 36] += d.flaeche;
@@ -48,7 +53,14 @@ export function netzKennwerte(pos, idx) {
     const [a] = weitesterPunkt(pos, [pos[0], pos[1], pos[2]]);
     laenge = weitesterPunkt(pos, a)[1];
   }
-  return { volumen: Math.abs(vol), flaecheOben: oben, flaecheSeite: seite / 2, laenge };
+  let yMin = Infinity, yMax = -Infinity;
+  const punkte = [];
+  for (let i = 0; i < pos.length; i += 3) {
+    yMin = Math.min(yMin, pos[i + 1]); yMax = Math.max(yMax, pos[i + 1]);
+    punkte.push({ x: pos[i], y: -pos[i + 2] });
+  }
+  return { volumen: Math.abs(vol), flaecheOben: oben, flaecheSeite: seite / 2, flaecheSenkrecht: senkrecht, laenge,
+    yMin, yMax, grundriss: punkte.length ? konvexeHuelle(punkte) : [] };
 }
 
 // Welche Geometriemenge je Bauteilart als Fläche bzw. Länge gilt
