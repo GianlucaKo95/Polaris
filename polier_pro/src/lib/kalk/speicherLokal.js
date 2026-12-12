@@ -312,6 +312,12 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       pruefen: (r, projektId) => { if (r.vergabe_id && !d.vergaben.some(v => v.id === r.vergabe_id && v.kalk_projekt_id === projektId)) fehler("Die Vergabe gehört nicht zu diesem Projekt"); } }),
 
     // ── Vergaben (Phase 4) ──
+    async bieterAbgabenLaden(vergabeId) {
+      await warte();
+      const { demoAbgabenLaden } = await import("./bieterportal.js");
+      return typeof localStorage === "undefined" ? [] : demoAbgabenLaden(vergabeId);
+    },
+
     async vergabenLaden(projektId) {
       await warte();
       return kopie(d.vergaben.filter(v => v.kalk_projekt_id === projektId).sort((a, b) => a.nummer - b.nummer));

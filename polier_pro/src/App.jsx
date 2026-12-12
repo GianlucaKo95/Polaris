@@ -1,5 +1,5 @@
 import { projektAusDb } from "./lib/projekt.js";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator,
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
@@ -28,6 +28,7 @@ import { ErstePinAbfrageScreen } from "./views/ErstePinAbfrageScreen.jsx";
 import { EinladungScreen } from "./views/EinladungScreen.jsx";
 import { KundenportalScreen } from "./views/KundenportalScreen.jsx";
 import { RegieFreigabeScreen } from "./views/RegieFreigabeScreen.jsx";
+const BieterPortalScreen = lazy(() => import("./views/BieterPortalScreen.jsx").then(m => ({ default: m.BieterPortalScreen })));
 import { AngebotAkzeptierenScreen } from "./views/AngebotAkzeptierenScreen.jsx";
 import { RegistrierungScreen } from "./views/RegistrierungScreen.jsx";
 import { LoginScreen } from "./views/LoginScreen.jsx";
@@ -308,6 +309,11 @@ export default function PolierApp() {
   // Regiebericht zum Unterschreiben (1.78) — ebenfalls ohne Konto
   const regieToken = typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("regie")
+    : null;
+
+  // Bieterportal (2.18): Nachunternehmer gibt ein Angebot ohne Konto ab
+  const bieterToken = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("bieter")
     : null;
 
   // Angebot-Annahme-Token aus URL erkennen — komplett unabhängig von Login/
@@ -642,6 +648,11 @@ export default function PolierApp() {
     document.addEventListener("visibilitychange", beiSichtbarkeitswechsel);
     return () => document.removeEventListener("visibilitychange", beiSichtbarkeitswechsel);
   }, [aktiveProfil?.pin]);
+
+  // ── Bieterportal (öffentlich, ohne Login) ──
+  if (bieterToken) {
+    return <Suspense fallback={null}><BieterPortalScreen token={bieterToken} /></Suspense>;
+  }
 
   // ── Kundenportal (öffentlich, ohne Login) ──
   if (regieToken) {

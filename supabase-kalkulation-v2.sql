@@ -917,3 +917,93 @@ grant execute on function abschnitt_achsen(bigint), abschnitt_melden(bigint, tex
 alter table firmen add column if not exists rechnung_stammdaten jsonb;
 -- Rechnungsempfänger je Projekt: { name, strasse, plz, ort, email, ust_id, leitweg_id, bestellnummer, vertragsnummer }
 alter table kalk_projekte add column if not exists rechnungsempfaenger jsonb;
+
+-- ═══ Bieterportal (2.18) ═════════════════════════════════════════════════════
+-- Nachunternehmer und Lieferanten geben ihr Angebot ohne Konto über einen Link
+-- ab (?bieter=<token>). Der Token steht im Bieter-Objekt der Vergabe
+-- (bieter[].portal.token, lib/kalk/bieterportal.js). Abgaben landen in einer
+-- eigenen Tabelle; ins Vergabepaket übernimmt sie das Büro (kein Schreibrecht
+-- für anon auf kalk_vergaben). Budgetpreise verlassen die Datenbank nie.
+create table if not exists kalk_bieter_abgaben (
+  id            uuid primary key default gen_random_uuid(),
+  firma_id      int not null references firmen(id) on delete cascade,
+  vergabe_id    uuid not null references kalk_vergaben(id) on delete cascade,
+  bieter_id     text not null,
+  abgabe        jsonb not null,
+  abgegeben_am  timestamptz not null default now(),
+  anzahl        int not null default 1,
+  unique (vergabe_id, bieter_id)
+);
+create index if not exists kalk_vergaben_portal on kalk_vergaben using gin (bieter jsonb_path_ops);
+
+alter table kalk_bieter_abgaben enable row level security;
+drop policy if exists kalk_bieter_abgaben_lesen on kalk_bieter_abgaben;
+create policy kalk_bieter_abgaben_lesen on kalk_bieter_abgaben for select
+  using (firma_id = eigene_firma_id() and exists (select 1 from kalk_vergaben v where v.id = vergabe_id and kalk_projekt_recht(v.kalk_projekt_id) >= 1));
+grant select on kalk_bieter_abgaben to authenticated;
+
+-- Vergabe und Bieter zum Token
+create or replace function kalk_bieterportal_finden(p_token text, out v kalk_vergaben, out b jsonb)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if p_token is null or length(p_token) < 32 then return; end if;
+  select * into v from kalk_vergaben where bieter @> jsonb_build_array(jsonb_build_object('portal', jsonb_build_object('token', p_token))) limit 1;
+  if v.id is null then return; end if;
+  select x into b from jsonb_array_elements(v.bieter) x where x->'portal'->>'token' = p_token limit 1;
+end $$;
+revoke all on function kalk_bieterportal_finden(text) from public, anon, authenticated;  -- liefert die ganze Vergabe samt Budget: nur intern
+
+-- Was der Bieter sieht: Zeilen ohne Budget, Projekt, Firma, Frist, seine letzte Abgabe
+create or replace function public.kalk_bieterportal_daten(p_token text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  f record; p kalk_projekte; fi firmen; a kalk_bieter_abgaben;
+begin
+  select * into f from kalk_bieterportal_finden(p_token);
+  if f.v is null or f.b is null then return null; end if;
+  select * into p from kalk_projekte where id = (f.v).kalk_projekt_id;
+  select * into fi from firmen where id = (f.v).firma_id;
+  select * into a from kalk_bieter_abgaben where vergabe_id = (f.v).id and bieter_id = f.b->>'id';
+  return jsonb_build_object(
+    'firma', jsonb_build_object('name', fi.name, 'email', fi.email, 'telefon', fi.telefon),
+    'projekt', jsonb_build_object('name', p.name, 'ort', p.ort, 'nummer', p.nummer),
+    'vergabe', jsonb_build_object('titel', (f.v).titel, 'nummer', (f.v).nummer, 'art', (f.v).art, 'frist', (f.v).frist, 'status', (f.v).status),
+    'bieter', jsonb_build_object('name', f.b->>'name', 'status', f.b->>'status'),
+    'zeilen', coalesce((select jsonb_agg(jsonb_build_object('key', z->>'key', 'oz', z->>'oz', 'kurztext', z->>'kurztext', 'langtext', z->>'langtext',
+                 'menge', z->'menge', 'einheit', z->>'einheit', 'inSumme', coalesce(z->'inSumme', 'true'::jsonb))) from jsonb_array_elements((f.v).zeilen) z), '[]'::jsonb),
+    'abgabe', case when a.id is null then null else a.abgabe end,
+    'abgegeben_am', a.abgegeben_am,
+    'offen', (f.v).status in ('entwurf','angefragt','ausgewertet') and coalesce(f.b->>'status', '') <> 'abgesagt'
+             and ((f.v).frist is null or (f.v).frist >= current_date));
+end $$;
+
+-- Angebot abgeben oder absagen; bis zur Frist beliebig oft änderbar
+create or replace function public.kalk_bieterportal_abgeben(p_token text, p_abgabe jsonb)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare
+  f record; a kalk_bieter_abgaben; k text; schluessel text[];
+begin
+  select * into f from kalk_bieterportal_finden(p_token);
+  if f.v is null or f.b is null then raise exception 'Link nicht gültig'; end if;
+  if (f.v).status not in ('entwurf','angefragt','ausgewertet') then raise exception 'Die Anfrage ist abgeschlossen'; end if;
+  if (f.v).frist is not null and (f.v).frist < current_date then raise exception 'Die Angebotsfrist ist abgelaufen'; end if;
+  if coalesce(f.b->>'status', '') = 'abgesagt' then raise exception 'Sie haben für diese Anfrage abgesagt'; end if;
+  if p_abgabe is null or jsonb_typeof(p_abgabe) <> 'object' or length(p_abgabe::text) > 400000 then raise exception 'Angebot ungültig'; end if;
+  if jsonb_typeof(coalesce(p_abgabe->'preise', '{}'::jsonb)) <> 'object' then raise exception 'Preise ungültig'; end if;
+  select array_agg(z->>'key') into schluessel from jsonb_array_elements((f.v).zeilen) z;
+  for k in select jsonb_object_keys(coalesce(p_abgabe->'preise', '{}'::jsonb)) loop
+    if not (k = any(schluessel)) then raise exception 'Unbekannte Position im Angebot'; end if;
+    if jsonb_typeof(p_abgabe->'preise'->k) <> 'number' or (p_abgabe->'preise'->>k)::numeric < 0 then raise exception 'Preis ungültig'; end if;
+  end loop;
+  select * into a from kalk_bieter_abgaben where vergabe_id = (f.v).id and bieter_id = f.b->>'id' for update;
+  if a.id is not null and a.anzahl >= 50 then raise exception 'Zu viele Änderungen, bitte beim Auftraggeber melden'; end if;
+  insert into kalk_bieter_abgaben (firma_id, vergabe_id, bieter_id, abgabe)
+    values ((f.v).firma_id, (f.v).id, f.b->>'id', p_abgabe)
+  on conflict (vergabe_id, bieter_id) do update set abgabe = excluded.abgabe, abgegeben_am = now(), anzahl = kalk_bieter_abgaben.anzahl + 1;
+  return now();
+end $$;
+
+revoke all on function public.kalk_bieterportal_daten(text) from public;
+revoke all on function public.kalk_bieterportal_abgeben(text, jsonb) from public;
+grant execute on function public.kalk_bieterportal_daten(text) to anon, authenticated;
+grant execute on function public.kalk_bieterportal_abgeben(text, jsonb) to anon, authenticated;

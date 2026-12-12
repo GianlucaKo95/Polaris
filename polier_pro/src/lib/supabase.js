@@ -1286,3 +1286,18 @@ export async function sbRegieFreigabeEntscheiden(token, { entscheidung, name, bi
     return { status: data };
   } catch { return { fehler: "Verbindung fehlgeschlagen. Bitte erneut versuchen" }; }
 }
+
+// ── Bieterportal (ohne Login): Angebot für ein Vergabepaket abgeben ──
+// Server: kalk_bieterportal_daten / kalk_bieterportal_abgeben (SECURITY DEFINER,
+// prüfen Token, Frist und Status; Budgetpreise kommen nicht mit).
+export async function sbBieterportalDaten(token) {
+  const { data, error } = await supabase.rpc("kalk_bieterportal_daten", { p_token: token });
+  if (error) throw new Error(error.message || "Laden fehlgeschlagen.");
+  return data || null;
+}
+
+export async function sbBieterportalAbgeben(token, abgabe) {
+  const { data, error } = await supabase.rpc("kalk_bieterportal_abgeben", { p_token: token, p_abgabe: abgabe });
+  if (error) throw new Error(error.message || "Senden fehlgeschlagen.");
+  return data;
+}

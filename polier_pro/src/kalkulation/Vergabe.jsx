@@ -3,7 +3,7 @@
 // Budget aus der Kalkulation, Vergabe mit Begründung, NU-Auftrag und
 // Übernahme der Preise in die Kalkulation. Logik: lib/kalk/vergabe.js.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Trash2, Upload, Mail, Download, Printer, Sparkles, Check, AlertTriangle, ArrowDownToLine, Pencil, ShoppingCart } from "lucide-react";
+import { Plus, Trash2, Upload, Mail, Download, Printer, Sparkles, Check, AlertTriangle, ArrowDownToLine, Pencil, ShoppingCart, Link2, RefreshCw, HelpCircle } from "lucide-react";
 import { useStammdaten } from "./stammdaten.js";
 import { useLvStand } from "./useLvStand.js";
 import { Knopf, Feld, Dialog, Meldung, Leer, euro, menge as mengeText, datum, zahlLesen } from "./ui.jsx";
@@ -16,6 +16,7 @@ import {
 } from "../lib/kalk/vergabe.js";
 import { anfrageText, paketeVorschlagen } from "../lib/anfragen.js";
 import { GrosshandelDialog } from "../components/GrosshandelDialog.jsx";
+import { einladen, portalLink, einladungText, abgabenUebernehmen, aufklaerungsBedarf, aufklaerungText } from "../lib/kalk/bieterportal.js";
 
 const STATUS_FARBE = { entwurf: "var(--muted)", angefragt: "var(--blue)", ausgewertet: "var(--akzent)", vergeben: "var(--green)", aufgehoben: "var(--muted)" };
 const dateiName = s => String(s || "Vergabe").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
@@ -266,11 +267,43 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
     } catch (e) { onFehler(e.message); }
   };
 
+  // Anfrage mit Link ins Bieterportal (Preise online oder als GAEB, ohne Konto)
   const anfrageMail = b => {
-    const { betreff, text } = anfrageText({ name: v.titel, art: v.art }, anfrageZeilen(v), { projekt: { name: projekt.name, ort: projekt.ort }, firma, abgabe: v.frist });
+    const { v: neu, token } = einladen(v, b.id);
+    const { betreff, text } = einladungText(v, b, portalLink(token), { projekt: { name: projekt.name, ort: projekt.ort }, firma });
     window.open(`mailto:${encodeURIComponent(b.email || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`);
-    onAendern({ ...v, status: v.status === "entwurf" ? "angefragt" : v.status, bieter: v.bieter.map(x => (x.id === b.id && x.status === "offen" ? { ...x, status: "angefragt" } : x)) }, { sofort: true });
+    onAendern(neu, { sofort: true });
   };
+  const linkKopieren = async b => {
+    const { v: neu, token } = einladen(v, b.id);
+    if (neu !== v && !b.portal?.token) onAendern(neu, { sofort: true });
+    const link = portalLink(token);
+    try { await navigator.clipboard.writeText(link); setMeldung(`Link für ${b.name || "den Bieter"} kopiert. Er gibt sein Angebot darüber ohne Konto ab.`); }
+    catch { window.prompt("Link für das Bieterportal", link); }
+  };
+  const aufklaerung = useMemo(() => Object.fromEntries(v.bieter.filter(b => b.status === "abgegeben").map(b => [b.id, aufklaerungsBedarf(v, b.id)])), [v]);
+  const aufklaeren = b => {
+    const { punkte } = aufklaerung[b.id] || aufklaerungsBedarf(v, b.id);
+    const { betreff, text } = aufklaerungText(v, b, punkte, { projekt, firma, link: b.portal?.token ? portalLink(b.portal.token) : null });
+    window.open(`mailto:${encodeURIComponent(b.email || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`);
+  };
+
+  // Abgaben aus dem Bieterportal abrufen (beim Öffnen und auf Knopfdruck)
+  const mitPortal = v.bieter.some(b => b.portal?.token);
+  const portalAbrufen = useCallback(async ({ still = false } = {}) => {
+    if (!speicher.bieterAbgabenLaden) return;
+    try {
+      const r = abgabenUebernehmen(v, await speicher.bieterAbgabenLaden(v.id));
+      if (r.neu) { onAendern(r.v, { sofort: true }); setMeldung(`Neu aus dem Bieterportal: ${r.namen.join(", ")}.`); }
+      else if (!still) setMeldung("Keine neuen Angebote im Bieterportal.");
+    } catch (e) { if (!still) onFehler(e.message); }
+  }, [v, speicher, onAendern, onFehler]);
+  const abgerufen = useRef(null);
+  useEffect(() => {
+    if (!mitPortal || !darf || abgerufen.current === v.id) return;
+    abgerufen.current = v.id;
+    portalAbrufen({ still: true });
+  }, [mitPortal, darf, v.id, portalAbrufen]);
 
   const einlesen = async ({ file, mail }) => {
     const bieterId = import_?.bieterId;
@@ -380,6 +413,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
             <Knopf klein leise Icon={Upload} onClick={() => setImport({ bieterId: null })}>Angebot einlesen</Knopf>
             <Knopf klein leise Icon={Plus} onClick={() => setBieterDialog("neu")}>Bieter</Knopf>
           </>}
+          {darf && mitPortal && <Knopf klein leise Icon={RefreshCw} onClick={() => portalAbrufen()} title="Angebote aus dem Bieterportal holen">Portal abrufen</Knopf>}
           {darf && v.art !== "nu" && <Knopf klein leise Icon={ShoppingCart} onClick={() => setShop(true)} title="Preise und Bestellung über den Shop des Händlers (IDS-Connect/OCI)">Großhandel</Knopf>}
         </div>
         {!v.zeilen.length && <Meldung art="fehler">Das Paket hat keine Zeilen.</Meldung>}
@@ -394,11 +428,14 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
                   {b.id === v.vergeben_an && <Check size={14} color="var(--green)" aria-label="Vergeben" />}
                   {darf && <button className="kb-symbol" aria-label={`${b.name} bearbeiten`} onClick={() => setBieterDialog(b)}><Pencil size={13} /></button>}
                 </div>
-                <div style={{ fontSize: 12, color: "var(--text2)" }}>{BIETER_STATUS_LABEL[b.status]}{b.eingang ? ` · ${datum(b.eingang)}` : ""}{b.quelle === "ki" ? " · von KI gelesen" : b.quelle === "gaeb" ? " · GAEB" : ""}</div>
+                <div style={{ fontSize: 12, color: "var(--text2)" }}>{BIETER_STATUS_LABEL[b.status]}{b.eingang ? ` · ${datum(b.eingang)}` : ""}{b.quelle === "ki" ? " · von KI gelesen" : b.quelle === "gaeb" ? " · GAEB" : b.quelle === "portal" ? " · über Portal" : b.portal?.token && b.status === "angefragt" ? " · Link verschickt" : ""}</div>
                 {s?.gewertet && <div className="kb-zahl" style={{ fontSize: 13, marginTop: 2 }}>{euro(s.netto)} <span style={{ color: "var(--muted)" }}>Rang {s.rang}</span></div>}
                 {offen && <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
-                  <Knopf klein leise Icon={Mail} onClick={() => anfrageMail(b)} title={b.email ? `Anfrage an ${b.email}` : "Anfrage-Mail (keine Adresse hinterlegt)"}>Anfragen</Knopf>
+                  <Knopf klein leise Icon={Mail} onClick={() => anfrageMail(b)} title={b.email ? `Anfrage mit Link ins Bieterportal an ${b.email}` : "Anfrage-Mail mit Link ins Bieterportal (keine Adresse hinterlegt)"}>Anfragen</Knopf>
+                  <Knopf klein leise Icon={Link2} onClick={() => linkKopieren(b)} aria-label={`Portal-Link für ${b.name} kopieren`} title="Link ins Bieterportal kopieren" />
                   <Knopf klein leise Icon={Upload} onClick={() => setImport({ bieterId: b.id })}>Angebot</Knopf>
+                  {b.status === "abgegeben" && aufklaerung[b.id]?.punkte.length > 0 && <Knopf klein leise Icon={HelpCircle} onClick={() => aufklaeren(b)}
+                    title={aufklaerung[b.id].punkte.join("\n")}>Aufklären</Knopf>}
                 </div>}
               </div>
             );

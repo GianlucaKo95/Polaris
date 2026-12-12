@@ -259,6 +259,11 @@ export function supabaseSpeicher({ session, firmaId }) {
       pruefe(await db().from("kalk_vergaben").delete().eq("id", id), "Vergabe nicht gelöscht");
     },
 
+    // Abgaben aus dem Bieterportal (Tabelle kalk_bieter_abgaben, nur lesen)
+    async bieterAbgabenLaden(vergabeId) {
+      return pruefe(await db().from("kalk_bieter_abgaben").select("bieter_id, abgabe, abgegeben_am").eq("vergabe_id", vergabeId), "Abgaben aus dem Bieterportal nicht geladen");
+    },
+
     async protokollLaden(projektId, { grenze = 200 } = {}) {
       return pruefe(await db().from("kalk_protokoll").select("*").eq("kalk_projekt_id", projektId).order("zeit", { ascending: false }).limit(grenze), "Protokoll nicht geladen");
     },
