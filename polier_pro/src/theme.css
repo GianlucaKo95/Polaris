@@ -435,7 +435,7 @@ textarea.kb-eingabe { height: auto; padding: 8px 10px; line-height: 20px; resize
 .vg-bieter { min-width: 200px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 14px; }
 .vg-bieter[data-gewinner] { border-color: var(--green); }
 .vg-spiegel { width: 100%; border-collapse: collapse; font-size: 14px; }
-.vg-spiegel th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text2); padding: 0 10px; height: 36px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--surface); position: sticky; top: 0; }
+.vg-spiegel th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text2); padding: 0 10px; height: 36px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
 .vg-spiegel td { padding: 0 10px; height: 36px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .vg-spiegel td:nth-child(2) { white-space: normal; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
 .vg-spiegel .r { text-align: right; }

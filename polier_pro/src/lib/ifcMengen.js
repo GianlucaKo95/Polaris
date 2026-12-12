@@ -20,30 +20,58 @@ export const BAUTEILARTEN = {
 };
 
 // Welche Mengenangabe zählt — Netto vor Brutto, Seitenfläche bei Wänden.
+// Archicad schreibt die Mengen teils nur mit deutschen Namen.
 const FLAECHE = ["NetSideArea", "NetArea", "NetFootprintArea", "GrossSideArea", "GrossArea", "GrossFootprintArea", "Area"];
-const VOLUMEN = ["NetVolume", "GrossVolume", "Volume"];
-const LAENGE = ["Length", "NetLength", "GrossLength", "Perimeter"];
+const VOLUMEN = ["NetVolume", "GrossVolume", "Volume", "Netto-Volumen", "Volumen"];
+const LAENGE = ["Length", "NetLength", "GrossLength", "Perimeter", "Länge", "Länge (A)"];
 
 function erster(mengen, namen) {
   for (const n of namen) if (Number.isFinite(mengen[n])) return mengen[n];
   return null;
 }
 
-// elemente: [{ typ: "IFCWALL", material: "Kalksandstein", mengen: { NetSideArea: 12.5, NetVolume: 2.2, … } }]
-export function mengenAggregieren(elemente) {
+// "Leichtbeton 102890359 240" → "Leichtbeton 240": Archicad hängt interne Nummern an
+export const materialName = m => String(m || "").replace(/\s\d{5,}(?=\s|$)/g, "").trim();
+
+export const GLIEDERUNGEN = [["material", "Material"], ["typ", "Bauteiltyp"], ["geschoss", "Geschoss"]];
+
+// elemente: [{ typ: "IFCWALL", material, typname?, geschoss?, id?, geo?, mengen: { NetSideArea: 12.5, … } }]
+// geo: Kennwerte aus der Geometrie (lib/ifcGeometrie.js). Fehlt eine Menge im
+// Export, gilt die Geometrie (ausGeometrie zählt das); liegen beide vor und
+// weichen beim Volumen um mehr als 15 % ab, zählt abweichungen.
+const GEGENPROBE = new Set(["Wände", "Decken/Platten", "Dächer", "Stützen", "Unterzüge/Träger", "Fundamente", "Pfähle"]);
+
+export function mengenAggregieren(elemente, gliederung = "material", { geschosse = [] } = {}) {
   const gruppen = new Map();
   for (const e of elemente || []) {
-    const art = BAUTEILARTEN[e.typ] || e.typ;
-    const key = `${art}|${e.material || ""}`;
-    const g = gruppen.get(key) || { bauteil: art, material: e.material || "", anzahl: 0, flaeche: 0, volumen: 0, laenge: 0, ohneMengen: 0 };
+    const art = e.bauteil || BAUTEILARTEN[e.typ] || e.typ;
+    const material = materialName(e.material);
+    const typname = materialName(e.typname);
+    const geschoss = e.geschoss || "";
+    const key = gliederung === "typ" ? `${art}|${typname || material}|typ`
+      : gliederung === "geschoss" ? `${art}|${material}|${geschoss}` : `${art}|${material}`;
+    const g = gruppen.get(key) || { schluessel: key, bauteil: art, material, typname: gliederung === "typ" ? typname : "", geschoss: gliederung === "geschoss" ? geschoss : "",
+      anzahl: 0, flaeche: 0, volumen: 0, laenge: 0, ohneMengen: 0, ausGeometrie: 0, abweichungen: 0, ids: [] };
     g.anzahl++;
-    const f = erster(e.mengen || {}, FLAECHE), v = erster(e.mengen || {}, VOLUMEN), l = erster(e.mengen || {}, LAENGE);
+    if (e.id != null) g.ids.push(e.id);
+    let f = erster(e.mengen || {}, FLAECHE), v = erster(e.mengen || {}, VOLUMEN), l = erster(e.mengen || {}, LAENGE);
+    const geo = e.geoMengen || {};
+    if (GEGENPROBE.has(art) && v != null && geo.volumen && Math.abs(v - geo.volumen) > 0.15 * Math.max(v, geo.volumen) && Math.max(v, geo.volumen) > 0.01) g.abweichungen++;
+    let ergaenzt = false;
+    if (f == null && geo.flaeche != null) { f = geo.flaeche; ergaenzt = true; }
+    if (v == null && geo.volumen != null) { v = geo.volumen; ergaenzt = true; }
+    if (l == null && geo.laenge != null) { l = geo.laenge; ergaenzt = true; }
+    if (ergaenzt) g.ausGeometrie++;
     if (f == null && v == null && l == null) g.ohneMengen++;
     g.flaeche += f || 0; g.volumen += v || 0; g.laenge += l || 0;
     gruppen.set(key, g);
   }
-  return [...gruppen.values()].sort((a, b) => a.bauteil.localeCompare(b.bauteil) || a.material.localeCompare(b.material));
+  const rang = n => { const i = geschosse.indexOf(n); return i < 0 ? 999 : i; };
+  return [...gruppen.values()].sort((a, b) => a.bauteil.localeCompare(b.bauteil) || rang(a.geschoss) - rang(b.geschoss) || a.geschoss.localeCompare(b.geschoss)
+    || (a.typname || a.material).localeCompare(b.typname || b.material));
 }
+
+export const gruppenName = g => [g.typname || g.material, g.geschoss].filter(Boolean).join(" · ");
 
 const z = n => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 
@@ -54,10 +82,11 @@ export function mengenAlsText(gruppen, dateiname = "") {
     if (g.flaeche) teile.push(`${z(g.flaeche)} m² Fläche`);
     if (g.volumen) teile.push(`${z(g.volumen)} m³`);
     if (g.laenge) teile.push(`${z(g.laenge)} m Länge`);
+    if (g.ausGeometrie) teile.push(`${g.ausGeometrie} aus der Geometrie berechnet`);
     if (g.ohneMengen) teile.push(`${g.ohneMengen} ohne Mengenangabe`);
-    return `- ${g.bauteil}${g.material ? ` · ${g.material}` : ""}: ${teile.join(", ")}`;
+    return `- ${g.bauteil}${gruppenName(g) ? ` · ${gruppenName(g)}` : ""}: ${teile.join(", ")}`;
   });
-  return `Mengen aus dem BIM-Modell ${dateiname} (IFC-Mengenangaben des CAD-Exports, Netto vor Brutto):\n${zeilen.join("\n")}`;
+  return `Mengen aus dem BIM-Modell ${dateiname} (IFC-Mengenangaben des CAD-Exports, Netto vor Brutto; fehlende aus der Geometrie):\n${zeilen.join("\n")}`;
 }
 
 // ── Einlesen mit web-ifc ────────────────────────────────────────────────
@@ -99,7 +128,12 @@ export async function mengenUndMaterial(api, modelID, id, einheiten = { laenge: 
     material = m?.Name?.value || m?.ForLayerSet?.MaterialLayers?.[0]?.Material?.Name?.value
       || m?.MaterialLayers?.[0]?.Material?.Name?.value || "";
   } catch { /* Material optional */ }
-  return { mengen, material };
+  let typname = "";
+  try {
+    const t = (await api.properties.getTypeProperties(modelID, id, false))?.[0];
+    typname = t?.Name?.value || "";
+  } catch { /* Typ optional */ }
+  return { mengen, material, typname };
 }
 
 // Eine Fläche, ein Volumen, eine Länge je Bauteil (Netto vor Brutto).

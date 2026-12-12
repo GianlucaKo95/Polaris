@@ -9,7 +9,8 @@ import { rundeMenge } from "./lvBaum.js";
 export const GROESSEN = [["flaeche", "Fläche"], ["volumen", "Volumen"], ["laenge", "Länge"], ["anzahl", "Anzahl"]];
 const GROESSE_EINHEIT = { flaeche: "m2", volumen: "m3", laenge: "m", anzahl: "stk" };
 
-export const gruppenSchluessel = g => `${g.bauteil}|${g.material || ""}`;
+export const gruppenSchluessel = g => g.schluessel || `${g.bauteil}|${g.material || ""}`;
+const beschreibung = g => [g.typname || g.material, g.geschoss].filter(Boolean).join(" · ");
 
 export function groesseFuerEinheit(einheit) {
   const e = einheitNormalisieren(einheit);
@@ -32,7 +33,7 @@ export function zuordnungVorschlagen(gruppen, knoten) {
       const groesse = groesseFuerEinheit(k.einheit);
       if (!groesse || (groesse !== "anzahl" && !gruppenWert(g, groesse))) continue;
       const text = `${k.kurztext} ${k.langtext || ""}`.toLowerCase();
-      const s = Math.max(aehnlichkeit(`${STICH[g.bauteil] || g.bauteil} ${g.material}`, k.kurztext), (STICH[g.bauteil] || g.bauteil.toLowerCase()).split(" ").some(w => text.includes(w)) ? 0.35 : 0)
+      const s = Math.max(aehnlichkeit(`${STICH[g.bauteil] || g.bauteil} ${g.material || ""} ${g.typname || ""}`, k.kurztext), (STICH[g.bauteil] || g.bauteil.toLowerCase()).split(" ").some(w => text.includes(w)) ? 0.35 : 0)
         + (g.material && text.includes(String(g.material).toLowerCase().split(" ")[0]) ? 0.3 : 0);
       if (s > bestS) { bestS = s; best = { knotenId: k.id, groesse, faktor: 1, sicher: Math.min(1, s) }; }
     }
@@ -76,7 +77,7 @@ export function bimInsAufmass(gruppen, zuordnung, { standId, datei = "IFC", neue
   return (zuordnung || []).filter(z => z.knotenId && z.groesse && nachKey.get(z.gruppe)).map((z, i) => {
     const g = nachKey.get(z.gruppe);
     const wert = rundeMenge(gruppenWert(g, z.groesse) * (Number(z.faktor) || 1));
-    return neueZeile({ stand_id: standId, knoten_id: z.knotenId, blatt: "BIM", ort: g.material || "", bezeichnung: `${datei}: ${g.bauteil}`,
+    return neueZeile({ stand_id: standId, knoten_id: z.knotenId, blatt: "BIM", ort: g.geschoss || g.material || "", bezeichnung: `${datei}: ${g.bauteil}${g.typname || g.geschoss ? ` ${beschreibung(g)}` : ""}`,
       formel: String(wert).replace(".", ","), menge: wert, quelle: "import", sort: Date.now() + i, extra: { bim: { gruppe: z.gruppe, groesse: z.groesse, faktor: Number(z.faktor) || 1 } } });
   });
 }
@@ -93,11 +94,12 @@ export const BIM_WERKZEUG = {
 
 export async function bimZuordnungKi({ gruppen, knoten, rufeKi }) {
   const pos = knoten.filter(k => k.typ === "position");
-  const gText = gruppen.map((g, i) => `G${i + 1} | ${g.bauteil}${g.material ? ` · ${g.material}` : ""} | ${g.anzahl} Stk, ${Math.round(g.flaeche * 100) / 100} m², ${Math.round(g.volumen * 1000) / 1000} m³, ${Math.round(g.laenge * 100) / 100} m`).join("\n");
+  const gText = gruppen.map((g, i) => `G${i + 1} | ${g.bauteil}${beschreibung(g) ? ` · ${beschreibung(g)}` : ""}${g.typname && g.material ? ` (Material ${g.material})` : ""} | ${g.anzahl} Stk, ${Math.round(g.flaeche * 100) / 100} m², ${Math.round(g.volumen * 1000) / 1000} m³, ${Math.round(g.laenge * 100) / 100} m`).join("\n");
   const pText = pos.map((k, i) => `#${i + 1} | ${k.oz || ""} | ${k.einheit || ""} | ${k.kurztext}`).join("\n");
   const a = await rufeKi(`Du ordnest Bauteilgruppen eines BIM-Modells den Positionen eines Leistungsverzeichnisses zu.
 - Nur zuordnen, wenn Leistung und Einheit wirklich zusammenpassen (m² → Fläche, m³ → Volumen, m → Länge, St → Anzahl).
 - Faktor nur, wenn die Leistung es verlangt (Schalung beidseitig = 2, Abdichtung einer Seite = 1).
+- Gibt es Positionen je Geschoss oder je Bauteiltyp, ordne die passende Gruppe zu, nicht alles auf eine Position.
 - Lieber keine Zuordnung als eine falsche. Rufe genau einmal ${BIM_WERKZEUG.name} auf.`,
     [{ role: "user", content: `Gruppen:\n${gText}\n\nPositionen:\n${pText}` }], [BIM_WERKZEUG], { type: "tool", name: BIM_WERKZEUG.name });
   const input = (a?.content || []).find(b => b.type === "tool_use" && b.name === BIM_WERKZEUG.name)?.input;

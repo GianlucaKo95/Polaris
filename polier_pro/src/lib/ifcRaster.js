@@ -77,7 +77,7 @@ function achsenLesen(api, m, typen, L) {
   return { achsen, warnungen };
 }
 
-function geschosseLesen(api, m, typen) {
+export function geschosseLesen(api, m, typen) {
   const namen = new Map(); // storeyId → {name, hoehe}
   const st = api.GetLineIDsWithType(m, typen.IFCBUILDINGSTOREY);
   for (let i = 0; i < st.size(); i++) {
