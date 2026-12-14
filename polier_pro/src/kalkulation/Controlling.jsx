@@ -9,6 +9,7 @@ import {
   STANDARD_EINSTELLUNGEN, MIN_SOLL_STUNDEN,
 } from "../lib/kalk/controlling.js";
 import { zeitansaetzeAnpassen } from "../lib/nachkalkulation.js";
+import { vergabenUebernehmen, ansaetzeNachher } from "../lib/kalk/arbeitskalk.js";
 import { argePruefen, argeAufteilung, argeBerichtHtml, neuerPartner } from "../lib/kalk/arge.js";
 
 const heuteMonat = () => monatsErster(new Date().toISOString().slice(0, 10));
@@ -79,6 +80,25 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
   const standKopieren = async (art, bezeichnung) => {
     try { const s = await speicher.standKopieren((arbeit || auftrag).id, art, bezeichnung); await onStandGeaendert(); return s; } catch (e) { onFehler(e.nutzerText || e.message); return null; }
   };
+  // Vergabeergebnisse in die Arbeitskalkulation (lib/kalk/arbeitskalk.js)
+  const vergabenUebernehmenKlick = async () => {
+    try {
+      const [vergaben, knoten, ans] = await Promise.all([speicher.vergabenLaden(projekt.id), speicher.knotenLaden(arbeit.id), speicher.ansaetzeLaden(arbeit.id)]);
+      const r = vergabenUebernehmen(knoten, ans, vergaben);
+      if (!r.bericht.length) { setMeldung(r.nichtGefunden.length ? `Keine Position zugeordnet: ${r.nichtGefunden.slice(0, 5).join("; ")}` : "Noch keine vergebenen Pakete mit Preisen."); return; }
+      const text = r.bericht.map(b => `${b.titel} (${b.auftragnehmer}): Budget ${euro(b.budget)} €, Vergabe ${euro(b.vergabe)} €, ${b.erfolg >= 0 ? "Gewinn" : "Verlust"} ${euro(Math.abs(b.erfolg))} €`).join("\n");
+      if (!window.confirm(`In die Arbeitskalkulation übernehmen?\n\n${text}\n\nVergabeerfolg gesamt: ${euro(r.erfolg)} €${r.nichtGefunden.length ? `\n\nNicht zugeordnet: ${r.nichtGefunden.length}` : ""}`)) return;
+      const nachher = ansaetzeNachher(ans, r.ansaetze);
+      await speicher.ansaetzeSpeichern(arbeit.id, r.ansaetze, { aktuell: nachher, anlass: "Vergaben übernommen" });
+      if (r.knoten.aendern.length) {
+        const fk = new Map(r.knoten.aendern.map(x => [x.id, x.felder]));
+        await speicher.knotenSpeichern(arbeit.id, { neu: [], loeschen: [], aendern: r.knoten.aendern }, { aktuell: knoten.map(k => (fk.has(k.id) ? { ...k, ...fk.get(k.id) } : k)), anlass: "Vergaben übernommen" });
+      }
+      setMeldung(`${r.bericht.length === 1 ? "1 Vergabe" : `${r.bericht.length} Vergaben`} übernommen. Vergabeerfolg ${euro(r.erfolg)} €.${r.nichtGefunden.length ? ` ${r.nichtGefunden.length} Zeilen ließen sich keiner Position zuordnen.` : ""}`);
+      laden();
+    } catch (e) { onFehler(e.nutzerText || e.message); }
+  };
+
   const nachkalkulationAnlegen = async () => {
     const f = c.stunden.faktor;
     if (!window.confirm(`Nachkalkulationsstand aus ${arbeit ? "der Arbeitskalkulation" : "dem Auftrag"} anlegen${f ? `, Lohnstunden × ${String(Math.round(f * 1000) / 1000).replace(".", ",")}` : ""}? Die KI nimmt diese Ist-Werte bei künftigen Angeboten bevorzugt als Vorlage.`)) return;
@@ -177,7 +197,8 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
           <h2>Arbeitskalkulation</h2>
           <p className="co-text">Die Arbeitskalkulation ist das Budget der Baustelle: Auftrag mit den tatsächlichen Vergabepreisen und der geplanten Ausführung. Ohne sie gilt die Auftragskalkulation als Soll.</p>
           {arbeit ? <div style={{ display: "flex", gap: 8, alignItems: "center" }}><span style={{ fontSize: 14 }}>Stand {arbeit.nummer} · {arbeit.bezeichnung || "Arbeitskalkulation"}</span>
-            <Knopf leise Icon={FileText} onClick={() => onStandOeffnen(arbeit.id)}>Öffnen</Knopf></div>
+            <Knopf leise Icon={FileText} onClick={() => onStandOeffnen(arbeit.id)}>Öffnen</Knopf>
+            {darf && !arbeit.gesperrt && <Knopf leise onClick={vergabenUebernehmenKlick} title="Vergebene NU-Preise und Lieferantenpreise als Kosten übernehmen">Vergaben übernehmen</Knopf>}</div>
             : darf && <Knopf Icon={Copy} onClick={() => standKopieren("arbeitskalkulation", "Arbeitskalkulation")}>Aus dem Auftrag anlegen</Knopf>}
         </section>
         <section className="co-karte">

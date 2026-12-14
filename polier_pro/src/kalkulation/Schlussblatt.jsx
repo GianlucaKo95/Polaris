@@ -5,7 +5,7 @@ import { Plus, Trash2, Printer, RefreshCw, Target } from "lucide-react";
 import { Knopf, Feld, Meldung, euro, zahlLesen } from "./ui.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import {
-  KOSTENARTEN, KOSTENART_LABEL, standBerechnen, zuschlaegeNormalisieren, zuschlaegeFuerZiel, preisabgleich, efbAuswertung,
+  KOSTENARTEN, KOSTENART_LABEL, standBerechnen, zuschlaegeNormalisieren, zuschlaegeFuerZiel, preisabgleich, efbAuswertung, UMLAGE_GEWICHTE,
 } from "../lib/kalk/rechenkern.js";
 import { mittellohnBerechnen } from "../lib/kalkulationsgrundlagen.js";
 import { efbHtml } from "../lib/efb.js";
@@ -110,15 +110,30 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
                 <Feld label="AGK % (auf Herstellkosten)"><ZahlEingabe label="AGK" wert={z.endsumme.agkProzent} disabled={gesperrt} onWert={n => setzeEs({ agkProzent: n })} /></Feld>
                 <Feld label="Wagnis und Gewinn %"><ZahlEingabe label="W+G" wert={z.endsumme.wgProzent} disabled={gesperrt} onWert={n => setzeEs({ wgProzent: n })} /></Feld>
                 <Feld label="Umlage auf">
-                  <select className="kb-eingabe" style={{ height: 32, width: 160 }} value={z.endsumme.umlageAuf} disabled={gesperrt} onChange={e => setzeEs({ umlageAuf: e.target.value })}>
-                    <option value="lohn">nur Lohn</option><option value="alle">alle Kostenarten</option>
+                  <select className="kb-eingabe" style={{ height: 32, width: 200 }} value={z.endsumme.umlageAuf} disabled={gesperrt} onChange={e => setzeEs({ umlageAuf: e.target.value })}>
+                    <option value="lohn">nur Lohn</option><option value="alle">alle Kostenarten</option><option value="gewichtet">gewichtet je Kostenart</option>
                   </select>
                 </Feld>
               </div>
+              {z.endsumme.umlageAuf === "gewichtet" && (
+                <div>
+                  <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 6 }}>Gewicht je Kostenart: 1 trägt den vollen Umlagesatz, 0,5 den halben, 0 keinen. Üblich: Lohn 1, Stoffe und Geräte 0,5, Nachunternehmer 0,25.</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "6px 12px", alignItems: "center" }}>
+                    {KOSTENARTEN.map(ka => (
+                      <FragmentZeile3 key={ka} label={KOSTENART_LABEL[ka]}
+                        b={<ZahlEingabe label={`Gewicht ${KOSTENART_LABEL[ka]}`} wert={z.endsumme.gewichte?.[ka] ?? UMLAGE_GEWICHTE[ka]} disabled={gesperrt} breite={72}
+                          onWert={n => setzeEs({ gewichte: { ...UMLAGE_GEWICHTE, ...(z.endsumme.gewichte || {}), [ka]: Math.max(0, n ?? 0) } })} />}
+                        c={<span className="kb-zahl" style={{ color: "var(--text2)", minWidth: 72, textAlign: "right" }}>{pz(r.saetze[ka])} %</span>} />
+                    ))}
+                  </div>
+                </div>
+              )}
               {r.endsumme?.fehler && <Meldung>{r.endsumme.fehler}</Meldung>}
             </div>
           )}
         </div>
+
+        <StandVariablen z={z} gesperrt={gesperrt} onSetzen={variablen => setze({ variablen })} />
 
         {!gesperrt && (
           <div>
@@ -177,7 +192,9 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
             {zeile("Herstellkosten", `${euro(r.endsumme.hk)} €`)}
             {zeile(`Allgemeine Geschäftskosten ${pz(z.endsumme.agkProzent)} %`, `${euro(r.endsumme.agk)} €`)}
             {zeile(`Wagnis und Gewinn ${pz(z.endsumme.wgProzent)} %`, `${euro(r.endsumme.wg)} €`)}
-            {zeile(`Umlage (${r.endsumme.umlageAuf === "alle" ? "auf alle Kostenarten" : "auf den Lohn"})`, r.endsumme.umlageSatz == null ? "–" : `${pz(r.endsumme.umlageSatz)} %`)}
+            {zeile(`Umlage (${r.endsumme.umlageAuf === "alle" ? "auf alle Kostenarten" : r.endsumme.umlageAuf === "gewichtet" ? "gewichtet, Satz bei Gewicht 1" : "auf den Lohn"})`, r.endsumme.umlageSatz == null ? "–" : `${pz(r.endsumme.umlageSatz)} %`)}
+            {r.endsumme.umlageAuf !== "lohn" && r.endsumme.umlageSatz != null && KOSTENARTEN.filter(ka => r.endsumme.umlageJeKa[ka]).map(ka =>
+              <div key={ka}>{zeile(`  davon auf ${KOSTENART_LABEL[ka]} ${pz(r.saetze[ka])} %`, `${euro(r.endsumme.umlageJeKa[ka])} €`, false, "var(--text2)")}</div>)}
           </>}
           {zeile(`Lohnstunden`, `${std(r.stunden)} h`)}
           {r.stunden > 0 && zeile("Ø Lohnkosten je Stunde", `${euro(r.mittellohnIst)} €/h`)}
@@ -198,4 +215,40 @@ function FragmentZeile({ label, children }) {
 }
 function FragmentZeile4({ label, a, b, c }) {
   return <><span>{label}</span><span className="kb-zahl" style={{ textAlign: "right" }}>{a}</span><span className="kb-zahl" style={{ textAlign: "right", color: "var(--text2)" }}>{b}</span><span className="kb-zahl" style={{ textAlign: "right" }}>{c}</span></>;
+}
+
+function FragmentZeile3({ label, b, c }) {
+  return <><span style={{ color: "var(--text2)", fontSize: 14 }}>{label}</span>{b}{c}</>;
+}
+
+// Variablen des Stands: gelten in allen Formeln (z. B. h = Geschosshöhe, lz = Leistungszuschlag);
+// Titel und Positionen können sie mit gleichem Namen überschreiben.
+function StandVariablen({ z, gesperrt, onSetzen }) {
+  const v = z.variablen || {};
+  const [neu, setNeu] = useState("");
+  const anlegen = () => {
+    const m = neu.match(/^\s*([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*)\s*=\s*(.+)$/);
+    const n = m ? zahlLesen(m[2]) : null;
+    if (!m || n == null) return;
+    onSetzen({ ...v, [m[1]]: n }); setNeu("");
+  };
+  return (
+    <div>
+      <h2 style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500 }}>Variablen</h2>
+      <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Gelten in allen Formeln dieses Stands, z. B. Geschosshöhe <span className="kb-zahl">h</span> oder Leistungsfaktor <span className="kb-zahl">lf</span> in „0,35 * lf“. Titel und Positionen können sie überschreiben.</div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        {Object.entries(v).map(([n, w]) => (
+          <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "0 6px", border: "1px solid var(--border2)", borderRadius: 6 }}>
+            {n} =
+            <ZahlEingabe label={`Variable ${n}`} wert={w} disabled={gesperrt} breite={80} onWert={x => onSetzen({ ...v, [n]: x ?? 0 })} />
+            {!gesperrt && <button className="kb-symbol" aria-label={`Variable ${n} entfernen`} onClick={() => { const c = { ...v }; delete c[n]; onSetzen(c); }}><Trash2 size={14} /></button>}
+          </span>
+        ))}
+        {!gesperrt && <span style={{ display: "inline-flex", gap: 6 }}>
+          <input className="kb-eingabe kb-zahl" style={{ height: 32, width: 140 }} placeholder="lf = 1,1" value={neu} aria-label="Neue Variable"
+            onChange={e => setNeu(e.target.value)} onKeyDown={e => { if (e.key === "Enter") anlegen(); }} />
+          <Knopf klein leise Icon={Plus} onClick={anlegen}>Variable</Knopf></span>}
+      </div>
+    </div>
+  );
 }

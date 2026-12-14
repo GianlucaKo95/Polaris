@@ -8,7 +8,7 @@ const LvAusPlanDialog = lazy(() => import("./LvAusPlan.jsx").then(m => ({ defaul
 import { bimInsLv } from "../lib/kalk/bim.js";
 import { KiPanel } from "./KiPanel.jsx";
 import { BefehlZeile } from "./BefehlZeile.jsx";
-import { AnsatzPanel } from "./AnsatzPanel.jsx";
+import { AnsatzPanel, Variablen } from "./AnsatzPanel.jsx";
 import { Schlussblatt } from "./Schlussblatt.jsx";
 import { Auswertung } from "./Auswertung.jsx";
 import { VergabeBereich } from "./Vergabe.jsx";
@@ -16,7 +16,7 @@ import { aenderungText, wasText } from "../lib/kalk/protokoll.js";
 import { AbrechnungBereich } from "./Abrechnung.jsx";
 import { ControllingBereich } from "./Controlling.jsx";
 import { useStammdaten } from "./stammdaten.js";
-import { standBerechnen, zuschlaegeNormalisieren } from "../lib/kalk/rechenkern.js";
+import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
 import { useLvStand } from "./useLvStand.js";
 import { LvEditor } from "./LvEditor.jsx";
@@ -288,6 +288,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
   const index = useMemo(() => (knoten ? baumIndex(knoten) : null), [knoten]);
   const hinweise = useMemo(() => (knoten ? pruefen(knoten) : []), [knoten]);
   const ergebnis = useMemo(() => (knoten ? standBerechnen(knoten, lv.ansaetze, zLokal) : null), [knoten, lv.ansaetze, zLokal]);
+  const varsVon = useMemo(() => variablenKontext(knoten || [], zLokal), [knoten, zLokal]);
   const kalkStatus = useMemo(() => {
     const m = new Map();
     if (ergebnis) for (const [id, e] of ergebnis.je) if (e.ansaetze) m.set(id, e.kalkuliert ? "kalk" : "manuell");
@@ -466,7 +467,13 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
           fokusId={fokusId} onFokusErledigt={() => setFokusId(null)} sucheText={suche.trim()} kalkStatus={kalkStatus}
           unten={gewaehlt?.typ === "position" ? (
             <AnsatzPanel k={gewaehlt} ansaetze={lv.ansaetze.filter(a => a.knoten_id === gewaehlt.id)} z={zLokal} ergebnis={ergebnis?.je.get(gewaehlt.id)}
-              saetze={ergebnis?.saetze} gesperrt={gesperrt} anwenden={lv.anwenden} />
+              saetze={ergebnis?.saetze} gesperrt={gesperrt} anwenden={lv.anwenden} geerbt={varsVon({ parent_id: gewaehlt.parent_id })} />
+          ) : gewaehlt?.typ === "titel" ? (
+            <section aria-label="Variablen des Titels" style={{ borderTop: "1px solid var(--border2)", marginTop: 10, paddingTop: 10, fontSize: 13, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <strong style={{ fontWeight: 500 }}>Titel {gewaehlt.oz}</strong>
+              <Variablen k={gewaehlt} titel geerbt={varsVon({ parent_id: gewaehlt.parent_id })} gesperrt={gesperrt} anwenden={lv.anwenden} />
+              <span style={{ color: "var(--muted)" }}>gelten in allen Formeln der Positionen darunter</span>
+            </section>
           ) : null} />
         {kiOffen
           ? <KiPanel speicher={speicher} projekt={projekt} stand={stand} knoten={knoten} ansaetze={lv.ansaetze} z={zLokal} saetze={ergebnis?.saetze}

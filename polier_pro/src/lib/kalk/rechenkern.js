@@ -43,14 +43,39 @@ export function zuschlaegeNormalisieren(z) {
     saetze: { ...s.saetze, ...(z?.saetze || {}) },
     endsumme: { ...s.endsumme, ...(z?.endsumme || {}), bgk: z?.endsumme?.bgk || [] },
     mittellohn: Number(z?.mittellohn) || 0,
+    // Variablen des Stands (gelten in allen Formeln; Titel und Position können sie überschreiben)
+    variablen: Object.fromEntries(Object.entries(z?.variablen || {}).filter(([n]) => VARIABLE.test(n)).map(([n, w]) => [n, Number(w) || 0])),
   };
 }
+
+export const VARIABLE = /^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/;
+// Gewichte der differenzierten Umlage (Endsumme): Lohn trägt voll, Material und
+// Gerät halb, Nachunternehmer ein Viertel; frei änderbar je Stand
+export const UMLAGE_GEWICHTE = { lohn: 1, material: 0.5, geraet: 0.5, fremd: 0.25, sonstiges: 0.5 };
 
 const zaehltInSumme = k => k?.typ === "position" && k.art !== "bedarf" && k.art !== "alternativ";
 
 export function variablenVon(k) {
   const v = k?.extra?.variablen || {};
   return Object.fromEntries(Object.entries(v).map(([n, w]) => [n, Number(w) || 0]));
+}
+
+// Variablen einer Position mit Vererbung: Stand → Titel (außen nach innen) → Position.
+// Liefert eine Funktion k → Werte; Titelketten werden einmal berechnet.
+export function variablenKontext(knoten, z) {
+  const nachId = new Map((knoten || []).map(k => [k.id, k]));
+  const stand = zuschlaegeNormalisieren(z).variablen;
+  const cache = new Map();
+  const ebene = id => {
+    if (id == null) return stand;
+    if (cache.has(id)) return cache.get(id);
+    const k = nachId.get(id);
+    cache.set(id, stand); // Schutz vor Zyklen
+    const w = k ? { ...ebene(k.parent_id), ...variablenVon(k) } : stand;
+    cache.set(id, w);
+    return w;
+  };
+  return k => (k ? { ...ebene(k.parent_id), ...variablenVon(k) } : stand);
 }
 
 export function ansatzMenge(a, variablen = {}) {
@@ -74,8 +99,7 @@ export function ansatzKostenJeMe(a, variablen, z) {
 }
 
 // Einzelkosten je ME einer Position nach Kostenart, Stunden je ME
-export function positionEk(k, ansaetze, z) {
-  const vars = variablenVon(k);
+export function positionEk(k, ansaetze, z, vars = { ...(z?.variablen || {}), ...variablenVon(k) }) {
   const ekJeMe = Object.fromEntries(KOSTENARTEN.map(ka => [ka, 0]));
   let stundenJeMe = 0;
   const fehler = [];
@@ -118,20 +142,24 @@ export function endsummeAusEkt(ekt, festpreise, es) {
   const wg = (hk + agk) * (Number(es?.wgProzent) || 0) / 100;
   const angebotssumme = hk + agk + wg;
   const umlage = angebotssumme - ektSumme;
-  const alle = es?.umlageAuf === "alle";
-  const basis = alle ? ektSumme : ekt.lohn || 0;
+  const art = ["alle", "gewichtet"].includes(es?.umlageAuf) ? es.umlageAuf : "lohn";
+  // Gewichte je Kostenart: lohn = nur Lohn, alle = gleich, gewichtet = es.gewichte
+  const gewichte = Object.fromEntries(KOSTENARTEN.map(ka => [ka,
+    art === "alle" ? 1 : art === "lohn" ? (ka === "lohn" ? 1 : 0) : Math.max(0, Number(es?.gewichte?.[ka] ?? UMLAGE_GEWICHTE[ka]) || 0)]));
+  const basis = KOSTENARTEN.reduce((s, ka) => s + (ekt[ka] || 0) * gewichte[ka], 0);
   const satz = basis > 0 ? umlage / basis * 100 : null;
+  const saetzeJeKa = Object.fromEntries(KOSTENARTEN.map(ka => [ka, satz == null ? 0 : satz * gewichte[ka]]));
   return {
-    ekt, ektSumme, bgk, hk, agk, wg, angebotssumme, umlage, festpreise, gesamt: angebotssumme + festpreise, umlageSatz: satz, umlageAuf: alle ? "alle" : "lohn",
-    fehler: satz == null ? (alle ? "Noch keine kalkulierten Positionen." : "Keine Lohnkosten in den kalkulierten Positionen. Umlage auf alle Kostenarten wählen.") : null,
+    ekt, ektSumme, bgk, hk, agk, wg, angebotssumme, umlage, festpreise, gesamt: angebotssumme + festpreise, umlageSatz: satz, umlageAuf: art, gewichte, saetzeJeKa,
+    umlageJeKa: Object.fromEntries(KOSTENARTEN.map(ka => [ka, (ekt[ka] || 0) * saetzeJeKa[ka] / 100])),
+    fehler: satz == null ? (art === "lohn" ? "Keine Lohnkosten in den kalkulierten Positionen. Umlage auf alle Kostenarten wählen." : "Noch keine kalkulierten Positionen.") : null,
   };
 }
 
 export function saetzeAusEndsumme(e) {
   const s = Object.fromEntries(KOSTENARTEN.map(ka => [ka, 0]));
   if (e.umlageSatz == null) return s;
-  const satz = Math.round(e.umlageSatz * 1e6) / 1e6;
-  for (const ka of KOSTENARTEN) if (e.umlageAuf === "alle" || ka === "lohn") s[ka] = satz;
+  for (const ka of KOSTENARTEN) s[ka] = Math.round((e.saetzeJeKa?.[ka] ?? (e.umlageAuf === "alle" || ka === "lohn" ? e.umlageSatz : 0)) * 1e6) / 1e6;
   return s;
 }
 
@@ -139,6 +167,7 @@ export function saetzeAusEndsumme(e) {
 export function standBerechnen(knoten, ansaetze, zRoh) {
   const z = zuschlaegeNormalisieren(zRoh);
   const nachKnoten = ansaetzeNachKnoten(ansaetze);
+  const varsVon = variablenKontext(knoten, z);
   const je = new Map();
   const ekt = Object.fromEntries(KOSTENARTEN.map(ka => [ka, 0]));
   let stunden = 0, festpreise = 0, festpreisPositionen = 0, kalkuliertePositionen = 0;
@@ -147,7 +176,7 @@ export function standBerechnen(knoten, ansaetze, zRoh) {
   for (const k of knoten) {
     if (k.typ !== "position") continue;
     const ans = nachKnoten.get(k.id) || [];
-    const r = positionEk(k, ans, z);
+    const r = positionEk(k, ans, z, varsVon(k));
     const kalk = istKalkuliert(k, ans);
     je.set(k.id, { ...r, kalkuliert: kalk, ansaetze: ans.length });
     for (const f of r.fehler) fehler.push({ id: k.id, ...f });
@@ -243,12 +272,13 @@ export const kostenartAusKategorie = kat => KATEGORIE_ZU_KOSTENART[kat] || "sons
 export function ressourcenListe(knoten, ansaetze, zRoh) {
   const z = zuschlaegeNormalisieren(zRoh);
   const nachId = new Map(knoten.map(k => [k.id, k]));
+  const varsVon = variablenKontext(knoten, z);
   const m = new Map();
   for (const a of ansaetze || []) {
     const k = nachId.get(a.knoten_id);
     if (!k || !zaehltInSumme(k)) continue; // auch bei manuellem EP: die Mengen sind real
     const schluessel = a.ressource_id ? `r:${a.ressource_id}` : `t:${a.kostenart}:${String(a.bezeichnung).trim().toLowerCase()}:${a.einheit}`;
-    const menge = ansatzMenge(a, variablenVon(k)) * (Number(k.menge) || 0);
+    const menge = ansatzMenge(a, varsVon(k)) * (Number(k.menge) || 0);
     const e = m.get(schluessel) || { schluessel, kostenart: a.kostenart, ressource_id: a.ressource_id || null,
       bezeichnung: a.ressource_id === MITTELLOHN_ID ? "Mittellohn" : a.bezeichnung, einheit: a.ressource_id === MITTELLOHN_ID ? "h" : a.einheit, menge: 0, kosten: 0, positionen: new Set() };
     e.menge += menge;

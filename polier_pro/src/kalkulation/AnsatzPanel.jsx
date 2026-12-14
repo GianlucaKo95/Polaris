@@ -26,11 +26,46 @@ function Zelle({ wert, onWert, disabled, rechts, liste, placeholder, breit, labe
   );
 }
 
-export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwenden }) {
+// Variablen einer Position oder eines Titels: eigene bearbeiten, geerbte (Stand,
+// übergeordnete Titel) grau anzeigen; eine eigene gleichen Namens überschreibt.
+export function Variablen({ k, geerbt = {}, gesperrt, anwenden, titel = false }) {
+  const eigene = variablenVon(k);
+  const setzen = (name, text) => {
+    const v = { ...(k.extra?.variablen || {}) };
+    if (text === null) delete v[name];
+    else { const n = zahlLesen(text); if (n == null) return; v[name] = n; }
+    anwenden({ aendern: [{ id: k.id, felder: { extra: { ...(k.extra || {}), variablen: v } } }] });
+  };
+  const neu = () => {
+    const eingabe = window.prompt(titel ? "Variable für alle Positionen dieses Titels, z. B. h = 3,2" : "Variable anlegen, z. B. d = 0,25");
+    const m = String(eingabe || "").match(/^\s*([A-Za-zÄÖÜäöü_]\w*)\s*=\s*(.+)$/);
+    if (m) setzen(m[1], m[2]);
+  };
+  const nurGeerbt = Object.entries(geerbt).filter(([n]) => !(n in eigene));
+  return (
+    <span style={{ display: "flex", gap: 6, alignItems: "center", color: "var(--text2)", flexWrap: "wrap" }}>
+      Variablen:
+      {nurGeerbt.map(([n, w]) => (
+        <span key={`g-${n}`} className="kb-zahl" title="Geerbt vom Titel oder Stand; mit gleichem Namen hier überschreiben"
+          style={{ padding: "0 6px", border: "1px dashed var(--border2)", borderRadius: 6, color: "var(--muted)" }}>{n} = {zahl(w, 6)}</span>
+      ))}
+      {Object.entries(eigene).map(([n, w]) => (
+        <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 2, padding: "0 4px", border: "1px solid var(--border2)", borderRadius: 6 }}>
+          {n} =
+          <Zelle wert={zahl(w, 6)} rechts breite={64} disabled={gesperrt} label={`Variable ${n}`} onWert={t => setzen(n, t)} />
+          {!gesperrt && <button className="kb-symbol" style={{ width: 18, height: 18 }} aria-label={`Variable ${n} entfernen`} onClick={() => setzen(n, null)}>×</button>}
+        </span>
+      ))}
+      {!gesperrt && <button className="kb-knopf leise klein" onClick={neu}>+ Variable</button>}
+    </span>
+  );
+}
+
+export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwenden, geerbt = {} }) {
   const sd = useStammdaten();
   const [meldung, setMeldung] = useState(null);
   const [bausteinSuche, setBausteinSuche] = useState(false);
-  const vars = variablenVon(k);
+  const vars = { ...geerbt, ...variablenVon(k) };
   const preise = sd.kalkulationspreise || [];
   const preisNachLabel = useMemo(() => new Map(preise.map(p => [`${p.bezeichnung} · ${p.einheit || "–"} · ${euro(p.preis)} €`, p])), [preise]);
   const liste = useMemo(() => [...ansaetze].sort((a, b) => a.sort - b.sort), [ansaetze]);
@@ -83,18 +118,6 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
     setMeldung(`Als Baustein „${stammposition.bez}“ gespeichert.${uebersprungen.length ? ` Ohne Stammdaten-Ressource nicht übernommen: ${uebersprungen.join(", ")}.` : ""}`);
   };
 
-  const variableSetzen = (name, text) => {
-    const v = { ...(k.extra?.variablen || {}) };
-    if (text === null) delete v[name];
-    else { const n = zahlLesen(text); if (n == null) return; v[name] = n; }
-    extraSetzen({ variablen: v });
-  };
-  const variableNeu = () => {
-    const eingabe = window.prompt("Variable anlegen, z. B. d = 0,25");
-    const m = String(eingabe || "").match(/^\s*([A-Za-zÄÖÜäöü_]\w*)\s*=\s*(.+)$/);
-    if (m) variableSetzen(m[1], m[2]);
-  };
-
   const ek = ergebnis?.ekJeMe || {};
   const manuell = !!k.extra?.epManuell;
   const epKalk = ergebnis ? epAusSaetzen(ek, saetze) : 0;
@@ -104,17 +127,7 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: 13 }}>
         <strong style={{ fontWeight: 500 }}>Kalkulation {k.oz}</strong>
         <span style={{ color: "var(--text2)" }}>je {k.einheit || "ME"}</span>
-        <span style={{ display: "flex", gap: 6, alignItems: "center", color: "var(--text2)" }}>
-          Variablen:
-          {Object.entries(vars).map(([n, w]) => (
-            <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 2, padding: "0 4px", border: "1px solid var(--border2)", borderRadius: 6 }}>
-              {n} =
-              <Zelle wert={zahl(w, 6)} rechts breite={64} disabled={gesperrt} label={`Variable ${n}`} onWert={t => variableSetzen(n, t)} />
-              {!gesperrt && <button className="kb-symbol" style={{ width: 18, height: 18 }} aria-label={`Variable ${n} entfernen`} onClick={() => variableSetzen(n, null)}>×</button>}
-            </span>
-          ))}
-          {!gesperrt && <button className="kb-knopf leise klein" onClick={variableNeu}>+ Variable</button>}
-        </span>
+        <Variablen k={k} geerbt={geerbt} gesperrt={gesperrt} anwenden={anwenden} />
         <div style={{ flex: 1 }} />
         <label style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text2)" }} title="Mit manuellem EP bleibt der EP fest; die Ansätze dienen nur zur Information">
           <input type="checkbox" checked={manuell} disabled={gesperrt || !liste.length} onChange={e => extraSetzen({ epManuell: e.target.checked || undefined })} />
