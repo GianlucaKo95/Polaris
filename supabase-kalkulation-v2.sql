@@ -1315,7 +1315,7 @@ begin
     return null;
   end if;
   for k in select jsonb_object_keys(alt || neu) loop
-    if k in ('updated_at','updated_by','created_at','created_by') then continue; end if;
+    if k in ('updated_at','updated_by','created_at','created_by','letzte_nutzung','hash','geheimnis') then continue; end if;
     if (alt -> k) is distinct from (neu -> k) then
       diff := diff || jsonb_build_object(k, jsonb_build_array(alt -> k, neu -> k));
     end if;
@@ -1432,4 +1432,300 @@ begin
   select count(*) into n from neu;
   perform set_config('kalk.massenkopie', 'aus', true);
   return n;
+end $$;
+
+-- ═══ Schnittstellen: API-Schlüssel, REST-API, Webhooks (2.21) ═════════════════
+-- Fremdsysteme (ERP, BI, Dokumentenablage) lesen über /api/v1 (Polaris-Dienst
+-- im Container, ruft kalk_api) mit einem API-Schlüssel der Firma. Webhooks
+-- melden Ereignisse per HTTPS-POST, signiert mit HMAC-SHA256. Zustellung über
+-- pg_net (Dashboard → Database → Extensions: pg_net, für Wiederholungen pg_cron).
+
+-- ─── API-Schlüssel ───────────────────────────────────────────────────────────
+create table if not exists kalk_api_schluessel (
+  id              uuid primary key default gen_random_uuid(),
+  firma_id        int not null references firmen(id) on delete cascade,
+  name            text not null,
+  praefix         text not null,                 -- erste Zeichen zur Wiedererkennung
+  hash            text not null unique,          -- SHA-256 des Schlüssels, der Schlüssel selbst wird nie gespeichert
+  gesellschaft_id uuid references gesellschaften(id) on delete cascade,  -- null = alle Gesellschaften
+  erstellt_von    uuid default auth.uid(),
+  erstellt_am     timestamptz not null default now(),
+  letzte_nutzung  timestamptz,
+  widerrufen_am   timestamptz
+);
+alter table kalk_api_schluessel enable row level security;
+drop policy if exists kalk_api_schluessel_lesen on kalk_api_schluessel;
+create policy kalk_api_schluessel_lesen on kalk_api_schluessel for select
+  using (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'));
+grant select on kalk_api_schluessel to authenticated;
+
+create or replace function kalk_api_schluessel_anlegen(p_name text, p_gesellschaft uuid default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare s text;
+begin
+  if eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Nur für Administration und Geschäftsführung'; end if;
+  if coalesce(trim(p_name), '') = '' then raise exception 'Bitte einen Namen angeben'; end if;
+  if p_gesellschaft is not null and not exists (select 1 from gesellschaften where id = p_gesellschaft and firma_id = eigene_firma_id()) then raise exception 'Gesellschaft nicht gefunden'; end if;
+  s := 'plk_' || translate(encode(gen_random_bytes(30), 'base64'), '+/=', '-_');
+  insert into kalk_api_schluessel (firma_id, name, praefix, hash, gesellschaft_id)
+  values (eigene_firma_id(), trim(p_name), left(s, 12), encode(digest(s, 'sha256'), 'hex'), p_gesellschaft);
+  return s;
+end $$;
+
+create or replace function kalk_api_schluessel_widerrufen(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Nur für Administration und Geschäftsführung'; end if;
+  update kalk_api_schluessel set widerrufen_am = now() where id = p_id and firma_id = eigene_firma_id() and widerrufen_am is null;
+end $$;
+revoke all on function kalk_api_schluessel_anlegen(text, uuid), kalk_api_schluessel_widerrufen(uuid) from public, anon;
+grant execute on function kalk_api_schluessel_anlegen(text, uuid), kalk_api_schluessel_widerrufen(uuid) to authenticated;
+
+-- ─── Lesezugriff: eine Funktion für alle Pfade ──────────────────────────────
+-- p_pfad: projekte | projekt | lv | vergaben | rechnungen | nu-rechnungen | controlling
+-- p_parameter: { id, stand, projekt, von, bis, limit (≤ 5000), offset }
+-- Vertrauliche Projekte bleiben außen vor.
+create or replace function kalk_api(p_schluessel text, p_pfad text, p_parameter jsonb default '{}'::jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  k kalk_api_schluessel;
+  lim int := least(greatest(coalesce((p_parameter->>'limit')::int, 500), 1), 5000);
+  ofs int := greatest(coalesce((p_parameter->>'offset')::int, 0), 0);
+  von date := nullif(p_parameter->>'von', '')::date;
+  bis date := nullif(p_parameter->>'bis', '')::date;
+  daten jsonb;
+  ids uuid[];
+begin
+  select * into k from kalk_api_schluessel where hash = encode(digest(coalesce(p_schluessel, ''), 'sha256'), 'hex') and widerrufen_am is null;
+  if k.id is null then raise exception 'API-Schlüssel ungültig' using errcode = '28000'; end if;
+  if k.letzte_nutzung is null or k.letzte_nutzung < now() - interval '1 minute' then
+    update kalk_api_schluessel set letzte_nutzung = now() where id = k.id;
+  end if;
+
+  ids := array(select p.id from kalk_projekte p
+    where p.firma_id = k.firma_id and not p.vertraulich
+      and (k.gesellschaft_id is null or p.gesellschaft_id = k.gesellschaft_id
+           or p.gesellschaft_id in (select id from gesellschaften where parent_id = k.gesellschaft_id)));
+
+  if p_pfad = 'projekte' then
+    select coalesce(jsonb_agg(x order by x->>'nummer'), '[]') into daten from (
+      select jsonb_build_object('id', p.id, 'nummer', p.nummer, 'name', p.name, 'status', p.status, 'auftraggeber', p.auftraggeber, 'ort', p.ort,
+             'gesellschaft_id', p.gesellschaft_id, 'aktueller_stand', p.aktueller_stand, 'updated_at', p.updated_at) x
+      from kalk_projekte p where p.id = any(ids) order by p.nummer limit lim offset ofs) t;
+  elsif p_pfad = 'projekt' then
+    select jsonb_build_object('id', p.id, 'nummer', p.nummer, 'name', p.name, 'status', p.status, 'auftraggeber', p.auftraggeber, 'ort', p.ort,
+           'gesellschaft_id', p.gesellschaft_id, 'aktueller_stand', p.aktueller_stand, 'arge', case when (p.arge->>'aktiv')::boolean then p.arge->'partner' end,
+           'staende', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'nummer', s.nummer, 'art', s.art, 'bezeichnung', s.bezeichnung, 'gesperrt', s.gesperrt,
+                     'freigabe_status', s.freigabe_status, 'netto', coalesce(su.netto, 0)) order by s.nummer)
+                     from kalk_staende s left join kalk_stand_summen su on su.stand_id = s.id where s.kalk_projekt_id = p.id), '[]'))
+    into daten from kalk_projekte p where p.id = any(ids) and p.id = (p_parameter->>'id')::uuid;
+    if daten is null then raise exception 'Projekt nicht gefunden' using errcode = 'P0002'; end if;
+  elsif p_pfad = 'lv' then
+    if not exists (select 1 from kalk_staende s where s.kalk_projekt_id = any(ids) and s.id = (p_parameter->>'stand')::uuid) then
+      raise exception 'Stand nicht gefunden' using errcode = 'P0002';
+    end if;
+    select coalesce(jsonb_agg(x), '[]') into daten from (
+      select jsonb_build_object('id', n.id, 'parent_id', n.parent_id, 'typ', n.typ, 'oz', n.oz, 'art', n.art, 'kurztext', n.kurztext, 'langtext', n.langtext,
+             'menge', n.menge, 'einheit', n.einheit, 'ep', n.ep, 'rabatt', n.rabatt, 'gp', round(n.menge * round(n.ep * (1 - n.rabatt / 100), 2), 2)) x
+      from lv_knoten n where n.stand_id = (p_parameter->>'stand')::uuid order by n.id limit lim offset ofs) t;
+  elsif p_pfad = 'vergaben' then
+    select coalesce(jsonb_agg(x), '[]') into daten from (
+      select jsonb_build_object('id', v.id, 'projekt_id', v.kalk_projekt_id, 'nummer', v.nummer, 'titel', v.titel, 'art', v.art, 'status', v.status,
+             'frist', v.frist, 'vergeben_am', v.vergeben_am, 'vergabe_summe', v.vergabe_summe, 'budget_summe', v.budget_summe,
+             'auftragnehmer', (select b->>'name' from jsonb_array_elements(v.bieter) b where b->>'id' = v.vergeben_an)) x
+      from kalk_vergaben v
+      where v.kalk_projekt_id = any(ids) and (p_parameter->>'projekt' is null or v.kalk_projekt_id = (p_parameter->>'projekt')::uuid)
+      order by v.kalk_projekt_id, v.nummer limit lim offset ofs) t;
+  elsif p_pfad = 'rechnungen' then
+    select coalesce(jsonb_agg(x), '[]') into daten from (
+      select jsonb_build_object('id', r.id, 'projekt_id', r.kalk_projekt_id, 'nummer', r.nummer, 'art', r.art, 'datum', r.datum, 'leistung_bis', r.leistung_bis,
+             'status', r.status, 'netto', r.netto, 'brutto', r.brutto, 'steuerschuld_umkehr', r.steuerschuld_umkehr, 'bezahlt_am', r.bezahlt_am, 'bezahlt_betrag', r.bezahlt_betrag) x
+      from kalk_rechnungen r
+      where r.kalk_projekt_id = any(ids) and r.status <> 'entwurf' and (von is null or r.datum >= von) and (bis is null or r.datum <= bis)
+      order by r.datum, r.nummer limit lim offset ofs) t;
+  elsif p_pfad = 'nu-rechnungen' then
+    select coalesce(jsonb_agg(x), '[]') into daten from (
+      select jsonb_build_object('id', r.id, 'projekt_id', r.kalk_projekt_id, 'vergabe_id', r.vergabe_id, 'nummer', r.nummer, 'art', r.art, 'datum', r.datum,
+             'eingang', r.eingang, 'status', r.status, 'gefordert', r.gefordert, 'geprueft', r.geprueft) x
+      from kalk_nu_rechnungen r
+      where r.kalk_projekt_id = any(ids) and (von is null or coalesce(r.datum, r.eingang) >= von) and (bis is null or coalesce(r.datum, r.eingang) <= bis)
+      order by r.eingang, r.nummer limit lim offset ofs) t;
+  elsif p_pfad = 'controlling' then
+    select coalesce(jsonb_agg(x), '[]') into daten from (
+      select jsonb_build_object('projekt_id', m.kalk_projekt_id, 'periode', to_char(m.monat, 'YYYY-MM'),
+             'leistung_kumuliert', (m.werte #>> '{erloes,kum}')::numeric, 'auftrag_prognose', (m.werte #>> '{erloes,prognose}')::numeric,
+             'ist_kosten', (m.werte #>> '{kosten,istKum}')::numeric, 'kosten_prognose', (m.werte #>> '{kosten,prognose}')::numeric,
+             'ergebnis_kalkuliert', (m.werte #>> '{ergebnis,kalkuliert}')::numeric, 'ergebnis_prognose', (m.werte #>> '{ergebnis,prognose}')::numeric,
+             'kostenarten', coalesce(m.werte -> 'kostenarten', '[]'), 'gemeldet_am', m.gemeldet_am) x
+      from kalk_leistungsmeldungen m
+      where m.kalk_projekt_id = any(ids) and m.status = 'gemeldet' and (von is null or m.monat >= von) and (bis is null or m.monat <= bis)
+      order by m.monat, m.kalk_projekt_id limit lim offset ofs) t;
+  else
+    raise exception 'Unbekannter Pfad %', p_pfad using errcode = '42883';
+  end if;
+  return jsonb_build_object('daten', daten, 'limit', lim, 'offset', ofs);
+end $$;
+revoke all on function kalk_api(text, text, jsonb) from public;
+grant execute on function kalk_api(text, text, jsonb) to anon, authenticated;
+
+-- ─── Webhooks ────────────────────────────────────────────────────────────────
+create table if not exists kalk_webhooks (
+  id          uuid primary key default gen_random_uuid(),
+  firma_id    int not null references firmen(id) on delete cascade,
+  url         text not null check (url ~ '^https://[^/]+' and url !~* '^https://(localhost|127\.|10\.|0\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|\[|[^/]*\.local(/|:|$)|[^/]*\.internal(/|:|$))'),
+  ereignisse  text[] not null default '{}',
+  geheimnis   text not null default encode(gen_random_bytes(24), 'hex'),
+  aktiv       boolean not null default true,
+  erstellt_am timestamptz not null default now()
+);
+create table if not exists kalk_webhook_ausgang (
+  id                bigserial primary key,
+  firma_id          int not null,
+  webhook_id        uuid not null references kalk_webhooks(id) on delete cascade,
+  ereignis          text not null,
+  nutzlast          jsonb not null,
+  erstellt_am       timestamptz not null default now(),
+  versuche          int not null default 0,
+  request_id        bigint,
+  naechster_versuch timestamptz not null default now(),
+  status            int,
+  fehler            text,
+  zugestellt_am     timestamptz
+);
+create index if not exists kalk_webhook_ausgang_offen on kalk_webhook_ausgang(naechster_versuch) where zugestellt_am is null;
+alter table kalk_webhooks enable row level security;
+alter table kalk_webhook_ausgang enable row level security;
+drop policy if exists kalk_webhooks_verwalten on kalk_webhooks;
+create policy kalk_webhooks_verwalten on kalk_webhooks for all
+  using (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'))
+  with check (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'));
+drop policy if exists kalk_webhook_ausgang_lesen on kalk_webhook_ausgang;
+create policy kalk_webhook_ausgang_lesen on kalk_webhook_ausgang for select
+  using (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'));
+grant select, insert, update, delete on kalk_webhooks to authenticated;
+grant select on kalk_webhook_ausgang to authenticated;
+
+-- Senden über pg_net, falls aktiviert (sonst bleiben Einträge offen, bis pg_net da ist)
+create or replace function kalk_webhooks_senden()
+returns int language plpgsql security definer set search_path = public as $$
+declare a record; rid bigint; koerper text; n int := 0;
+begin
+  if to_regnamespace('net') is null then return 0; end if;
+  for a in select o.*, w.url, w.geheimnis from kalk_webhook_ausgang o join kalk_webhooks w on w.id = o.webhook_id
+           where o.zugestellt_am is null and o.request_id is null and o.versuche < 6 and o.naechster_versuch <= now() and w.aktiv
+           order by o.id limit 100 for update of o skip locked loop
+    koerper := a.nutzlast::text;
+    execute 'select net.http_post(url := $1, body := $2::jsonb, headers := $3, timeout_milliseconds := 5000)' into rid
+      using a.url, koerper, jsonb_build_object('Content-Type', 'application/json', 'User-Agent', 'Polaris-Webhook/1',
+            'X-Polaris-Ereignis', a.ereignis, 'X-Polaris-Zustellung', a.id::text,
+            'X-Polaris-Signatur', 'sha256=' || encode(hmac(koerper, a.geheimnis, 'sha256'), 'hex'));
+    update kalk_webhook_ausgang set request_id = rid, versuche = versuche + 1 where id = a.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+-- Antworten auswerten: 2xx = zugestellt, sonst später erneut (1, 4, 16, 64, 256 Minuten)
+create or replace function kalk_webhooks_auswerten()
+returns int language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if to_regclass('net._http_response') is null then return 0; end if;
+  execute $q$
+    with r as (
+      select o.id, h.status_code, h.error_msg, h.timed_out from kalk_webhook_ausgang o join net._http_response h on h.id = o.request_id
+      where o.zugestellt_am is null and o.request_id is not null)
+    update kalk_webhook_ausgang o set status = r.status_code,
+           zugestellt_am = case when r.status_code between 200 and 299 then now() end,
+           fehler = case when r.status_code between 200 and 299 then null else coalesce(r.error_msg, case when r.timed_out then 'Zeitüberschreitung' end, 'HTTP ' || r.status_code) end,
+           request_id = case when r.status_code between 200 and 299 then o.request_id end,
+           naechster_versuch = now() + interval '1 minute' * power(4, greatest(o.versuche - 1, 0))
+    from r where o.id = r.id $q$;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function kalk_webhooks_senden(), kalk_webhooks_auswerten() from public, anon, authenticated;
+
+-- Ereignis an alle passenden Webhooks der Firma
+create or replace function kalk_ereignis(p_firma int, p_ereignis text, p_daten jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into kalk_webhook_ausgang (firma_id, webhook_id, ereignis, nutzlast)
+  select p_firma, w.id, p_ereignis, jsonb_build_object('ereignis', p_ereignis, 'zeit', now(), 'firma_id', p_firma, 'daten', p_daten)
+  from kalk_webhooks w where w.firma_id = p_firma and w.aktiv and (p_ereignis = any(w.ereignisse) or p_ereignis = 'test.ping');
+  if found then perform kalk_webhooks_senden(); end if;
+end $$;
+revoke all on function kalk_ereignis(int, text, jsonb) from public, anon, authenticated;
+
+create or replace function kalk_webhook_testen(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare w kalk_webhooks;
+begin
+  select * into w from kalk_webhooks where id = p_id and firma_id = eigene_firma_id();
+  if w.id is null or eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Webhook nicht gefunden'; end if;
+  insert into kalk_webhook_ausgang (firma_id, webhook_id, ereignis, nutzlast)
+  values (w.firma_id, w.id, 'test.ping', jsonb_build_object('ereignis', 'test.ping', 'zeit', now(), 'firma_id', w.firma_id, 'daten', jsonb_build_object('hinweis', 'Testnachricht aus Polaris')));
+  perform kalk_webhooks_senden();
+end $$;
+grant execute on function kalk_webhook_testen(uuid) to authenticated;
+
+-- Ereignisse aus den Tabellen (nur Kennungen und Eckwerte; Details über die API)
+create or replace function kalk_ereignis_trigger()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'kalk_projekte' then
+    if tg_op = 'INSERT' then perform kalk_ereignis(new.firma_id, 'projekt.angelegt', jsonb_build_object('projekt_id', new.id, 'nummer', new.nummer, 'name', new.name));
+    elsif new.status is distinct from old.status then perform kalk_ereignis(new.firma_id, 'projekt.status', jsonb_build_object('projekt_id', new.id, 'status', new.status, 'vorher', old.status)); end if;
+  elsif tg_table_name = 'kalk_staende' then
+    if tg_op = 'UPDATE' then if new.freigabe_status = 'freigegeben' and old.freigabe_status is distinct from 'freigegeben' then
+      perform kalk_ereignis(new.firma_id, 'angebot.freigegeben', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'stand_id', new.id, 'nummer', new.nummer,
+              'netto', (select netto from kalk_stand_summen where stand_id = new.id)));
+    end if; end if;
+  elsif tg_table_name = 'kalk_vergaben' then
+    if tg_op = 'UPDATE' then if new.status = 'vergeben' and old.status is distinct from 'vergeben' then
+      perform kalk_ereignis(new.firma_id, 'vergabe.vergeben', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'vergabe_id', new.id, 'titel', new.titel,
+              'summe', new.vergabe_summe, 'auftragnehmer', (select b->>'name' from jsonb_array_elements(new.bieter) b where b->>'id' = new.vergeben_an)));
+    end if; end if;
+  elsif tg_table_name = 'kalk_rechnungen' then
+    if new.status = 'gestellt' and (tg_op = 'INSERT' or old.status is distinct from 'gestellt') then
+      perform kalk_ereignis(new.firma_id, 'rechnung.gestellt', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'rechnung_id', new.id, 'nummer', new.nummer,
+              'art', new.art, 'datum', new.datum, 'netto', new.netto, 'brutto', new.brutto));
+    end if;
+  elsif tg_table_name = 'kalk_nu_rechnungen' then
+    if tg_op = 'INSERT' then
+      perform kalk_ereignis(new.firma_id, 'nu_rechnung.eingegangen', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'nu_rechnung_id', new.id, 'vergabe_id', new.vergabe_id, 'nummer', new.nummer, 'gefordert', new.gefordert));
+    elsif new.status = 'freigegeben' and old.status is distinct from 'freigegeben' then
+      perform kalk_ereignis(new.firma_id, 'nu_rechnung.freigegeben', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'nu_rechnung_id', new.id, 'vergabe_id', new.vergabe_id, 'nummer', new.nummer, 'geprueft', new.geprueft));
+    end if;
+  elsif tg_table_name = 'kalk_bieter_abgaben' then
+    perform kalk_ereignis(new.firma_id, 'bieterportal.abgabe', jsonb_build_object('vergabe_id', new.vergabe_id, 'bieter_id', new.bieter_id,
+            'absage', coalesce((new.abgabe->>'absage')::boolean, false), 'aenderung', tg_op = 'UPDATE'));
+  elsif tg_table_name = 'kalk_leistungsmeldungen' then
+    if new.status = 'gemeldet' and (tg_op = 'INSERT' or old.status is distinct from 'gemeldet') then
+      perform kalk_ereignis(new.firma_id, 'leistungsmeldung.gemeldet', jsonb_build_object('projekt_id', new.kalk_projekt_id, 'periode', to_char(new.monat, 'YYYY-MM')));
+    end if;
+  end if;
+  return null;
+end $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['kalk_projekte','kalk_staende','kalk_vergaben','kalk_rechnungen','kalk_nu_rechnungen','kalk_bieter_abgaben','kalk_leistungsmeldungen'] loop
+    execute format('drop trigger if exists %1$s_ereignis on %1$s', t);
+    execute format('create trigger %1$s_ereignis after insert or update on %1$s for each row execute function kalk_ereignis_trigger()', t);
+  end loop;
+  foreach t in array array['kalk_webhooks','kalk_api_schluessel'] loop
+    execute format('drop trigger if exists %1$s_protokoll on %1$s', t);
+    execute format('create trigger %1$s_protokoll after insert or update or delete on %1$s for each row execute function kalk_protokollieren()', t);
+  end loop;
+end $$;
+
+-- Wiederholungen jede Minute, wenn pg_cron aktiv ist
+do $$
+begin
+  if to_regnamespace('cron') is not null then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'polaris-webhooks';
+    perform cron.schedule('polaris-webhooks', '* * * * *', 'select kalk_webhooks_auswerten(); select kalk_webhooks_senden();');
+  end if;
 end $$;

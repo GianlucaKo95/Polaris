@@ -1,11 +1,11 @@
 {
   "name": "polier-pro",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "node scripts/funktionen-bundeln.mjs && vite build",
-    "test": "node --test src/lib/*.test.mjs src/lib/kalk/*.test.mjs",
+    "test": "node --test src/lib/*.test.mjs src/lib/kalk/*.test.mjs server/*.test.mjs",
     "cap:sync": "vite build && npx cap sync",
     "android:open": "npm run cap:sync && npx cap open android",
     "ios:open": "npm run cap:sync && npx cap open ios",

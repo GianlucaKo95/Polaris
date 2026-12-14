@@ -47,7 +47,7 @@ RUN mkdir -p /var/www/html && cp -r dist/* /var/www/html/
 # Supabase-URL und Anon-Key (öffentlich, stehen ohnehin im JS-Bundle) dienen
 # nur zur Prüfung der Anmeldung.
 RUN mkdir -p /opt/dwg-dienst/server /opt/dwg-dienst/src/lib \
- && cp server/dwg-dienst.mjs server/README.md /opt/dwg-dienst/server/ \
+ && cp server/dwg-dienst.mjs server/api.mjs server/README.md /opt/dwg-dienst/server/ \
  && cp src/lib/dwg.js src/lib/dxf.js /opt/dwg-dienst/src/lib/ \
  && cd /opt/dwg-dienst \
  && printf '{"name":"dwg-dienst","private":true,"type":"module","dependencies":{"@mlightcad/libredwg-web":"0.9.11"}}\n' > package.json \

@@ -442,6 +442,43 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       return kopie(d.protokoll.filter(e => (vor == null || (e.folge ?? e.id) < vor) && (!tabelle || e.tabelle === tabelle) && (!nutzer || e.user_id === nutzer) && (!projekt || e.kalk_projekt_id === projekt))
         .slice(-grenze).reverse());
     },
+    // ── Schnittstellen (Demo: ohne Server, Zustellung wird nur vermerkt) ──
+    async apiSchluesselLaden() { await warte(); return kopie(d.apiSchluessel || []); },
+    async apiSchluesselAnlegen(name, gesellschaftId = null) {
+      await warte();
+      if (!String(name || "").trim()) fehler("Bitte einen Namen angeben");
+      const b = new Uint8Array(30); globalThis.crypto.getRandomValues(b);
+      const s = "plk_" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const k = { id: neueId(), name: name.trim(), praefix: s.slice(0, 12), gesellschaft_id: gesellschaftId, erstellt_am: jetzt(), letzte_nutzung: null, widerrufen_am: null };
+      d.apiSchluessel = [k, ...(d.apiSchluessel || [])];
+      protokoll("kalk_api_schluessel", k.id, null, null, "anlegen", { kurz: k.name });
+      sichern(); return s;
+    },
+    async apiSchluesselWiderrufen(id) {
+      await warte();
+      const k = (d.apiSchluessel || []).find(x => x.id === id);
+      if (k && !k.widerrufen_am) { k.widerrufen_am = jetzt(); protokoll("kalk_api_schluessel", id, null, null, "aendern", { widerrufen_am: [null, k.widerrufen_am] }); }
+      sichern();
+    },
+    async webhooksLaden() { await warte(); return kopie(d.webhooks || []); },
+    async webhookSpeichern(w) {
+      await warte();
+      const url = String(w.url || "").trim();
+      if (!/^https:\/\/[^/]+/.test(url) || /^https:\/\/(localhost|127\.|10\.|192\.168\.)/i.test(url)) fehler("Webhook nicht gespeichert (nur https, keine internen Adressen)");
+      const b = new Uint8Array(24); globalThis.crypto.getRandomValues(b);
+      const alt = (d.webhooks || []).find(x => x.id === w.id);
+      const neu = { id: w.id || neueId(), url, ereignisse: w.ereignisse || [], aktiv: w.aktiv !== false, geheimnis: alt?.geheimnis || [...b].map(x => x.toString(16).padStart(2, "0")).join(""), erstellt_am: alt?.erstellt_am || jetzt() };
+      d.webhooks = [...(d.webhooks || []).filter(x => x.id !== neu.id), neu];
+      protokoll("kalk_webhooks", neu.id, null, null, alt ? "aendern" : "anlegen", alt ? { ereignisse: [alt.ereignisse, neu.ereignisse] } : { kurz: url });
+      sichern(); return kopie(neu);
+    },
+    async webhookLoeschen(id) { await warte(); d.webhooks = (d.webhooks || []).filter(x => x.id !== id); sichern(); },
+    async webhookTesten(id) {
+      await warte();
+      d.webhookAusgang = [{ id: (d.webhookAusgang?.length || 0) + 1, webhook_id: id, ereignis: "test.ping", erstellt_am: jetzt(), versuche: 6, status: null, fehler: "Demo: wird nicht gesendet", zugestellt_am: null }, ...(d.webhookAusgang || [])];
+      sichern();
+    },
+    async webhookAusgangLaden({ grenze = 50 } = {}) { await warte(); return kopie((d.webhookAusgang || []).slice(0, grenze)); },
     async protokollPruefen() { await warte(); return { ok: true, eintraege: d.protokoll.length, letzter_hash: null, demo: true }; },
     // ── Abschnittsmeldungen von der Baustelle ──
     async abschnittAchsen(baustelleId) {

@@ -279,6 +279,23 @@ function DeskGrundlagen({ grundlagen, onChange, status, ml, erg, setMl, gruppen,
           ))}
         </div>
       </section>
+
+      <section>
+        <h2 style={h2}>SAP-Export</h2>
+        <p style={hinweis}>Buchungsjournal für „Upload General Journal Entries“ in SAP S/4HANA, PSP-Element = Projektnummer. Konten und Steuerkennzeichen mit dem SAP-Team abstimmen.</p>
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"20px", display:"grid", gridTemplateColumns:"repeat(5, minmax(0, 1fr))", gap:"16px 24px" }}>
+          {[["Buchungskreis", "buchungskreis", "1000"], ["Debitor", "debitor", "Kundennummer"], ["Kreditor (Standard)", "kreditor", "Lieferantennr."], ["Erlöskonto", "erloeskonto", "Sachkonto"],
+            ["Erlöskonto § 13b", "erloeskonto13b", "Sachkonto"], ["Steuerkonto", "steuerkonto", "Umsatzsteuer"], ["Aufwand Subunternehmer", "aufwandskonto", "Sachkonto"],
+            ["Steuerkennz. Ausgang", "steuerAusgang", "A1"], ["Steuerkennz. § 13b", "steuerAusgang13b", "A0"], ["Steuerkennz. NU § 13b", "steuerEingang13b", "V0"],
+            ["Belegart Ausgang", "belegartAusgang", "DR"], ["Belegart Eingang", "belegartEingang", "KR"], ["PSP-Präfix", "pspPraefix", "z. B. P-"]].map(([l, k, ph]) => (
+            <label key={k} style={{ display:"flex", flexDirection:"column", gap:4, minWidth:0 }}>
+              <span style={{ fontSize:13, color:"var(--text2)" }}>{l}</span>
+              <input className="desk-feld" value={(grundlagen.sap || {})[k] ?? ""} placeholder={ph} onChange={e => onChange({ ...grundlagen, sap: { ...(grundlagen.sap || {}), [k]: e.target.value.trim() } })}
+                style={{ width:"100%", height:36, fontFamily:"var(--font-zahl)", border:"1px solid var(--border2)" }} />
+            </label>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -24,6 +24,7 @@ const OHNE_ANMELDUNG = process.env.DWG_OHNE_ANMELDUNG === "1"; // nur für lokal
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const { dwgPlanObjekte } = await import(new URL("../src/lib/dwg.js", import.meta.url));
+const { apiV1 } = await import(new URL("./api.mjs", import.meta.url));
 let bibliothek = null;
 async function libredwg() {
   if (!bibliothek) {
@@ -156,6 +157,7 @@ async function grosshandel(req, res, pfad) {
 
 const server = http.createServer(async (req, res) => {
   const pfad = (req.url || "").split("?")[0];
+  if (pfad === "/api/v1" || pfad.startsWith("/api/v1/")) return apiV1(req, res, { supabaseUrl: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY, antwort }).catch(e => antwort(req, res, 500, { fehler: e.message }));
   if (pfad.startsWith("/api/grosshandel/")) return grosshandel(req, res, pfad).catch(e => antwort(req, res, 500, { fehler: e.message }));
   if (req.url === "/api/dwg/status") return antwort(req, res, 200, { ok: true });
   if (req.url !== "/api/dwg" || req.method !== "POST") return antwort(req, res, 404, { fehler: "Nicht gefunden" });

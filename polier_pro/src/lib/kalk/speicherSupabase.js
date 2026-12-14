@@ -445,6 +445,34 @@ export function supabaseSpeicher({ session, firmaId }) {
       return pruefe(await db().rpc("kalk_protokoll_pruefen"), "Protokoll nicht geprüft");
     },
 
+    // ── Schnittstellen (2.21): API-Schlüssel und Webhooks ──
+    async apiSchluesselLaden() {
+      return pruefe(await db().from("kalk_api_schluessel").select("id, name, praefix, gesellschaft_id, erstellt_am, letzte_nutzung, widerrufen_am").order("erstellt_am", { ascending: false }), "API-Schlüssel nicht geladen");
+    },
+    async apiSchluesselAnlegen(name, gesellschaftId = null) {
+      return pruefe(await db().rpc("kalk_api_schluessel_anlegen", { p_name: name, p_gesellschaft: gesellschaftId }), "API-Schlüssel nicht angelegt");
+    },
+    async apiSchluesselWiderrufen(id) {
+      pruefe(await db().rpc("kalk_api_schluessel_widerrufen", { p_id: id }), "API-Schlüssel nicht widerrufen");
+    },
+    async webhooksLaden() {
+      return pruefe(await db().from("kalk_webhooks").select("*").order("erstellt_am"), "Webhooks nicht geladen");
+    },
+    async webhookSpeichern(w) {
+      const zeile = { firma_id: firmaId, url: String(w.url).trim(), ereignisse: w.ereignisse || [], aktiv: w.aktiv !== false };
+      if (w.id) return pruefe(await db().from("kalk_webhooks").update(zeile).eq("id", w.id).select().single(), "Webhook nicht gespeichert");
+      return pruefe(await db().from("kalk_webhooks").insert(zeile).select().single(), "Webhook nicht gespeichert (nur https, keine internen Adressen)");
+    },
+    async webhookLoeschen(id) {
+      pruefe(await db().from("kalk_webhooks").delete().eq("id", id), "Webhook nicht gelöscht");
+    },
+    async webhookTesten(id) {
+      pruefe(await db().rpc("kalk_webhook_testen", { p_id: id }), "Test nicht gesendet");
+    },
+    async webhookAusgangLaden({ grenze = 50 } = {}) {
+      return pruefe(await db().from("kalk_webhook_ausgang").select("id, webhook_id, ereignis, erstellt_am, versuche, status, fehler, zugestellt_am, naechster_versuch").order("id", { ascending: false }).limit(grenze), "Zustellungen nicht geladen");
+    },
+
     // ── Abschnittsmeldungen von der Baustelle ──
     // Polier und Vorarbeiter haben keine Kalkulationsrechte. Sie lesen nur die
     // Achsen und melden über zwei schmale Datenbankfunktionen.

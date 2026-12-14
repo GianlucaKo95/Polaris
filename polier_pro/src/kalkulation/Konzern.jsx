@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import { useStammdaten } from "./stammdaten.js";
 import { Knopf, Feld, Meldung, Leer, euro } from "./ui.jsx";
 import { projektZeilen, konzernBaum } from "../lib/kalk/konzern.js";
-import { datevAusgang, datevEingangNu, controllingCsv, rechnungenCsv, erpJson } from "../lib/kalk/erpExport.js";
+import { datevAusgang, datevEingangNu, controllingCsv, rechnungenCsv, erpJson, sapJournal } from "../lib/kalk/erpExport.js";
 import { monatName } from "../lib/kalk/controlling.js";
 
 const AMPEL = { gruen: ["var(--green)", "Im Plan"], gelb: ["var(--akzent)", "Beobachten"], rot: ["var(--red)", "Ergebnis gefährdet"], grau: ["var(--muted)", "Noch keine Meldung"] };
@@ -42,6 +42,10 @@ export function KonzernBereich({ speicher, projekte, gesellschaften, onOeffnen }
         const r = art === "datev-aus" ? datevAusgang(x.rechnungen, projekte, datev, { von, bis }) : datevEingangNu(x.nuRechnungen, x.vergaben, projekte, datev, { von, bis });
         if (r.fehler.length) { setMeldung({ art: "fehler", text: `DATEV: ${r.fehler.join(" ")} Die Nummern stehen in Polaris unter Einstellungen › DATEV.` }); return; }
         herunterladen(r.dateiname, r.text, "text/csv;charset=windows-1252");
+      } else if (art === "sap") {
+        const r = sapJournal({ rechnungen: x.rechnungen, nuRechnungen: x.nuRechnungen, vergaben: x.vergaben, projekte }, sd.kalkulationsgrundlagen?.sap || {}, { von, bis });
+        if (r.fehler.length) { setMeldung({ art: "fehler", text: `SAP: ${r.fehler.join(" ")} Die Konten stehen in Polaris unter Einstellungen › SAP-Export.` }); return; }
+        herunterladen(`SAP_Journal_${jahr}.csv`, r.text, "text/csv;charset=utf-8");
       } else if (art === "controlling") herunterladen(`Controlling_${jahr}.csv`, controllingCsv(projekte, x.meldungen.filter(m => String(m.monat).startsWith(jahr))), "text/csv;charset=utf-8");
       else if (art === "rechnungen") herunterladen(`Rechnungen_${jahr}.csv`, rechnungenCsv(projekte, x.rechnungen.filter(r => String(r.datum).startsWith(jahr))), "text/csv;charset=utf-8");
       else herunterladen(`Polaris_Kalkulation_${jahr}.json`, erpJson({ projekte, meldungen: x.meldungen, rechnungen: x.rechnungen, nuRechnungen: x.nuRechnungen }), "application/json");
@@ -110,12 +114,13 @@ export function KonzernBereich({ speicher, projekte, gesellschaften, onOeffnen }
 
       <section className="co-karte">
         <h2>Export für Buchhaltung und ERP</h2>
-        <p className="co-text">DATEV-Buchungsstapel mit der Projektnummer als Kostenstelle, Controlling und Rechnungen als CSV (Semikolon, UTF-8) für SAP, Dynamics oder Excel, alles zusammen als JSON. Für eine laufende Anbindung gibt es in der Datenbank die Lesesichten kalk_export_controlling, kalk_export_ergebnis und kalk_export_rechnungen.</p>
+        <p className="co-text">DATEV-Buchungsstapel mit der Projektnummer als Kostenstelle, Controlling und Rechnungen als CSV (Semikolon, UTF-8) für SAP, Dynamics oder Excel, ein SAP-Buchungsjournal mit PSP-Element, alles zusammen als JSON. Für eine laufende Anbindung gibt es die REST-API und Webhooks unter Schnittstellen.</p>
         <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
           <Feld label="Jahr"><select className="kb-eingabe" value={jahr} onChange={e => setJahr(e.target.value)} style={{ width: 100 }}>
             {[0, 1, 2].map(i => String(new Date().getFullYear() - i)).map(j => <option key={j}>{j}</option>)}</select></Feld>
           <Knopf leise Icon={Download} onClick={() => exportieren("datev-aus")}>DATEV Ausgangsrechnungen</Knopf>
           <Knopf leise Icon={Download} onClick={() => exportieren("datev-nu")}>DATEV NU-Rechnungen</Knopf>
+          <Knopf leise Icon={Download} onClick={() => exportieren("sap")}>SAP Buchungsjournal</Knopf>
           <Knopf leise Icon={Download} onClick={() => exportieren("controlling")}>Controlling CSV</Knopf>
           <Knopf leise Icon={Download} onClick={() => exportieren("rechnungen")}>Rechnungen CSV</Knopf>
           <Knopf leise Icon={Download} onClick={() => exportieren("json")}>JSON</Knopf>
