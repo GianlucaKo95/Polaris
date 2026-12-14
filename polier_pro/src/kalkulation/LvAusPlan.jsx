@@ -1,7 +1,7 @@
 // LV aus Plan: Plan laden → Mengen erkennen → Leistung beschreiben → LV-Vorschau
 // → ins LV übernehmen. Kalkuliert wird danach wie gewohnt (Ansätze, KI-Vorkalkulation).
 
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Upload, Wand2 } from "lucide-react";
 import { Knopf, Dialog, Meldung, menge as mengeText } from "./ui.jsx";
 import { PROFILE, profil as profilNach, profilVorschlagen, planErkennen } from "../lib/kalk/planAssistent.js";
@@ -14,6 +14,7 @@ const istIfc = f => /\.ifc$/i.test(f?.name || "");
 const PLAN_FUER_MODELL = "Rohbau, Ausbau und Fassade brauchen ein IFC-Modell (Wände, Decken, Räume). Bitte eine IFC-Datei laden.";
 const MODELL_FUER_PLAN = "Für Flachdach, Steildach und Parkfläche einen Plan laden (PDF, DWG oder DXF).";
 import { baumIndex } from "../lib/kalk/lvBaum.js";
+import { planVergleich, profileImLv, auftragsGrundlage, zeilenSchluessel } from "../lib/kalk/planVergleich.js";
 import { planAusDatei, planQuelleText, bereichAusAchsen, ausschnittUm, PlanSvg, ErkennungOverlay } from "./planBild.jsx";
 
 const BEISPIEL = {
@@ -23,7 +24,9 @@ const BEISPIEL = {
   ...GEWERKE_BEISPIEL,
 };
 
-export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
+// vergleich: { knoten } des Auftrags → Modus „Planstand vergleichen“: statt ins LV zu
+// übernehmen zeigt der Dialog die Änderungen und gibt sie an onNachtrag weiter.
+export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich = null, onNachtrag }) {
   const [bild, setBild] = useState(null);
   const [modell, setModell] = useState(null);       // IFC: { datei, elemente, netze, raeume, geschosse }
   const planDaten = useRef(null);
@@ -38,7 +41,16 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
   const [antworten, setAntworten] = useState({});
   const [mengeAend, setMengeAend] = useState({});   // Kurztext → eigene Menge
 
-  const aktProfil = profilId || (modell ? "rohbau" : profilVorschlagen([], planDaten.current?.texte || []));
+  const imAuftrag = useMemo(() => (vergleich ? profileImLv(vergleich.knoten) : []), [vergleich]);
+  const aktProfil = profilId || (vergleich && imAuftrag[0] && (!modell || istModellProfil(imAuftrag[0])) ? imAuftrag[0] : null)
+    || (modell ? "rohbau" : profilVorschlagen([], planDaten.current?.texte || []));
+  const [abwahl, setAbwahl] = useState(() => new Set());
+  // Im Vergleich gelten die Merkmale des Auftrags, damit gleiche Leistungen gleich heißen
+  useEffect(() => {
+    if (!vergleich || geaendert[aktProfil]) return;
+    const g = auftragsGrundlage(vergleich.knoten, aktProfil);
+    if (g) { setGeaendert(x => ({ ...x, [aktProfil]: g.werte })); if (g.text) setText(g.text); }
+  }, [vergleich, aktProfil]); // eslint-disable-line react-hooks/exhaustive-deps
   const ausModell = (m, p) => (istModellProfil(p) ? modellMengen(p, m) : { fehler: MODELL_FUER_PLAN });
   const erkennen = (start, profilJetzt = aktProfil) => {
     if (modell) { setErk(ausModell(modell, profilJetzt)); return; }
@@ -56,10 +68,11 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
     setLaeuft(`Lese ${f.name} …`); setFehler(null); setErk(null);
     try {
       if (istIfc(f)) {
+        if (vergleich && imAuftrag.length && !imAuftrag.some(istModellProfil)) throw new Error("Das Auftrags-LV stammt aus einem Plan. Bitte den neuen Plan laden (PDF, DWG oder DXF).");
         const { ifcModellAusDatei } = await import("../lib/ifcLaden.js");
         const m = { datei: f.name, ...(await ifcModellAusDatei(f)) };
         planDaten.current = null; setBild(null); setModell(m);
-        const p = profilId && istModellProfil(profilId) ? profilId : "rohbau";
+        const p = profilId && istModellProfil(profilId) ? profilId : imAuftrag.find(istModellProfil) || "rohbau";
         setProfilId(p);
         setErk(ausModell(m, p));
         return;
@@ -68,7 +81,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
       const r = await planAusDatei(f);
       planDaten.current = { ...r.m, achsen: r.bild.achsen };
       setBild(r.bild);
-      const p = profilId && !istModellProfil(profilId) ? profilId : profilVorschlagen([], r.m.texte);
+      const p = profilId && !istModellProfil(profilId) ? profilId : imAuftrag.find(x => !istModellProfil(x)) || profilVorschlagen([], r.m.texte);
       setProfilId(p);
       const e = planErkennen(p, planDaten.current, { bereich: bereichAusAchsen(r.bild.achsen) });
       setErk(e);
@@ -89,11 +102,16 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
   }) : null), [aktProfil, werte, mengen, antworten, erk, oben]);
   const offen = lv?.fragen || [];
   const positionen = lv ? lv.knoten.filter(k => k.typ === "position") : [];
+  const vgl = useMemo(() => (vergleich && lv && imAuftrag.length ? planVergleich(vergleich.knoten, lv.knoten, aktProfil) : null), [vergleich, lv, aktProfil]);
+  const gewaehlt = vgl ? vgl.geaendert.filter(z => !abwahl.has(zeilenSchluessel(z))) : [];
+  const nachtragAnlegen = () => onNachtrag({ vergleich: vgl, auswahl: new Set(gewaehlt.map(zeilenSchluessel)), datei: modell?.datei || bild?.datei || "" });
 
   const uebernehmen = () => {
     if (knoten.length && !window.confirm(`Das LV hat schon ${knoten.length} Zeilen. Die ${positionen.length} neuen Positionen werden hinten angehängt. Fortfahren?`)) return;
     const zahl = v => Number(String(v).replace(",", "."));
     const neu = lv.knoten.map(k => {
+      // Am Titel merken, wie das LV entstand: der Planvergleich erzeugt später mit denselben Merkmalen
+      if (k.typ === "titel") return { ...k, extra: { ...k.extra, ausPlan: { profil: aktProfil, werte, text } } };
       const v = k.typ === "position" ? mengeAend[k.kurztext] : undefined;
       if (v === undefined || !Number.isFinite(zahl(v)) || zahl(v) === k.menge) return k;
       return { ...k, menge: zahl(v), extra: { ...k.extra, ausPlan: { ...k.extra.ausPlan, planMenge: k.menge, quelle: "angepasst" } } };
@@ -102,11 +120,14 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
   };
 
   return (
-    <Dialog titel="LV aus Plan oder Modell" breite={1240} onSchliessen={() => !laeuft && onSchliessen()}
+    <Dialog titel={vergleich ? "Neuen Planstand mit dem Auftrag vergleichen" : "LV aus Plan oder Modell"} breite={1240} onSchliessen={() => !laeuft && onSchliessen()}
       fuss={<>
         <Knopf leise onClick={onSchliessen}>Abbrechen</Knopf>
-        <Knopf haupt disabled={!positionen.length} onClick={uebernehmen}>{positionen.length ? `${positionen.length} Positionen ins LV übernehmen` : "Ins LV übernehmen"}</Knopf>
+        {vergleich
+          ? <Knopf haupt disabled={!gewaehlt.length} onClick={nachtragAnlegen}>{gewaehlt.length ? `Nachtrag mit ${gewaehlt.length} Positionen anlegen` : "Nachtrag anlegen"}</Knopf>
+          : <Knopf haupt disabled={!positionen.length} onClick={uebernehmen}>{positionen.length ? `${positionen.length} Positionen ins LV übernehmen` : "Ins LV übernehmen"}</Knopf>}
       </>}>
+      {vergleich && !imAuftrag.length && <Meldung>Das Auftrags-LV enthält keine Positionen aus „LV aus Plan oder Modell“. Verglichen werden kann nur, was aus einem Plan erzeugt wurde.</Meldung>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Knopf Icon={Upload} disabled={!!laeuft} onClick={() => datei.current?.click()}>{bild || modell ? "Andere Datei laden" : "Plan oder Modell laden"}</Knopf>
         <input ref={datei} type="file" hidden accept=".pdf,application/pdf,.dxf,.dwg,.ifc" onChange={e => e.target.files?.[0] && laden(e.target.files[0])} />
@@ -170,7 +191,8 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
             <span style={{ display: "flex", gap: 4, alignItems: "center" }}><input className="kb-eingabe" aria-label={f.frage} value={antworten[f.frage] ?? ""} style={{ height: 30, width: 80 }}
               onChange={e => setAntworten(a => ({ ...a, [f.frage]: e.target.value.replace(",", ".") }))} /> {f.einheit}</span></label>)}
         </div>}
-        <table className="am-tabelle" style={{ flex: "none" }}>
+        {vgl && <VergleichTabelle v={vgl} abwahl={abwahl} setAbwahl={setAbwahl} />}
+        {!vergleich && <table className="am-tabelle" style={{ flex: "none" }}>
           <thead><tr><th style={{ width: 90 }}>OZ</th><th>Position</th><th className="r" style={{ width: 110 }}>Menge</th><th style={{ width: 60 }}>Einh.</th><th style={{ width: 240 }}>Quelle</th></tr></thead>
           <tbody>{lv?.knoten.map(k => k.typ === "titel"
             ? <tr key={k.id}><td className="kb-zahl" style={{ fontWeight: 500 }}>{k.oz}</td><td colSpan={4} style={{ fontWeight: 500 }}>{k.kurztext}</td></tr>
@@ -188,10 +210,43 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen }) {
                   ? <span style={{ color: "var(--akzent, #b45309)" }}>eigene Menge (Plan {mengeText(k.menge)})</span>
                   : k.extra.ausPlan.quelle === "offen" ? "offen — oben angeben oder hier eintragen" : k.extra.ausPlan.quelle === "fest" ? "" : k.extra.ausPlan.quelle}</td>
               </tr>)}</tbody>
-        </table>
-        <div style={{ flex: "none", fontSize: 12, color: "var(--muted)" }}>Langtexte herstellerneutral, Mengen netto aus dem Plan und in der Tabelle änderbar (z. B. Zuschläge, Mehrmengen). Preise kommen danach aus der Kalkulation (Ansätze, KI-Vorkalkulation) — nicht aus diesem Dialog.</div>
+        </table>}
+        {!vergleich && <div style={{ flex: "none", fontSize: 12, color: "var(--muted)" }}>Langtexte herstellerneutral, Mengen netto aus dem Plan und in der Tabelle änderbar (z. B. Zuschläge, Mehrmengen). Preise kommen danach aus der Kalkulation (Ansätze, KI-Vorkalkulation) — nicht aus diesem Dialog.</div>}
       </>}
     </Dialog>
   );
 }
 
+
+const ART = { mehr: ["Mehrmenge", "var(--text)"], minder: ["Mindermenge", "var(--text2)"], neu: ["Neu", "var(--akzent, #b45309)"], entfaellt: ["Entfällt", "var(--red, #dc2626)"] };
+const vz = x => `${x > 0 ? "+" : ""}${mengeText(x)}`;
+
+function VergleichTabelle({ v, abwahl, setAbwahl }) {
+  const umschalten = s => setAbwahl(a => { const n = new Set(a); if (n.has(s)) n.delete(s); else n.add(s); return n; });
+  const a = v.anzahl;
+  return <>
+    <div style={{ flex: "none", fontSize: 14, display: "flex", gap: 16, flexWrap: "wrap" }}>
+      <span><strong style={{ fontWeight: 500 }}>{v.geaendert.length ? `${v.geaendert.length} Änderungen` : "Keine Änderungen"}</strong> gegenüber dem Auftrag</span>
+      <span style={{ color: "var(--text2)" }}>{a.mehr} mehr · {a.minder} weniger · {a.neu} neu · {a.entfaellt} entfallen · {a.gleich} unverändert</span>
+      {v.nichtVerglichen > 0 && <span style={{ color: "var(--muted)" }}>{v.nichtVerglichen} Positionen nicht aus diesem Profil, nicht verglichen</span>}
+    </div>
+    {v.geaendert.length > 0 && <table className="am-tabelle" style={{ flex: "none" }}>
+      <thead><tr><th style={{ width: 32 }} /><th style={{ width: 90 }}>OZ Auftrag</th><th>Position</th><th style={{ width: 110 }}>Änderung</th>
+        <th className="r" style={{ width: 100 }}>Auftrag</th><th className="r" style={{ width: 100 }}>Neuer Plan</th><th className="r" style={{ width: 100 }}>Nachtrag</th><th style={{ width: 50 }}>Einh.</th></tr></thead>
+      <tbody>{v.geaendert.map(z => {
+        const s = zeilenSchluessel(z), k = z.auftrag || z.neu;
+        return <tr key={s} style={{ opacity: abwahl.has(s) ? 0.5 : 1 }}>
+          <td><input type="checkbox" aria-label={`${k.kurztext} in den Nachtrag`} checked={!abwahl.has(s)} onChange={() => umschalten(s)} /></td>
+          <td className="kb-zahl" style={{ color: "var(--muted)" }}>{z.auftrag?.oz || "–"}</td>
+          <td>{k.kurztext}</td>
+          <td style={{ color: ART[z.art][1] }}>{ART[z.art][0]}{z.prozent != null && Math.abs(z.prozent) > 0.1 ? <span style={{ color: "var(--muted)" }}> · {z.prozent > 0 ? "+" : ""}{Math.round(z.prozent * 100)} %</span> : null}</td>
+          <td className="r kb-zahl">{z.art === "neu" ? "–" : mengeText(z.altPlan)}</td>
+          <td className="r kb-zahl">{z.art === "entfaellt" ? "–" : mengeText(z.neuPlan)}</td>
+          <td className="r kb-zahl" style={{ fontWeight: 500 }}>{vz(z.delta)}</td>
+          <td>{k.einheit}</td>
+        </tr>;
+      })}</tbody>
+    </table>}
+    <div style={{ flex: "none", fontSize: 12, color: "var(--muted)" }}>Bestehende Positionen gehen mit Einheitspreis und Ansätzen aus dem Auftrag in den Nachtrag (Preisfortschreibung). Neue Leistungen kalkulierst du danach im Nachtrags-LV. Über 10 % Mengenänderung kann jede Seite einen neuen Preis verlangen (§ 2 Abs. 3 VOB/B).</div>
+  </>;
+}

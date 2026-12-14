@@ -13,6 +13,8 @@ import {
 } from "../lib/kalk/abrechnung.js";
 import { angebotSummen, angebotHtml } from "../lib/kalk/angebotDruck.js";
 import { QUELLE } from "../lib/aufmass.js";
+import { nachtragAusVergleich, begruendungText, GRUND_PLANAENDERUNG } from "../lib/kalk/planVergleich.js";
+const LvAusPlanDialog = lazy(() => import("./LvAusPlan.jsx").then(m => ({ default: m.LvAusPlanDialog })));
 
 const PlanAbschnitteDialog = lazy(() => import("./PlanAbschnitte.jsx").then(m => ({ default: m.PlanAbschnitteDialog })));
 const AufmassWerkzeug = lazy(() => import("../components/AufmassWerkzeug.jsx").then(m => ({ default: m.AufmassWerkzeug })));
@@ -296,6 +298,7 @@ function Kennzahl({ label, wert, unter, warn }) {
 function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFehler, laden, d, setD, nachtragStaende, onStandGeaendert, onStandOeffnen }) {
   const [aktivId, setAktivId] = useState(d.nachtraege[0]?.id || null);
   const [neu, setNeu] = useState(null);
+  const [planVgl, setPlanVgl] = useState(false);
   const [ki, setKi] = useState(null);
   const timer = useRef(null);
   const summeJeStand = useMemo(() => new Map(d.nachtraege.filter(n => n.stand_id).map(n => [n.stand_id, angebotSummen(d.knoten.get(n.stand_id) || [], nachtragStaende.get(n.stand_id)).nettoNach])), [d, nachtragStaende]);
@@ -321,6 +324,28 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
       setAktivId(n.id);
     } catch (e) { onFehler(e.nutzerText || e.message); }
   };
+  // Neuer Planstand → Änderungen gegenüber dem Auftrag → Nachtrag mit fortgeschriebenen Preisen
+  const ausPlanstand = async ({ vergleich, auswahl, datei }) => {
+    try {
+      const ans = await speicher.ansaetzeLaden(auftrag.id);
+      const r = nachtragAusVergleich(vergleich, ans, { auswahl, datei });
+      const nr = Math.max(0, ...d.nachtraege.map(n => n.nummer || 0)) + 1;
+      const titel = `Planänderung${datei ? ` ${datei.replace(/\.[^.]+$/, "")}` : ""}`;
+      const st = await speicher.standAnlegen(projekt.id, { art: "nachtrag", bezeichnung: `Nachtrag ${nr}: ${titel}` });
+      await speicher.knotenSpeichern(st.id, { neu: r.knoten, aendern: [], loeschen: [] }, { aktuell: r.knoten, anlass: "Planvergleich" });
+      if (r.ansaetze.length && speicher.ansaetzeSpeichern) await speicher.ansaetzeSpeichern(st.id, { neu: r.ansaetze, aendern: [], loeschen: [] }, { aktuell: r.ansaetze, anlass: "Planvergleich" });
+      const n = await speicher.nachtragSpeichern(projekt.id, { id: crypto.randomUUID(), stand_id: st.id, nummer: nr, titel, grund: GRUND_PLANAENDERUNG, status: "entwurf",
+        begruendung: begruendungText({ ...vergleich, geaendert: vergleich.geaendert.filter(z => !auswahl || auswahl.has((z.auftrag?.id || "") + "|" + (z.neu?.id || ""))) }, { datei, datum: new Date().toLocaleDateString("de-DE") }),
+        angemeldet_am: null });
+      setPlanVgl(false);
+      await onStandGeaendert();
+      await laden();
+      setAktivId(n.id);
+      setHinweis(`Nachtrag ${nr} mit ${r.positionen} Positionen angelegt.${r.zuKalkulieren ? ` ${r.zuKalkulieren === 1 ? "1 neue Leistung" : `${r.zuKalkulieren} neue Leistungen`} noch kalkulieren („LV und Kalkulation öffnen“).` : ""} Vor Ausführung beim Auftraggeber anmelden.`);
+    } catch (e) { onFehler(e.nutzerText || e.message); }
+  };
+  const [hinweis, setHinweis] = useState(null);
+
   const statusSetzen = s => {
     const felder = { status: s };
     if (s === "angemeldet" && !aktiv.angemeldet_am) felder.angemeldet_am = heute();
@@ -355,8 +380,10 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
           <Kennzahl label="Abgelehnt" wert={euro(ue.abgelehnt)} />
           {ue.quote != null && <Kennzahl label="Durchsetzung" wert={`${Math.round(ue.quote * 100)} %`} />}
           <span style={{ flex: 1 }} />
+          {darf && <Knopf leise Icon={FileText} onClick={() => setPlanVgl(true)} title="Neuen Plan oder neues Modell mit dem Auftrags-LV vergleichen">Neuer Planstand</Knopf>}
           {darf && <Knopf haupt Icon={Plus} onClick={() => setNeu({ titel: "", grund: "geaendert", angemeldet: true })}>Nachtrag</Knopf>}
         </div>
+        {hinweis && <Meldung onSchliessen={() => setHinweis(null)}>{hinweis}</Meldung>}
         {!d.nachtraege.length ? <Leer titel="Keine Nachträge" text="Geänderte oder zusätzliche Leistungen als Nachtrag anlegen. Jeder Nachtrag bekommt ein eigenes LV mit Kalkulation; beauftragte Nachträge gehen in die Rechnung." /> : (
           <table className="kb-tabelle">
             <thead><tr><th>Nr.</th><th>Titel</th><th>Grund</th><th>Status</th><th className="r">Betrag</th></tr></thead>
@@ -401,6 +428,8 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
           </div>
         </>}
       </section>
+      {planVgl && <Suspense fallback={null}><LvAusPlanDialog knoten={[]} vergleich={{ knoten: d.knoten.get(auftrag.id) || [] }}
+        onSchliessen={() => setPlanVgl(false)} onNachtrag={ausPlanstand} /></Suspense>}
       {neu && (
         <Dialog titel="Neuer Nachtrag" onSchliessen={() => setNeu(null)}
           fuss={<><Knopf leise onClick={() => setNeu(null)}>Abbrechen</Knopf><Knopf haupt disabled={!neu.titel.trim()} onClick={anlegen}>Anlegen</Knopf></>}>
