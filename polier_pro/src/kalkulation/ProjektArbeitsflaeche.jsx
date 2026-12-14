@@ -12,6 +12,7 @@ import { AnsatzPanel } from "./AnsatzPanel.jsx";
 import { Schlussblatt } from "./Schlussblatt.jsx";
 import { Auswertung } from "./Auswertung.jsx";
 import { VergabeBereich } from "./Vergabe.jsx";
+import { aenderungText, wasText } from "../lib/kalk/protokoll.js";
 import { AbrechnungBereich } from "./Abrechnung.jsx";
 import { ControllingBereich } from "./Controlling.jsx";
 import { useStammdaten } from "./stammdaten.js";
@@ -99,7 +100,8 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
       </header>
       {fehler && <div style={{ padding: "12px 24px 0" }}><Meldung art="fehler" onSchliessen={() => setFehler(null)}>{fehler}</Meldung></div>}
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-        {reiter === "uebersicht" && <Uebersicht projekt={projekt} staende={staende} onAendern={projektAendern} darf={recht >= 2} onStand={id => { setStandId(id); setReiter("lv"); }} />}
+        {reiter === "uebersicht" && <Uebersicht projekt={projekt} staende={staende} onAendern={projektAendern} darf={recht >= 2} onStand={id => { setStandId(id); setReiter("lv"); }}
+          team={recht >= 4 && speicher.projektTeamLaden ? <ProjektTeam speicher={speicher} projekt={projekt} onAendern={projektAendern} /> : null} />}
         {["lv", "zuschlaege", "auswertung"].includes(reiter) && stand && (
           <LvBereich onProjektAendern={projektAendern} key={stand.id} ansicht={reiter} staende={staende} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv}
             onStandGeaendert={async neuId => { await ladeProjekt(); if (neuId) setStandId(neuId); onProjektGeaendert?.(); }} onFehler={setFehler} />
@@ -125,7 +127,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
 }
 
 // ── Übersicht ──────────────────────────────────────────────────────────────
-function Uebersicht({ projekt, staende, onAendern, darf, onStand }) {
+function Uebersicht({ projekt, staende, onAendern, darf, onStand, team }) {
   const [f, setF] = useState({ name: projekt.name, nummer: projekt.nummer || "", auftraggeber: projekt.auftraggeber || "", ort: projekt.ort || "",
     status: projekt.status, abgabe_am: projekt.abgabe_am || "", notiz: projekt.notiz || "" });
   const geaendert = Object.keys(f).some(k => (f[k] || "") !== (projekt[k] || ""));
@@ -150,6 +152,7 @@ function Uebersicht({ projekt, staende, onAendern, darf, onStand }) {
         <Feld label="Notiz"><textarea className="kb-eingabe" rows={4} value={f.notiz} disabled={!darf} onChange={e => setF({ ...f, notiz: e.target.value })} /></Feld>
         {darf && <div><Knopf haupt disabled={!geaendert || !f.name.trim()} onClick={() => onAendern({ ...f, abgabe_am: f.abgabe_am || null })}>Speichern</Knopf></div>}
         <Rechnungsempfaenger projekt={projekt} darf={darf} onAendern={onAendern} />
+        {team}
       </section>
       <section>
         <h2 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 500 }}>Stände</h2>
@@ -180,6 +183,51 @@ const EMPFAENGER_FELDER = [
   ["email", "E-Mail für E-Rechnungen", 2], ["ust_id", "USt-IdNr. (nötig bei § 13b)", 1], ["leitweg_id", "Leitweg-ID (öffentliche AG)", 1],
   ["bestellnummer", "Bestellnummer", 1], ["vertragsnummer", "Vertragsnummer", 1],
 ];
+// Projektteam (2.20): einzelne Nutzer bekommen Rechte nur für dieses Projekt.
+// Vertraulich: nur Team und wer die Gesellschaft verwaltet sieht das Projekt.
+function ProjektTeam({ speicher, projekt, onAendern }) {
+  const [offen, setOffen] = useState(false);
+  const [nutzer, setNutzer] = useState([]);
+  const [team, setTeam] = useState([]);
+  const [neu, setNeu] = useState({ profil: "", stufe: "2" });
+  const [fehler, setFehler] = useState(null);
+  const laden = () => Promise.all([speicher.nutzerLaden(), speicher.projektTeamLaden(projekt.id)]).then(([n, t]) => { setNutzer(n); setTeam(t); }).catch(e => setFehler(e.nutzerText || e.message));
+  useEffect(() => { if (offen) laden(); }, [offen, projekt.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const name = id => { const n = nutzer.find(x => x.id === id); return n ? [n.vorname, n.nachname].filter(Boolean).join(" ") : "Unbekannt"; };
+  const setzen = async (profil, stufe) => {
+    try { await speicher.projektRechtSetzen(projekt.id, profil, stufe ? Number(stufe) : null); await laden(); setNeu({ profil: "", stufe: "2" }); }
+    catch (e) { setFehler(e.nutzerText || e.message); }
+  };
+  return (
+    <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
+      <button type="button" onClick={() => setOffen(o => !o)} aria-expanded={offen} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 8, alignItems: "baseline", width: "100%" }}>
+        <span style={{ fontSize: 16, fontWeight: 500 }}>Projektteam</span>
+        <span style={{ fontSize: 13, color: "var(--text2)" }}>{projekt.vertraulich ? "vertraulich" : "Rechte nur für dieses Projekt"}</span>
+      </button>
+      {offen && <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
+        {fehler && <Meldung art="fehler" onSchliessen={() => setFehler(null)}>{fehler}</Meldung>}
+        <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14 }}>
+          <input type="checkbox" checked={!!projekt.vertraulich} onChange={e => onAendern({ vertraulich: e.target.checked })} style={{ marginTop: 3 }} />
+          <span>Vertraulich<div style={{ fontSize: 13, color: "var(--text2)" }}>Nur das Projektteam und wer die Gesellschaft verwaltet sieht dieses Projekt.</div></span>
+        </label>
+        {team.length > 0 && <table className="kb-tabelle"><tbody>{team.map(r => (
+          <tr key={r.id} style={{ cursor: "default" }}><td>{name(r.profil_id)}</td><td style={{ width: 170 }}>
+            <select className="kb-eingabe" style={{ height: 30 }} value={r.stufe} aria-label={`Recht ${name(r.profil_id)}`} onChange={e => setzen(r.profil_id, e.target.value)}>
+              <option value="">entfernen</option>{STUFEN_TEAM.map(([w, l]) => <option key={w} value={w}>{l}</option>)}</select></td></tr>
+        ))}</tbody></table>}
+        <div style={{ display: "flex", gap: 8 }}>
+          <select className="kb-eingabe" value={neu.profil} onChange={e => setNeu({ ...neu, profil: e.target.value })} aria-label="Nutzer fürs Projektteam">
+            <option value="">Nutzer wählen</option>{nutzer.filter(n => !team.some(t => t.profil_id === n.id)).map(n => <option key={n.id} value={n.id}>{[n.vorname, n.nachname].filter(Boolean).join(" ")}</option>)}</select>
+          <select className="kb-eingabe" style={{ width: 180 }} value={neu.stufe} onChange={e => setNeu({ ...neu, stufe: e.target.value })} aria-label="Recht im Projekt">
+            {STUFEN_TEAM.map(([w, l]) => <option key={w} value={w}>{l}</option>)}</select>
+          <Knopf disabled={!neu.profil} onClick={() => setzen(neu.profil, neu.stufe)}>Hinzufügen</Knopf>
+        </div>
+      </div>}
+    </div>
+  );
+}
+const STUFEN_TEAM = [[1, "Lesen"], [2, "Kalkulieren"], [3, "Freigeben"], [4, "Verwalten"]];
+
 function Rechnungsempfaenger({ projekt, darf, onAendern }) {
   const start = () => ({ name: projekt.auftraggeber || "", ...(projekt.rechnungsempfaenger || {}) });
   const [e, setE] = useState(start);
@@ -550,11 +598,6 @@ function NeuerStandDialog({ stand, onSchliessen, onAnlegen }) {
 }
 
 // ── Protokoll ──────────────────────────────────────────────────────────────
-const FELD_LABEL = { kurztext: "Kurztext", langtext: "Langtext", menge: "Menge", ep: "EP", einheit: "ME", oz: "OZ", art: "Art", rabatt: "Rabatt", sort: "Reihenfolge",
-  parent_id: "Gliederung", gesperrt: "Gesperrt", nachlass: "Nachlass", mwst: "MwSt", status: "Status", name: "Name", stlk: "STLK", aktueller_stand: "Aktueller Stand",
-  titel: "Titel", bieter: "Bieter", vergeben_an: "Vergeben an", vergabe_summe: "Vergabesumme", frist: "Frist" };
-const kurzWert = v => (v == null ? "leer" : typeof v === "object" ? "…" : String(v).length > 40 ? String(v).slice(0, 40) + " …" : String(v));
-
 function Protokoll({ speicher, projektId, staende }) {
   const [eintraege, setEintraege] = useState(null);
   const [fehler, setFehler] = useState(null);
@@ -572,11 +615,8 @@ function Protokoll({ speicher, projektId, staende }) {
             <tr key={e.id} style={{ cursor: "default" }}>
               <td className="kb-zahl" style={{ whiteSpace: "nowrap" }}>{zeitpunkt(e.zeit)}</td>
               <td className="kb-zahl">{standNr(e.stand_id) ?? ""}</td>
-              <td>{{ kalk_projekte: "Projekt", kalk_staende: "Stand", lv_knoten: "LV-Zeile", kalk_ansaetze: "Ansatz", kalk_vergaben: "Vergabe", kalk_nachtraege: "Nachtrag", kalk_rechnungen: "Rechnung", kalk_nu_rechnungen: "NU-Rechnung", kalk_leistungsmeldungen: "Leistungsmeldung" }[e.tabelle] || e.tabelle} {{ anlegen: "angelegt", aendern: "geändert", loeschen: "gelöscht" }[e.aktion]}</td>
-              <td style={{ color: "var(--text2)" }}>
-                {e.aenderung?.kurz != null ? e.aenderung.kurz
-                  : Object.entries(e.aenderung || {}).filter(([f]) => f !== "kurz").map(([f, [a, n]]) => `${FELD_LABEL[f] || f}: ${kurzWert(a)} → ${kurzWert(n)}`).join(" · ")}
-              </td>
+              <td>{wasText(e)}</td>
+              <td style={{ color: "var(--text2)" }}>{aenderungText(e)}</td>
             </tr>
           ))}
         </tbody>

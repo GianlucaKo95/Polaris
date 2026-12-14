@@ -71,7 +71,13 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   }, []);
 
   const darfAnlegen = Object.values(rechte).some(r => r >= 2);
-  const projektRecht = id => rechte[projekte?.find(p => p.id === id)?.gesellschaft_id] ?? (speicher.art === "lokal" ? 4 : 0);
+  // Am offenen Projekt zählen auch Projektteam und „vertraulich“ (Server rechnet)
+  const [projektRechte, setProjektRechte] = useState({});
+  useEffect(() => {
+    if (ort.seite !== "projekt" || !ort.projektId || !speicher.meinProjektRecht) return;
+    speicher.meinProjektRecht(ort.projektId).then(r => setProjektRechte(x => ({ ...x, [ort.projektId]: r }))).catch(() => {});
+  }, [ort.seite, ort.projektId, speicher]);
+  const projektRecht = id => projektRechte[id] ?? rechte[projekte?.find(p => p.id === id)?.gesellschaft_id] ?? (speicher.art === "lokal" ? 4 : 0);
 
   const nav = [
     { id: "projekte", label: "Projekte", Icon: FolderKanban, zahl: projekte?.length || null },

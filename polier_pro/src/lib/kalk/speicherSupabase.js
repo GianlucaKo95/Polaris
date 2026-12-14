@@ -16,7 +16,7 @@ const ANSATZ_FELDER = ["id", "knoten_id", "sort", "kostenart", "ressource_id", "
 function nutzerFehler(error, standard = "Speichern fehlgeschlagen") {
   const roh = error?.message || "";
   let text = standard;
-  if (/gesperrt/i.test(roh)) text = roh;
+  if (/gesperrt|Freigabegrenze|Single-Sign-On|keine Firma hinterlegt|Protokoll kann nicht/i.test(roh)) text = roh;
   else if (/row-level security|Berechtigung|permission/i.test(roh)) text = "Dafür fehlt dir die Berechtigung.";
   else if (/schema cache|does not exist|PGRST20[25]/i.test(`${roh} ${error?.code || ""}`)) text = "Die Kalkulationstabellen fehlen noch. Bitte supabase-kalkulation-v2.sql in Supabase ausführen.";
   else if (/fetch|network|Failed/i.test(roh)) text = "Keine Verbindung zum Server.";
@@ -400,10 +400,49 @@ export function supabaseSpeicher({ session, firmaId }) {
 
     // stufe null = Eintrag entfernen (dann gilt wieder die Polaris-Rolle)
     async rechtSetzen(profilId, gesellschaftId, stufe) {
-      let q = db().from("kalk_rechte").delete().eq("profil_id", profilId);
+      let q = db().from("kalk_rechte").delete().eq("profil_id", profilId).is("kalk_projekt_id", null);
       q = gesellschaftId ? q.eq("gesellschaft_id", gesellschaftId) : q.is("gesellschaft_id", null);
       pruefe(await q, "Recht nicht gespeichert");
       if (stufe) pruefe(await db().from("kalk_rechte").insert({ firma_id: firmaId, profil_id: profilId, gesellschaft_id: gesellschaftId || null, stufe }), "Recht nicht gespeichert");
+    },
+
+    // ── Konzern (2.20): Projektteam, Freigabegrenzen, SSO-Domains, Firmenprotokoll ──
+    async projektTeamLaden(projektId) {
+      return pruefe(await db().from("kalk_rechte").select("*").eq("kalk_projekt_id", projektId), "Projektteam nicht geladen");
+    },
+    async projektRechtSetzen(projektId, profilId, stufe) {
+      pruefe(await db().from("kalk_rechte").delete().eq("profil_id", profilId).eq("kalk_projekt_id", projektId), "Recht nicht gespeichert");
+      if (stufe) pruefe(await db().from("kalk_rechte").insert({ firma_id: firmaId, profil_id: profilId, kalk_projekt_id: projektId, gesellschaft_id: null, stufe }), "Recht nicht gespeichert");
+    },
+    async freigabegrenzenLaden() {
+      return pruefe(await db().from("kalk_freigabegrenzen").select("*"), "Freigabegrenzen nicht geladen");
+    },
+    async freigabegrenzeSetzen(profilId, bis) {
+      if (bis == null) pruefe(await db().from("kalk_freigabegrenzen").delete().eq("profil_id", profilId), "Freigabegrenze nicht gespeichert");
+      else pruefe(await db().from("kalk_freigabegrenzen").upsert({ profil_id: profilId, firma_id: firmaId, bis }), "Freigabegrenze nicht gespeichert");
+    },
+    async ssoDomainsLaden() {
+      return pruefe(await db().from("firmen_sso").select("*").order("domain"), "SSO-Domains nicht geladen");
+    },
+    async ssoDomainSpeichern(e) {
+      const zeile = { firma_id: firmaId, domain: String(e.domain).trim().toLowerCase(), standard_rolle: e.standard_rolle, aktiv: e.aktiv !== false };
+      if (e.id) return pruefe(await db().from("firmen_sso").update(zeile).eq("id", e.id).select().single(), "SSO-Domain nicht gespeichert");
+      return pruefe(await db().from("firmen_sso").insert(zeile).select().single(), "SSO-Domain nicht gespeichert (schon vergeben?)");
+    },
+    async ssoDomainLoeschen(id) {
+      pruefe(await db().from("firmen_sso").delete().eq("id", id), "SSO-Domain nicht gelöscht");
+    },
+    // Firmenweit, neueste zuerst; vor = folge des ältesten geladenen Eintrags (weiterblättern)
+    async protokollFirmaLaden({ grenze = 300, vor = null, tabelle = null, nutzer = null, projekt = null } = {}) {
+      let q = db().from("kalk_protokoll").select("*").order("folge", { ascending: false }).limit(grenze);
+      if (vor != null) q = q.lt("folge", vor);
+      if (tabelle) q = q.eq("tabelle", tabelle);
+      if (nutzer) q = q.eq("user_id", nutzer);
+      if (projekt) q = q.eq("kalk_projekt_id", projekt);
+      return pruefe(await q, "Protokoll nicht geladen");
+    },
+    async protokollPruefen() {
+      return pruefe(await db().rpc("kalk_protokoll_pruefen"), "Protokoll nicht geprüft");
     },
 
     // ── Abschnittsmeldungen von der Baustelle ──
@@ -424,6 +463,10 @@ export function supabaseSpeicher({ session, firmaId }) {
         .eq("id", id).select().single(), "Meldung nicht gespeichert");
     },
 
+    // Recht am Projekt: Gesellschaft, Projektteam, vertraulich (kalk_projekt_recht)
+    async meinProjektRecht(projektId) {
+      return Number(pruefe(await db().rpc("kalk_projekt_recht", { p_projekt: projektId }), "Recht nicht geprüft")) || 0;
+    },
     async meinRecht(gesellschaftId) {
       return Number(pruefe(await db().rpc("kalk_recht", { p_gesellschaft: gesellschaftId }), "Recht nicht geprüft")) || 0;
     },

@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { sbGetProfile, supabase, sbSignIn, sbSignOut, sbBenutzernameLoginEmails, SUPABASE_URL } from "../lib/supabase.js";
+import { sbGetProfile, supabase, sbSignIn, sbSignOut, sbBenutzernameLoginEmails, SUPABASE_URL, sbClientMitToken } from "../lib/supabase.js";
+
+// Konto aus einer SAML-Anmeldung (Supabase setzt provider "sso:<id>")
+export const istSsoKonto = user => String(user?.app_metadata?.provider || "").startsWith("sso:")
+  || (user?.app_metadata?.providers || []).some(p => String(p).startsWith("sso:"));
 import { ROLLEN } from "../config/konstanten.js";
 
 export function useAuth() {
@@ -102,11 +106,26 @@ export function useAuth() {
     if (!session?.access_token) return;
     let abgebrochen = false;
     let retryTimer;
+    let ssoVersucht = false;
 
     async function ladeProfil() {
       const { profil: p, sessionUngueltig } = await sbGetProfile(session.access_token, session.user?.id);
       if (abgebrochen) return;
       if (p) { setProfil(p); return; }
+      // Erste Anmeldung per Single Sign-On: Konto in der Firma der Domain anlegen (firmen_sso)
+      if (!sessionUngueltig && !ssoVersucht && istSsoKonto(session.user)) {
+        ssoVersucht = true;
+        const { error } = await sbClientMitToken(session).rpc("polaris_sso_beitreten");
+        if (abgebrochen) return;
+        if (error) {
+          setFehler(/keine Firma hinterlegt/i.test(error.message || "")
+            ? `${error.message}. Bitte den Administrator bitten, die Domain unter Gesellschaften & Rechte → Single Sign-On einzutragen.`
+            : "Das Konto konnte nicht angelegt werden. Bitte den Administrator fragen.");
+          return;
+        }
+        ladeProfil();
+        return;
+      }
       if (sessionUngueltig) {
         const ergebnis = await versucheTokenErneuern(session);
         if (abgebrochen) return;

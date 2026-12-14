@@ -36,7 +36,7 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
   const warte = () => (verzoegerung ? new Promise(r => setTimeout(r, verzoegerung)) : Promise.resolve());
   const fehler = text => { const e = new Error(text); e.nutzerText = text; throw e; };
   const protokoll = (tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung) =>
-    d.protokoll.push({ id: d.protokoll.length + 1, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id: "demo", zeit: jetzt() });
+    d.protokoll.push({ id: d.protokoll.length + 1, folge: d.protokoll.length + 1, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id: "demo", zeit: jetzt() });
   const stand = id => d.staende.find(s => s.id === id) || fehler("Stand nicht gefunden");
   const offen = id => { if (stand(id).gesperrt) fehler("Der Stand ist gesperrt. Für Änderungen einen neuen Stand anlegen."); };
   const standSumme = id => summen(d.knoten.filter(k => k.stand_id === id)).gesamt;
@@ -397,10 +397,52 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
     async rechteLaden() { await warte(); return kopie(d.rechte || []); },
     async rechtSetzen(profilId, gesellschaftId, stufe) {
       await warte();
-      d.rechte = (d.rechte || []).filter(r => !(r.profil_id === profilId && (r.gesellschaft_id || null) === (gesellschaftId || null)));
-      if (stufe) d.rechte.push({ id: neueId(), profil_id: profilId, gesellschaft_id: gesellschaftId || null, stufe });
+      d.rechte = (d.rechte || []).filter(r => !(r.profil_id === profilId && !r.kalk_projekt_id && (r.gesellschaft_id || null) === (gesellschaftId || null)));
+      if (stufe) d.rechte.push({ id: neueId(), profil_id: profilId, gesellschaft_id: gesellschaftId || null, kalk_projekt_id: null, stufe });
+      protokoll("kalk_rechte", profilId, null, null, stufe ? "anlegen" : "loeschen", { profil_id: profilId, gesellschaft_id: gesellschaftId || null, stufe: stufe || null });
       sichern();
     },
+    // ── Konzern (2.20) ──
+    async projektTeamLaden(projektId) { await warte(); return kopie((d.rechte || []).filter(r => r.kalk_projekt_id === projektId)); },
+    async projektRechtSetzen(projektId, profilId, stufe) {
+      await warte();
+      d.rechte = (d.rechte || []).filter(r => !(r.profil_id === profilId && r.kalk_projekt_id === projektId));
+      if (stufe) d.rechte.push({ id: neueId(), profil_id: profilId, gesellschaft_id: null, kalk_projekt_id: projektId, stufe });
+      protokoll("kalk_rechte", profilId, projektId, null, stufe ? "anlegen" : "loeschen", { profil_id: profilId, stufe: stufe || null });
+      sichern();
+    },
+    async freigabegrenzenLaden() { await warte(); return kopie(d.freigabegrenzen || []); },
+    async freigabegrenzeSetzen(profilId, bis) {
+      await warte();
+      d.freigabegrenzen = (d.freigabegrenzen || []).filter(g => g.profil_id !== profilId);
+      if (bis != null) d.freigabegrenzen.push({ profil_id: profilId, bis });
+      protokoll("kalk_freigabegrenzen", profilId, null, null, bis != null ? "anlegen" : "loeschen", { profil_id: profilId, bis });
+      sichern();
+    },
+    async ssoDomainsLaden() { await warte(); return kopie(d.ssoDomains || []); },
+    async ssoDomainSpeichern(e) {
+      await warte();
+      const domain = String(e.domain).trim().toLowerCase();
+      if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) fehler("Bitte eine Domain wie musterbau.de angeben.");
+      if ((d.ssoDomains || []).some(x => x.domain === domain && x.id !== e.id)) fehler("SSO-Domain nicht gespeichert (schon vergeben?)");
+      const neu = { id: e.id || neueId(), domain, standard_rolle: e.standard_rolle, aktiv: e.aktiv !== false };
+      d.ssoDomains = [...(d.ssoDomains || []).filter(x => x.id !== neu.id), neu];
+      protokoll("firmen_sso", neu.id, null, null, e.id ? "aendern" : "anlegen", e.id ? { aktiv: [null, neu.aktiv] } : { domain, standard_rolle: neu.standard_rolle });
+      sichern(); return kopie(neu);
+    },
+    async ssoDomainLoeschen(id) {
+      await warte();
+      const x = (d.ssoDomains || []).find(s => s.id === id);
+      d.ssoDomains = (d.ssoDomains || []).filter(s => s.id !== id);
+      if (x) protokoll("firmen_sso", id, null, null, "loeschen", { domain: x.domain });
+      sichern();
+    },
+    async protokollFirmaLaden({ grenze = 300, vor = null, tabelle = null, nutzer = null, projekt = null } = {}) {
+      await warte();
+      return kopie(d.protokoll.filter(e => (vor == null || (e.folge ?? e.id) < vor) && (!tabelle || e.tabelle === tabelle) && (!nutzer || e.user_id === nutzer) && (!projekt || e.kalk_projekt_id === projekt))
+        .slice(-grenze).reverse());
+    },
+    async protokollPruefen() { await warte(); return { ok: true, eintraege: d.protokoll.length, letzter_hash: null, demo: true }; },
     // ── Abschnittsmeldungen von der Baustelle ──
     async abschnittAchsen(baustelleId) {
       await warte();
@@ -437,6 +479,7 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
     },
 
     async meinRecht() { return 4; },
+    async meinProjektRecht() { return 4; },
 
     // ── Migration ──
     async bereitsMigriert() {

@@ -1070,3 +1070,366 @@ begin
   return n;
 end $$;
 grant execute on function kalk_ansaetze_aendern(uuid, jsonb, text) to authenticated;
+
+-- ═══ Konzern: SSO-Beitritt, Projektrechte, Freigabegrenzen, Protokoll (2.20) ══
+-- 1. Neue Mitarbeiter melden sich per Single Sign-On (SAML, z. B. Entra ID) an
+--    und landen ohne Einladung in ihrer Firma, wenn die Domain hinterlegt ist.
+-- 2. Rechte zusätzlich je Projekt (Projektteam), vertrauliche Projekte nur fürs Team.
+-- 3. Freigabegrenzen je Nutzer: Angebot freigeben, NU vergeben, NU-Rechnung freigeben.
+-- 4. Protokoll lückenlos: Rechte, Gesellschaften, Aufmaß, Massenänderungen je Zeile,
+--    Einträge als Kette mit SHA-256 verknüpft, Prüffunktion.
+
+-- ─── 1. SSO-Domains ──────────────────────────────────────────────────────────
+create table if not exists firmen_sso (
+  id             uuid primary key default gen_random_uuid(),
+  firma_id       int not null references firmen(id) on delete cascade,
+  domain         text not null unique check (domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'),
+  standard_rolle user_rolle not null default 'facharbeiter' check (standard_rolle not in ('administrator','geschaeftsfuehrer')),
+  aktiv          boolean not null default true,
+  created_at     timestamptz not null default now()
+);
+alter table firmen_sso enable row level security;
+drop policy if exists firmen_sso_verwalten on firmen_sso;
+create policy firmen_sso_verwalten on firmen_sso for all
+  using (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'))
+  with check (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'));
+grant select, insert, update, delete on firmen_sso to authenticated;
+
+-- Beitritt nur für Konten, die über einen SAML-Anbieter von Supabase angemeldet
+-- sind (provider "sso:…"); Passwort- oder OAuth-Konten mit gleicher Domain nicht.
+create or replace function polaris_sso_beitreten()
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+declare
+  u auth.users; s firmen_sso; d text;
+begin
+  select * into u from auth.users where id = auth.uid();
+  if u.id is null then raise exception 'Nicht angemeldet'; end if;
+  if exists (select 1 from profile where id = u.id) then return jsonb_build_object('status', 'vorhanden'); end if;
+  if coalesce(u.raw_app_meta_data->>'provider', '') not like 'sso:%'
+     and not exists (select 1 from auth.identities i where i.user_id = u.id and i.provider like 'sso:%') then
+    raise exception 'Kein Single-Sign-On-Konto';
+  end if;
+  d := lower(split_part(u.email, '@', 2));
+  select * into s from firmen_sso where domain = d and aktiv;
+  if s.id is null then raise exception 'Für % ist keine Firma hinterlegt', d; end if;
+  insert into profile (id, vorname, nachname, rolle, firma_id, aktiv)
+  values (u.id, coalesce(u.raw_user_meta_data->>'given_name', u.raw_user_meta_data->>'first_name', ''),
+          coalesce(u.raw_user_meta_data->>'family_name', u.raw_user_meta_data->>'last_name', split_part(u.email, '@', 1)),
+          s.standard_rolle, s.firma_id, true);
+  return jsonb_build_object('status', 'angelegt', 'rolle', s.standard_rolle);
+end $$;
+revoke all on function polaris_sso_beitreten() from public, anon;
+grant execute on function polaris_sso_beitreten() to authenticated;
+
+-- ─── 2. Projektrechte und vertrauliche Projekte ─────────────────────────────
+alter table kalk_rechte add column if not exists kalk_projekt_id uuid references kalk_projekte(id) on delete cascade;
+alter table kalk_rechte drop constraint if exists kalk_rechte_profil_id_gesellschaft_id_key;
+create unique index if not exists kalk_rechte_eindeutig on kalk_rechte (profil_id, coalesce(gesellschaft_id, '00000000-0000-0000-0000-000000000000'::uuid), coalesce(kalk_projekt_id, '00000000-0000-0000-0000-000000000000'::uuid));
+alter table kalk_projekte add column if not exists vertraulich boolean not null default false;
+
+-- Recht auf eine Gesellschaft: wie bisher, Projekteinträge zählen hier nicht
+create or replace function kalk_recht(p_gesellschaft uuid)
+returns int language plpgsql stable security definer set search_path = public as $$
+declare
+  explizit int; hat_eintrag boolean; eltern uuid;
+begin
+  select parent_id into eltern from gesellschaften where id = p_gesellschaft;
+  -- Teameinträge einzelner Projekte schalten die Rolle nicht ab
+  select exists (select 1 from kalk_rechte where profil_id = auth.uid() and kalk_projekt_id is null) into hat_eintrag;
+  if hat_eintrag then
+    select max(stufe) into explizit from kalk_rechte
+    where profil_id = auth.uid() and firma_id = eigene_firma_id() and kalk_projekt_id is null
+      and (gesellschaft_id is null or gesellschaft_id = p_gesellschaft or gesellschaft_id = eltern);
+    return coalesce(explizit, 0);
+  end if;
+  return case eigene_rolle()::text
+    when 'administrator' then 4 when 'geschaeftsfuehrer' then 4 when 'bauleiter' then 3 when 'polier' then 1 else 0 end;
+end $$;
+
+-- Recht auf ein Projekt: Gesellschaftsrecht oder Teameintrag, das höhere zählt.
+-- Vertrauliche Projekte: nur Team und wer die Gesellschaft verwaltet (Stufe 4).
+create or replace function kalk_projekt_recht(p_projekt uuid)
+returns int language plpgsql stable security definer set search_path = public as $$
+declare
+  p kalk_projekte; ges int; team int;
+begin
+  select * into p from kalk_projekte where id = p_projekt and firma_id = eigene_firma_id();
+  if p.id is null then return 0; end if;
+  ges := kalk_recht(p.gesellschaft_id);
+  select max(stufe) into team from kalk_rechte where profil_id = auth.uid() and kalk_projekt_id = p_projekt;
+  if p.vertraulich and ges < 4 then return coalesce(team, 0); end if;
+  return greatest(ges, coalesce(team, 0));
+end $$;
+
+drop policy if exists kalk_projekte_lesen on kalk_projekte;
+create policy kalk_projekte_lesen on kalk_projekte for select using (firma_id = eigene_firma_id() and kalk_projekt_recht(id) >= 1);
+drop policy if exists kalk_projekte_aendern on kalk_projekte;
+create policy kalk_projekte_aendern on kalk_projekte for update
+  using (firma_id = eigene_firma_id() and kalk_projekt_recht(id) >= 2)
+  with check (firma_id = eigene_firma_id() and kalk_projekt_recht(id) >= 2);
+-- Teameinträge vergibt auch, wer das Projekt verwaltet (Stufe 4 am Projekt)
+drop policy if exists kalk_rechte_projekt on kalk_rechte;
+create policy kalk_rechte_projekt on kalk_rechte for all
+  using (firma_id = eigene_firma_id() and kalk_projekt_id is not null and kalk_projekt_recht(kalk_projekt_id) >= 4)
+  with check (firma_id = eigene_firma_id() and kalk_projekt_id is not null and gesellschaft_id is null and kalk_projekt_recht(kalk_projekt_id) >= 4);
+
+-- ─── 3. Freigabegrenzen ─────────────────────────────────────────────────────
+create table if not exists kalk_freigabegrenzen (
+  profil_id  uuid primary key references profile(id) on delete cascade,
+  firma_id   int not null references firmen(id) on delete cascade,
+  bis        numeric(16,2) not null check (bis >= 0)   -- netto; kein Eintrag = ohne Grenze
+);
+alter table kalk_freigabegrenzen enable row level security;
+drop policy if exists kalk_freigabegrenzen_lesen on kalk_freigabegrenzen;
+create policy kalk_freigabegrenzen_lesen on kalk_freigabegrenzen for select using (firma_id = eigene_firma_id());
+drop policy if exists kalk_freigabegrenzen_verwalten on kalk_freigabegrenzen;
+create policy kalk_freigabegrenzen_verwalten on kalk_freigabegrenzen for all
+  using (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'))
+  with check (firma_id = eigene_firma_id() and eigene_rolle()::text in ('administrator','geschaeftsfuehrer'));
+grant select, insert, update, delete on kalk_freigabegrenzen to authenticated;
+
+create or replace function kalk_freigabe_pruefen(p_betrag numeric, p_was text)
+returns void language plpgsql stable security definer set search_path = public as $$
+declare g numeric;
+begin
+  if auth.uid() is null then return; end if;  -- Wartung im SQL-Editor
+  select bis into g from kalk_freigabegrenzen where profil_id = auth.uid();
+  if g is not null and coalesce(p_betrag, 0) > g then
+    raise exception 'Freigabegrenze überschritten: % über % € netto. Bitte von jemandem mit höherer Grenze freigeben lassen.', p_was, translate(to_char(g, 'FM999,999,999,990.00'), ',.', '.,');
+  end if;
+end $$;
+
+create or replace function kalk_freigabe_trigger()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  -- Je Tabelle getrennt: plpgsql prüft Felder, die es in der anderen Tabelle nicht gibt
+  if tg_table_name = 'kalk_staende' then
+    if new.freigabe_status = 'freigegeben' and old.freigabe_status is distinct from 'freigegeben' then
+      perform kalk_freigabe_pruefen((select netto from kalk_stand_summen where stand_id = new.id), 'Angebot');
+    end if;
+  elsif tg_table_name = 'kalk_vergaben' then
+    if new.status = 'vergeben' and old.status is distinct from 'vergeben' then
+      perform kalk_freigabe_pruefen(new.vergabe_summe, 'Vergabe');
+    end if;
+  elsif tg_table_name = 'kalk_nu_rechnungen' then
+    if new.status = 'freigegeben' and old.status is distinct from 'freigegeben' then
+      perform kalk_freigabe_pruefen(coalesce(new.geprueft, new.gefordert), 'NU-Rechnung');
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists kalk_staende_freigabe on kalk_staende;
+create trigger kalk_staende_freigabe before update on kalk_staende for each row execute function kalk_freigabe_trigger();
+drop trigger if exists kalk_vergaben_freigabe on kalk_vergaben;
+create trigger kalk_vergaben_freigabe before update on kalk_vergaben for each row execute function kalk_freigabe_trigger();
+drop trigger if exists kalk_nu_rechnungen_freigabe on kalk_nu_rechnungen;
+create trigger kalk_nu_rechnungen_freigabe before update on kalk_nu_rechnungen for each row execute function kalk_freigabe_trigger();
+
+-- ─── 4. Protokoll lückenlos und verkettet ───────────────────────────────────
+alter table kalk_protokoll add column if not exists folge bigint;
+alter table kalk_protokoll add column if not exists vorher text;
+alter table kalk_protokoll add column if not exists hash text;
+create index if not exists kalk_protokoll_kette on kalk_protokoll(firma_id, folge desc);
+create index if not exists kalk_protokoll_firma_zeit on kalk_protokoll(firma_id, zeit desc);
+
+create or replace function kalk_protokoll_hash(r kalk_protokoll)
+returns text language sql immutable as $$
+  select encode(digest(concat_ws('|', r.vorher, r.folge, r.firma_id, r.tabelle, r.datensatz_id, r.kalk_projekt_id, r.stand_id, r.aktion, r.aenderung::text, r.user_id,
+                to_char(r.zeit at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US')), 'sha256'), 'hex');
+$$;
+
+create or replace function kalk_protokoll_verketten()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare letzt kalk_protokoll;
+begin
+  perform pg_advisory_xact_lock(hashtext('kalk_protokoll'), new.firma_id);
+  select * into letzt from kalk_protokoll where firma_id = new.firma_id and folge is not null order by folge desc limit 1;
+  new.folge := coalesce(letzt.folge, 0) + 1;
+  new.vorher := coalesce(letzt.hash, '');
+  new.hash := kalk_protokoll_hash(new);
+  return new;
+end $$;
+drop trigger if exists kalk_protokoll_kette on kalk_protokoll;
+create trigger kalk_protokoll_kette before insert on kalk_protokoll for each row execute function kalk_protokoll_verketten();
+
+-- Protokoll ist unveränderlich, auch für Funktionen ohne Absicht
+create or replace function kalk_protokoll_sperren() returns trigger language plpgsql as $$
+begin raise exception 'Das Protokoll kann nicht geändert oder gelöscht werden'; end $$;
+drop trigger if exists kalk_protokoll_unveraenderlich on kalk_protokoll;
+create trigger kalk_protokoll_unveraenderlich before update or delete on kalk_protokoll for each row
+  when (current_setting('kalk.protokoll_wartung', true) is distinct from 'an') execute function kalk_protokoll_sperren();
+
+-- Bestehende Einträge einmalig in die Kette nehmen (in Reihenfolge der id)
+do $$
+declare f int; r kalk_protokoll; vorher text; n bigint;
+begin
+  perform set_config('kalk.protokoll_wartung', 'an', true);
+  for f in select distinct firma_id from kalk_protokoll where folge is null loop
+    select hash, folge into vorher, n from kalk_protokoll where firma_id = f and folge is not null order by folge desc limit 1;
+    vorher := coalesce(vorher, ''); n := coalesce(n, 0);
+    for r in select * from kalk_protokoll where firma_id = f and folge is null order by id loop
+      n := n + 1; r.folge := n; r.vorher := vorher; r.hash := kalk_protokoll_hash(r);
+      update kalk_protokoll set folge = r.folge, vorher = r.vorher, hash = r.hash where id = r.id;
+      vorher := r.hash;
+    end loop;
+  end loop;
+  perform set_config('kalk.protokoll_wartung', 'aus', true);
+end $$;
+
+-- Prüfen: Kette vollständig und unverändert? Liefert den ersten Bruch oder null
+create or replace function kalk_protokoll_pruefen()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r kalk_protokoll; vorher text := ''; n bigint := 0;
+begin
+  if eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Nur für Administration und Geschäftsführung'; end if;
+  for r in select * from kalk_protokoll where firma_id = eigene_firma_id() order by folge loop
+    n := n + 1;
+    if r.folge <> n then return jsonb_build_object('ok', false, 'folge', n, 'grund', 'Eintrag fehlt'); end if;
+    if r.vorher <> vorher then return jsonb_build_object('ok', false, 'folge', r.folge, 'grund', 'Kette unterbrochen'); end if;
+    if r.hash <> kalk_protokoll_hash(r) then return jsonb_build_object('ok', false, 'folge', r.folge, 'grund', 'Eintrag verändert'); end if;
+    vorher := r.hash;
+  end loop;
+  return jsonb_build_object('ok', true, 'eintraege', n, 'letzter_hash', vorher);
+end $$;
+grant execute on function kalk_protokoll_pruefen() to authenticated;
+
+-- Firmenweite Einträge (Rechte, Gesellschaften, SSO) sieht die Geschäftsführung
+drop policy if exists kalk_protokoll_lesen on kalk_protokoll;
+create policy kalk_protokoll_lesen on kalk_protokoll for select
+  using (firma_id = eigene_firma_id() and (kalk_projekt_recht(kalk_projekt_id) >= 1 or eigene_rolle()::text in ('administrator','geschaeftsfuehrer')));
+revoke insert, update, delete on kalk_protokoll from authenticated, anon;
+
+-- kalk_protokollieren: Tabellen ohne uuid-id (Freigabegrenzen) über profil_id
+create or replace function kalk_protokollieren()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  alt jsonb := case when tg_op = 'INSERT' then '{}'::jsonb else to_jsonb(old) end;
+  neu jsonb := case when tg_op = 'DELETE' then '{}'::jsonb else to_jsonb(new) end;
+  diff jsonb := '{}'::jsonb;
+  k text;
+  zeile jsonb := case when tg_op = 'DELETE' then alt else neu end;
+  projekt uuid;
+  stand uuid;
+begin
+  if tg_table_name in ('lv_knoten','kalk_ansaetze') and current_setting('kalk.massenkopie', true) = 'an' then
+    return null;
+  end if;
+  for k in select jsonb_object_keys(alt || neu) loop
+    if k in ('updated_at','updated_by','created_at','created_by') then continue; end if;
+    if (alt -> k) is distinct from (neu -> k) then
+      diff := diff || jsonb_build_object(k, jsonb_build_array(alt -> k, neu -> k));
+    end if;
+  end loop;
+  if tg_op = 'UPDATE' and diff = '{}'::jsonb then return null; end if;
+
+  if tg_table_name = 'kalk_projekte' then
+    projekt := (zeile ->> 'id')::uuid;
+  elsif tg_table_name = 'kalk_staende' then
+    projekt := (zeile ->> 'kalk_projekt_id')::uuid; stand := (zeile ->> 'id')::uuid;
+  elsif zeile ? 'kalk_projekt_id' then
+    projekt := (zeile ->> 'kalk_projekt_id')::uuid; stand := (zeile ->> 'stand_id')::uuid;
+  elsif zeile ? 'stand_id' then
+    stand := (zeile ->> 'stand_id')::uuid;
+    select kalk_projekt_id into projekt from kalk_staende where id = stand;
+  end if;
+
+  insert into kalk_protokoll (firma_id, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id)
+  values ((zeile ->> 'firma_id')::int, tg_table_name, coalesce(zeile ->> 'id', zeile ->> 'profil_id')::uuid, projekt, stand,
+          case tg_op when 'INSERT' then 'anlegen' when 'UPDATE' then 'aendern' else 'loeschen' end,
+          case when tg_op = 'UPDATE' then diff
+               when tg_table_name in ('kalk_rechte','kalk_freigabegrenzen','firmen_sso') then zeile - 'firma_id'
+               else jsonb_build_object('kurz', coalesce(zeile ->> 'kurztext', zeile ->> 'name', zeile ->> 'bezeichnung', zeile ->> 'titel', '')) end,
+          auth.uid());
+  return null;
+end $$;
+
+-- Weitere Tabellen ins Protokoll
+do $$
+declare t text;
+begin
+  foreach t in array array['kalk_rechte','gesellschaften','firmen_sso','kalk_freigabegrenzen','kalk_aufmass'] loop
+    execute format('drop trigger if exists %1$s_protokoll on %1$s', t);
+    execute format('create trigger %1$s_protokoll after insert or update or delete on %1$s for each row execute function kalk_protokollieren()', t);
+  end loop;
+end $$;
+
+
+-- Massenänderungen (2.19) jetzt mit einem Protokolleintrag je geänderter Zeile
+create or replace function kalk_diff(alt jsonb, neu jsonb)
+returns jsonb language sql immutable as $$
+  select coalesce(jsonb_object_agg(k, jsonb_build_array(alt -> k, neu -> k)), '{}'::jsonb)
+  from jsonb_object_keys(alt || neu) k
+  where k not in ('updated_at','updated_by','created_at','created_by') and (alt -> k) is distinct from (neu -> k);
+$$;
+
+create or replace function kalk_knoten_aendern(p_stand uuid, p_knoten jsonb, p_anlass text default 'Massenänderung')
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  f int; n int; projekt uuid;
+begin
+  if kalk_stand_recht(p_stand) < 2 then raise exception 'Keine Berechtigung für diesen Stand'; end if;
+  select firma_id, kalk_projekt_id into f, projekt from kalk_staende where id = p_stand;
+  if exists (select 1 from jsonb_to_recordset(p_knoten) as r(id uuid, parent_id uuid)
+             where not exists (select 1 from lv_knoten k where k.id = r.id and k.stand_id = p_stand)
+                or (r.parent_id is not null and not exists (select 1 from lv_knoten p where p.id = r.parent_id and p.stand_id = p_stand))) then
+    raise exception 'Ein Knoten gehört nicht zu diesem Stand';
+  end if;
+  perform set_config('kalk.massenkopie', 'an', true);
+  with r as (
+    select * from jsonb_to_recordset(p_knoten) as r(id uuid, parent_id uuid, sort double precision, typ text, oz text, art text, kurztext text,
+           langtext text, menge numeric, einheit text, ep numeric, rabatt numeric, stlk text, extra jsonb)
+  ), alt as (
+    select k.* from lv_knoten k join r on r.id = k.id where k.stand_id = p_stand
+  ), neu as (
+    update lv_knoten k set parent_id = r.parent_id, sort = coalesce(r.sort, 0), typ = r.typ, oz = coalesce(r.oz, ''), art = coalesce(r.art, 'normal'),
+           kurztext = coalesce(r.kurztext, ''), langtext = coalesce(r.langtext, ''), menge = coalesce(r.menge, 0), einheit = coalesce(r.einheit, ''),
+           ep = coalesce(r.ep, 0), rabatt = coalesce(r.rabatt, 0), stlk = r.stlk, extra = coalesce(r.extra, '{}'::jsonb)
+    from r where k.id = r.id and k.stand_id = p_stand
+    returning k.*
+  ), d as (
+    select neu.id, kalk_diff(to_jsonb(alt), to_jsonb(neu)) diff from neu join alt using (id)
+  ), prot as (
+    insert into kalk_protokoll (firma_id, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id)
+    select f, 'lv_knoten', d.id, projekt, p_stand, 'aendern', d.diff || jsonb_build_object('anlass', p_anlass), auth.uid() from d where d.diff <> '{}'::jsonb
+    returning 1
+  )
+  select count(*) into n from neu;
+  perform set_config('kalk.massenkopie', 'aus', true);
+  return n;
+end $$;
+
+create or replace function kalk_ansaetze_aendern(p_stand uuid, p_ansaetze jsonb, p_anlass text default 'Massenänderung')
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  f int; n int; projekt uuid;
+begin
+  if kalk_stand_recht(p_stand) < 2 then raise exception 'Keine Berechtigung für diesen Stand'; end if;
+  select firma_id, kalk_projekt_id into f, projekt from kalk_staende where id = p_stand;
+  if exists (select 1 from jsonb_to_recordset(p_ansaetze) as r(id uuid, knoten_id uuid)
+             where not exists (select 1 from kalk_ansaetze a where a.id = r.id and a.stand_id = p_stand)
+                or not exists (select 1 from lv_knoten k where k.id = r.knoten_id and k.stand_id = p_stand)) then
+    raise exception 'Ein Ansatz gehört nicht zu diesem Stand';
+  end if;
+  perform set_config('kalk.massenkopie', 'an', true);
+  with r as (
+    select * from jsonb_to_recordset(p_ansaetze) as r(id uuid, knoten_id uuid, sort double precision, kostenart text, ressource_id text, bezeichnung text,
+           einheit text, menge_je_me numeric, faktor numeric, preis numeric, formel text, kommentar text)
+  ), alt as (
+    select a.* from kalk_ansaetze a join r on r.id = a.id where a.stand_id = p_stand
+  ), neu as (
+    update kalk_ansaetze a set knoten_id = r.knoten_id, sort = coalesce(r.sort, 0), kostenart = r.kostenart, ressource_id = r.ressource_id,
+           bezeichnung = coalesce(r.bezeichnung, ''), einheit = coalesce(r.einheit, ''), menge_je_me = coalesce(r.menge_je_me, 0),
+           faktor = coalesce(r.faktor, 1), preis = coalesce(r.preis, 0), formel = r.formel, kommentar = coalesce(r.kommentar, '')
+    from r where a.id = r.id and a.stand_id = p_stand
+    returning a.*
+  ), d as (
+    select neu.id, kalk_diff(to_jsonb(alt), to_jsonb(neu)) diff from neu join alt using (id)
+  ), prot as (
+    insert into kalk_protokoll (firma_id, tabelle, datensatz_id, kalk_projekt_id, stand_id, aktion, aenderung, user_id)
+    select f, 'kalk_ansaetze', d.id, projekt, p_stand, 'aendern', d.diff || jsonb_build_object('anlass', p_anlass), auth.uid() from d where d.diff <> '{}'::jsonb
+    returning 1
+  )
+  select count(*) into n from neu;
+  perform set_config('kalk.massenkopie', 'aus', true);
+  return n;
+end $$;

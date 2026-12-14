@@ -106,11 +106,11 @@ export function Taste({ children }) {
 }
 
 // Geldbetrag mit deutscher Eingabe, übernimmt beim Verlassen
-export function BetragFeld({ wert, onSetzen, disabled }) {
+export function BetragFeld({ wert, onSetzen, disabled, platzhalter, ...rest }) {
   const fmt = w => (w == null ? "" : Number(w).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const [t, setT] = useState(fmt(wert));
   useEffect(() => { setT(fmt(wert)); }, [wert]);
   return <input className="kb-eingabe kb-zahl" inputMode="decimal" value={t} disabled={disabled} onChange={e => setT(e.target.value)}
     onBlur={() => { const v = t.trim() ? zahlLesen(t) : null; if (v === undefined || (t.trim() && v == null)) { setT(fmt(wert)); return; } if (v !== wert) onSetzen(v); }}
-    onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} style={{ textAlign: "right" }} />;
+    onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} style={{ textAlign: "right" }} placeholder={platzhalter} aria-label={rest["aria-label"]} />;
 }
