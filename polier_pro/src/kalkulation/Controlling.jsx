@@ -220,7 +220,7 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
   );
 }
 
-function Kz({ label, wert, unter, gross, farbe }) {
+export function Kz({ label, wert, unter, gross, farbe }) {
   return (
     <div className="co-kz">
       <div style={{ fontSize: 13, color: "var(--text2)" }}>{label}</div>

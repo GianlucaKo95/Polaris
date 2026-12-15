@@ -15,6 +15,7 @@ import { VergabeBereich } from "./Vergabe.jsx";
 import { aenderungText, wasText } from "../lib/kalk/protokoll.js";
 import { AbrechnungBereich } from "./Abrechnung.jsx";
 import { ControllingBereich } from "./Controlling.jsx";
+import { TermineBereich } from "./Termine.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
@@ -27,7 +28,7 @@ import { parseGaebXml, gaebXmlDateiLesen } from "../lib/gaebXml.js";
 import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
 
-const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["protokoll", "Protokoll"]];
+const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
 
 function herunterladen(name, inhalt, typ = "application/xml") {
   const blob = inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ });
@@ -120,6 +121,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
             onStandGeaendert={async () => { await ladeProjekt(); onProjektGeaendert?.(); }}
             onStandOeffnen={id => { setStandId(id); setReiter("lv"); }} />
         )}
+        {reiter === "termine" && <TermineBereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} onFehler={setFehler} onProjektAendern={projektAendern} />}
         {reiter === "protokoll" && <Protokoll speicher={speicher} projektId={projekt.id} staende={staende} />}
       </div>
     </div>
