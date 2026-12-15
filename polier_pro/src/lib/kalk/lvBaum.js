@@ -46,11 +46,20 @@ export function upCent(k) {
   return teileGerundet(ganz(k.ep, 100) * (100000n - ganz(k.rabatt, 1000)), 100000n);
 }
 
+// Einheitspreis in Zehntelcent: GAEB erlaubt drei Nachkommastellen (z. B. 17,126 €).
+// Mit Positionsrabatt wie bisher auf Cent gerundet.
+export function upMilli(k) {
+  if (Number(k.rabatt)) return upCent(k) * 10n;
+  return ganz(k.ep, 1000);
+}
+
 // GP in Cent (Number, ganzzahlig) = Menge × UP, auf Cent gerundet
 export function gpCent(k) {
   if (!k || k.typ !== "position") return 0;
-  return Number(teileGerundet(ganz(k.menge, 1000) * upCent(k), 1000n));
+  return Number(teileGerundet(ganz(k.menge, 1000) * upMilli(k), 10000n));
 }
+// Einheitspreis auf drei Nachkommastellen (GAEB-Import)
+export const rundeEp = x => Number(teileGerundet(ganz(x, 1e6), 1000n)) / 1000;
 
 export const gp = k => gpCent(k) / 100;
 export const rundeCent = x => Number(teileGerundet(ganz(x, 1e6), 10000n)) / 100;
@@ -100,16 +109,37 @@ export function pfad(index, id) {
 }
 
 // Summen in Cent je Titel (rekursiv) und gesamt
+// Nachlass oder Aufschlag auf einen Titel (GAEB: DiscountPcnt / DiscountAmt im Titel), in Cent
+export function titelNachlassCent(k, summeCent) {
+  const n = k?.extra?.nachlass || k?.extra?.gaeb?.nachlass;
+  if (!n) return 0;
+  if (n.pcnt != null && Number(n.pcnt)) return Number(teileGerundet(BigInt(summeCent) * ganz(n.pcnt, 1000), 100000n));
+  if (n.amt != null && Number(n.amt)) return Number(ganz(n.amt, 100));
+  return 0;
+}
+
+export const titelPauschalCent = k => { const v = k?.extra?.pauschalSumme ?? k?.extra?.gaeb?.lsum; return v == null || v === "" ? null : Number(ganz(v, 100)); };
+export const titelIstAlternativ = k => { const a = k?.extra?.gaeb?.alnb; return !!a && a.ser != null && String(a.ser) !== "0"; };
+
 export function summen(knoten, index = baumIndex(knoten)) {
   const jeKnoten = new Map();
-  let positionen = 0;
+  const vorNachlass = new Map();
+  let positionen = 0, titelNachlass = 0;
   const lauf = parent => {
     let s = 0;
     for (const k of index.kinderVon(parent)) {
       if (k.typ === "titel") {
-        const t = lauf(k.id);
+        const kinderSumme = lauf(k.id);
+        // Pauschalsumme für den Titel (GAEB: TotalLSUM) ersetzt die Summe der Positionen
+        const lsum = titelPauschalCent(k);
+        const roh = lsum ?? kinderSumme;
+        const nl = titelNachlassCent(k, roh);
+        const t = roh - nl;
+        titelNachlass += nl;
+        vorNachlass.set(k.id, roh);
         jeKnoten.set(k.id, t);
-        s += t;
+        // Wahl-Titel (GAEB: ALNBSerNo ≠ 0) zählen wie Alternativpositionen nicht zur Summe
+        if (!titelIstAlternativ(k)) s += t;
       } else if (k.typ === "position") {
         positionen++;
         const g = gpCent(k);
@@ -121,7 +151,7 @@ export function summen(knoten, index = baumIndex(knoten)) {
     return s;
   };
   const gesamt = lauf(null);
-  return { gesamtCent: gesamt, gesamt: gesamt / 100, jeKnoten, positionen };
+  return { gesamtCent: gesamt, gesamt: gesamt / 100, jeKnoten, positionen, vorNachlass, titelNachlassCent: titelNachlass };
 }
 
 // ── Sortierung ──────────────────────────────────────────────────────────────

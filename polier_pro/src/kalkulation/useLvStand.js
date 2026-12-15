@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { aenderungenAnwenden, aenderungenUmkehren } from "../lib/kalk/lvBaum.js";
 import { standBerechnen } from "../lib/kalk/rechenkern.js";
+import { zuschlaegeNachziehen } from "../lib/kalk/gaeb33.js";
 import { anmelden, abmelden } from "../lib/ungespeichert.js";
 
 const VERZOEGERUNG = 700;
@@ -129,6 +130,11 @@ export function useLvStand(speicher, standId, { zuschlaege = null, gesperrt = fa
         knoten = aenderungenAnwenden(knoten, { aendern: r.epAenderungen });
         paket = { ...ae, aendern: [...(ae.aendern || []), ...r.epAenderungen] };
       }
+    }
+    // Zuschlagspositionen aus GAEB folgen den Beträgen ihrer Basis
+    if (knoten.some(k => k.extra?.gaeb?.markup)) {
+      const z = zuschlaegeNachziehen(knoten);
+      if (z.aendern.length) { knoten = aenderungenAnwenden(knoten, z); paket = { ...paket, aendern: [...(paket.aendern || []), ...z.aendern] }; }
     }
     ref.current = { knoten, ansaetze };
     setDaten(ref.current);

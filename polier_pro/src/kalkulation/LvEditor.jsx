@@ -6,12 +6,13 @@ import { ChevronRight, ChevronDown, AlertTriangle } from "lucide-react";
 import {
   baumIndex, zeilen as zeilenBauen, summen, einfuegen, loeschen, einruecken, ausruecken, verschieben,
   nachfahren, pruefen, ARTEN, ART_KURZ, gpCent, neueId, rundeCent, rundeMenge, sortNach, ozFehlendeVergeben, aenderungenAnwenden,
+  rundeEp,
 } from "../lib/kalk/lvBaum.js";
 import { euro, menge as mengeFmt, zahlLesen, Taste } from "./ui.jsx";
 
 const ZEILE = 32;
 const SPALTEN = [
-  { key: "oz", label: "OZ", breite: "104px" },
+  { key: "oz", label: "OZ", breite: "128px" },
   { key: "art", label: "Art", breite: "40px" },
   { key: "kurztext", label: "Kurztext", breite: "minmax(120px, 1fr)" },
   { key: "menge", label: "Menge", breite: "96px", r: true },
@@ -25,13 +26,14 @@ const EDITIERBAR = { titel: ["oz", "kurztext"], position: ["oz", "art", "kurztex
 
 function wertAnzeige(k, key) {
   if (key === "menge") return k.typ === "position" ? mengeFmt(k.menge) : "";
-  if (key === "ep") return k.typ === "position" ? euro(k.ep) : "";
+  // Drei Nachkommastellen nur, wenn der EP sie hat (GAEB, z. B. 17,126)
+  if (key === "ep") return k.typ === "position" ? (Math.round(Number(k.ep) * 1000) % 10 ? Number(k.ep).toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : euro(k.ep)) : "";
   if (key === "art") return k.typ === "position" ? ART_KURZ[k.art] || "" : "";
   return k[key] ?? "";
 }
 function wertBearbeiten(k, key) {
   if (key === "menge") return k.menge ? String(k.menge).replace(".", ",") : "";
-  if (key === "ep") return k.ep ? Number(k.ep).toFixed(2).replace(".", ",") : "";
+  if (key === "ep") return k.ep ? Number(k.ep).toFixed(Math.round(Number(k.ep) * 1000) % 10 ? 3 : 2).replace(".", ",") : "";
   return k[key] ?? "";
 }
 
@@ -126,7 +128,7 @@ export function LvEditor({ stand, knoten, gesperrt, anwenden, rueckgaengig, wied
     if (e.spalte === "menge" || e.spalte === "ep") {
       const n = zahlLesen(wert);
       if (n == null) { erledigt.current = null; setEdit(e); return false; } // ungültige Zahl: weiter bearbeiten
-      wert = e.spalte === "menge" ? rundeMenge(n) : rundeCent(n);
+      wert = e.spalte === "menge" ? rundeMenge(n) : rundeEp(n);
     }
     if (e.spalte === "kurztext" || e.spalte === "oz" || e.spalte === "einheit") wert = String(wert).trim();
     if (k[e.spalte] === wert) return true;

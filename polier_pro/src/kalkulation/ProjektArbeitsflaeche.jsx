@@ -27,6 +27,7 @@ import { gaebZuKnoten, knotenZuFlach } from "../lib/kalk/lvFlach.js";
 import { parseGaebXml, gaebXmlDateiLesen } from "../lib/gaebXml.js";
 import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
+import { gaebLesen, gaebInKnoten, preiseUebernehmen, zuschlaegeNachziehen, x84Schreiben } from "../lib/kalk/gaeb33.js";
 
 const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
 
@@ -329,7 +330,43 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
     try {
       const name = file.name.toLowerCase();
       let parsed;
-      if (/\.(x8\d|xml)$/.test(name)) parsed = parseGaebXml(await gaebXmlDateiLesen(file));
+      if (/\.(x8\d|xml)$/.test(name)) {
+        // GAEB DA XML 3.x: vollständiger Leser mit IDs, Index, Bieterangaben, Zuschlägen (lib/kalk/gaeb33.js)
+        let g = null;
+        try { g = gaebLesen(await gaebXmlDateiLesen(file)); } catch { g = null; }
+        if (g) {
+          const mitGaeb = knoten.some(k => k.extra?.gaeb?.id);
+          if (mitGaeb && (g.kopf.dp === 84 || g.kopf.dp === 86)) {
+            const r = preiseUebernehmen(knoten, g);
+            if (!r.gefunden) { onFehler("Die Datei passt zu keiner Position dieses LV."); return; }
+            if (!window.confirm(`${r.gefunden} Preise aus ${file.name} (X${g.kopf.dp}) in dieses LV übernehmen?`)) return;
+            const ae = { neu: [], loeschen: [], aendern: r.aendern };
+            const z = zuschlaegeNachziehen(aenderungenAnwenden(knoten, ae));
+            lv.anwenden({ ...ae, aendern: [...ae.aendern, ...z.aendern] });
+            setDialog({ art: "info", text: `${r.gefunden} Positionen mit Preisen aus ${file.name} übernommen.` });
+            return;
+          }
+          let { knoten: neu, kopf } = gaebInKnoten(g);
+          if (!neu.some(k => k.typ === "position")) { onFehler("In der Datei wurden keine Positionen gefunden."); return; }
+          if (knoten.length) {
+            if (!window.confirm(`Das LV enthält schon ${knoten.length} Zeilen. Die ${neu.length} importierten Zeilen werden am Ende angehängt.`)) return;
+            const max = Math.max(0, ...index.kinderVon(null).map(k => k.sort));
+            neu = neu.map(k => (k.parent_id ? k : { ...k, sort: k.sort + max }));
+          }
+          // Kopf der Ausschreibung (Vergabenummer, BoQ-ID, Gliederung) für die Angebotsabgabe merken
+          if (!knoten.length || !projekt.controlling?.gaeb) onProjektAendern?.({ controlling: { ...(projekt.controlling || {}), gaeb: { ...kopf, datei: file.name } } });
+          neu = aenderungenAnwenden(neu, zuschlaegeNachziehen(neu));
+          await lv.importieren(neu, `GAEB-Import ${file.name}`);
+          const pos = neu.filter(k => k.typ === "position");
+          const bieter = pos.filter(k => k.extra?.gaeb?.bieter?.length).length, zuschlag = pos.filter(k => k.extra?.gaeb?.markup).length;
+          setDialog({ art: "info", text: `${pos.length} Positionen und ${neu.filter(k => k.typ === "titel").length} Titel aus GAEB X${g.kopf.dp} importiert.`
+            + (bieter ? ` ${bieter} Positionen verlangen Bieterangaben.` : "") + (zuschlag ? ` ${zuschlag} Zuschlagspositionen brauchen einen Prozentsatz.` : "")
+            + (bieter || zuschlag ? " Beides steht rechts bei der Position." : "") });
+          onStandGeaendert();
+          return;
+        }
+        parsed = parseGaebXml(await gaebXmlDateiLesen(file));
+      }
       else if (/\.(d8\d|p8\d)$/.test(name)) parsed = parseGaeb90(await gaeb90DateiLesen(file));
       else { onFehler("Bitte eine GAEB-Datei wählen (X81–X86, D81–D86)."); return; }
       let neu = gaebZuKnoten(parsed);
@@ -355,10 +392,17 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
       exportKnoten = aenderungenAnwenden(knoten, fehlend);
       if (!gesperrt) lv.anwenden(fehlend);
     }
-    const flach = knotenZuFlach(exportKnoten);
     const titel = projekt.name;
     const phase = art === "x83" ? 83 : 84;
-    const r = gaebX84Schreiben(flach, { projektTitel: titel, phase });
+    let r;
+    if (phase === 84) {
+      // Angebotsabgabe nach GAEB 3.3: Struktur und IDs der Ausschreibung, nur Preise und Bieterangaben
+      const kopf = projekt.controlling?.gaeb || { lblPrj: titel, namePrj: titel };
+      const f = sd.eigeneFirma || {};
+      r = x84Schreiben(exportKnoten, exportKnoten.some(k => k.extra?.gaeb?.id) ? kopf : { lblPrj: titel, namePrj: titel },
+        { bieter: { name: f.name || f.firmenname, strasse: f.strasse, plz: f.plz, ort: f.ort }, mwst: Number(stand.mwst ?? 19), nachlass: Number(stand.nachlass) || 0 });
+      r.anzahl = r.positionen;
+    } else r = gaebX84Schreiben(knotenZuFlach(exportKnoten), { projektTitel: titel, phase });
     herunterladen(`${dateiName(titel)}_Stand${stand.nummer}.X${phase}`, r.text);
     const teile = [];
     if (fehlend.aendern.length) teile.push(`${fehlend.aendern.length} Positionen ohne OZ ${gesperrt ? "wurden für den Export nummeriert" : "haben eine OZ bekommen"}.`);
@@ -551,6 +595,7 @@ function Details({ k, gesperrt, anwenden, hinweise, stand, speicher, onStandGeae
               )}
             </>
           )}
+          <GaebAngaben k={k} gesperrt={gesperrt} setze={setze} />
           {hinweise.map((h, i) => <Meldung key={i}>{h.text}</Meldung>)}
         </section>
       ) : (
@@ -631,6 +676,46 @@ function Protokoll({ speicher, projektId, staende }) {
         </tbody>
       </table>
       {!eintraege.length && <div style={{ color: "var(--muted)", padding: 16 }}>Noch keine Einträge.</div>}
+    </div>
+  );
+}
+
+// Was die Ausschreibung (GAEB) vom Bieter verlangt: Bieterangaben, Prozentsatz der Zuschlagsposition,
+// Nachlass oder Pauschalsumme je Titel
+function GaebAngaben({ k, gesperrt, setze }) {
+  const g = k.extra?.gaeb;
+  if (!g) return null;
+  const setzeG = teil => setze({ extra: { ...k.extra, gaeb: { ...g, ...teil } } });
+  const zeilen = [];
+  if (k.typ === "position" && g.bieter?.length) zeilen.push(
+    <div key="b" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 500 }}>Bieterangaben</div>
+      {g.bieter.map((b, i) => (
+        <Feld key={b.markLbl || i} label={[b.caption, b.tail].filter(Boolean).join(" … ") || `Angabe ${b.markLbl}`}>
+          <input className="kb-eingabe" defaultValue={b.antwort || ""} key={`${k.id}-${b.markLbl}-${b.antwort || ""}`} disabled={gesperrt} aria-label={`Bieterangabe ${b.markLbl}`}
+            onBlur={e => { const v = e.target.value.trim(); if (v !== (b.antwort || "")) setzeG({ bieter: g.bieter.map((x, j) => (j === i ? { ...x, antwort: v } : x)) }); }} />
+        </Feld>
+      ))}
+    </div>);
+  if (k.typ === "position" && g.markup) zeilen.push(
+    <div key="m" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, alignItems: "end" }}>
+      <Feld label="Zuschlag %"><input className="kb-eingabe kb-zahl" inputMode="decimal" defaultValue={g.markup.prozent == null ? "" : String(g.markup.prozent).replace(".", ",")} key={`${k.id}-${g.markup.prozent}`}
+        disabled={gesperrt} aria-label="Zuschlag in Prozent" onBlur={e => { const n = zahlLesen(e.target.value); if (n !== g.markup.prozent) setzeG({ markup: { ...g.markup, prozent: n } }); }} /></Feld>
+      <div style={{ fontSize: 12, color: "var(--text2)", paddingBottom: 8 }}>auf {euro(g.markup.basis || 0)} €
+        ({g.markup.typ === "IdentAsMark" ? "gekennzeichnete Positionen" : g.markup.typ === "ListInSubQty" ? "genannte Positionen" : "vorstehende Positionen"})</div>
+    </div>);
+  if (k.typ === "titel") zeilen.push(
+    <div key="t" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <Feld label="Nachlass auf den Titel %"><input className="kb-eingabe kb-zahl" inputMode="decimal" defaultValue={g.nachlass?.pcnt == null ? "" : String(g.nachlass.pcnt).replace(".", ",")} key={`${k.id}-n-${g.nachlass?.pcnt}`}
+        disabled={gesperrt} aria-label="Nachlass auf den Titel" onBlur={e => { const n = zahlLesen(e.target.value); const neu = n ? { pcnt: n } : undefined; if ((neu?.pcnt ?? null) !== (g.nachlass?.pcnt ?? null)) setzeG({ nachlass: neu }); }} /></Feld>
+      <Feld label="Pauschalsumme €"><input className="kb-eingabe kb-zahl" inputMode="decimal" defaultValue={g.lsum == null ? "" : String(g.lsum).replace(".", ",")} key={`${k.id}-l-${g.lsum}`}
+        disabled={gesperrt} aria-label="Pauschalsumme des Titels" onBlur={e => { const n = zahlLesen(e.target.value); if ((n ?? null) !== (g.lsum ?? null)) setzeG({ lsum: n ?? undefined }); }} /></Feld>
+    </div>);
+  if (!zeilen.length && !g.id) return null;
+  return (
+    <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ fontSize: 12, color: "var(--muted)" }}>Aus der Ausschreibung (GAEB){g.index ? ` · Index ${g.index}` : ""}{g.aln ? ` · Wahlgruppe ${g.aln.gruppe}${String(g.aln.ser) === "0" ? ", Grundposition" : `, Wahl ${g.aln.ser}`}` : ""}{g.provis === "WithTotal" ? " · Bedarf mit GB" : ""}{g.notAppl ? " · entfällt" : ""}</div>
+      {zeilen}
     </div>
   );
 }
