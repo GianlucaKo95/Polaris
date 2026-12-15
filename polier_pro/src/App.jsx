@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -81,6 +81,8 @@ const StundenExportView      = React.lazy(() => import("./views/StundenExportVie
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
 const WareneingangView       = React.lazy(() => import("./views/WareneingangView.jsx").then(m => ({ default: m.WareneingangView })));
+const ArbeitsschutzView      = React.lazy(() => import("./views/ArbeitsschutzView.jsx").then(m => ({ default: m.ArbeitsschutzView })));
+const BaustelleArbeitsschutzView = React.lazy(() => import("./views/BaustelleArbeitsschutzView.jsx").then(m => ({ default: m.BaustelleArbeitsschutzView })));
 const LeistungView           = React.lazy(() => import("./views/LeistungView.jsx").then(m => ({ default: m.LeistungView })));
 const RechnungenView         = React.lazy(() => import("./views/RechnungenView.jsx").then(m => ({ default: m.RechnungenView })));
 const AdminParameterView     = React.lazy(() => import("./views/AdminParameterView.jsx").then(m => ({ default: m.AdminParameterView })));
@@ -427,6 +429,11 @@ export default function PolierApp() {
   const regieAlleApi = useFirmaTabelle(auth.session, firma?.id, "regieberichte");   // firmenweit, für die Erinnerung
   const [erinnerungEinstellungen, setErinnerungEinstellungen] = useFirmaSpalte(firma?.id, auth.session, "erinnerung_einstellungen", null);
   const planApi = useFirmaTabelle(auth.session, firma?.id, "einsatzplan", { sortierung: "woche" });
+  // Arbeitsschutz (2.32): Qualifikationen, Unterweisungen, Gefährdungsbeurteilungen
+  const asQuali = useFirmaTabelle(auth.session, firma?.id, "as_qualifikationen", { sortierung: "person" });
+  const asUnter = useFirmaTabelle(auth.session, firma?.id, "as_unterweisungen", { sortierung: "datum" });
+  const asGb = useFirmaTabelle(auth.session, firma?.id, "as_gefaehrdungen", { sortierung: "id" });
+  const asApi = { quali: asQuali, unter: asUnter, gb: asGb };
   const [regieEinstellungen, setRegieEinstellungen] = useFirmaSpalte(firma?.id, auth.session, "regie_einstellungen", null);
   function grundlagenAendern(neu) {
     setKalkulationsgrundlagen(neu);
@@ -1159,6 +1166,7 @@ export default function PolierApp() {
     { id:"fristen",       icon:"🛡️",  label:"Fristen",     rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     // Kolonnen und Geräte je Kalenderwoche über alle Baustellen (views/PlanungView.jsx, lib/planung.js).
     { id:"planung",       icon:"🗓️",  label:"Planung",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"arbeitsschutz", icon:"⛑️",  label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     // Inventar, Standort, Prüffristen, interne Miete (views/GeraeteView.jsx, lib/geraete.js).
     { id:"geraete",       icon:"🚜",  label:"Geräte",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Stunden je LV-Position, Leistungsstand, Soll-Ist und Prognose
@@ -1183,6 +1191,8 @@ export default function PolierApp() {
     { id:"abschnitte",    icon:"📐",  label:"Abschnitte",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     // Lieferungen zu Bestellungen der Kalkulation bestätigen (views/WareneingangView.jsx).
     { id:"wareneingang",  icon:"🚚",  label:"Wareneingang", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    // Unterweisung mit Unterschrift, Gefährdungsbeurteilung der Baustelle (views/BaustelleArbeitsschutzView.jsx).
+    { id:"sicherheit",    icon:"⛑️",  label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"abwesenheiten", icon:"🌴",  label:"Abwesenheit", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"profil",        icon:"👤",  label:"Mein Profil", rollen:["geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
   ];
@@ -1209,7 +1219,7 @@ export default function PolierApp() {
   const TAB_ICONS = { dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
-    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck };
+    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
 
   // Inhalt des aktiven Tabs — von der Handy-Ansicht und vom Desktop-Rahmen genutzt.
   function tabInhalt() {
@@ -1307,6 +1317,10 @@ export default function PolierApp() {
         {tab === "ki_frage"      && <KiFrageView key={kiStartFrage} startFrage={kiStartFrage} projekt={projekt} aufgaben={felder} kolonnen={kolonnen} tagesberichte={aktProjektBerichte} kommentare={aktProjektKommentare} session={auth.session} />}
         {tab === "abschnitte"    && <AbschnitteView key={projekt?.id} projekt={projekt} rolle={aktiveRolle} session={auth.session} firmaId={firma?.id} />}
         {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
+        {tab === "sicherheit"    && <BaustelleArbeitsschutzView key={projekt?.id} projekt={projekt} kolonnen={kolonnen} api={asApi} rolle={aktiveRolle}
+            nutzerName={[aktiveProfil?.vorname, aktiveProfil?.nachname].filter(Boolean).join(" ")} firmaName={eigeneFirma?.name || firma?.name || ""} />}
+        {tab === "arbeitsschutz" && <ArbeitsschutzView session={auth.session} projekte={projekte} api={asApi} firmaName={eigeneFirma?.name || firma?.name || ""}
+            darfBearbeiten={["administrator","geschaeftsfuehrer","bauleiter"].includes(aktiveRolle)} />}
         {tab === "abschluss"     && <BaustellenAbschlussView projekt={projekt} aufgaben={felder} tagesberichte={berichte} eigeneFirma={eigeneFirma} session={auth.session} onAbgeschlossen={changes => updateProjekt(projekt.id, changes)} />}
         {tab === "simulation"    && <SimulationView aufgaben={felder} kolonnen={kolonnen} projekt={projekt} projekte={projekte} session={auth.session} />}
         {tab === "angebot"       && <AngebotView projekt={projekt} aufgaben={felder} einheitspreise={einheitspreise} lvVorlagen={lvVorlagen} angebotVorlage={angebotVorlage} kalkulationspreise={kalkulationspreise} standardZuschlaege={standardZuschlaege} stammpositionen={stammpositionen} onStammpositionenAendern={stammpositionenStatus === "ok" ? setStammpositionen : null} eigeneFirma={eigeneFirma} angebote={angebote} onAngebotSpeichern={angebotSpeichern} firmaId={firma?.id} profil={aktiveProfil} rolle={aktiveRolle} angebotRegeln={angebotRegeln} kalkulationsgrundlagen={kalkulationsgrundlagen} onTerminplanErzeugen={aufgabenAusKalkulationAnlegen} co2Faktoren={co2Faktoren || []} oeffneAngebotId={angebotOeffnen} onGeoeffnet={() => setAngebotOeffnen(null)} session={auth.session} />}
@@ -1331,7 +1345,7 @@ export default function PolierApp() {
     const erlaubt = id => TABS.some(t => t.id === id);
     const istBuero = ["administrator", "geschaeftsfuehrer", "bauleiter"].includes(aktiveRolle);
     const UNTERSEITEN = {
-      finanzen: ["finanzen"], lohn: ["lohn", "stunden"], planung: ["planung"], fristen: ["fristen"], geraete: ["geraete"], stammdaten: ["admin_params"],
+      finanzen: ["finanzen"], lohn: ["lohn", "stunden"], planung: ["planung"], arbeitsschutz: ["arbeitsschutz"], fristen: ["fristen"], geraete: ["geraete"], stammdaten: ["admin_params"],
       einstellungen: ["firmen", "nutzer"], profil: ["profil"], abwesenheiten: ["abwesenheiten"],
     };
     const LABEL = { lohn: "Lohnvorerfassung", stunden: "Stunden-Export", firmen: "Unternehmen", nutzer: "Nutzer", dashboard: "Übersicht",
@@ -1349,6 +1363,7 @@ export default function PolierApp() {
       erlaubt("finanzen") && { id: "finanzen", label: "Finanzen", Icon: Landmark },
       erlaubt("planung") && { id: "planung", label: "Planung", Icon: CalendarRange },
       erlaubt("fristen") && { id: "fristen", label: "Sicherheiten & Fristen", Icon: ShieldCheck, zahl: fristenDringend || null },
+      erlaubt("arbeitsschutz") && { id: "arbeitsschutz", label: "Arbeitsschutz", Icon: HardHat },
       (erlaubt("lohn") || erlaubt("stunden")) && { id: "lohn", label: "Lohn & Zeiten", Icon: Wallet },
       erlaubt("geraete") && { id: "geraete", label: "Geräte", Icon: Forklift },
       erlaubt("admin_params") && { id: "stammdaten", label: "Stammdaten", Icon: Database },
@@ -1373,7 +1388,7 @@ export default function PolierApp() {
       setTab(erlaubt(tabId) ? tabId : (["aufgaben", "stempeln", "tagebuch", "kolonnen"].find(erlaubt) || tabId));
     };
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (
@@ -1426,12 +1441,13 @@ export default function PolierApp() {
       inhalt = <AngeboteListeView projekte={projekte} firmenDaten={firmenDaten}
         onOeffnen={(projektId, angebotId) => { setAngebotOeffnen(angebotId); baustelleOeffnen(projektId, "angebot"); }} />;
     } else {
-      const TITEL = { finanzen: "Finanzen", lohn: "Lohn & Zeiten", geraete: "Geräte", planung: "Planung", fristen: "Sicherheiten & Fristen", stammdaten: "Stammdaten", einstellungen: "Einstellungen", profil: "Mein Profil", abwesenheiten: "Abwesenheit" };
+      const TITEL = { finanzen: "Finanzen", lohn: "Lohn & Zeiten", geraete: "Geräte", planung: "Planung", arbeitsschutz: "Arbeitsschutz", fristen: "Sicherheiten & Fristen", stammdaten: "Stammdaten", einstellungen: "Einstellungen", profil: "Mein Profil", abwesenheiten: "Abwesenheit" };
       titel = TITEL[seite];
       const unter = (UNTERSEITEN[seite] || []).filter(erlaubt);
       if (unter.length > 1) { reiter = unter.map(id => ({ id, label: label(id) })); aktiverReiter = tab; onReiter = setTab; }
       if (seite === "fristen") untertitel = "Bürgschaften, Einbehalte, Gewährleistung und Vertragsfristen aller Baustellen";
       if (seite === "planung") untertitel = "Kolonnen und Geräte je Kalenderwoche über alle Baustellen";
+      if (seite === "arbeitsschutz") untertitel = "Qualifikationen, Unterweisungen und Gefährdungsbeurteilungen aller Baustellen";
       if (seite === "geraete") untertitel = "Standort, Prüffristen und interne Miete";
       if (seite === "stammdaten") untertitel = "Stammpositionen, Preise, Vorlagen und Regeln für die Kalkulation";
       inhalt = unter.includes(tab) ? tabInhalt() : null;
