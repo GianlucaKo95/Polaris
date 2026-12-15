@@ -22,7 +22,7 @@ export function useFirmaTabelle(session, firmaId, tabelle, { filter = null, sort
     if (filter) q = q.eq(filter.spalte, filter.wert);
     const { data, error } = await q;
     if (error) setFehler(/does not exist|schema cache/i.test(error.message)
-      ? `Die Tabelle ${tabelle} fehlt noch: supabase-kalkulation.sql im SQL-Editor ausführen` : error.message);
+      ? `Die Tabelle ${tabelle} fehlt noch: supabase-kalkulation.sql im SQL-Editor ausführen. Meldung von Supabase: ${error.message}` : error.message);
     else { setFehler(null); setZeilen(data || []); }
   }, [online, session?.access_token, firmaId, tabelle, filterSchluessel]);
 

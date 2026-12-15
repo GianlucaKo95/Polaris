@@ -207,3 +207,6 @@ revoke all on function public.kalk_planportal_daten(text) from public;
 revoke all on function public.kalk_planportal_bestaetigen(text, text) from public;
 grant execute on function public.kalk_planportal_daten(text) to anon, authenticated;
 grant execute on function public.kalk_planportal_bestaetigen(text, text) to anon, authenticated;
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';

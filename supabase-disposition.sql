@@ -28,3 +28,6 @@ end $$;
 drop trigger if exists einsatzplan_pruefen on einsatzplan;
 create trigger einsatzplan_pruefen before insert or update on einsatzplan
   for each row execute function einsatzplan_pruefen();
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';

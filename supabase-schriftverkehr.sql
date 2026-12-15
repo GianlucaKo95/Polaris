@@ -118,3 +118,6 @@ create policy kalk_schriftverkehr_schreiben on kalk_schriftverkehr for all
   using (firma_id = eigene_firma_id() and kalk_projekt_recht(kalk_projekt_id) >= 2)
   with check (firma_id = eigene_firma_id() and kalk_projekt_recht(kalk_projekt_id) >= 2);
 grant select, insert, update, delete on kalk_schriftverkehr to authenticated;
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';

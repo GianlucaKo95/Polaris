@@ -110,3 +110,6 @@ create policy kalk_belege_lesen on storage.objects for select to authenticated
 drop policy if exists kalk_belege_hochladen on storage.objects;
 create policy kalk_belege_hochladen on storage.objects for insert to authenticated
   with check (bucket_id = 'kalk-belege' and kalk_planpfad_recht(name) >= 2);
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';

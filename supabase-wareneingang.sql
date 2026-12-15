@@ -82,3 +82,6 @@ drop policy if exists wareneingang_lesen on storage.objects;
 create policy wareneingang_lesen on storage.objects for select to authenticated
   using (bucket_id = 'kalk-belege' and split_part(name, '/', 1) = 'wareneingang' and split_part(name, '/', 2) = eigene_firma_id()::text
          and (wareneingang_pfad_ok(name) or exists (select 1 from kalk_bestellungen b where b.id::text = split_part(name, '/', 3) and kalk_projekt_recht(b.kalk_projekt_id) >= 1)));
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';

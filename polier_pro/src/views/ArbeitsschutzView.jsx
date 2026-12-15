@@ -52,7 +52,7 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
           {l}{id === "luecken" && liste.filter(x => x.schwer).length ? <span style={{ ...zahl, color: "var(--red)", marginLeft: 6 }}>{liste.filter(x => x.schwer).length}</span> : null}</button>)}
       </div>
       {fehler && <div role="alert" style={{ color: "var(--red)", background: "var(--rbg)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
-        {/fehlt noch|does not exist|schema cache/i.test(fehler) ? "Die Tabellen für den Arbeitsschutz fehlen noch: supabase-arbeitsschutz.sql in Supabase ausführen." : fehler}</div>}
+        {/fehlt noch|does not exist|schema cache/i.test(fehler) ? `Supabase findet die Tabellen für den Arbeitsschutz nicht. Falls supabase-arbeitsschutz.sql schon ausgeführt ist, im SQL-Editor „notify pgrst, 'reload schema';“ ausführen und die Seite neu laden. ${fehler.split("Meldung von Supabase: ")[1] ? `Meldung: ${fehler.split("Meldung von Supabase: ")[1]}` : ""}` : fehler}</div>}
 
       {bereich === "luecken" && (
         <div style={karte}>

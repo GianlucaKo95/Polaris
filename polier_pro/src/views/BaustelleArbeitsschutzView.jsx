@@ -47,7 +47,7 @@ export function BaustelleArbeitsschutzView({ projekt, kolonnen = [], api, rolle,
       </div>
       {meldung && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{meldung}</div>}
       {(unter.fehler || gb.fehler) && <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>
-        {/fehlt noch|does not exist|schema cache/i.test(unter.fehler || gb.fehler) ? "Die Tabellen für den Arbeitsschutz fehlen noch (supabase-arbeitsschutz.sql)." : unter.fehler || gb.fehler}</div>}
+        {/fehlt noch|does not exist|schema cache/i.test(unter.fehler || gb.fehler) ? `Supabase findet die Tabellen für den Arbeitsschutz nicht (supabase-arbeitsschutz.sql). ${(unter.fehler || gb.fehler).split("Meldung von Supabase: ")[1] || ""}` : unter.fehler || gb.fehler}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 16 }}>
         <div style={karte}>

@@ -628,3 +628,6 @@ create policy as_g_abhaken on as_gefaehrdungen for update using (firma_id = eige
 
 grant select, insert, update, delete on as_qualifikationen, as_unterweisungen, as_gefaehrdungen to authenticated;
 grant usage on sequence as_qualifikationen_id_seq, as_unterweisungen_id_seq, as_gefaehrdungen_id_seq to authenticated;
+
+-- Supabase-API die neuen Tabellen sofort bekannt machen
+notify pgrst, 'reload schema';
