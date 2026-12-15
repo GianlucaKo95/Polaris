@@ -20,7 +20,7 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
   if (!d) d = start ? { ...leer(), ...kopie(start) } : leer();
   if (!d.ansaetze) d.ansaetze = [];
   if (!d.vergaben) d.vergaben = [];
-  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand"]) if (!d[t]) d[t] = [];
+  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand", "bestellungen"]) if (!d[t]) d[t] = [];
   // Meldungen kommen auch aus der App-Ansicht (eigene Speicher-Instanz im
   // selben Browser). Vor jedem Sichern mit dem gespeicherten Stand mischen,
   // damit keine Instanz die Meldungen der anderen überschreibt.
@@ -359,6 +359,43 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       d.vergaben = d.vergaben.filter(x => x.id !== id);
       protokoll("kalk_vergaben", id, v.kalk_projekt_id, v.stand_id, "loeschen", { kurz: v.titel });
       sichern();
+    },
+
+    // ── Bestellungen (2.30), Regeln wie in supabase-bestellungen.sql ──
+    ...einfacheTabelle("bestellungen", "kalk_bestellungen", "bestellung", {
+      pruefen: (b, projektId, alt) => {
+        if (b.vergabe_id && !d.vergaben.some(v => v.id === b.vergabe_id && v.kalk_projekt_id === projektId)) fehler("Die Vergabe gehört nicht zu diesem Projekt");
+        if (b.nummer != null && d.bestellungen.some(x => x.id !== b.id && x.kalk_projekt_id === projektId && x.nummer === b.nummer)) fehler("Die Bestellnummer ist schon vergeben");
+        if (alt) {
+          const frei = (alt.rechnungen || []).filter(r => r.status === "freigegeben");
+          if (frei.some(r => !(b.rechnungen || []).some(x => JSON.stringify(x) === JSON.stringify(r)))) fehler("Freigegebene Rechnungen lassen sich nicht mehr ändern");
+          if (alt.bestellt_am && (alt.rechnungen || []).length && JSON.stringify(alt.positionen) !== JSON.stringify(b.positionen))
+            fehler("Nach der ersten Rechnung lassen sich die Bestellpositionen nicht mehr ändern; bitte eine Nachbestellung anlegen");
+        }
+      },
+      loeschenPruefen: b => { if (b.bestellt_am) fehler("Eine verschickte Bestellung bleibt für den Nachweis erhalten; bitte stornieren"); },
+    }),
+
+    async belegHochladen(projektId, bestellungId, datei) {
+      const { demoDateiSpeichern } = await import("./planDateien.js");
+      const pfad = `demo/${projektId}/${bestellungId}/${neueId()}-${String(datei.name || "beleg").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60)}`;
+      await demoDateiSpeichern(pfad, datei);
+      return { pfad, name: datei.name || "Beleg" };
+    },
+    async belegUrl(pfad) {
+      const { demoDateiLaden } = await import("./planDateien.js");
+      const blob = await demoDateiLaden(pfad);
+      return blob ? URL.createObjectURL(blob) : null;
+    },
+    // Eingangsrechnung für die Finanzen; im Demo-Modus dort, wo die Finanzen sie lesen
+    async eingangsrechnungAnlegen(e) {
+      await warte();
+      const key = "polaris.eingangsrechnungen.demo";
+      let l = [];
+      try { l = JSON.parse(speicher?.getItem(key) || "[]"); } catch { l = []; }
+      const z = { ...e, id: Date.now(), status: "offen", zahlungen: [] };
+      try { speicher?.setItem(key, JSON.stringify([...l, z])); } catch { /* voll */ }
+      return z;
     },
 
     // ── Planmanagement (2.28) ──

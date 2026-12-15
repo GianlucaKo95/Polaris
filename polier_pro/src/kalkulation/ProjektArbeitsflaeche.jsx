@@ -17,6 +17,7 @@ import { AbrechnungBereich } from "./Abrechnung.jsx";
 import { ControllingBereich } from "./Controlling.jsx";
 import { TermineBereich } from "./Termine.jsx";
 import { PlaeneBereich } from "./Plaene.jsx";
+import { BestellungenBereich } from "./Bestellungen.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
@@ -31,7 +32,7 @@ import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
 import { gaebLesen, gaebInKnoten, preiseUebernehmen, zuschlaegeNachziehen, x84Schreiben } from "../lib/kalk/gaeb33.js";
 
-const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
+const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["bestellungen", "Bestellungen"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
 
 function herunterladen(name, inhalt, typ = "application/xml") {
   const blob = inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ });
@@ -114,6 +115,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
         {reiter === "vergabe" && stand && (
           <VergabeBereich key={stand.id} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler} />
         )}
+        {reiter === "bestellungen" && <BestellungenBereich key={projekt.id} speicher={speicher} projekt={projekt} darf={recht >= 2} onFehler={setFehler} />}
         {reiter === "plaene" && <PlaeneBereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} onFehler={setFehler}
           onVergleich={f => { setPlanVglDatei(f); setReiter("abrechnung"); }} />}
         {reiter === "abrechnung" && (

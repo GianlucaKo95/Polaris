@@ -11,6 +11,7 @@ const NACHTRAG_FELDER = ["id", "stand_id", "nummer", "titel", "grund", "status",
 const RECHNUNG_FELDER = ["id", "nummer", "art", "lfd_nr", "datum", "leistung_von", "leistung_bis", "status", "positionen", "summen", "netto", "brutto", "einbehalt_prozent", "mwst", "steuerschuld_umkehr", "bezahlt_am", "bezahlt_betrag", "notiz"];
 const NU_RECHNUNG_FELDER = ["id", "vergabe_id", "nummer", "art", "datum", "eingang", "status", "positionen", "gefordert", "geprueft", "pruefung", "notiz"];
 const VERGABE_FELDER = ["id", "stand_id", "nummer", "titel", "art", "status", "frist", "zeilen", "bieter", "vergeben_an", "vergeben_am", "vergabe_summe", "budget_summe", "auftrag", "notiz"];
+const BESTELLUNG_FELDER = ["id", "vergabe_id", "nummer", "titel", "lieferant", "bestellt_am", "liefertermin", "lieferadresse", "bemerkung", "nachlass", "skonto", "storniert", "positionen", "lieferungen", "rechnungen", "notiz"];
 const PLAN_FELDER = ["id", "nummer", "titel", "art", "geschoss", "massstab", "verfasser", "notiz"];
 const PLAN_BUCKET = "kalk-plaene";
 const ANSATZ_FELDER = ["id", "knoten_id", "sort", "kostenart", "ressource_id", "bezeichnung", "einheit", "menge_je_me", "faktor", "preis", "formel", "kommentar"];
@@ -319,6 +320,33 @@ export function supabaseSpeicher({ session, firmaId }) {
     // Abgaben aus dem Bieterportal (Tabelle kalk_bieter_abgaben, nur lesen)
     async bieterAbgabenLaden(vergabeId) {
       return pruefe(await db().from("kalk_bieter_abgaben").select("bieter_id, abgabe, abgegeben_am").eq("vergabe_id", vergabeId), "Abgaben aus dem Bieterportal nicht geladen");
+    },
+
+    // ── Bestellungen (2.30): Tabelle kalk_bestellungen, Belege im Bucket kalk-belege ──
+    async bestellungenLaden(projektId) {
+      return pruefe(await db().from("kalk_bestellungen").select("*").eq("kalk_projekt_id", projektId).order("created_at"), "Bestellungen nicht geladen");
+    },
+    async bestellungSpeichern(projektId, b) {
+      const felder = Object.fromEntries(BESTELLUNG_FELDER.filter(f => f in b).map(f => [f, b[f] ?? null]));
+      return pruefe(await db().from("kalk_bestellungen").upsert({ ...felder, firma_id: firmaId, kalk_projekt_id: projektId }).select().single(), "Bestellung nicht gespeichert");
+    },
+    async bestellungLoeschen(id) {
+      pruefe(await db().from("kalk_bestellungen").delete().eq("id", id), "Bestellung nicht gelöscht");
+    },
+    async belegHochladen(projektId, bestellungId, datei) {
+      const sauber = String(datei.name || "beleg").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60);
+      const pfad = `${firmaId}/${projektId}/${bestellungId}/${globalThis.crypto.randomUUID()}-${sauber}`;
+      const { error } = await db().storage.from("kalk-belege").upload(pfad, datei, { contentType: datei.type || "application/octet-stream" });
+      if (error) throw nutzerFehler(error, /bucket/i.test(error.message || "") ? "Der Belegspeicher fehlt. Bitte supabase-bestellungen.sql in Supabase ausführen." : "Beleg nicht hochgeladen");
+      return { pfad, name: datei.name || "Beleg" };
+    },
+    async belegUrl(pfad) {
+      const { data, error } = await db().storage.from("kalk-belege").createSignedUrl(pfad, 3600);
+      if (error) throw nutzerFehler(error, "Beleg nicht gefunden");
+      return data.signedUrl;
+    },
+    async eingangsrechnungAnlegen(e) {
+      return pruefe(await db().from("eingangsrechnungen").insert({ ...e, firma_id: firmaId, status: "offen", zahlungen: [] }).select().single(), "Eingangsrechnung nicht an die Finanzen übergeben");
     },
 
     // ── Planmanagement (2.28): Tabellen kalk_plaene, kalk_planstaende, kalk_planversand, Bucket kalk-plaene ──
