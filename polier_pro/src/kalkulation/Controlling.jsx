@@ -8,6 +8,7 @@ import {
   controlling, nuKostenAusRechnungen, stundenAusZeitbuchungen, monatsErster, monatsEnde, monatName, meldungWerte, verlauf, nachkalkulationAnsaetze,
   STANDARD_EINSTELLUNGEN, MIN_SOLL_STUNDEN,
 } from "../lib/kalk/controlling.js";
+import { kostenAusBestellungen } from "../lib/kalk/bestellung.js";
 import { zeitansaetzeAnpassen } from "../lib/nachkalkulation.js";
 import { vergabenUebernehmen, ansaetzeNachher } from "../lib/kalk/arbeitskalk.js";
 import { argePruefen, argeAufteilung, argeBerichtHtml, neuerPartner } from "../lib/kalk/arge.js";
@@ -31,12 +32,13 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
   const laden = useCallback(async () => {
     if (!auftrag) return;
     try {
-      const [nachtraege, aufmass, nuRechnungen, rechnungen, meldungen, zeit] = await Promise.all([
+      const [nachtraege, aufmass, nuRechnungen, rechnungen, meldungen, zeit, bestellungen] = await Promise.all([
         speicher.nachtraegeLaden(projekt.id), speicher.aufmassLaden(projekt.id), speicher.nuRechnungenLaden(projekt.id), speicher.rechnungenLaden(projekt.id),
-        speicher.leistungsmeldungenLaden(projekt.id), projekt.projekt_id && speicher.istStundenLaden ? speicher.istStundenLaden(projekt.projekt_id).catch(() => []) : []]);
+        speicher.leistungsmeldungenLaden(projekt.id), projekt.projekt_id && speicher.istStundenLaden ? speicher.istStundenLaden(projekt.projekt_id).catch(() => []) : [],
+        speicher.bestellungenLaden ? speicher.bestellungenLaden(projekt.id).catch(() => []) : []]);
       const ids = [auftrag.id, arbeit?.id, ...nachtraege.map(n => n.stand_id)].filter(Boolean);
       const lv = new Map(await Promise.all(ids.map(async id => [id, { knoten: await speicher.knotenLaden(id), ansaetze: await speicher.ansaetzeLaden(id) }])));
-      setD({ nachtraege, aufmass, nuRechnungen, rechnungen, meldungen, zeit, lv });
+      setD({ nachtraege, aufmass, nuRechnungen, rechnungen, meldungen, zeit, lv, bestellungen });
     } catch (e) { onFehler(e.nutzerText || e.message); setD({ fehler: true }); }
   }, [speicher, projekt.id, projekt.projekt_id, auftrag?.id, arbeit?.id, onFehler]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { laden(); }, [laden]);
@@ -45,7 +47,9 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
   const bis = monatsEnde(monat);
   const vorschlag = useMemo(() => {
     if (!d || d.fehler) return {};
-    return { stunden: stundenAusZeitbuchungen(d.zeit, { bis }).summe || undefined, fremd: nuKostenAusRechnungen(d.nuRechnungen, { bis }) || undefined };
+    const best = kostenAusBestellungen(d.bestellungen, { bis });
+    return { stunden: stundenAusZeitbuchungen(d.zeit, { bis }).summe || undefined, fremd: nuKostenAusRechnungen(d.nuRechnungen, { bis }) || undefined,
+      ...(best ? { material: best.material || undefined, geraet: best.geraet || undefined, sonstiges: best.sonstiges || undefined } : {}) };
   }, [d, bis]);
   const ist = aktuelleMeldung?.ist || {};
   const istWirksam = { ...Object.fromEntries(Object.entries(vorschlag).filter(([, v]) => v != null)), ...ist };
@@ -170,7 +174,8 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
               <td className="r kb-zahl">{euro(k.sollKum)}</td>
               <td className="r">{gemeldet || !darf || k.kostenart === "lohn" && !ist.lohn && istWirksam.stunden
                 ? <span className="kb-zahl">{euro(k.istKum)}{k.kostenart === "lohn" && !ist.lohn && istWirksam.stunden ? <span style={{ color: "var(--muted)" }}> ¹</span> : ""}</span>
-                : <IstFeld wert={ist[k.kostenart] ?? (k.kostenart === "fremd" ? vorschlag.fremd : undefined)} platzhalter={k.angenommen ? "= Soll" : ""} onSetzen={v => istSetzen(k.kostenart, v)} />}</td>
+                : <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><IstFeld wert={ist[k.kostenart] ?? vorschlag[k.kostenart]} platzhalter={k.angenommen ? "= Soll" : ""} onSetzen={v => istSetzen(k.kostenart, v)} />
+                  {ist[k.kostenart] == null && vorschlag[k.kostenart] != null && ["material", "geraet", "sonstiges"].includes(k.kostenart) && <span style={{ color: "var(--muted)" }} title="Aus den freigegebenen Lieferantenrechnungen (Reiter Bestellungen)">³</span>}</span>}</td>
               <td className="r kb-zahl" style={{ color: k.abweichung < -0.5 ? "var(--red)" : k.abweichung > 0.5 ? "var(--green)" : "var(--text2)" }}>{vorzeichen(k.abweichung)}</td>
               <td className="r kb-zahl" style={{ color: "var(--text2)" }}>{k.faktor == null ? "—" : k.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })}</td>
               <td className="r kb-zahl">{euro(k.rest)}{k.trend ? <span style={{ color: "var(--muted)" }}> ²</span> : ""}</td>
@@ -187,7 +192,7 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
           <span>Mittellohn <span className="kb-zahl">{euro(c.stunden.mittellohn)}</span></span>
           {c.stunden.faktor != null && <span>Stundenfaktor <b className="kb-zahl" style={{ color: c.stunden.faktor > 1.05 ? "var(--red)" : c.stunden.faktor < 0.95 ? "var(--green)" : "var(--text)" }}>{c.stunden.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })}</b></span>}
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>¹ Stunden × Mittellohn · ² Rest × bisheriges Ist/Soll{c.geschaetzt ? ` · ${c.geschaetzt} Positionen ohne Ansätze: Kosten = EP als Fremdleistung angenommen` : ""}</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>¹ Stunden × Mittellohn · ² Rest × bisheriges Ist/Soll · ³ aus freigegebenen Lieferantenrechnungen, überschreibbar{c.geschaetzt ? ` · ${c.geschaetzt} Positionen ohne Ansätze: Kosten = EP als Fremdleistung angenommen` : ""}</div>
       </section>
 
       <PositionenPrognose c={c} darf={darf && !gemeldet} einstellungen={einstellungen} onSetzen={pm => einstellen({ prognoseMengen: pm })} />

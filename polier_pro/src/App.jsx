@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3 } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -80,6 +80,7 @@ const LohnView               = React.lazy(() => import("./views/LohnView.jsx").t
 const StundenExportView      = React.lazy(() => import("./views/StundenExportView.jsx").then(m => ({ default: m.StundenExportView })));
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
+const WareneingangView       = React.lazy(() => import("./views/WareneingangView.jsx").then(m => ({ default: m.WareneingangView })));
 const LeistungView           = React.lazy(() => import("./views/LeistungView.jsx").then(m => ({ default: m.LeistungView })));
 const RechnungenView         = React.lazy(() => import("./views/RechnungenView.jsx").then(m => ({ default: m.RechnungenView })));
 const AdminParameterView     = React.lazy(() => import("./views/AdminParameterView.jsx").then(m => ({ default: m.AdminParameterView })));
@@ -1180,6 +1181,8 @@ export default function PolierApp() {
     { id:"firmen",        icon:"🏢",  label:"Unternehmen", rollen:["administrator"] },
     // Abschnitt fertig melden (Polier) und im Büro übernehmen (views/AbschnitteView.jsx).
     { id:"abschnitte",    icon:"📐",  label:"Abschnitte",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    // Lieferungen zu Bestellungen der Kalkulation bestätigen (views/WareneingangView.jsx).
+    { id:"wareneingang",  icon:"🚚",  label:"Wareneingang", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"abwesenheiten", icon:"🌴",  label:"Abwesenheit", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"profil",        icon:"👤",  label:"Mein Profil", rollen:["geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
   ];
@@ -1206,7 +1209,7 @@ export default function PolierApp() {
   const TAB_ICONS = { dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
-    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3 };
+    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck };
 
   // Inhalt des aktiven Tabs — von der Handy-Ansicht und vom Desktop-Rahmen genutzt.
   function tabInhalt() {
@@ -1303,6 +1306,7 @@ export default function PolierApp() {
             setEinstellungen={setLohnEinstellungen} status={lohnEinstellungenStatus} darfEinstellen={aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer"} />}
         {tab === "ki_frage"      && <KiFrageView key={kiStartFrage} startFrage={kiStartFrage} projekt={projekt} aufgaben={felder} kolonnen={kolonnen} tagesberichte={aktProjektBerichte} kommentare={aktProjektKommentare} session={auth.session} />}
         {tab === "abschnitte"    && <AbschnitteView key={projekt?.id} projekt={projekt} rolle={aktiveRolle} session={auth.session} firmaId={firma?.id} />}
+        {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
         {tab === "abschluss"     && <BaustellenAbschlussView projekt={projekt} aufgaben={felder} tagesberichte={berichte} eigeneFirma={eigeneFirma} session={auth.session} onAbgeschlossen={changes => updateProjekt(projekt.id, changes)} />}
         {tab === "simulation"    && <SimulationView aufgaben={felder} kolonnen={kolonnen} projekt={projekt} projekte={projekte} session={auth.session} />}
         {tab === "angebot"       && <AngebotView projekt={projekt} aufgaben={felder} einheitspreise={einheitspreise} lvVorlagen={lvVorlagen} angebotVorlage={angebotVorlage} kalkulationspreise={kalkulationspreise} standardZuschlaege={standardZuschlaege} stammpositionen={stammpositionen} onStammpositionenAendern={stammpositionenStatus === "ok" ? setStammpositionen : null} eigeneFirma={eigeneFirma} angebote={angebote} onAngebotSpeichern={angebotSpeichern} firmaId={firma?.id} profil={aktiveProfil} rolle={aktiveRolle} angebotRegeln={angebotRegeln} kalkulationsgrundlagen={kalkulationsgrundlagen} onTerminplanErzeugen={aufgabenAusKalkulationAnlegen} co2Faktoren={co2Faktoren || []} oeffneAngebotId={angebotOeffnen} onGeoeffnet={() => setAngebotOeffnen(null)} session={auth.session} />}
@@ -1369,7 +1373,7 @@ export default function PolierApp() {
       setTab(erlaubt(tabId) ? tabId : (["aufgaben", "stempeln", "tagebuch", "kolonnen"].find(erlaubt) || tabId));
     };
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (

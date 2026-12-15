@@ -31,7 +31,8 @@ export function neueBestellung(felder = {}) {
   return { id: neueId(), nummer: null, titel: "", vergabe_id: null, lieferant: { name: "", email: "" }, bestellt_am: null, liefertermin: null,
     lieferadresse: "", bemerkung: "", nachlass: 0, skonto: 0, storniert: false, positionen: [], lieferungen: [], rechnungen: [], notiz: "", ...felder };
 }
-export const neuePosition = (felder = {}) => ({ key: neueId(), artikelnummer: "", text: "", menge: 0, einheit: "Stk", ep: 0, ...felder });
+export const neuePosition = (felder = {}) => ({ key: neueId(), artikelnummer: "", text: "", menge: 0, einheit: "Stk", ep: 0, kostenart: "material", ...felder });
+export const BESTELL_KOSTENARTEN = [["material", "Stoffe"], ["geraet", "Geräte"], ["sonstiges", "Sonstiges"]];
 
 // Aus einer vergebenen Lieferanten- oder NU-Vergabe: Positionen mit den Preisen des Auftragnehmers
 export function bestellungAusVergabe(v) {
@@ -43,7 +44,7 @@ export function bestellungAusVergabe(v) {
     lieferant: { name: b.name || "", email: b.email || "", telefon: b.telefon || "", ansprechpartner: b.ansprechpartner || "" },
     positionen: (v.zeilen || []).filter(z => z.inSumme !== false && Number(z.menge) > 0).map(z => ({
       key: z.key, artikelnummer: b.artikel?.[z.key] || "", text: [z.oz, z.kurztext].filter(Boolean).join(" "), menge: m3(z.menge), einheit: z.einheit || "",
-      ep: Number(b.preise?.[z.key]) || 0,
+      ep: Number(b.preise?.[z.key]) || 0, kostenart: v.art === "nu" ? "fremd" : (["material", "geraet", "sonstiges"].includes(z.kostenart) ? z.kostenart : "material"),
     })),
   });
 }
@@ -215,6 +216,35 @@ export function eingangsrechnungAus(b, r, { baustelleId = null } = {}) {
     skonto_prozent: Number(b.skonto) || null, notiz: `Bestellung ${b.nummer ? `B-${String(b.nummer).padStart(3, "0")}` : ""} geprüft in Polaris${r.kuerzung > 0 ? `, gekürzt um ${r.kuerzung.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €` : ""}`.trim() };
 }
 
+// ── Ist-Kosten fürs Controlling ───────────────────────────────────────────
+// Freigegebene Lieferantenrechnungen bis zum Stichtag, anerkannter Betrag nach der
+// Kostenart der Positionen. Nachunternehmerleistung („fremd“) kommt aus den
+// NU-Rechnungen und wird hier ausgelassen, damit nichts doppelt zählt.
+export function kostenAusBestellungen(liste, { bis = null } = {}) {
+  const c = { material: 0, geraet: 0, sonstiges: 0 };
+  let n = 0;
+  for (const b of liste || []) {
+    if (b.storniert) continue;
+    const nachKey = new Map((b.positionen || []).map(p => [p.key, p]));
+    for (const r of b.rechnungen || []) {
+      if (r.status !== "freigegeben" || (bis && r.datum && r.datum > bis)) continue;
+      const gewicht = { material: 0, geraet: 0, sonstiges: 0, fremd: 0 };
+      for (const x of r.positionen || []) {
+        const p = x.key && nachKey.get(x.key);
+        if (!p) continue;
+        const ka = p.kostenart || "material";
+        gewicht[ka in gewicht ? ka : "material"] += betragC(x.anerkannt_menge ?? x.menge, epNetto(b, p));
+      }
+      const summe = Object.values(gewicht).reduce((a, x) => a + x, 0);
+      const anerkanntC = cent(r.anerkannt ?? r.netto);
+      if (!summe) { if (!(b.positionen || []).every(p => p.kostenart === "fremd")) { c.material += anerkanntC; n++; } continue; }
+      for (const ka of Object.keys(c)) c[ka] += Math.round(anerkanntC * gewicht[ka] / summe);
+      if (gewicht.fremd < summe) n++;
+    }
+  }
+  return n ? { material: eur(c.material), geraet: eur(c.geraet), sonstiges: eur(c.sonstiges), rechnungen: n } : null;
+}
+
 // ── Übersicht ─────────────────────────────────────────────────────────────
 export function uebersicht(liste, heute = heuteIso()) {
   let offenC = 0, ueber = 0, pruefen = 0, kuerzungC = 0;
@@ -291,4 +321,30 @@ export function pruefText(b, r, p, { firma = {} } = {}) {
     "", "Mit freundlichen Grüßen", firma.name || "",
   ].filter(x => x !== null).join("\n");
   return { betreff, text };
+}
+
+// ── Wareneingang auf der Baustelle ────────────────────────────────────────
+// Was die Baustelle sieht (ohne Preise): offene Mengen je Position
+export function fuerBaustelle(b) {
+  const off = offeneMengen(b);
+  return { id: b.id, nummer: b.nummer, titel: b.titel, lieferant: b.lieferant?.name || "", liefertermin: b.liefertermin, lieferadresse: b.lieferadresse, bemerkung: b.bemerkung,
+    positionen: (b.positionen || []).map(p => ({ key: p.key, artikelnummer: p.artikelnummer, text: p.text, menge: p.menge, einheit: p.einheit, offen: off[p.key] ?? 0 })),
+    lieferungen: (b.lieferungen || []).map(l => ({ id: l.id, datum: l.datum, lieferschein: l.lieferschein, mengen: l.mengen, erfasst_name: l.erfasst_name || "", quelle: l.quelle || "buero" })),
+    vollstaendig: lieferstand(b).voll };
+}
+
+// Meldung der Baustelle prüfen und als Lieferung anlegen (Regeln wie wareneingang_melden)
+export function wareneingangLieferung(b, eingabe, { name = "", von = null, jetzt = heuteIso() } = {}) {
+  const keys = new Set((b.positionen || []).map(p => p.key));
+  const mengen = {};
+  for (const [k, m] of Object.entries(eingabe.mengen || {})) {
+    const n = Number(m);
+    if (!keys.has(k)) throw new Error("Unbekannte Position");
+    if (!Number.isFinite(n) || n < 0 || n > 100000) throw new Error("Menge ungültig");
+    if (n > 0) mengen[k] = m3(n);
+  }
+  if (!Object.keys(mengen).length) throw new Error("Bitte mindestens eine gelieferte Menge angeben");
+  const datum = /^\d{4}-\d{2}-\d{2}$/.test(eingabe.datum || "") && eingabe.datum <= jetzt ? eingabe.datum : jetzt;
+  return { id: neueId(), datum, lieferschein: String(eingabe.lieferschein || "").trim().slice(0, 60), mengen, notiz: String(eingabe.notiz || "").slice(0, 1000),
+    datei_pfad: eingabe.datei_pfad || null, datei_name: String(eingabe.datei_name || "").slice(0, 120), erfasst_name: name, erfasst_von: von, quelle: "baustelle" };
 }

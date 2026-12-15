@@ -8,7 +8,7 @@ import { useStammdaten } from "./stammdaten.js";
 import {
   BESTELL_STATUS, neueBestellung, neuePosition, bestellungAusVergabe, summen, geliefert, offeneMengen, status as statusVon, ueberfaellig,
   neueLieferung, berechnet, rechnungAusLieferungen, rechnungAusERechnung, rechnungPruefen, rechnungFreigeben, eingangsrechnungAus,
-  uebersicht, bestellNr, bestellungHtml, bestellText, pruefText, epNetto,
+  uebersicht, bestellNr, bestellungHtml, bestellText, pruefText, epNetto, BESTELL_KOSTENARTEN,
 } from "../lib/kalk/bestellung.js";
 
 const STATUS_FARBE = { entwurf: "var(--muted)", bestellt: "var(--akzent, #b45309)", teilgeliefert: "var(--akzent, #b45309)", geliefert: "var(--text2)", abgerechnet: "var(--green)", storniert: "var(--muted)" };
@@ -194,7 +194,7 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
         </div>
         <table className="kb-tabelle" style={{ width: "100%" }}>
           <thead><tr><th style={{ width: 120 }}>Artikel-Nr.</th><th>Bezeichnung</th><th className="r" style={{ width: 96 }}>Menge</th><th style={{ width: 70 }}>ME</th><th className="r" style={{ width: 100 }}>EP €</th>
-            <th className="r" style={{ width: 110 }}>GP €</th><th className="r" style={{ width: 96 }}>Geliefert</th><th className="r" style={{ width: 96 }} title="Anerkannt berechnete Menge, offene Rechnungen eingeschlossen">Abgerechnet</th>{darf && !gesperrtPos && <th style={{ width: 36 }} />}</tr></thead>
+            <th className="r" style={{ width: 110 }}>GP €</th><th style={{ width: 110 }}>Kostenart</th><th className="r" style={{ width: 96 }}>Geliefert</th><th className="r" style={{ width: 96 }} title="Anerkannt berechnete Menge, offene Rechnungen eingeschlossen">Abgerechnet</th>{darf && !gesperrtPos && <th style={{ width: 36 }} />}</tr></thead>
           <tbody>{b.positionen.map(p => {
             const geli = g.get(p.key) || 0, ber = be.get(p.key) || 0, offen = (Number(p.menge) || 0) - geli;
             const edit = darf && !gesperrtPos;
@@ -207,6 +207,10 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
               <td className="r">{edit ? <input className="kb-eingabe kb-zahl" style={{ height: 30, textAlign: "right" }} defaultValue={euro(p.ep).replace(/\s?€/, "")} aria-label={`EP ${p.text}`}
                 onBlur={e => { const n = zahlLesen(e.target.value); if (n != null) setPos(p.key, { ep: n }); }} /> : <span className="kb-zahl">{euro(p.ep)}</span>}</td>
               <td className="r kb-zahl">{euro(Math.round((Number(p.menge) || 0) * (Number(p.ep) || 0) * 100) / 100)}</td>
+              <td>{p.kostenart === "fremd" ? <span style={{ color: "var(--text2)" }}>Nachunternehmer</span> : edit
+                ? <select className="kb-eingabe" style={{ height: 30 }} aria-label={`Kostenart ${p.text}`} value={p.kostenart || "material"}
+                  onChange={e => setPos(p.key, { kostenart: e.target.value })}>{BESTELL_KOSTENARTEN.map(([w, l]) => <option key={w} value={w}>{l}</option>)}</select>
+                : BESTELL_KOSTENARTEN.find(([w]) => w === (p.kostenart || "material"))?.[1]}</td>
               <td className="r kb-zahl" style={{ color: geli > (Number(p.menge) || 0) + 0.001 ? "var(--red)" : offen > 0.001 && bestellt ? "var(--text2)" : undefined }}>{bestellt ? mengeFmt(geli) : "–"}</td>
               <td className="r kb-zahl" style={{ color: ber > geli + 0.001 ? "var(--red)" : undefined }}>{bestellt ? mengeFmt(ber) : "–"}</td>
               {edit && <td><button className="kb-symbol" aria-label={`${p.text || "Position"} entfernen`} onClick={() => setze({ positionen: b.positionen.filter(x => x.key !== p.key) })}><Trash2 size={14} /></button></td>}
@@ -235,7 +239,9 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
             <thead><tr><th style={{ width: 100 }}>Datum</th><th style={{ width: 160 }}>Lieferschein</th><th>Geliefert</th><th style={{ width: 200 }}>Beleg</th></tr></thead>
             <tbody>{b.lieferungen.map(l => <tr key={l.id}>
               <td>{datum(l.datum)}</td><td className="kb-zahl">{l.lieferschein || "–"}</td>
-              <td style={{ fontSize: 13 }}>{b.positionen.filter(p => Number(l.mengen?.[p.key]) > 0).map(p => `${mengeFmt(l.mengen[p.key])} ${p.einheit} ${p.text}`).join(" · ")}{l.notiz ? <div style={{ color: "var(--text2)" }}>{l.notiz}</div> : null}</td>
+              <td style={{ fontSize: 13 }}>{b.positionen.filter(p => Number(l.mengen?.[p.key]) > 0).map(p => `${mengeFmt(l.mengen[p.key])} ${p.einheit} ${p.text}`).join(" · ")}
+                {l.quelle === "baustelle" && <div style={{ color: "var(--text2)" }}>auf der Baustelle erfasst{l.erfasst_name ? ` von ${l.erfasst_name}` : ""}</div>}
+                {l.notiz ? <div style={{ color: "var(--text2)" }}>{l.notiz}</div> : null}</td>
               <td>{l.datei_pfad ? <button className="kb-knopf leise klein" onClick={() => belegOeffnen(l.datei_pfad)}><Paperclip size={14} aria-hidden="true" /> {l.datei_name || "Beleg"}</button> : <span style={{ color: "var(--muted)" }}>kein Beleg</span>}</td>
             </tr>)}</tbody>
           </table>

@@ -333,6 +333,23 @@ export function supabaseSpeicher({ session, firmaId }) {
     async bestellungLoeschen(id) {
       pruefe(await db().from("kalk_bestellungen").delete().eq("id", id), "Bestellung nicht gelöscht");
     },
+    // Wareneingang auf der Baustelle (2.31): Funktionen ohne Preise, ohne Kalkulationsrecht
+    async wareneingangOffen(baustelleId) {
+      return pruefe(await db().rpc("wareneingang_offen", { p_baustelle: Number(baustelleId) }), "Bestellungen nicht geladen") || [];
+    },
+    async wareneingangMelden(baustelleId, bestellungId, eingabe) {
+      const r = await db().rpc("wareneingang_melden", { p_baustelle: Number(baustelleId), p_bestellung: bestellungId, p_lieferung: eingabe });
+      if (r.error && /Bitte|Menge|Position|Baustelle|offen|Berechtigung/.test(r.error.message || "")) { const e = new Error(r.error.message); e.nutzerText = r.error.message; throw e; }
+      return pruefe(r, "Lieferung nicht gespeichert");
+    },
+    async wareneingangFoto(bestellungId, datei) {
+      const sauber = String(datei.name || "foto.jpg").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60);
+      const pfad = `wareneingang/${firmaId}/${bestellungId}/${globalThis.crypto.randomUUID()}-${sauber}`;
+      const { error } = await db().storage.from("kalk-belege").upload(pfad, datei, { contentType: datei.type || "image/jpeg" });
+      if (error) throw nutzerFehler(error, "Foto nicht hochgeladen");
+      return { pfad, name: datei.name || "Foto" };
+    },
+
     async belegHochladen(projektId, bestellungId, datei) {
       const sauber = String(datei.name || "beleg").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60);
       const pfad = `${firmaId}/${projektId}/${bestellungId}/${globalThis.crypto.randomUUID()}-${sauber}`;

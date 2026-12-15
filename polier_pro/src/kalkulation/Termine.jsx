@@ -9,6 +9,7 @@ import { controlling, nuKostenAusRechnungen, stundenAusZeitbuchungen, monatsErst
 import { istBeauftragt } from "../lib/kalk/abrechnung.js";
 import { auswertung5d, terminplanVorschlag, neuerVorgang, STANDARD_TERMINPLAN, zuordnen } from "../lib/kalk/termine5d.js";
 import { vorgangKolonnen, ausfuehrungVorschlagen, geraeteListe } from "../lib/disposition.js";
+import { kostenAusBestellungen } from "../lib/kalk/bestellung.js";
 
 const heute = () => new Date().toISOString().slice(0, 10);
 const pz = x => (x == null ? "—" : `${Math.round(x * 100)} %`);
@@ -28,13 +29,14 @@ export function TermineBereich({ speicher, projekt, staende, darf, onFehler, onP
   const laden = useCallback(async () => {
     if (!auftrag) return;
     try {
-      const [nachtraege, aufmass, nuRechnungen, meldungen, zeit, vergaben] = await Promise.all([
+      const [nachtraege, aufmass, nuRechnungen, meldungen, zeit, vergaben, bestellungen] = await Promise.all([
         speicher.nachtraegeLaden(projekt.id), speicher.aufmassLaden(projekt.id), speicher.nuRechnungenLaden(projekt.id),
         speicher.leistungsmeldungenLaden(projekt.id), projekt.projekt_id && speicher.istStundenLaden ? speicher.istStundenLaden(projekt.projekt_id).catch(() => []) : [],
-        speicher.vergabenLaden ? speicher.vergabenLaden(projekt.id).catch(() => []) : []]);
+        speicher.vergabenLaden ? speicher.vergabenLaden(projekt.id).catch(() => []) : [],
+        speicher.bestellungenLaden ? speicher.bestellungenLaden(projekt.id).catch(() => []) : []]);
       const ids = [auftrag.id, arbeit?.id, ...nachtraege.map(n => n.stand_id)].filter(Boolean);
       const lv = new Map(await Promise.all(ids.map(async id => [id, { knoten: await speicher.knotenLaden(id), ansaetze: await speicher.ansaetzeLaden(id) }])));
-      setD({ nachtraege, aufmass, nuRechnungen, meldungen, zeit, lv, vergaben });
+      setD({ nachtraege, aufmass, nuRechnungen, meldungen, zeit, lv, vergaben, bestellungen });
     } catch (e) { onFehler(e.nutzerText || e.message); setD({ fehler: true }); }
   }, [speicher, projekt.id, projekt.projekt_id, auftrag?.id, arbeit?.id, onFehler]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { laden(); }, [laden]);
@@ -57,7 +59,9 @@ export function TermineBereich({ speicher, projekt, staende, darf, onFehler, onP
     if (!d || d.fehler || !auftrag) return null;
     const teil = s => ({ stand: s, ...(d.lv.get(s.id) || { knoten: [], ansaetze: [] }) });
     const m = d.meldungen.find(x => x.monat === monatsErster(stichtag));
-    const ist = { stunden: stundenAusZeitbuchungen(d.zeit, { bis: stichtag }).summe || undefined, fremd: nuKostenAusRechnungen(d.nuRechnungen, { bis: stichtag }) || undefined, ...(m?.ist || {}) };
+    const best = kostenAusBestellungen(d.bestellungen, { bis: stichtag });
+    const ist = { stunden: stundenAusZeitbuchungen(d.zeit, { bis: stichtag }).summe || undefined, fremd: nuKostenAusRechnungen(d.nuRechnungen, { bis: stichtag }) || undefined,
+      material: best?.material || undefined, geraet: best?.geraet || undefined, sonstiges: best?.sonstiges || undefined, ...(m?.ist || {}) };
     for (const k of Object.keys(ist)) if (ist[k] == null) delete ist[k];
     return controlling({ auftrag: teil(auftrag), arbeit: arbeit ? teil(arbeit) : null, nachtraege: nachtragStaende,
       aufmass: d.aufmass.filter(a => !a.datum || a.datum <= stichtag), ist, einstellungen });

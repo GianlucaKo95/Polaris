@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   bestellungAusVergabe, summen, geliefert, offeneMengen, lieferstand, neueLieferung, status, ueberfaellig, rechnungAusLieferungen,
   rechnungAusERechnung, rechnungPruefen, rechnungFreigeben, eingangsrechnungAus, uebersicht, bestellText, bestellungHtml, pruefText, neueBestellung,
+  kostenAusBestellungen, fuerBaustelle, wareneingangLieferung,
 } from "./bestellung.js";
 
 const vergabe = {
@@ -121,4 +122,32 @@ test("Gekürzte Menge darf nach der Restlieferung noch berechnet werden", () => 
   const p = rechnungPruefen({ ...b, rechnungen: [...b.rechnungen, r2] }, r2);
   assert.equal(p.stimmt, true);
   assert.equal(p.anerkannt, 4802);
+});
+
+test("Ist-Kosten aus freigegebenen Rechnungen nach Kostenart, ohne Nachunternehmer", () => {
+  const b = { ...b0(), positionen: [{ key: "xps", menge: 500, ep: 24.5, kostenart: "material" }, { key: "kran", menge: 2, ep: 500, kostenart: "geraet" }], nachlass: 0,
+    rechnungen: [
+      { id: "r1", status: "freigegeben", datum: "2027-01-31", netto: 3450, anerkannt: 3350, positionen: [{ key: "xps", menge: 100, anerkannt_menge: 100, ep: 24.5 }, { key: "kran", menge: 2, anerkannt_menge: 2, ep: 500 }] },
+      { id: "r2", status: "offen", datum: "2027-01-31", netto: 999, positionen: [{ key: "xps", menge: 1, ep: 1 }] },
+      { id: "r3", status: "freigegeben", datum: "2027-02-28", netto: 245, anerkannt: 245, positionen: [{ key: "xps", menge: 10, anerkannt_menge: 10, ep: 24.5 }] },
+    ] };
+  // 3350 im Verhältnis 2450 : 1000 verteilt
+  assert.deepEqual(kostenAusBestellungen([b], { bis: "2027-01-31" }), { material: 2378.99, geraet: 971.01, sonstiges: 0, rechnungen: 1 });
+  assert.equal(kostenAusBestellungen([b]).material, 2623.99);
+  const nu = { ...b, positionen: b.positionen.map(p => ({ ...p, kostenart: "fremd" })) };
+  assert.equal(kostenAusBestellungen([nu]), null);
+  assert.equal(kostenAusBestellungen([{ ...b, storniert: true }]), null);
+  assert.equal(bestellungAusVergabe(vergabe).positionen[0].kostenart, "material");
+});
+
+test("Wareneingang: Baustelle sieht keine Preise; Meldung wird geprüft", () => {
+  const b = b0();
+  const f = fuerBaustelle(b);
+  assert.equal(JSON.stringify(f).includes("24.5"), false);
+  assert.deepEqual(f.positionen.map(p => [p.key, p.offen]), [["xps", 500], ["bahn", 60]]);
+  const l = wareneingangLieferung(b, { datum: "2099-01-01", lieferschein: " LS-1 ", mengen: { xps: "120", bahn: 0 } }, { name: "Kaya", jetzt: "2027-01-15" });
+  assert.deepEqual([l.datum, l.lieferschein, l.mengen, l.quelle, l.erfasst_name], ["2027-01-15", "LS-1", { xps: 120 }, "baustelle", "Kaya"]);
+  assert.throws(() => wareneingangLieferung(b, { mengen: { fremd: 1 } }), /Unbekannte Position/);
+  assert.throws(() => wareneingangLieferung(b, { mengen: { xps: 0 } }), /mindestens eine/);
+  assert.throws(() => wareneingangLieferung(b, { mengen: { xps: -1 } }), /ungültig/);
 });

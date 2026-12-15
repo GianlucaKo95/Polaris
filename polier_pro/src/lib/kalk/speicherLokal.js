@@ -20,7 +20,7 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
   if (!d) d = start ? { ...leer(), ...kopie(start) } : leer();
   if (!d.ansaetze) d.ansaetze = [];
   if (!d.vergaben) d.vergaben = [];
-  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand", "bestellungen"]) if (!d[t]) d[t] = [];
+  for (const t of ["projekte", "staende", "knoten", "protokoll", "aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand", "bestellungen"]) if (!d[t]) d[t] = [];
   // Meldungen kommen auch aus der App-Ansicht (eigene Speicher-Instanz im
   // selben Browser). Vor jedem Sichern mit dem gespeicherten Stand mischen,
   // damit keine Instanz die Meldungen der anderen überschreibt.
@@ -375,6 +375,37 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       },
       loeschenPruefen: b => { if (b.bestellt_am) fehler("Eine verschickte Bestellung bleibt für den Nachweis erhalten; bitte stornieren"); },
     }),
+
+    // Wareneingang auf der Baustelle (2.31): ohne Preise, Regeln wie wareneingang_melden
+    async wareneingangOffen(baustelleId) {
+      await warte();
+      const projekte = new Set(d.projekte.filter(p => p.projekt_id != null && String(p.projekt_id) === String(baustelleId)).map(p => p.id));
+      return kopie(d.bestellungen.filter(b => projekte.has(b.kalk_projekt_id) && b.bestellt_am && !b.storniert)
+        .map(b => ({ id: b.id, nummer: b.nummer, titel: b.titel, lieferant: b.lieferant?.name || "", liefertermin: b.liefertermin, lieferadresse: b.lieferadresse, bemerkung: b.bemerkung,
+          positionen: (b.positionen || []).map(({ key, artikelnummer, text, menge, einheit }) => ({ key, artikelnummer, text, menge, einheit })),
+          lieferungen: (b.lieferungen || []).map(({ id, datum, lieferschein, mengen, erfasst_name, quelle }) => ({ id, datum, lieferschein, mengen, erfasst_name, quelle })) })));
+    },
+    async wareneingangMelden(baustelleId, bestellungId, eingabe) {
+      await warte();
+      const b = d.bestellungen.find(x => x.id === bestellungId);
+      const p = b && d.projekte.find(x => x.id === b.kalk_projekt_id);
+      if (!b || !p || String(p.projekt_id) !== String(baustelleId)) fehler("Die Bestellung gehört nicht zu dieser Baustelle");
+      if (!b.bestellt_am || b.storniert) fehler("Die Bestellung ist nicht offen");
+      const { wareneingangLieferung } = await import("./bestellung.js");
+      let l;
+      try { l = wareneingangLieferung(b, eingabe, { name: "Demo Polier" }); } catch (e) { fehler(e.message); }
+      b.lieferungen = [...(b.lieferungen || []), l];
+      b.updated_at = jetzt();
+      protokoll("kalk_bestellungen", b.id, b.kalk_projekt_id, null, "aendern", { kurz: `Wareneingang ${l.lieferschein || ""}`.trim() });
+      sichern();
+      return kopie(l);
+    },
+    async wareneingangFoto(bestellungId, datei) {
+      const { demoDateiSpeichern } = await import("./planDateien.js");
+      const pfad = `wareneingang/demo/${bestellungId}/${neueId()}-${String(datei.name || "foto.jpg").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60)}`;
+      await demoDateiSpeichern(pfad, datei);
+      return { pfad, name: datei.name || "Foto" };
+    },
 
     async belegHochladen(projektId, bestellungId, datei) {
       const { demoDateiSpeichern } = await import("./planDateien.js");
