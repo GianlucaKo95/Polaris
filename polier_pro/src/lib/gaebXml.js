@@ -160,7 +160,14 @@ function itemVerarbeiten(itemKind, titelPfad, ozPfad, positionen, warnungen) {
   const stlk = descKind ? stlkAus(descKind.inhalt) : null;
   if (!bez) warnungen.push(`Position ${oz}: kein Text gefunden`);
   const art = provisM ? provisLabel(provisM[1]) : null;
+  // Preisanteile (UPComp1–6, z. B. Lohn/Stoffe/Geräte) und Kurztext (OutlineText), falls vorhanden
+  const anteile = {};
+  for (const m of inhalt.matchAll(/<UPComp([1-6])>([^<]*)<\/UPComp\1>/g)) { const n = Number(m[2]); if (Number.isFinite(n)) anteile[m[1]] = n; }
+  const outl = descKind ? (descKind.inhalt.match(/<OutlTxt>([\s\S]*?)<\/OutlTxt>/) || [])[1] : null;
+  const kurztext = outl ? plainTextAusXml(outl).trim() : "";
   positionen.push({
+    ...(Object.keys(anteile).length ? { anteile } : {}),
+    ...(kurztext ? { kurztext } : {}),
     typ: "position",
     titelPfad: titelPfad.join(" / "),
     oz,
@@ -220,7 +227,12 @@ export function parseGaebXml(text) {
   const boQBodyInhalt = closeIdx === -1 ? text.slice(inhaltStart) : text.slice(inhaltStart, closeIdx);
 
   boQBodyVerarbeiten(boQBodyInhalt, [], [], positionen, warnungen);
-  return { projektTitel, positionen, warnungen };
+  // Bezeichnungen der Preisanteile aus BoQInfo (Schreibweisen je Programm verschieden)
+  const anteilLabels = {};
+  for (const m of text.matchAll(/<(?:UPCompLbl|LblUPComp|UPComp)([1-6])(?:Lbl)?>([^<]*[A-Za-zÄÖÜäöü][^<]*)<\/(?:UPCompLbl|LblUPComp|UPComp)\1(?:Lbl)?>/g)) {
+    if (!/^[\d.,\s-]+$/.test(m[2])) anteilLabels[m[1]] = xmlEntityDekodieren(m[2]).trim();
+  }
+  return { projektTitel, positionen, warnungen, anteilLabels };
 }
 
 // GAEB-DA-XML-Dateien sind UTF-8 (anders als die ANSI/Windows-1252-codierten

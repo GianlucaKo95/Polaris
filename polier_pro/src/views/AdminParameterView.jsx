@@ -16,6 +16,7 @@ import { VorlageFormular } from "./VorlageFormular.jsx";
 import { useBackButton } from "../hooks/useBackButton.js";
 import { VorlagenUploadPanel } from "../components/VorlagenUploadPanel.jsx";
 import { DatanormImport } from "../components/DatanormImport.jsx";
+import { StammpositionenImport } from "../components/StammpositionenImport.jsx";
 import { GrosshandelDialog } from "../components/GrosshandelDialog.jsx";
 import { inKalkulationspreise } from "../lib/datanorm.js";
 import { kiAngebotVorlageAnalysieren, kiTagebuchVorlageAnalysieren } from "../lib/ai.js";
@@ -35,6 +36,7 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
   useBackButton(neuVorlage, () => setNeuVorlage(null));
   useBackButton(neuKalkPreis || editKalkPreis, () => { setNeuKalkPreis(null); setEditKalkPreis(null); });
   const [stammFormular, setStammFormular] = useState(null); // null | Stammposition (neu: ohne id)
+  const [stammImportOffen, setStammImportOffen] = useState(false);
   useBackButton(stammFormular, () => setStammFormular(null));
 
   function stammpositionSpeichern(sp) {
@@ -161,6 +163,8 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
 
   return (
     <div>
+      {stammImportOffen && <StammpositionenImport stammpositionen={stammpositionen} setStammpositionen={setStammpositionen} kalkulationspreise={kalkulationspreise}
+        setKalkulationspreise={setKalkulationspreise} standardZuschlaege={standardZuschlaege} mittellohn={kalkulationsgrundlagen?.mittellohn} onSchliessen={() => setStammImportOffen(false)} />}
       {datanormOffen && <DatanormImport kalkulationspreise={kalkulationspreise} setKalkulationspreise={setKalkulationspreise} onSchliessen={() => setDatanormOffen(false)} />}
       {shopOffen && <GrosshandelDialog modus="preise" onSchliessen={() => setShopOffen(false)}
         onPreiseUebernehmen={(liste, lieferant) => setKalkulationspreise(inKalkulationspreise(kalkulationspreise, liste, { lieferant, quelle: "shop" }).liste)} />}
@@ -454,7 +458,12 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
             </div>
           )}
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:7 }}>
-            <div style={{ color:"var(--muted)", fontSize:12 }}>{stammpositionen.length} Stammpositionen</div>
+            <div style={{ color:"var(--muted)", fontSize:12, flex:1 }}>{stammpositionen.length} Stammpositionen</div>
+            <button onClick={() => setStammImportOffen(true)} title="Aus GAEB, Excel oder CSV eines anderen Programms übernehmen"
+              style={{ background:"none", color:"var(--text)", border:"1px solid var(--border2)", borderRadius:10, padding:"6px 12px", cursor:"pointer", fontSize:12,
+                fontFamily:"inherit", display:"flex", alignItems:"center", gap:5, marginRight:8 }}>
+              <Upload size={13} /> Importieren
+            </button>
             <button onClick={() => setStammFormular({})}
               style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
                 borderRadius:10, padding:"7px 14px", fontWeight:700,

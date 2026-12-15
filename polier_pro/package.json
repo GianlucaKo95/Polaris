@@ -1,6 +1,6 @@
 {
   "name": "polier-pro",
-  "version": "2.25.3",
+  "version": "2.26.0",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,7 @@
     "@supabase/supabase-js": "^2.110.3",
     "dejavu-fonts-ttf": "^2.37.3",
     "docx": "^9.8.1",
+    "fflate": "^0.8.4",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.462.0",
