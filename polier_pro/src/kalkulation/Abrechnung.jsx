@@ -13,13 +13,14 @@ import {
 } from "../lib/kalk/abrechnung.js";
 import { angebotSummen, angebotHtml } from "../lib/kalk/angebotDruck.js";
 import { QUELLE } from "../lib/aufmass.js";
+import { VertragKarte, NachtragPruefung } from "./VertragPruefung.jsx";
 import { nachtragAusVergleich, begruendungText, GRUND_PLANAENDERUNG } from "../lib/kalk/planVergleich.js";
 const LvAusPlanDialog = lazy(() => import("./LvAusPlan.jsx").then(m => ({ default: m.LvAusPlanDialog })));
 
 const PlanAbschnitteDialog = lazy(() => import("./PlanAbschnitte.jsx").then(m => ({ default: m.PlanAbschnitteDialog })));
 const AufmassWerkzeug = lazy(() => import("../components/AufmassWerkzeug.jsx").then(m => ({ default: m.AufmassWerkzeug })));
 const POS_HOEHE = 50, KOPF_HOEHE = 33;
-const UNTER = [["aufmass", "Aufmaß"], ["nachtraege", "Nachträge"], ["rechnungen", "Rechnungen"], ["nu", "NU-Rechnungen"]];
+const UNTER = [["aufmass", "Aufmaß"], ["nachtraege", "Nachträge"], ["rechnungen", "Rechnungen"], ["nu", "NU-Rechnungen"], ["vertrag", "Vertrag"]];
 const heute = () => new Date().toISOString().slice(0, 10);
 const dateiName = s => String(s || "Datei").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 function herunterladen(name, inhalt, typ = "application/xml") {
@@ -78,6 +79,7 @@ export function AbrechnungBereich({ speicher, projekt, staende, darf, kiAktiv, o
         {unter === "nachtraege" && <NachtraegeBereich {...ctx} />}
         {unter === "rechnungen" && <RechnungenBereich {...ctx} />}
         {unter === "nu" && <NuRechnungenBereich {...ctx} />}
+        {unter === "vertrag" && <HauptvertragBereich {...ctx} />}
       </div>
     </div>
   );
@@ -426,6 +428,9 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
             <Knopf leise Icon={Printer} onClick={drucken}>Nachtragsangebot</Knopf>
             {darf && kiAktiv && sd.rufeKi && <Knopf leise Icon={Sparkles} disabled={ki === "laeuft"} onClick={kiBegruendung}>{ki === "laeuft" ? "KI schreibt …" : "Begründung entwerfen"}</Knopf>}
           </div>
+          <NachtragPruefung speicher={speicher} n={aktiv} knoten={d.knoten.get(aktiv.stand_id) || []} auftrag={d.knoten.get(auftrag.id) || []}
+            kw={projekt.controlling?.vertrag?.kennwerte || {}} gruendeLabel={GRUND_LABEL} darf={darf} kiAktiv={kiAktiv} sd={sd} onFehler={onFehler}
+            onBegruendung={text => speichern({ ...aktiv, begruendung: text }, { sofort: true })} />
         </>}
       </section>
       {planVgl && <Suspense fallback={null}><LvAusPlanDialog knoten={[]} vergleich={{ knoten: d.knoten.get(auftrag.id) || [] }}
@@ -440,6 +445,26 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
           <div style={{ fontSize: 13, color: "var(--text2)" }}>Der Nachtrag bekommt einen eigenen Stand. Positionen und Kalkulation legst du dort im LV an, wie bei einem Angebot.</div>
         </Dialog>
       )}
+    </div>
+  );
+}
+
+// Hauptvertrag mit dem Auftraggeber: Kennwerte und Klauseln (gespeichert in projekt.controlling.vertrag)
+function HauptvertragBereich({ projekt, darf, kiAktiv, sd, onFehler, onProjektAendern }) {
+  const [daten, setDaten] = useState(() => projekt.controlling?.vertrag || null);
+  const timer = useRef(null);
+  const speichern = x => {
+    setDaten(x);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onProjektAendern({ controlling: { ...(projekt.controlling || {}), vertrag: x } }), 500);
+  };
+  return (
+    <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 24, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div>
+        <h2 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Vertrag mit dem Auftraggeber</h2>
+        <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 4, maxWidth: 820 }}>Die KI liest die Kennwerte und meldet Klauseln, die uns belasten oder in AGB unwirksam sind. Die Kennwerte nutzt Polaris auch bei der Prüfung der NU-Verträge (was muss durchgestellt werden) und der Nachträge (VOB/B oder BGB).</div>
+      </div>
+      <VertragKarte rolle="an" daten={daten} darf={darf} kiAktiv={kiAktiv} sd={sd} onFehler={onFehler} onSpeichern={speichern} />
     </div>
   );
 }

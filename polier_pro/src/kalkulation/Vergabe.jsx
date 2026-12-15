@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Trash2, Upload, Mail, Download, Printer, Sparkles, Check, AlertTriangle, ArrowDownToLine, Pencil, ShoppingCart, Link2, RefreshCw, HelpCircle } from "lucide-react";
 import { useStammdaten } from "./stammdaten.js";
 import { useLvStand } from "./useLvStand.js";
+import { VertragKarte } from "./VertragPruefung.jsx";
 import { Knopf, Feld, Dialog, Meldung, Leer, euro, menge as mengeText, datum, zahlLesen } from "./ui.jsx";
 import { zuschlaegeNormalisieren, KOSTENART_LABEL } from "../lib/kalk/rechenkern.js";
 import { zeilen as lvZeilen } from "../lib/kalk/lvBaum.js";
@@ -547,6 +548,20 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
             {darf && <Knopf leise onClick={() => window.confirm("Vergabe zurücknehmen? Der Auftrag gilt dann als nicht erteilt.") && onAendern({ ...v, status: "ausgewertet", vergeben_an: null, vergeben_am: null, vergabe_summe: null }, { sofort: true })}>Vergabe zurücknehmen</Knopf>}
           </div>
           {stand.gesperrt && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Übernahme nur in einen offenen Stand. Oben einen solchen wählen, z. B. die Arbeitskalkulation.</div>}
+        </section>
+      )}
+
+      {v.status === "vergeben" && vergebenAn && v.art === "nu" && (
+        <section className="vg-vorschlag">
+          <h2 style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 500 }}>NU-Vertrag prüfen</h2>
+          <div style={{ color: "var(--text2)", fontSize: 13, marginBottom: 12 }}>
+            {Object.keys(projekt.controlling?.vertrag?.kennwerte || {}).length
+              ? "Geprüft werden unwirksame Klauseln, der Leistungsumfang des Pakets und ob Vertragsstrafe, Mängelansprüche, Sicherheiten und Termine aus dem Hauptvertrag beim Nachunternehmer ankommen."
+              : "Geprüft werden unwirksame Klauseln und der Leistungsumfang. Trägst du unter Abrechnung → Vertrag die Kennwerte des Hauptvertrags ein, prüft Polaris auch, ob sie beim Nachunternehmer ankommen."}
+          </div>
+          <VertragKarte rolle="ag" daten={v.auftrag?.vertragspruefung} haupt={Object.keys(projekt.controlling?.vertrag?.kennwerte || {}).length ? projekt.controlling.vertrag.kennwerte : null}
+            paket={v} darf={darf} kiAktiv={kiAktiv} sd={sd} onFehler={onFehler}
+            onSpeichern={x => onAendern({ ...v, auftrag: { ...v.auftrag, vertragspruefung: x } })} />
         </section>
       )}
 
