@@ -2,8 +2,10 @@
 // Arbeitsfläche. Gemeinsam mit Polaris sind Anmeldung, Firma, Rollen und
 // Baustellen. Nur Desktop.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug, CalendarClock } from "lucide-react";
+import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug, CalendarClock, Target } from "lucide-react";
 import { FristenBereich } from "./Schriftverkehr.jsx";
+import { AkquiseBereich } from "./Akquise.jsx";
+import { pipeline as akquisePipeline } from "../lib/kalk/akquise.js";
 import { dringendeFristen } from "../lib/kalk/schriftverkehr.js";
 import { Schnittstellen } from "./Schnittstellen.jsx";
 import { lokalSpeicher } from "../lib/kalk/speicherLokal.js";
@@ -20,7 +22,7 @@ import { kiToolAufruf } from "../lib/ai.js";
 import { migrationsPlan, planZusammenfassung } from "../lib/kalk/migration.js";
 
 function ortAusHash() {
-  const m = (typeof location !== "undefined" ? location.hash : "").match(/^#kalkulation(?:\/(projekt|uebernahme|gesellschaften|konzern|schnittstellen|fristen))?(?:\/([\w-]+))?/);
+  const m = (typeof location !== "undefined" ? location.hash : "").match(/^#kalkulation(?:\/(projekt|uebernahme|gesellschaften|konzern|schnittstellen|fristen|akquise))?(?:\/([\w-]+))?/);
   if (!m) return { seite: "projekte", projektId: null };
   if (m[1] === "projekt" && m[2]) return { seite: "projekt", projektId: m[2] };
   return { seite: m[1] || "projekte", projektId: null };
@@ -88,6 +90,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   const nav = [
     { id: "projekte", label: "Projekte", Icon: FolderKanban, zahl: projekte?.length || null },
     offeneUebernahme > 0 && { id: "uebernahme", label: "Angebote übernehmen", Icon: ArrowDownToLine, zahl: offeneUebernahme },
+    { id: "akquise", label: "Akquise", Icon: Target, zahl: projekte ? akquisePipeline(projekte, new Date().toISOString().slice(0, 10)).zeilen.length || null : null },
     { id: "fristen", label: "Fristen", Icon: CalendarClock, zahl: fristenZahl || null },
     { id: "konzern", label: "Konzern", Icon: BarChart3 },
     istVerwalter && { id: "gesellschaften", label: "Gesellschaften & Rechte", Icon: Building },
@@ -105,6 +108,9 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   } else if (ort.seite === "uebernahme") {
     inhalt = <Uebernahme speicher={speicher} alteAngebote={alteAngebote} baustellen={baustellen} onAbbrechen={() => gehe("projekte")}
       onFertig={() => { gehe("projekte"); laden(); }} />;
+  } else if (ort.seite === "akquise") {
+    inhalt = <AkquiseBereich speicher={speicher} projekte={projekte} projektRecht={projektRecht} onGeaendert={laden} onFehler={setFehler}
+      onOeffnen={id => { setStartReiter(null); gehe("projekt", id); }} />;
   } else if (ort.seite === "fristen") {
     inhalt = <FristenBereich speicher={speicher} projekte={projekte} onOeffnen={id => { setStartReiter("schriftverkehr"); gehe("projekt", id); }} onZahl={setFristenZahl} />;
   } else if (ort.seite === "konzern") {
