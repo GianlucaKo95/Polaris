@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { positionPruefen, angebotPruefen, vergleichswerteAusAngeboten } from "./plausibilitaet.js";
+import { positionPruefen, angebotPruefen, vergleichswerteAusAngeboten, auffaelligeIds, markierung, markierungZaehlen } from "./plausibilitaet.js";
 
 const basis = [
   { ref: "EP:1", bez: "Abdichtung · Perimeterdämmung XPS", einheit: "m²", ep: 40 },
@@ -46,4 +46,15 @@ test("Frühere Angebote werden als Vergleich genutzt, das aktuelle nicht", () =>
   assert.equal(jePosition[9].ampel, "gruen");
   assert.equal(zaehler.gruen, 1);
   assert.equal(jePosition[10], undefined);
+});
+
+test("Filter nach rot und gelb: Titel bleiben, KI-Hinweise zählen als gelb", () => {
+  const T = p => String(p.bez).startsWith("──");
+  const pos = [{ id: 1, bez: "── Abdichtung ──" }, { id: 2, bez: "A" }, { id: 3, bez: "B" }, { id: 4, bez: "── Klempner ──" }, { id: 5, bez: "C", ki: { hinweis: "Menge geschätzt" } }, { id: 6, bez: "── Leer ──" }, { id: 7, bez: "D" }];
+  const pr = { jePosition: { 2: { ampel: "rot" }, 3: { ampel: "gruen" }, 7: { ampel: "gelb" } } };
+  assert.equal(markierung(pos[4], pr), "gelb");
+  assert.deepEqual(markierungZaehlen(pos, pr, T), { rot: 1, gelb: 2 });
+  assert.deepEqual([...auffaelligeIds(pos, pr, new Set(["rot", "gelb"]), T)].sort(), [1, 2, 4, 5, 6, 7]);
+  assert.deepEqual([...auffaelligeIds(pos, pr, new Set(["rot"]), T)].sort(), [1, 2]);
+  assert.equal(auffaelligeIds(pos, pr, new Set(), T), null);
 });

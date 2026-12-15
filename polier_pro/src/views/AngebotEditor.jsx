@@ -25,7 +25,7 @@ import { vorschlagAnwenden, rezepturMengeAendern, alsStammposition } from "../li
 import { NuPreisspiegel } from "../components/NuPreisspiegel.jsx";
 import { positionMengeAendern, positionVariableAendern } from "../lib/stammpositionen.js";
 import { katalogBauen, QUELLEN_LABEL } from "../lib/katalog.js";
-import { angebotPruefen, vergleichswerteAusAngeboten, AMPEL_FARBE } from "../lib/plausibilitaet.js";
+import { angebotPruefen, vergleichswerteAusAngeboten, AMPEL_FARBE, auffaelligeIds, markierungZaehlen } from "../lib/plausibilitaet.js";
 import { freigabePflicht } from "../lib/angebotRegeln.js";
 import { mittellohnBerechnen } from "../lib/kalkulationsgrundlagen.js";
 import { endsummeBerechnen, endsummeAnwenden, wgFuerZielsumme, LEERE_ENDSUMME } from "../lib/endsumme.js";
@@ -209,6 +209,11 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
     ...vergleichswerteAusAngeboten(angebote, a.id),
   ], [stammpositionen, einheitspreise, lvVorlagen, kalkulationspreise, standardZuschlaege, angebote, a.id]);
   const pruefung = useMemo(() => angebotPruefen(a.positionen, vergleichsbasis), [a.positionen, vergleichsbasis]);
+  // Filter „nur rot/gelb markierte Positionen“ (Preisprüfung und KI-Hinweise)
+  const [markFilter, setMarkFilter] = useState(() => new Set());
+  const markZahl = useMemo(() => markierungZaehlen(a.positionen, pruefung, istTitel), [a.positionen, pruefung]);
+  const sichtbar = useMemo(() => auffaelligeIds(a.positionen, pruefung, markFilter, istTitel), [a.positionen, pruefung, markFilter]);
+  const markUmschalten = f => setMarkFilter(x => { const n = new Set(x); if (n.has(f)) n.delete(f); else n.add(f); return n; });
 
   function kiErgebnisUebernehmen(ergebnis) {
     const neuPos = ergebnis.positionen.map(p => ({ ...p, id: Date.now() + Math.random() }));
@@ -1643,6 +1648,25 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               </div>
             )}
 
+            {(markZahl.rot > 0 || markZahl.gelb > 0 || markFilter.size > 0) && a.positionen.length > 0 && (
+              <div role="group" aria-label="Positionen filtern" style={{ display:"flex", alignItems:"center", gap:6, marginBottom:9, flexWrap:"wrap", fontSize:13 }}>
+                <span style={{ color:"var(--text2)", marginRight:2 }}>Anzeigen</span>
+                {[["alle", "Alle", null], ["rot", `Rot ${markZahl.rot}`, "var(--red)"], ["gelb", `Gelb ${markZahl.gelb}`, "var(--yellow)"]].map(([f, l, farbe]) => {
+                  const an = f === "alle" ? markFilter.size === 0 : markFilter.has(f);
+                  return (
+                    <button key={f} aria-pressed={an} disabled={f !== "alle" && !markZahl[f] && !markFilter.has(f)}
+                      onClick={() => (f === "alle" ? setMarkFilter(new Set()) : markUmschalten(f))}
+                      style={{ display:"inline-flex", alignItems:"center", gap:6, height:28, padding:"0 10px", borderRadius:14, fontFamily:"inherit", fontSize:13, cursor:"pointer",
+                        border: `1px solid ${an ? "var(--text)" : "var(--border2)"}`, background: an ? "var(--surface2)" : "var(--surface)", color:"var(--text)",
+                        opacity: f !== "alle" && !markZahl[f] && !markFilter.has(f) ? 0.5 : 1 }}>
+                      {farbe && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:farbe }} />}{l}
+                    </button>
+                  );
+                })}
+                {markFilter.size > 0 && <span style={{ color:"var(--muted)" }}>{sichtbar ? [...sichtbar].filter(id => a.positionen.some(p => p.id === id && !istTitel(p))).length : 0} von {a.positionen.filter(p => !istTitel(p)).length} Positionen</span>}
+              </div>
+            )}
+
             {istDesktop && !gesperrt && a.positionen.length > 0 && (
               <BefehlsLeiste positionen={a.positionen} kalkulationspreise={kalkulationspreise} session={session}
                 mengeSetzen={(p, m) => positionMengeAendern(p, m, stammpositionen, kalkulationspreise) || rezepturMengeAendern(p, m, kalkulationspreise)
@@ -1652,7 +1676,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             {istDesktop ? (
               <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"clip" }}>
                 {a.positionen.length > 0 ? (
-                  <LvTabelle positionen={a.positionen} pruefung={pruefung} tSummen={tSummen} gpOf={gpOf}
+                  <LvTabelle positionen={a.positionen} pruefung={pruefung} tSummen={tSummen} gpOf={gpOf} sichtbar={sichtbar}
                     auswahlId={auswahlId} onAuswahl={id => { setAuswahlId(id); setRechts("position"); }}
                     updatePos={updatePos} gesperrt={gesperrt} />
                 ) : (
@@ -1691,7 +1715,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                 Noch keine Positionen · Aus Vorlage oder Aufgaben importieren
               </div>
             )}
-            {a.positionen.map((pos, i) => positionsKarte(pos, i))}
+            {a.positionen.map((pos, i) => (!sichtbar || sichtbar.has(pos.id) ? positionsKarte(pos, i) : null))}
             </>)}
           </div>
         )}

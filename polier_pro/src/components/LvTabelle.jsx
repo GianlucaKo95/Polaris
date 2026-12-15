@@ -35,7 +35,8 @@ function ZahlFeld({ wert, onAendern, nachkomma, disabled, label, title }) {
   );
 }
 
-export function LvTabelle({ positionen, pruefung, tSummen, gpOf, auswahlId, onAuswahl, updatePos, gesperrt }) {
+// sichtbar: Set der anzuzeigenden IDs oder null (alle); die laufende Nummer zählt ausgeblendete mit
+export function LvTabelle({ positionen, pruefung, tSummen, gpOf, auswahlId, onAuswahl, updatePos, gesperrt, sichtbar = null }) {
   let lfd = 0;
   const kopf = { padding: "10px 8px", fontWeight: 400, position: "sticky", top: 0, background: "var(--surface)", zIndex: 1, borderBottom: "1px solid var(--border2)" };
 
@@ -64,6 +65,7 @@ export function LvTabelle({ positionen, pruefung, tSummen, gpOf, auswahlId, onAu
             background: gewaehlt ? "var(--bg)" : undefined,
             boxShadow: gewaehlt ? "inset 2px 0 0 var(--akzent)" : undefined,
           };
+          if (sichtbar && !sichtbar.has(pos.id)) { if (!istTitel(pos)) lfd += 1; return null; }
           if (istTitel(pos)) {
             return (
               <tr key={pos.id} className="desk-zeile" onClick={() => onAuswahl(pos.id)} style={zeile}>

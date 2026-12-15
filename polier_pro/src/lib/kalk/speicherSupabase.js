@@ -17,7 +17,11 @@ function nutzerFehler(error, standard = "Speichern fehlgeschlagen") {
   const roh = error?.message || "";
   let text = standard;
   if (/gesperrt|Freigabegrenze|Single-Sign-On|keine Firma hinterlegt|Protokoll kann nicht/i.test(roh)) text = roh;
-  else if (/row-level security|Berechtigung|permission/i.test(roh)) text = "Dafür fehlt dir die Berechtigung.";
+  else if (/row-level security|Berechtigung|permission/i.test(roh)) {
+    // Tabelle oder Funktion nennen, damit sich Rechte- und Datenbankfehler unterscheiden lassen
+    const wo = roh.match(/(?:for|on) (?:table|relation|function|sequence) "?([\w.]+)"?/i)?.[1];
+    text = `Dafür fehlt dir die Berechtigung.${wo ? ` (Datenbank: ${wo})` : ""}`;
+  }
   else if (/schema cache|does not exist|PGRST20[25]/i.test(`${roh} ${error?.code || ""}`)) text = "Die Kalkulationstabellen fehlen noch. Bitte supabase-kalkulation-v2.sql in Supabase ausführen.";
   else if (/fetch|network|Failed/i.test(roh)) text = "Keine Verbindung zum Server.";
   const e = new Error(text);

@@ -87,3 +87,29 @@ export const AMPEL_FARBE = {
   gruen: "var(--green)",
   keine: "var(--muted)",
 };
+
+// Filter „nur Auffälligkeiten“: welche Positionen rot oder gelb markiert sind.
+// gelb umfasst auch KI-Hinweise zur Position (pos.ki.hinweis), die gelb unter der Position stehen.
+// Titel bleiben stehen, wenn darunter (bis zum nächsten Titel) etwas sichtbar ist.
+// farben: Set aus "rot" | "gelb"; leer oder null → kein Filter (null zurück).
+export function markierung(pos, pruefung) {
+  const a = pruefung?.jePosition?.[pos.id]?.ampel;
+  if (a === "rot") return "rot";
+  if (a === "gelb" || String(pos?.ki?.hinweis || "").trim()) return "gelb";
+  return null;
+}
+export function auffaelligeIds(positionen, pruefung, farben, istTitel) {
+  if (!farben || !farben.size) return null;
+  const ids = new Set();
+  let titel = null;
+  for (const p of positionen || []) {
+    if (istTitel(p)) { titel = p.id; continue; }
+    if (farben.has(markierung(p, pruefung))) { ids.add(p.id); if (titel) ids.add(titel); }
+  }
+  return ids;
+}
+export function markierungZaehlen(positionen, pruefung, istTitel) {
+  const z = { rot: 0, gelb: 0 };
+  for (const p of positionen || []) { if (istTitel(p)) continue; const m = markierung(p, pruefung); if (m) z[m]++; }
+  return z;
+}
