@@ -1251,13 +1251,13 @@ create index if not exists kalk_protokoll_kette on kalk_protokoll(firma_id, folg
 create index if not exists kalk_protokoll_firma_zeit on kalk_protokoll(firma_id, zeit desc);
 
 create or replace function kalk_protokoll_hash(r kalk_protokoll)
-returns text language sql immutable as $$
+returns text language sql immutable set search_path = public, extensions as $$
   select encode(digest(concat_ws('|', r.vorher, r.folge, r.firma_id, r.tabelle, r.datensatz_id, r.kalk_projekt_id, r.stand_id, r.aktion, r.aenderung::text, r.user_id,
                 to_char(r.zeit at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US')), 'sha256'), 'hex');
 $$;
 
 create or replace function kalk_protokoll_verketten()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security definer set search_path = public, extensions as $$
 declare letzt kalk_protokoll;
 begin
   perform pg_advisory_xact_lock(hashtext('kalk_protokoll'), new.firma_id);
@@ -1296,7 +1296,7 @@ end $$;
 
 -- Prüfen: Kette vollständig und unverändert? Liefert den ersten Bruch oder null
 create or replace function kalk_protokoll_pruefen()
-returns jsonb language plpgsql stable security definer set search_path = public as $$
+returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
 declare r kalk_protokoll; vorher text := ''; n bigint := 0;
 begin
   if eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Nur für Administration und Geschäftsführung'; end if;
@@ -1478,7 +1478,7 @@ create policy kalk_api_schluessel_lesen on kalk_api_schluessel for select
 grant select on kalk_api_schluessel to authenticated;
 
 create or replace function kalk_api_schluessel_anlegen(p_name text, p_gesellschaft uuid default null)
-returns text language plpgsql security definer set search_path = public as $$
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare s text;
 begin
   if eigene_rolle()::text not in ('administrator','geschaeftsfuehrer') then raise exception 'Nur für Administration und Geschäftsführung'; end if;
@@ -1504,7 +1504,7 @@ grant execute on function kalk_api_schluessel_anlegen(text, uuid), kalk_api_schl
 -- p_parameter: { id, stand, projekt, von, bis, limit (≤ 5000), offset }
 -- Vertrauliche Projekte bleiben außen vor.
 create or replace function kalk_api(p_schluessel text, p_pfad text, p_parameter jsonb default '{}'::jsonb)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
   k kalk_api_schluessel;
   lim int := least(greatest(coalesce((p_parameter->>'limit')::int, 500), 1), 5000);
@@ -1592,7 +1592,7 @@ create table if not exists kalk_webhooks (
   firma_id    int not null references firmen(id) on delete cascade,
   url         text not null check (url ~ '^https://[^/]+' and url !~* '^https://(localhost|127\.|10\.|0\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|\[|[^/]*\.local(/|:|$)|[^/]*\.internal(/|:|$))'),
   ereignisse  text[] not null default '{}',
-  geheimnis   text not null default encode(gen_random_bytes(24), 'hex'),
+  geheimnis   text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
   aktiv       boolean not null default true,
   erstellt_am timestamptz not null default now()
 );
@@ -1625,7 +1625,7 @@ grant select on kalk_webhook_ausgang to authenticated;
 
 -- Senden über pg_net, falls aktiviert (sonst bleiben Einträge offen, bis pg_net da ist)
 create or replace function kalk_webhooks_senden()
-returns int language plpgsql security definer set search_path = public as $$
+returns int language plpgsql security definer set search_path = public, extensions as $$
 declare a record; rid bigint; koerper text; n int := 0;
 begin
   if to_regnamespace('net') is null then return 0; end if;
@@ -1774,3 +1774,17 @@ drop policy if exists kalk_projekte_aendern on kalk_projekte;
 create policy kalk_projekte_aendern on kalk_projekte for update
   using (firma_id = eigene_firma_id() and kalk_projekt_recht_zeile(id, gesellschaft_id, vertraulich) >= 2)
   with check (firma_id = eigene_firma_id() and kalk_projekt_recht_zeile(id, gesellschaft_id, vertraulich) >= 2);
+
+-- ═══ Fix (2.25.3): pgcrypto im Schema „extensions“ ════════════════════════
+-- Supabase legt pgcrypto (digest, hmac, gen_random_bytes) im Schema „extensions“ an.
+-- Funktionen mit search_path = public finden es nicht: Jede Änderung, die ins Protokoll
+-- schreibt (Projekt anlegen, LV speichern, Aufmaß …), bricht mit
+-- „function digest(text, unknown) does not exist“ ab.
+alter function kalk_protokoll_hash(kalk_protokoll) set search_path = public, extensions;
+alter function kalk_protokoll_verketten() set search_path = public, extensions;
+alter function kalk_protokoll_pruefen() set search_path = public, extensions;
+alter function kalk_api_schluessel_anlegen(text, uuid) set search_path = public, extensions;
+alter function kalk_api(text, text, jsonb) set search_path = public, extensions;
+alter function kalk_webhooks_senden() set search_path = public, extensions;
+-- Webhook-Geheimnis ohne Erweiterung erzeugen
+alter table kalk_webhooks alter column geheimnis set default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');

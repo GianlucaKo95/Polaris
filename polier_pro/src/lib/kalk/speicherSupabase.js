@@ -22,7 +22,14 @@ function nutzerFehler(error, standard = "Speichern fehlgeschlagen") {
     const wo = roh.match(/(?:for|on) (?:table|relation|function|sequence) "?([\w.]+)"?/i)?.[1];
     text = `Dafür fehlt dir die Berechtigung.${wo ? ` (Datenbank: ${wo})` : ""}`;
   }
-  else if (/schema cache|does not exist|PGRST20[25]/i.test(`${roh} ${error?.code || ""}`)) text = "Die Kalkulationstabellen fehlen noch. Bitte supabase-kalkulation-v2.sql in Supabase ausführen.";
+  else if (/function .+ does not exist|PGRST202/i.test(`${roh} ${error?.code || ""}`)) {
+    const fn = roh.match(/function ([\w.]+)/i)?.[1];
+    text = `Eine Datenbankfunktion fehlt oder ist nicht erreichbar${fn ? ` (${fn})` : ""}. Bitte die neuesten SQL-Abschnitte in Supabase ausführen.`;
+  }
+  else if (/schema cache|does not exist|PGRST205/i.test(`${roh} ${error?.code || ""}`)) {
+    const wo = roh.match(/(?:relation|column|table) "?([\w.]+)"?/i)?.[1];
+    text = `Die Kalkulationstabellen fehlen noch${wo ? ` (${wo})` : ""}. Bitte supabase-kalkulation-v2.sql in Supabase ausführen.`;
+  }
   else if (/fetch|network|Failed/i.test(roh)) text = "Keine Verbindung zum Server.";
   const e = new Error(text);
   e.nutzerText = text;
