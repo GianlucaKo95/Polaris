@@ -93,7 +93,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   if (!projekte) inhalt = <div style={{ padding: 32, color: "var(--text2)" }}>Lädt …</div>;
   else if (ort.seite === "projekt") {
     const gesId = projekte.find(p => p.id === ort.projektId)?.gesellschaft_id;
-    inhalt = <ProjektArbeitsflaeche key={ort.projektId} speicher={speicher} projektId={ort.projektId} recht={projektRecht(ort.projektId)}
+    inhalt = <ProjektArbeitsflaeche key={ort.projektId} speicher={speicher} projektId={ort.projektId} recht={projektRecht(ort.projektId)} baustellen={baustellen}
       kiAktiv={gesellschaften.find(g => g.id === gesId)?.ki_aktiv !== false}
       onZurueck={() => { gehe("projekte"); laden(); }} onProjektGeaendert={laden} />;
   } else if (ort.seite === "uebernahme") {

@@ -30,7 +30,7 @@ export function useFirmaTabelle(session, firmaId, tabelle, { filter = null, sort
 
   const speichern = useCallback(async zeile => {
     if (!online) {
-      const z = { ...zeile, id: zeile.id ?? Date.now() };
+      const z = { ...zeile, id: zeile.id ?? Date.now() * 1000 + Math.floor(Math.random() * 1000) };
       demoSetzen(demoAlle().filter(x => x.id !== z.id).concat(z));
       setZeilen(l => l.filter(x => x.id !== z.id).concat(z));
       return z;

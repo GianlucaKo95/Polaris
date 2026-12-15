@@ -8,6 +8,7 @@ import { Kz } from "./Controlling.jsx";
 import { controlling, nuKostenAusRechnungen, stundenAusZeitbuchungen, monatsErster, monatsEnde, STANDARD_EINSTELLUNGEN } from "../lib/kalk/controlling.js";
 import { istBeauftragt } from "../lib/kalk/abrechnung.js";
 import { auswertung5d, terminplanVorschlag, neuerVorgang, STANDARD_TERMINPLAN, zuordnen } from "../lib/kalk/termine5d.js";
+import { vorgangKolonnen, ausfuehrungVorschlagen, geraeteListe } from "../lib/disposition.js";
 
 const heute = () => new Date().toISOString().slice(0, 10);
 const pz = x => (x == null ? "—" : `${Math.round(x * 100)} %`);
@@ -27,12 +28,13 @@ export function TermineBereich({ speicher, projekt, staende, darf, onFehler, onP
   const laden = useCallback(async () => {
     if (!auftrag) return;
     try {
-      const [nachtraege, aufmass, nuRechnungen, meldungen, zeit] = await Promise.all([
+      const [nachtraege, aufmass, nuRechnungen, meldungen, zeit, vergaben] = await Promise.all([
         speicher.nachtraegeLaden(projekt.id), speicher.aufmassLaden(projekt.id), speicher.nuRechnungenLaden(projekt.id),
-        speicher.leistungsmeldungenLaden(projekt.id), projekt.projekt_id && speicher.istStundenLaden ? speicher.istStundenLaden(projekt.projekt_id).catch(() => []) : []]);
+        speicher.leistungsmeldungenLaden(projekt.id), projekt.projekt_id && speicher.istStundenLaden ? speicher.istStundenLaden(projekt.projekt_id).catch(() => []) : [],
+        speicher.vergabenLaden ? speicher.vergabenLaden(projekt.id).catch(() => []) : []]);
       const ids = [auftrag.id, arbeit?.id, ...nachtraege.map(n => n.stand_id)].filter(Boolean);
       const lv = new Map(await Promise.all(ids.map(async id => [id, { knoten: await speicher.knotenLaden(id), ansaetze: await speicher.ansaetzeLaden(id) }])));
-      setD({ nachtraege, aufmass, nuRechnungen, meldungen, zeit, lv });
+      setD({ nachtraege, aufmass, nuRechnungen, meldungen, zeit, lv, vergaben });
     } catch (e) { onFehler(e.nutzerText || e.message); setD({ fehler: true }); }
   }, [speicher, projekt.id, projekt.projekt_id, auftrag?.id, arbeit?.id, onFehler]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { laden(); }, [laden]);
@@ -108,6 +110,12 @@ export function TermineBereich({ speicher, projekt, staende, darf, onFehler, onP
         </section>
 
         <section className="co-karte">
+          <h2>Ausführung und Ressourcen</h2>
+          <Ressourcen a={a} plan={plan} darf={darf} vergaben={d.vergaben || []} alleKnoten={alleKnoten} verknuepft={projekt.projekt_id != null}
+            onAendern={vorgangAendern} onPlan={setPlan} />
+        </section>
+
+        <section className="co-karte">
           <h2>Kosten über die Zeit</h2>
           <SKurve a={a} />
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap", fontSize: 13, color: "var(--text2)", marginTop: 8 }}>
@@ -124,6 +132,61 @@ export function TermineBereich({ speicher, projekt, staende, darf, onFehler, onP
         onSetzen={kn => vorgangAendern(positionenVon, { knoten: kn })} onSchliessen={() => setPositionenVon(null)} />}
     </div>
   );
+}
+
+// ── Ausführung je Vorgang: eigene Kolonnen, Geräte oder Nachunternehmer (für die Disposition) ──
+function Ressourcen({ a, plan, darf, vergaben, alleKnoten, verknuepft, onAendern, onPlan }) {
+  const nus = vergaben.filter(v => v.status === "vergeben" && v.art !== "lieferant")
+    .map(v => ({ vergabe_id: v.id, name: (v.bieter || []).find(b => b.id === v.vergeben_an)?.name || v.titel, titel: v.titel }));
+  const vorgangOz = useMemo(() => {
+    const von = zuordnen(plan, alleKnoten);
+    const je = new Map();
+    for (const k of alleKnoten) if (k.typ === "position") { const id = von(k.id); if (id) { if (!je.has(id)) je.set(id, []); je.get(id).push(k.oz); } }
+    return v => je.get(v.id) || [];
+  }, [plan, alleKnoten]);
+  const vorschlagen = () => (!plan.vorgaenge.some(v => v.ausfuehrung) || window.confirm("Die Ausführung aller Vorgänge neu aus den Vergaben bestimmen?")) && onPlan({ ...plan, vorgaenge: ausfuehrungVorschlagen({ vorgaenge: plan.vorgaenge.map(v => ({ ...v, ausfuehrung: undefined })) }, vorgangOz, vergaben)
+    .map((v, i) => ({ ...plan.vorgaenge[i], ausfuehrung: v.ausfuehrung, nu: v.nu || (v.ausfuehrung === "nu" ? plan.vorgaenge[i].nu : undefined) })) });
+  const wert = v => v.ausfuehrung === "nu" ? (v.nu?.vergabe_id ? `nu:${v.nu.vergabe_id}` : "nu:") : "eigen";
+  const setzen = (v, w) => {
+    if (w === "eigen") return onAendern(v.id, { ausfuehrung: "eigen", nu: null });
+    const id = w.slice(3), n = nus.find(x => x.vergabe_id === id);
+    onAendern(v.id, { ausfuehrung: "nu", nu: n ? { vergabe_id: n.vergabe_id, name: n.name } : { vergabe_id: null, name: v.nu?.name || "" } });
+  };
+  return <>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8, fontSize: 13, color: "var(--text2)" }}>
+      <span style={{ flex: 1 }}>Wer führt aus, mit wie vielen Kolonnen und welchen Geräten. Die Plantafel unter „Planung“ stellt diesen Bedarf gegen die Einteilung.
+        {!verknuepft && <b style={{ fontWeight: 500, color: "var(--text)" }}> Das Projekt ist noch mit keiner Baustelle verknüpft; ohne Baustelle erscheint der Bedarf dort nicht.</b>}</span>
+      {darf && <Knopf klein leise Icon={Wand2} onClick={vorschlagen} title="Vorgänge, deren Positionen an einen Nachunternehmer vergeben sind, auf Nachunternehmer setzen">Ausführung vorschlagen</Knopf>}
+    </div>
+    <table className="vg-spiegel" style={{ width: "100%" }}>
+      <thead><tr><th>Vorgang</th><th style={{ width: 210 }}>Zeitraum</th><th style={{ width: 250 }}>Ausführung</th><th className="r" style={{ width: 110 }}>Kolonnen</th><th style={{ width: 260 }}>Geräte</th></tr></thead>
+      <tbody>{a.vorgaenge.map(av => {
+        const v = plan.vorgaenge.find(x => x.id === av.id) || av;
+        const nu = v.ausfuehrung === "nu";
+        return <tr key={v.id}>
+          <td>{v.name}</td>
+          <td className="kb-zahl" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{datum(av.start)} – {datum(av.ende)}</td>
+          <td>{darf ? <>
+            <select className="kb-eingabe" style={{ height: 30, width: "100%" }} aria-label={`Ausführung ${v.name}`} value={wert(v)} onChange={e => setzen(v, e.target.value)}>
+              <option value="eigen">Eigene Kolonnen</option>
+              {nus.map(n => <option key={n.vergabe_id} value={`nu:${n.vergabe_id}`}>NU {n.name} ({n.titel})</option>)}
+              <option value="nu:">Anderer Nachunternehmer</option>
+            </select>
+            {nu && !v.nu?.vergabe_id && <input className="kb-eingabe" style={{ height: 30, width: "100%", marginTop: 4 }} aria-label={`Nachunternehmer ${v.name}`} placeholder="Name des Nachunternehmers"
+              value={v.nu?.name || ""} onChange={e => onAendern(v.id, { nu: { vergabe_id: null, name: e.target.value } })} />}
+          </> : nu ? `NU ${v.nu?.name || ""}` : "Eigene Kolonnen"}</td>
+          <td className="r">{nu ? <span style={{ color: "var(--muted)" }}>–</span> : darf
+            ? <input type="number" min="0.5" step="0.5" className="kb-eingabe kb-zahl" style={{ height: 30, width: 72, textAlign: "right" }} aria-label={`Kolonnen ${v.name}`}
+              placeholder={String(vorgangKolonnen({ ...v, kolonnen: null }, plan)).replace(".", ",")} value={v.kolonnen ?? ""} title="Leer: aus Soll-Stunden, Dauer und Kolonnengröße"
+              onChange={e => { const t = e.target.value.trim(); onAendern(v.id, { kolonnen: t === "" ? null : Math.max(0.5, Number(t.replace(",", ".")) || 1) }); }} />
+            : <span className="kb-zahl">{String(vorgangKolonnen(v, plan)).replace(".", ",")}</span>}</td>
+          <td>{darf ? <input className="kb-eingabe" style={{ height: 30, width: "100%" }} aria-label={`Geräte ${v.name}`} placeholder="z. B. Kran, Hubsteiger"
+            value={Array.isArray(v.geraete) ? v.geraete.join(", ") : v.geraete || ""} onChange={e => onAendern(v.id, { geraete: e.target.value })}
+            onBlur={e => onAendern(v.id, { geraete: geraeteListe({ geraete: e.target.value }) })} /> : geraeteListe(v).join(", ")}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </>;
 }
 
 function Legende({ farbe, strich, punkt, children }) {

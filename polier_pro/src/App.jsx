@@ -1288,7 +1288,7 @@ export default function PolierApp() {
             geraete={geraeteApi.geraete} regieberichte={regieAlleApi.zeilen} erinnerung={erinnerungEinstellungen} setErinnerung={setErinnerungEinstellungen}
             darfErinnerungAendern={["administrator","geschaeftsfuehrer"].includes(aktiveRolle)} session={auth.session} firmaName={eigeneFirma?.name || firma?.name || ""}
             land={lohnEinstellungen?.bundesland || "NW"} fristWerktage={regieEinstellungen?.fristWerktage || 6} />}
-        {tab === "planung"       && <PlanungView session={auth.session} projekte={projekte} geraete={geraeteApi.geraete} plan={planApi}
+        {tab === "planung"       && <PlanungView session={auth.session} firmaId={firma?.id} projekte={projekte} geraete={geraeteApi.geraete} plan={planApi}
             darfPlanen={["administrator","geschaeftsfuehrer","bauleiter"].includes(aktiveRolle)} />}
         {tab === "regie"         && <RegieView key={projekt?.id} projekt={projekt} api={regieApi} geraete={geraeteApi.geraete} grundlagen={kalkulationsgrundlagen}
             kolonnen={kolonnen} einstellungen={regieEinstellungen} setEinstellungen={setRegieEinstellungen} angebote={angebote}

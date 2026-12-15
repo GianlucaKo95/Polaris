@@ -42,7 +42,7 @@ function herunterladen(name, inhalt, typ = "application/xml") {
 }
 const dateiName = s => String(s || "LV").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 
-export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjektGeaendert, recht, kiAktiv = true }) {
+export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjektGeaendert, recht, kiAktiv = true, baustellen = [] }) {
   const [projekt, setProjekt] = useState(null);
   const [staende, setStaende] = useState([]);
   const [standId, setStandId] = useState(null);
@@ -105,7 +105,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
       </header>
       {fehler && <div style={{ padding: "12px 24px 0" }}><Meldung art="fehler" onSchliessen={() => setFehler(null)}>{fehler}</Meldung></div>}
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-        {reiter === "uebersicht" && <Uebersicht projekt={projekt} staende={staende} onAendern={projektAendern} darf={recht >= 2} onStand={id => { setStandId(id); setReiter("lv"); }}
+        {reiter === "uebersicht" && <Uebersicht projekt={projekt} staende={staende} onAendern={projektAendern} baustellen={baustellen} darf={recht >= 2} onStand={id => { setStandId(id); setReiter("lv"); }}
           team={recht >= 4 && speicher.projektTeamLaden ? <ProjektTeam speicher={speicher} projekt={projekt} onAendern={projektAendern} /> : null} />}
         {["lv", "zuschlaege", "auswertung"].includes(reiter) && stand && (
           <LvBereich onProjektAendern={projektAendern} key={stand.id} ansicht={reiter} staende={staende} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv}
@@ -136,10 +136,10 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
 }
 
 // ── Übersicht ──────────────────────────────────────────────────────────────
-function Uebersicht({ projekt, staende, onAendern, darf, onStand, team }) {
+function Uebersicht({ projekt, staende, onAendern, darf, onStand, team, baustellen = [] }) {
   const [f, setF] = useState({ name: projekt.name, nummer: projekt.nummer || "", auftraggeber: projekt.auftraggeber || "", ort: projekt.ort || "",
-    status: projekt.status, abgabe_am: projekt.abgabe_am || "", notiz: projekt.notiz || "" });
-  const geaendert = Object.keys(f).some(k => (f[k] || "") !== (projekt[k] || ""));
+    status: projekt.status, abgabe_am: projekt.abgabe_am || "", notiz: projekt.notiz || "", projekt_id: projekt.projekt_id ?? "" });
+  const geaendert = Object.keys(f).some(k => String(f[k] ?? "") !== String(projekt[k] ?? ""));
   return (
     <div style={{ padding: 24, overflowY: "auto", display: "grid", gridTemplateColumns: "minmax(320px, 480px) 1fr", gap: 32, alignItems: "start" }}>
       <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -158,8 +158,15 @@ function Uebersicht({ projekt, staende, onAendern, darf, onStand, team }) {
           <Feld label="Ort"><input className="kb-eingabe" value={f.ort} disabled={!darf} onChange={e => setF({ ...f, ort: e.target.value })} /></Feld>
           <Feld label="Abgabe am"><input type="date" className="kb-eingabe" value={f.abgabe_am || ""} disabled={!darf} onChange={e => setF({ ...f, abgabe_am: e.target.value })} /></Feld>
         </div>
+        {baustellen.length > 0 && <Feld label="Baustelle" hinweis="Verknüpft Aufmaß, Zeiterfassung und Terminplan mit der Baustelle; die Plantafel zeigt dann den Bedarf.">
+          <select className="kb-eingabe" value={f.projekt_id} disabled={!darf} onChange={e => setF({ ...f, projekt_id: e.target.value })}>
+            <option value="">Keine</option>
+            {baustellen.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </Feld>}
         <Feld label="Notiz"><textarea className="kb-eingabe" rows={4} value={f.notiz} disabled={!darf} onChange={e => setF({ ...f, notiz: e.target.value })} /></Feld>
-        {darf && <div><Knopf haupt disabled={!geaendert || !f.name.trim()} onClick={() => onAendern({ ...f, abgabe_am: f.abgabe_am || null })}>Speichern</Knopf></div>}
+        {darf && <div><Knopf haupt disabled={!geaendert || !f.name.trim()} onClick={() => onAendern({ ...f, abgabe_am: f.abgabe_am || null,
+          projekt_id: f.projekt_id === "" ? null : (Number(f.projekt_id) || f.projekt_id) })}>Speichern</Knopf></div>}
         <Rechnungsempfaenger projekt={projekt} darf={darf} onAendern={onAendern} />
         {team}
       </section>
