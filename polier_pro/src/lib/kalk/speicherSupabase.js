@@ -11,6 +11,7 @@ const NACHTRAG_FELDER = ["id", "stand_id", "nummer", "titel", "grund", "status",
 const RECHNUNG_FELDER = ["id", "nummer", "art", "lfd_nr", "datum", "leistung_von", "leistung_bis", "status", "positionen", "summen", "netto", "brutto", "einbehalt_prozent", "mwst", "steuerschuld_umkehr", "bezahlt_am", "bezahlt_betrag", "notiz"];
 const NU_RECHNUNG_FELDER = ["id", "vergabe_id", "nummer", "art", "datum", "eingang", "status", "positionen", "gefordert", "geprueft", "pruefung", "notiz"];
 const VERGABE_FELDER = ["id", "stand_id", "nummer", "titel", "art", "status", "frist", "zeilen", "bieter", "vergeben_an", "vergeben_am", "vergabe_summe", "budget_summe", "auftrag", "notiz"];
+const SCHREIBEN_FELDER = ["id", "nummer", "richtung", "art", "status", "datum", "betreff", "partner", "felder", "text", "versand", "frist", "frist_manuell", "frist_wer", "bezug_id", "nachtrag_id", "anlagen", "erledigung", "erledigt_am", "notiz"];
 const BESTELLUNG_FELDER = ["id", "vergabe_id", "nummer", "titel", "lieferant", "bestellt_am", "liefertermin", "lieferadresse", "bemerkung", "nachlass", "skonto", "storniert", "positionen", "lieferungen", "rechnungen", "notiz"];
 const PLAN_FELDER = ["id", "nummer", "titel", "art", "geschoss", "massstab", "verfasser", "notiz"];
 const PLAN_BUCKET = "kalk-plaene";
@@ -332,6 +333,22 @@ export function supabaseSpeicher({ session, firmaId }) {
     },
     async bestellungLoeschen(id) {
       pruefe(await db().from("kalk_bestellungen").delete().eq("id", id), "Bestellung nicht gelöscht");
+    },
+    // ── Schriftverkehr (2.33): Tabelle kalk_schriftverkehr, Anlagen im Bucket kalk-belege ──
+    async schriftverkehrLaden(projektId) {
+      return pruefe(await db().from("kalk_schriftverkehr").select("*").eq("kalk_projekt_id", projektId).order("nummer"), "Schriftverkehr nicht geladen");
+    },
+    async schreibenSpeichern(projektId, s) {
+      const felder = Object.fromEntries(SCHREIBEN_FELDER.filter(f => f in s).map(f => [f, s[f] ?? null]));
+      return pruefe(await db().from("kalk_schriftverkehr").upsert({ ...felder, firma_id: firmaId, kalk_projekt_id: projektId }).select().single(), "Schreiben nicht gespeichert");
+    },
+    async schreibenLoeschen(id) {
+      pruefe(await db().from("kalk_schriftverkehr").delete().eq("id", id), "Schreiben nicht gelöscht");
+    },
+    // Laufende Schreiben aller Projekte, die ich sehen darf (RLS), für die Fristenübersicht
+    async schriftverkehrAlleLaden() {
+      return pruefe(await db().from("kalk_schriftverkehr").select("id, kalk_projekt_id, nummer, richtung, art, status, datum, betreff, felder, versand, frist, frist_manuell, frist_wer, bezug_id")
+        .neq("status", "storniert").limit(5000), "Fristen nicht geladen");
     },
     // Wareneingang auf der Baustelle (2.31): Funktionen ohne Preise, ohne Kalkulationsrecht
     async wareneingangOffen(baustelleId) {

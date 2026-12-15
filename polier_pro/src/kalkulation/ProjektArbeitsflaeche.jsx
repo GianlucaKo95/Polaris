@@ -18,6 +18,7 @@ import { ControllingBereich } from "./Controlling.jsx";
 import { TermineBereich } from "./Termine.jsx";
 import { PlaeneBereich } from "./Plaene.jsx";
 import { BestellungenBereich } from "./Bestellungen.jsx";
+import { SchriftverkehrBereich } from "./Schriftverkehr.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
@@ -32,7 +33,7 @@ import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
 import { gaebLesen, gaebInKnoten, preiseUebernehmen, zuschlaegeNachziehen, x84Schreiben } from "../lib/kalk/gaeb33.js";
 
-const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["bestellungen", "Bestellungen"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
+const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["bestellungen", "Bestellungen"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["schriftverkehr", "Schriftverkehr"], ["protokoll", "Protokoll"]];
 
 function herunterladen(name, inhalt, typ = "application/xml") {
   const blob = inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ });
@@ -43,11 +44,11 @@ function herunterladen(name, inhalt, typ = "application/xml") {
 }
 const dateiName = s => String(s || "LV").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 
-export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjektGeaendert, recht, kiAktiv = true, baustellen = [] }) {
+export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjektGeaendert, recht, kiAktiv = true, baustellen = [], startReiter = null }) {
   const [projekt, setProjekt] = useState(null);
   const [staende, setStaende] = useState([]);
   const [standId, setStandId] = useState(null);
-  const [reiter, setReiter] = useState("lv");
+  const [reiter, setReiter] = useState(startReiter || "lv");
   const [planVglDatei, setPlanVglDatei] = useState(null);   // Plan aus der Planliste für den LV-Vergleich
   const [fehler, setFehler] = useState(null);
 
@@ -131,6 +132,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
             onStandOeffnen={id => { setStandId(id); setReiter("lv"); }} />
         )}
         {reiter === "termine" && <TermineBereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} onFehler={setFehler} onProjektAendern={projektAendern} />}
+        {reiter === "schriftverkehr" && <SchriftverkehrBereich key={projekt.id} speicher={speicher} projekt={projekt} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler} />}
         {reiter === "protokoll" && <Protokoll speicher={speicher} projektId={projekt.id} staende={staende} />}
       </div>
     </div>

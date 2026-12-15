@@ -2,7 +2,9 @@
 // Arbeitsfläche. Gemeinsam mit Polaris sind Anmeldung, Firma, Rollen und
 // Baustellen. Nur Desktop.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug } from "lucide-react";
+import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug, CalendarClock } from "lucide-react";
+import { FristenBereich } from "./Schriftverkehr.jsx";
+import { dringendeFristen } from "../lib/kalk/schriftverkehr.js";
 import { Schnittstellen } from "./Schnittstellen.jsx";
 import { lokalSpeicher } from "../lib/kalk/speicherLokal.js";
 import { supabaseSpeicher } from "../lib/kalk/speicherSupabase.js";
@@ -18,7 +20,7 @@ import { kiToolAufruf } from "../lib/ai.js";
 import { migrationsPlan, planZusammenfassung } from "../lib/kalk/migration.js";
 
 function ortAusHash() {
-  const m = (typeof location !== "undefined" ? location.hash : "").match(/^#kalkulation(?:\/(projekt|uebernahme|gesellschaften|konzern|schnittstellen))?(?:\/([\w-]+))?/);
+  const m = (typeof location !== "undefined" ? location.hash : "").match(/^#kalkulation(?:\/(projekt|uebernahme|gesellschaften|konzern|schnittstellen|fristen))?(?:\/([\w-]+))?/);
   if (!m) return { seite: "projekte", projektId: null };
   if (m[1] === "projekt" && m[2]) return { seite: "projekt", projektId: m[2] };
   return { seite: m[1] || "projekte", projektId: null };
@@ -37,6 +39,8 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   const [rechte, setRechte] = useState({});
   const [offeneUebernahme, setOffeneUebernahme] = useState(0);
   const [fehler, setFehler] = useState(null);
+  const [fristenZahl, setFristenZahl] = useState(0);
+  const [startReiter, setStartReiter] = useState(null);
   // App reicht bei jedem Neuzeichnen neue Arrays herein; Laden soll davon nicht neu ausgelöst werden
   const eingaben = useRef({ baustellen, alteAngebote, stammdaten });
   eingaben.current = { baustellen, alteAngebote, stammdaten };
@@ -58,6 +62,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
       setRechte(r);
       const alt = speicher.alteAngeboteLaden ? await speicher.alteAngeboteLaden().catch(() => []) : eingaben.current.alteAngebote;
       const schon = await speicher.bereitsMigriert();
+      if (speicher.schriftverkehrAlleLaden) speicher.schriftverkehrAlleLaden().then(sv => setFristenZahl(dringendeFristen(sv, new Date().toISOString().slice(0, 10), { land: eingaben.current.stammdaten.bundesland || "NW" }))).catch(() => {});
       setOffeneUebernahme(planZusammenfassung(migrationsPlan(alt, eingaben.current.baustellen, { bereitsMigriert: schon, kalkulationspreise: eingaben.current.stammdaten.kalkulationspreise })).staende);
       setFehler(null);
     } catch (e) { setFehler(e.nutzerText || e.message); setProjekte(p => p || []); }
@@ -83,6 +88,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   const nav = [
     { id: "projekte", label: "Projekte", Icon: FolderKanban, zahl: projekte?.length || null },
     offeneUebernahme > 0 && { id: "uebernahme", label: "Angebote übernehmen", Icon: ArrowDownToLine, zahl: offeneUebernahme },
+    { id: "fristen", label: "Fristen", Icon: CalendarClock, zahl: fristenZahl || null },
     { id: "konzern", label: "Konzern", Icon: BarChart3 },
     istVerwalter && { id: "gesellschaften", label: "Gesellschaften & Rechte", Icon: Building },
     istVerwalter && speicher.webhooksLaden && { id: "schnittstellen", label: "Schnittstellen", Icon: Plug },
@@ -93,12 +99,14 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   if (!projekte) inhalt = <div style={{ padding: 32, color: "var(--text2)" }}>Lädt …</div>;
   else if (ort.seite === "projekt") {
     const gesId = projekte.find(p => p.id === ort.projektId)?.gesellschaft_id;
-    inhalt = <ProjektArbeitsflaeche key={ort.projektId} speicher={speicher} projektId={ort.projektId} recht={projektRecht(ort.projektId)} baustellen={baustellen}
+    inhalt = <ProjektArbeitsflaeche key={ort.projektId} speicher={speicher} projektId={ort.projektId} recht={projektRecht(ort.projektId)} baustellen={baustellen} startReiter={startReiter}
       kiAktiv={gesellschaften.find(g => g.id === gesId)?.ki_aktiv !== false}
       onZurueck={() => { gehe("projekte"); laden(); }} onProjektGeaendert={laden} />;
   } else if (ort.seite === "uebernahme") {
     inhalt = <Uebernahme speicher={speicher} alteAngebote={alteAngebote} baustellen={baustellen} onAbbrechen={() => gehe("projekte")}
       onFertig={() => { gehe("projekte"); laden(); }} />;
+  } else if (ort.seite === "fristen") {
+    inhalt = <FristenBereich speicher={speicher} projekte={projekte} onOeffnen={id => { setStartReiter("schriftverkehr"); gehe("projekt", id); }} onZahl={setFristenZahl} />;
   } else if (ort.seite === "konzern") {
     inhalt = <KonzernBereich speicher={speicher} projekte={projekte} gesellschaften={gesellschaften} onOeffnen={id => gehe("projekt", id)} />;
   } else if (ort.seite === "schnittstellen" && istVerwalter) {
@@ -108,7 +116,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   } else {
     inhalt = <ProjektListe projekte={projekte} gesellschaften={gesellschaften} darfAnlegen={darfAnlegen} baustellen={baustellen}
       uebernahmeOffen={offeneUebernahme} onUebernahme={() => gehe("uebernahme")}
-      onOeffnen={id => gehe("projekt", id)}
+      onOeffnen={id => { setStartReiter(null); gehe("projekt", id); }}
       onAnlegen={async f => { const p = await speicher.projektAnlegen(f); await laden(); gehe("projekt", p.id); }} />;
   }
 
@@ -122,11 +130,11 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
     kalkulationspreise: stammdaten.kalkulationspreise || [], stammpositionen: stammdaten.stammpositionen || [],
     kalkulationsgrundlagen: stammdaten.kalkulationsgrundlagen || null, standardZuschlaege: stammdaten.standardZuschlaege || null,
     eigeneFirma: stammdaten.eigeneFirma || null, onStammpositionenAendern: stammdaten.onStammpositionenAendern || null,
-    einheitspreise: stammdaten.einheitspreise || [], lvVorlagen: stammdaten.lvVorlagen || [],
+    einheitspreise: stammdaten.einheitspreise || [], lvVorlagen: stammdaten.lvVorlagen || [], bundesland: stammdaten.bundesland || "NW",
     session: session?.access_token ? session : null,
     rufeKi: session?.access_token ? (system, messages, tools, toolChoice) => kiToolAufruf({ system, messages, tools, toolChoice, maxTokens: 8000 }, session) : null,
   }), [stammdaten.kalkulationspreise, stammdaten.stammpositionen, stammdaten.kalkulationsgrundlagen, stammdaten.standardZuschlaege, stammdaten.eigeneFirma,
-    stammdaten.onStammpositionenAendern, stammdaten.einheitspreise, stammdaten.lvVorlagen, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
+    stammdaten.onStammpositionenAendern, stammdaten.einheitspreise, stammdaten.lvVorlagen, stammdaten.bundesland, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <StammdatenKontext.Provider value={kontext}>

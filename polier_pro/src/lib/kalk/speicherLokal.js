@@ -14,13 +14,37 @@ function leer() {
   return { gesellschaften: [{ id: "g-haupt", name: "Hauptgesellschaft", parent_id: null, kuerzel: "" }], projekte: [], staende: [], knoten: [], ansaetze: [], vergaben: [], aufmass: [], nachtraege: [], rechnungen: [], nu_rechnungen: [], leistungsmeldungen: [], protokoll: [] };
 }
 
+// Regeln für den Schriftverkehr (auch als Trigger in supabase-schriftverkehr.sql)
+const GESPERRT_NACH_VERSAND = ["art", "richtung", "betreff", "text", "felder", "partner", "datum", "bezug_id"];
+export function schreibenPruefen(s, alt, finde, projektId, fehler) {
+  if (!["aus", "ein"].includes(s.richtung)) fehler("Schreiben ungültig");
+  if (!["entwurf", "versendet", "eingegangen", "erledigt", "storniert"].includes(s.status)) fehler("Schreiben ungültig");
+  if (s.richtung === "ein" && s.status === "entwurf") fehler("Schreiben ungültig");
+  if (s.bezug_id) { const b = finde(s.bezug_id); if (!b || b.kalk_projekt_id !== projektId) fehler("Das Bezugsschreiben gehört nicht zu diesem Projekt"); }
+  if (s.richtung === "aus" && s.status !== "entwurf" && s.status !== "storniert") {
+    if (!s.versand?.am || !s.versand?.art) fehler("Bitte Versandart und Versanddatum angeben");
+    if (!String(s.text || "").trim()) fehler("Das Schreiben hat keinen Text");
+  }
+  if (!alt) return;
+  if (alt.status === "storniert") {
+    const ohne = x => { const { notiz, updated_at, created_at, kalk_projekt_id, nummer, ...rest } = x; return JSON.stringify(rest); }; // eslint-disable-line no-unused-vars
+    if (ohne(alt) !== ohne({ ...alt, ...s })) fehler("Ein storniertes Schreiben lässt sich nicht mehr ändern");
+  }
+  if (alt.richtung === "aus" && alt.status !== "entwurf") {
+    if (s.status === "entwurf") fehler("Ein versendetes Schreiben lässt sich nicht zurück in den Entwurf holen");
+    if (GESPERRT_NACH_VERSAND.some(k => JSON.stringify(alt[k] ?? null) !== JSON.stringify(s[k] ?? null))
+      || alt.versand?.am !== s.versand?.am || alt.versand?.art !== s.versand?.art)
+      fehler("Versendete Schreiben bleiben unverändert; für Ergänzungen ein neues Schreiben anlegen");
+  }
+}
+
 export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 } = {}) {
   let d;
   try { d = speicher ? JSON.parse(speicher.getItem(SCHLUESSEL) || "null") : null; } catch { d = null; }
   if (!d) d = start ? { ...leer(), ...kopie(start) } : leer();
   if (!d.ansaetze) d.ansaetze = [];
   if (!d.vergaben) d.vergaben = [];
-  for (const t of ["projekte", "staende", "knoten", "protokoll", "aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand", "bestellungen"]) if (!d[t]) d[t] = [];
+  for (const t of ["projekte", "staende", "knoten", "protokoll", "aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand", "bestellungen", "schriftverkehr"]) if (!d[t]) d[t] = [];
   // Meldungen kommen auch aus der App-Ansicht (eigene Speicher-Instanz im
   // selben Browser). Vor jedem Sichern mit dem gespeicherten Stand mischen,
   // damit keine Instanz die Meldungen der anderen überschreibt.
@@ -375,6 +399,18 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       },
       loeschenPruefen: b => { if (b.bestellt_am) fehler("Eine verschickte Bestellung bleibt für den Nachweis erhalten; bitte stornieren"); },
     }),
+
+    // ── Schriftverkehr (2.33), Regeln wie in supabase-schriftverkehr.sql ──
+    ...einfacheTabelle("schriftverkehr", "kalk_schriftverkehr", "schreiben", {
+      nummer: true,
+      pruefen: (s, projektId, alt) => schreibenPruefen(s, alt, id => d.schriftverkehr.find(x => x.id === id), projektId, fehler),
+      loeschenPruefen: s => { if (s.status !== "entwurf") fehler("Versendete und eingegangene Schreiben bleiben im Schriftverkehr; bitte stornieren"); },
+    }),
+    async schriftverkehrAlleLaden() {
+      await warte();
+      const offen = new Set(d.projekte.filter(p => p.status !== "archiviert").map(p => p.id));
+      return kopie(d.schriftverkehr.filter(s => offen.has(s.kalk_projekt_id) && s.status !== "storniert"));
+    },
 
     // Wareneingang auf der Baustelle (2.31): ohne Preise, Regeln wie wareneingang_melden
     async wareneingangOffen(baustelleId) {

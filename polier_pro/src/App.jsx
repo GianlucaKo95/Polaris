@@ -1403,7 +1403,7 @@ export default function PolierApp() {
         <React.Suspense fallback={<TabLadeFallback />}>
           <KalkulationBereich session={auth.session} firmaId={firma?.id} rolle={aktiveRolle} firmenName={eigeneFirma?.name || firma?.name}
             baustellen={projekte} alteAngebote={firmenDaten.angebote} dark={theme.dark} onThemeWechsel={theme.toggle}
-            stammdaten={{ kalkulationspreise, stammpositionen, kalkulationsgrundlagen, standardZuschlaege, eigeneFirma, einheitspreise, lvVorlagen,
+            stammdaten={{ kalkulationspreise, stammpositionen, kalkulationsgrundlagen, standardZuschlaege, eigeneFirma, einheitspreise, lvVorlagen, bundesland: lohnEinstellungen?.bundesland || "NW",
               onStammpositionenAendern: stammpositionenStatus === "ok" || !auth.session ? setStammpositionen : null }}
             onZurueck={() => geheZu(startSeite)} />
         </React.Suspense>
