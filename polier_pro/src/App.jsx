@@ -29,6 +29,7 @@ import { EinladungScreen } from "./views/EinladungScreen.jsx";
 import { KundenportalScreen } from "./views/KundenportalScreen.jsx";
 import { RegieFreigabeScreen } from "./views/RegieFreigabeScreen.jsx";
 const BieterPortalScreen = lazy(() => import("./views/BieterPortalScreen.jsx").then(m => ({ default: m.BieterPortalScreen })));
+const PlanPortalScreen = lazy(() => import("./views/PlanPortalScreen.jsx").then(m => ({ default: m.PlanPortalScreen })));
 import { AngebotAkzeptierenScreen } from "./views/AngebotAkzeptierenScreen.jsx";
 import { RegistrierungScreen } from "./views/RegistrierungScreen.jsx";
 import { LoginScreen } from "./views/LoginScreen.jsx";
@@ -314,6 +315,11 @@ export default function PolierApp() {
   // Bieterportal (2.18): Nachunternehmer gibt ein Angebot ohne Konto ab
   const bieterToken = typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("bieter")
+    : null;
+
+  // Planportal (2.28): Empfänger öffnet Pläne und bestätigt den Empfang ohne Konto
+  const planToken = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("plaene")
     : null;
 
   // Angebot-Annahme-Token aus URL erkennen — komplett unabhängig von Login/
@@ -648,6 +654,11 @@ export default function PolierApp() {
     document.addEventListener("visibilitychange", beiSichtbarkeitswechsel);
     return () => document.removeEventListener("visibilitychange", beiSichtbarkeitswechsel);
   }, [aktiveProfil?.pin]);
+
+  // ── Planportal (öffentlich, ohne Login) ──
+  if (planToken) {
+    return <Suspense fallback={null}><PlanPortalScreen token={planToken} /></Suspense>;
+  }
 
   // ── Bieterportal (öffentlich, ohne Login) ──
   if (bieterToken) {

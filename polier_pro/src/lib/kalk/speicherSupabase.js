@@ -11,6 +11,8 @@ const NACHTRAG_FELDER = ["id", "stand_id", "nummer", "titel", "grund", "status",
 const RECHNUNG_FELDER = ["id", "nummer", "art", "lfd_nr", "datum", "leistung_von", "leistung_bis", "status", "positionen", "summen", "netto", "brutto", "einbehalt_prozent", "mwst", "steuerschuld_umkehr", "bezahlt_am", "bezahlt_betrag", "notiz"];
 const NU_RECHNUNG_FELDER = ["id", "vergabe_id", "nummer", "art", "datum", "eingang", "status", "positionen", "gefordert", "geprueft", "pruefung", "notiz"];
 const VERGABE_FELDER = ["id", "stand_id", "nummer", "titel", "art", "status", "frist", "zeilen", "bieter", "vergeben_an", "vergeben_am", "vergabe_summe", "budget_summe", "auftrag", "notiz"];
+const PLAN_FELDER = ["id", "nummer", "titel", "art", "geschoss", "massstab", "verfasser", "notiz"];
+const PLAN_BUCKET = "kalk-plaene";
 const ANSATZ_FELDER = ["id", "knoten_id", "sort", "kostenart", "ressource_id", "bezeichnung", "einheit", "menge_je_me", "faktor", "preis", "formel", "kommentar"];
 
 function nutzerFehler(error, standard = "Speichern fehlgeschlagen") {
@@ -317,6 +319,95 @@ export function supabaseSpeicher({ session, firmaId }) {
     // Abgaben aus dem Bieterportal (Tabelle kalk_bieter_abgaben, nur lesen)
     async bieterAbgabenLaden(vergabeId) {
       return pruefe(await db().from("kalk_bieter_abgaben").select("bieter_id, abgabe, abgegeben_am").eq("vergabe_id", vergabeId), "Abgaben aus dem Bieterportal nicht geladen");
+    },
+
+    // ── Planmanagement (2.28): Tabellen kalk_plaene, kalk_planstaende, kalk_planversand, Bucket kalk-plaene ──
+    async plaeneLaden(projektId) {
+      const [plaene, staende, versand] = await Promise.all([
+        db().from("kalk_plaene").select("*").eq("kalk_projekt_id", projektId).order("nummer"),
+        db().from("kalk_planstaende").select("*").eq("kalk_projekt_id", projektId).order("created_at"),
+        db().from("kalk_planversand").select("*").eq("kalk_projekt_id", projektId).order("versendet_am"),
+      ]);
+      return { plaene: pruefe(plaene, "Pläne nicht geladen"), staende: pruefe(staende, "Planstände nicht geladen"), versand: pruefe(versand, "Planversand nicht geladen") };
+    },
+
+    async planSpeichern(projektId, plan) {
+      const felder = Object.fromEntries(PLAN_FELDER.filter(f => f in plan).map(f => [f, plan[f] ?? null]));
+      felder.nummer = String(felder.nummer || "").trim();
+      if (!felder.nummer) throw nutzerFehler({ message: "Bitte eine Plannummer angeben." }, "Bitte eine Plannummer angeben.");
+      const r = await db().from("kalk_plaene").upsert({ ...felder, firma_id: firmaId, kalk_projekt_id: projektId }).select().single();
+      if (r.error?.code === "23505") { const e = new Error(`Plan ${felder.nummer} gibt es in diesem Projekt schon.`); e.nutzerText = e.message; throw e; }
+      return pruefe(r, "Plan nicht gespeichert");
+    },
+
+    async planLoeschen(id) {
+      const st = pruefe(await db().from("kalk_planstaende").select("id, datei_pfad").eq("plan_id", id), "Planstände nicht geladen");
+      if (st.length) {
+        const vs = pruefe(await db().from("kalk_planversand").select("id").overlaps("staende", st.map(s => s.id)).limit(1), "Planversand nicht geladen");
+        if (vs.length) { const e = new Error("Der Plan wurde schon verschickt und bleibt für den Nachweis erhalten."); e.nutzerText = e.message; throw e; }
+      }
+      pruefe(await db().from("kalk_plaene").delete().eq("id", id), "Plan nicht gelöscht");
+      const pfade = st.map(s => s.datei_pfad).filter(Boolean);
+      if (pfade.length) await db().storage.from(PLAN_BUCKET).remove(pfade);
+    },
+
+    async planstandAnlegen(projektId, planId, felder, datei) {
+      const id = globalThis.crypto.randomUUID();
+      let pfad = null;
+      if (datei) {
+        const { dateiPfad } = await import("./plaene.js");
+        pfad = dateiPfad(firmaId, projektId, planId, id, datei.name);
+        const { error } = await db().storage.from(PLAN_BUCKET).upload(pfad, datei, { contentType: datei.type || "application/octet-stream", upsert: false });
+        if (error) throw nutzerFehler(error, /bucket/i.test(error.message || "") ? "Der Dateispeicher für Pläne fehlt. Bitte supabase-plaene.sql in Supabase ausführen." : "Plandatei nicht hochgeladen");
+      }
+      const r = await db().from("kalk_planstaende").insert({ id, firma_id: firmaId, kalk_projekt_id: projektId, plan_id: planId,
+        plan_index: String(felder.plan_index || "").trim().toLowerCase(), datum: felder.datum || new Date().toISOString().slice(0, 10), aenderung: felder.aenderung || "",
+        status: felder.status || "vorabzug", datei_pfad: pfad, datei_name: datei?.name || "", datei_groesse: datei?.size || null, datei_typ: datei?.type || "" }).select().single();
+      if (r.error) {
+        if (pfad) await db().storage.from(PLAN_BUCKET).remove([pfad]);
+        if (r.error.code === "23505") { const e = new Error(`Diesen Index gibt es für den Plan schon.`); e.nutzerText = e.message; throw e; }
+      }
+      return pruefe(r, "Planstand nicht gespeichert");
+    },
+
+    async planstaendeAendern(aenderungen) {
+      const erg = [];
+      for (const a of aenderungen) {
+        const felder = Object.fromEntries(Object.entries(a).filter(([k]) => ["status", "aenderung", "datum", "plan_index"].includes(k)));
+        erg.push(pruefe(await db().from("kalk_planstaende").update(felder).eq("id", a.id).select().single(), "Planstand nicht gespeichert"));
+      }
+      return erg;
+    },
+
+    async planstandLoeschen(id) {
+      const vs = pruefe(await db().from("kalk_planversand").select("id").contains("staende", [id]).limit(1), "Planversand nicht geladen");
+      if (vs.length) { const e = new Error("Der Planstand wurde schon verschickt und bleibt für den Nachweis erhalten."); e.nutzerText = e.message; throw e; }
+      const st = pruefe(await db().from("kalk_planstaende").delete().eq("id", id).select("datei_pfad"), "Planstand nicht gelöscht");
+      const pfade = st.map(s => s.datei_pfad).filter(Boolean);
+      if (pfade.length) await db().storage.from(PLAN_BUCKET).remove(pfade);
+    },
+
+    async planDateiUrl(stand, { sekunden = 3600 } = {}) {
+      if (!stand?.datei_pfad) return null;
+      const { data, error } = await db().storage.from(PLAN_BUCKET).createSignedUrl(stand.datei_pfad, sekunden);
+      if (error) throw nutzerFehler(error, "Plandatei nicht gefunden");
+      return data.signedUrl;
+    },
+
+    // Befristete Download-Links je Stand, ein Token je Empfänger
+    async planVersenden(projektId, { empfaenger, staende, nachricht = "", tage = 180 }) {
+      if (!staende?.length) { const e = new Error("Keine Pläne ausgewählt."); e.nutzerText = e.message; throw e; }
+      const st = pruefe(await db().from("kalk_planstaende").select("id, datei_pfad").in("id", staende), "Planstände nicht geladen");
+      const pfade = st.filter(s => s.datei_pfad);
+      const links = {};
+      if (pfade.length) {
+        const { data, error } = await db().storage.from(PLAN_BUCKET).createSignedUrls(pfade.map(s => s.datei_pfad), tage * 86400, { download: false });
+        if (error) throw nutzerFehler(error, "Download-Links nicht erstellt");
+        pfade.forEach((s, i) => { if (data[i]?.signedUrl) links[s.id] = data[i].signedUrl; });
+      }
+      const { neuesPlanToken } = await import("./plaene.js");
+      return pruefe(await db().from("kalk_planversand").insert({ firma_id: firmaId, kalk_projekt_id: projektId, empfaenger, staende, links, nachricht,
+        token: neuesPlanToken(), gueltig_bis: new Date(Date.now() + tage * 86400000).toISOString() }).select().single(), "Versand nicht gespeichert");
     },
 
     async protokollLaden(projektId, { grenze = 200 } = {}) {

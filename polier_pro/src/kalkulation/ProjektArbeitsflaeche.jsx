@@ -16,6 +16,7 @@ import { aenderungText, wasText } from "../lib/kalk/protokoll.js";
 import { AbrechnungBereich } from "./Abrechnung.jsx";
 import { ControllingBereich } from "./Controlling.jsx";
 import { TermineBereich } from "./Termine.jsx";
+import { PlaeneBereich } from "./Plaene.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
@@ -30,7 +31,7 @@ import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
 import { gaebLesen, gaebInKnoten, preiseUebernehmen, zuschlaegeNachziehen, x84Schreiben } from "../lib/kalk/gaeb33.js";
 
-const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
+const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["protokoll", "Protokoll"]];
 
 function herunterladen(name, inhalt, typ = "application/xml") {
   const blob = inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ });
@@ -46,6 +47,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
   const [staende, setStaende] = useState([]);
   const [standId, setStandId] = useState(null);
   const [reiter, setReiter] = useState("lv");
+  const [planVglDatei, setPlanVglDatei] = useState(null);   // Plan aus der Planliste für den LV-Vergleich
   const [fehler, setFehler] = useState(null);
 
   const ladeProjekt = useCallback(async () => {
@@ -112,8 +114,11 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
         {reiter === "vergabe" && stand && (
           <VergabeBereich key={stand.id} speicher={speicher} projekt={projekt} stand={stand} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler} />
         )}
+        {reiter === "plaene" && <PlaeneBereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} onFehler={setFehler}
+          onVergleich={f => { setPlanVglDatei(f); setReiter("abrechnung"); }} />}
         {reiter === "abrechnung" && (
           <AbrechnungBereich speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler}
+            planDatei={planVglDatei} onPlanDateiErledigt={() => setPlanVglDatei(null)}
             onStandGeaendert={async neuId => { await ladeProjekt(); if (neuId) setStandId(neuId); onProjektGeaendert?.(); }}
             onProjektAendern={projektAendern}
             onStandOeffnen={id => { setStandId(id); setReiter("lv"); }} />

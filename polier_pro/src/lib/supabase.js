@@ -1301,3 +1301,16 @@ export async function sbBieterportalAbgeben(token, abgabe) {
   if (error) throw new Error(error.message || "Senden fehlgeschlagen.");
   return data;
 }
+
+// Planportal (2.28): Empfänger öffnet Pläne ohne Konto und bestätigt den Empfang
+export async function sbPlanportalDaten(token) {
+  const { data, error } = await supabase.rpc("kalk_planportal_daten", { p_token: token });
+  if (error) throw new Error(error.message || "Laden fehlgeschlagen.");
+  return data || null;
+}
+
+export async function sbPlanportalBestaetigen(token, name) {
+  const { data, error } = await supabase.rpc("kalk_planportal_bestaetigen", { p_token: token, p_name: name });
+  if (error) throw new Error(error.message || "Bestätigen fehlgeschlagen.");
+  return data;
+}

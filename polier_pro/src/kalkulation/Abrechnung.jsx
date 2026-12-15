@@ -30,9 +30,10 @@ function herunterladen(name, inhalt, typ = "application/xml") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function AbrechnungBereich({ speicher, projekt, staende, darf, kiAktiv, onFehler, onStandGeaendert, onStandOeffnen, onProjektAendern }) {
+export function AbrechnungBereich({ speicher, projekt, staende, darf, kiAktiv, onFehler, onStandGeaendert, onStandOeffnen, onProjektAendern, planDatei = null, onPlanDateiErledigt }) {
   const sd = useStammdaten();
-  const [unter, setUnter] = useState("aufmass");
+  const [unter, setUnter] = useState(planDatei ? "nachtraege" : "aufmass");
+  useEffect(() => { if (planDatei) setUnter("nachtraege"); }, [planDatei]);
   const [d, setD] = useState(null);
   const auftrag = useMemo(() => [...staende].filter(s => s.art === "auftrag").sort((a, b) => b.nummer - a.nummer)[0] || null, [staende]);
 
@@ -65,7 +66,7 @@ export function AbrechnungBereich({ speicher, projekt, staende, darf, kiAktiv, o
   const alleTeile = [{ stand: auftrag, knoten: d.knoten.get(auftrag.id) || [] },
     ...d.nachtraege.filter(n => n.stand_id && nachtragStaende.has(n.stand_id)).map(n => ({ stand: nachtragStaende.get(n.stand_id), knoten: d.knoten.get(n.stand_id) || [], nachtrag: n }))];
   const abrechenbar = alleTeile.filter(t => !t.nachtrag || istBeauftragt(t.nachtrag));
-  const ctx = { speicher, projekt, auftrag, darf, kiAktiv, sd, onFehler, laden, d, setD, alleTeile, abrechenbar, nachtragStaende, onStandGeaendert, onStandOeffnen, onProjektAendern };
+  const ctx = { speicher, projekt, auftrag, darf, kiAktiv, sd, onFehler, laden, d, setD, alleTeile, abrechenbar, nachtragStaende, onStandGeaendert, onStandOeffnen, onProjektAendern, planDatei, onPlanDateiErledigt };
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
@@ -297,10 +298,11 @@ function Kennzahl({ label, wert, unter, warn }) {
 }
 
 // ── Nachträge ──────────────────────────────────────────────────────────────
-function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFehler, laden, d, setD, nachtragStaende, onStandGeaendert, onStandOeffnen }) {
+function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFehler, laden, d, setD, nachtragStaende, onStandGeaendert, onStandOeffnen, planDatei, onPlanDateiErledigt }) {
   const [aktivId, setAktivId] = useState(d.nachtraege[0]?.id || null);
   const [neu, setNeu] = useState(null);
-  const [planVgl, setPlanVgl] = useState(false);
+  const [planVgl, setPlanVgl] = useState(!!planDatei);
+  useEffect(() => { if (planDatei) setPlanVgl(true); }, [planDatei]);
   const [ki, setKi] = useState(null);
   const timer = useRef(null);
   const summeJeStand = useMemo(() => new Map(d.nachtraege.filter(n => n.stand_id).map(n => [n.stand_id, angebotSummen(d.knoten.get(n.stand_id) || [], nachtragStaende.get(n.stand_id)).nettoNach])), [d, nachtragStaende]);
@@ -433,8 +435,8 @@ function NachtraegeBereich({ speicher, projekt, auftrag, darf, kiAktiv, sd, onFe
             onBegruendung={text => speichern({ ...aktiv, begruendung: text }, { sofort: true })} />
         </>}
       </section>
-      {planVgl && <Suspense fallback={null}><LvAusPlanDialog knoten={[]} vergleich={{ knoten: d.knoten.get(auftrag.id) || [] }}
-        onSchliessen={() => setPlanVgl(false)} onNachtrag={ausPlanstand} /></Suspense>}
+      {planVgl && <Suspense fallback={null}><LvAusPlanDialog knoten={[]} vergleich={{ knoten: d.knoten.get(auftrag.id) || [] }} startDatei={planDatei}
+        onSchliessen={() => { setPlanVgl(false); onPlanDateiErledigt?.(); }} onNachtrag={async (...a) => { await ausPlanstand(...a); onPlanDateiErledigt?.(); }} /></Suspense>}
       {neu && (
         <Dialog titel="Neuer Nachtrag" onSchliessen={() => setNeu(null)}
           fuss={<><Knopf leise onClick={() => setNeu(null)}>Abbrechen</Knopf><Knopf haupt disabled={!neu.titel.trim()} onClick={anlegen}>Anlegen</Knopf></>}>

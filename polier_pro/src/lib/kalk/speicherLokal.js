@@ -20,7 +20,7 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
   if (!d) d = start ? { ...leer(), ...kopie(start) } : leer();
   if (!d.ansaetze) d.ansaetze = [];
   if (!d.vergaben) d.vergaben = [];
-  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen"]) if (!d[t]) d[t] = [];
+  for (const t of ["aufmass", "nachtraege", "rechnungen", "nu_rechnungen", "leistungsmeldungen", "abschnittsmeldungen", "plaene", "planstaende", "planversand"]) if (!d[t]) d[t] = [];
   // Meldungen kommen auch aus der App-Ansicht (eigene Speicher-Instanz im
   // selben Browser). Vor jedem Sichern mit dem gespeicherten Stand mischen,
   // damit keine Instanz die Meldungen der anderen überschreibt.
@@ -31,6 +31,14 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
     const je = new Map(d.abschnittsmeldungen.map(m => [m.id, m]));
     for (const m of fremd) { if (geloeschteMeldungen.has(m.id)) continue; const e = je.get(m.id); if (!e || String(m.updated_at) > String(e.updated_at)) je.set(m.id, m); }
     d.abschnittsmeldungen = [...je.values()];
+    // Empfangsbestätigungen aus dem Planportal (anderer Tab, gleicher Browser) übernehmen
+    let fremdVersand = [];
+    try { fremdVersand = JSON.parse(speicher?.getItem(SCHLUESSEL) || "null")?.planversand || []; } catch { fremdVersand = []; }
+    for (const f of fremdVersand) {
+      const e = d.planversand.find(v => v.id === f.id);
+      if (!e) continue;
+      for (const k of ["geoeffnet_am", "bestaetigt_am", "bestaetigt_name"]) if (f[k] && !e[k]) e[k] = f[k];
+    }
   };
   const sichern = () => { meldungenMischen(); try { speicher?.setItem(SCHLUESSEL, JSON.stringify(d)); } catch { /* voll */ } };
   const warte = () => (verzoegerung ? new Promise(r => setTimeout(r, verzoegerung)) : Promise.resolve());
@@ -351,6 +359,110 @@ export function lokalSpeicher({ speicher = null, start = null, verzoegerung = 0 
       d.vergaben = d.vergaben.filter(x => x.id !== id);
       protokoll("kalk_vergaben", id, v.kalk_projekt_id, v.stand_id, "loeschen", { kurz: v.titel });
       sichern();
+    },
+
+    // ── Planmanagement (2.28) ──
+    async plaeneLaden(projektId) {
+      await warte();
+      meldungenMischen();
+      const nur = l => kopie(l.filter(x => x.kalk_projekt_id === projektId));
+      return { plaene: nur(d.plaene), staende: nur(d.planstaende), versand: nur(d.planversand) };
+    },
+
+    async planSpeichern(projektId, plan) {
+      await warte();
+      const nummer = String(plan.nummer || "").trim();
+      if (!nummer) fehler("Bitte eine Plannummer angeben.");
+      if (d.plaene.some(x => x.kalk_projekt_id === projektId && x.id !== plan.id && String(x.nummer).toUpperCase() === nummer.toUpperCase())) fehler(`Plan ${nummer} gibt es in diesem Projekt schon.`);
+      const alt = d.plaene.find(x => x.id === plan.id);
+      const neu = { titel: "", art: "sonstiges", geschoss: "", massstab: "", verfasser: "", notiz: "", ...kopie(plan), nummer, id: plan.id || neueId(), kalk_projekt_id: projektId, updated_at: jetzt() };
+      if (alt) { Object.assign(alt, neu); protokoll("kalk_plaene", alt.id, projektId, null, "aendern", { kurz: nummer }); }
+      else { neu.created_at = jetzt(); d.plaene.push(neu); protokoll("kalk_plaene", neu.id, projektId, null, "anlegen", { kurz: nummer }); }
+      sichern();
+      return kopie(d.plaene.find(x => x.id === neu.id));
+    },
+
+    async planLoeschen(id) {
+      await warte();
+      const p = d.plaene.find(x => x.id === id);
+      if (!p) return;
+      const ids = new Set(d.planstaende.filter(s => s.plan_id === id).map(s => s.id));
+      if (d.planversand.some(v => v.staende.some(s => ids.has(s)))) fehler("Der Plan wurde schon verschickt und bleibt für den Nachweis erhalten.");
+      const { demoDateiLoeschen } = await import("./planDateien.js");
+      for (const s of d.planstaende.filter(x => x.plan_id === id)) if (s.datei_pfad) await demoDateiLoeschen(s.datei_pfad).catch(() => {});
+      d.planstaende = d.planstaende.filter(s => s.plan_id !== id);
+      d.plaene = d.plaene.filter(x => x.id !== id);
+      protokoll("kalk_plaene", id, p.kalk_projekt_id, null, "loeschen", { kurz: p.nummer });
+      sichern();
+    },
+
+    async planstandAnlegen(projektId, planId, felder, datei) {
+      await warte();
+      const p = d.plaene.find(x => x.id === planId && x.kalk_projekt_id === projektId) || fehler("Der Plan gehört nicht zu diesem Projekt");
+      const index = String(felder.plan_index || "").trim().toLowerCase();
+      if (d.planstaende.some(s => s.plan_id === planId && s.plan_index === index)) fehler(`${p.nummer} Index ${index || "–"} gibt es schon.`);
+      const id = neueId();
+      let pfad = null;
+      if (datei) {
+        const { dateiPfad } = await import("./plaene.js");
+        const { demoDateiSpeichern } = await import("./planDateien.js");
+        pfad = dateiPfad("demo", projektId, planId, id, datei.name);
+        await demoDateiSpeichern(pfad, datei);
+      }
+      const s = { id, kalk_projekt_id: projektId, plan_id: planId, plan_index: index, datum: felder.datum || jetzt().slice(0, 10), aenderung: felder.aenderung || "",
+        status: felder.status || "vorabzug", datei_pfad: pfad, datei_name: datei?.name || "", datei_groesse: datei?.size || null, datei_typ: datei?.type || "",
+        freigegeben_am: felder.status === "freigegeben" ? jetzt() : null, created_at: jetzt(), updated_at: jetzt() };
+      d.planstaende.push(s);
+      protokoll("kalk_planstaende", id, projektId, null, "anlegen", { kurz: `${p.nummer} Index ${index || "–"}` });
+      sichern();
+      return kopie(s);
+    },
+
+    async planstaendeAendern(aenderungen) {
+      await warte();
+      for (const a of aenderungen) {
+        const s = d.planstaende.find(x => x.id === a.id) || fehler("Planstand nicht gefunden");
+        const diff = {};
+        for (const [k, w] of Object.entries(a)) if (k !== "id" && JSON.stringify(s[k] ?? null) !== JSON.stringify(w ?? null)) diff[k] = [s[k] ?? null, w];
+        if (a.status === "freigegeben" && s.status !== "freigegeben") a.freigegeben_am = a.freigegeben_am || jetzt();
+        Object.assign(s, a, { updated_at: jetzt() });
+        if (Object.keys(diff).length) protokoll("kalk_planstaende", s.id, s.kalk_projekt_id, null, "aendern", diff);
+      }
+      sichern();
+      return kopie(d.planstaende.filter(s => aenderungen.some(a => a.id === s.id)));
+    },
+
+    async planstandLoeschen(id) {
+      await warte();
+      const s = d.planstaende.find(x => x.id === id);
+      if (!s) return;
+      if (d.planversand.some(v => v.staende.includes(id))) fehler("Der Planstand wurde schon verschickt und bleibt für den Nachweis erhalten.");
+      if (s.datei_pfad) { const { demoDateiLoeschen } = await import("./planDateien.js"); await demoDateiLoeschen(s.datei_pfad).catch(() => {}); }
+      d.planstaende = d.planstaende.filter(x => x.id !== id);
+      protokoll("kalk_planstaende", id, s.kalk_projekt_id, null, "loeschen", { kurz: s.plan_index });
+      sichern();
+    },
+
+    async planDateiUrl(stand) {
+      if (!stand?.datei_pfad) return null;
+      const { demoDateiLaden } = await import("./planDateien.js");
+      const blob = await demoDateiLaden(stand.datei_pfad);
+      return blob ? URL.createObjectURL(blob) : null;
+    },
+
+    async planVersenden(projektId, { empfaenger, staende, nachricht = "", tage = 180 }) {
+      await warte();
+      if (!staende?.length) fehler("Keine Pläne ausgewählt.");
+      if (!String(empfaenger?.name || "").trim()) fehler("Bitte den Empfänger angeben.");
+      for (const id of staende) if (!d.planstaende.some(s => s.id === id && s.kalk_projekt_id === projektId)) fehler("Ein Planstand gehört nicht zu diesem Projekt");
+      const { neuesPlanToken } = await import("./plaene.js");
+      const v = { id: neueId(), kalk_projekt_id: projektId, empfaenger: kopie(empfaenger), staende: [...staende],
+        links: Object.fromEntries(staende.map(id => [id, `demo:${id}`])), token: neuesPlanToken(), nachricht,
+        gueltig_bis: new Date(Date.now() + tage * 86400000).toISOString(), versendet_am: jetzt(), geoeffnet_am: null, bestaetigt_am: null, bestaetigt_name: null };
+      d.planversand.push(v);
+      protokoll("kalk_planversand", v.id, projektId, null, "anlegen", { kurz: `${staende.length} Pläne an ${empfaenger.name}` });
+      sichern();
+      return kopie(v);
     },
 
     async protokollLaden(projektId, { grenze = 200 } = {}) {

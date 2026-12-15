@@ -26,7 +26,7 @@ const BEISPIEL = {
 
 // vergleich: { knoten } des Auftrags → Modus „Planstand vergleichen“: statt ins LV zu
 // übernehmen zeigt der Dialog die Änderungen und gibt sie an onNachtrag weiter.
-export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich = null, onNachtrag }) {
+export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich = null, onNachtrag, startDatei = null }) {
   const [bild, setBild] = useState(null);
   const [modell, setModell] = useState(null);       // IFC: { datei, elemente, netze, raeume, geschosse }
   const planDaten = useRef(null);
@@ -88,6 +88,10 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich
     } catch (e) { setFehler(e.message); }
     finally { setLaeuft(null); if (datei.current) datei.current.value = ""; }
   };
+  // Datei aus der Planliste (Planmanagement): gleich laden
+  const startGeladen = useRef(false);
+  useEffect(() => { if (startDatei && !startGeladen.current) { startGeladen.current = true; laden(startDatei); } }, [startDatei]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   const mengen = erk && !erk.fehler ? erk.mengen : [];
   const markiert = useMemo(() => (aktProfil === "fassade" && erk?.aussenwaende ? erk.aussenwaende : null), [aktProfil, erk]);
