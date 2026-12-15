@@ -20,6 +20,7 @@ import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
 import { useLvStand } from "./useLvStand.js";
+import { useAussenklick } from "../lib/useAussenklick.js";
 import { LvEditor } from "./LvEditor.jsx";
 import { Knopf, Feld, Dialog, Meldung, StatusPunkt, PROJEKT_STATUS, STAND_ARTEN, STAND_LABEL, euro, datum, zeitpunkt, zahlLesen, Taste } from "./ui.jsx";
 import { baumIndex, ozNeuVergeben, ozFehlendeVergeben, aenderungenAnwenden, pruefen, summen, ARTEN } from "../lib/kalk/lvBaum.js";
@@ -274,6 +275,8 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
   const [pruefungOffen, setPruefungOffen] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [gaebMenue, setGaebMenue] = useState(false);
+  const gaebRef = useAussenklick(gaebMenue, () => setGaebMenue(false));
+  const pruefungRef = useAussenklick(pruefungOffen, () => setPruefungOffen(false));
   const [auswahl, setAuswahl] = useState(null);
   const [kiOffen, setKiOffen] = useState(false);
   const [bimOffen, setBimOffen] = useState(false);
@@ -446,7 +449,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
           <button className="kb-symbol" onClick={lv.wiederholen} disabled={!lv.kannVor} aria-label="Wiederholen" title="Wiederholen (Strg+Y)"><Redo2 size={16} /></button>
           <Knopf klein leise Icon={ListOrdered} onClick={() => { if (window.confirm("Alle Ordnungszahlen nach der Reihenfolge neu vergeben?")) lv.anwenden(ozNeuVergeben(knoten)); }}>OZ neu</Knopf>
         </>}
-        <div style={{ position: "relative" }}>
+        <div ref={gaebRef} style={{ position: "relative" }}>
           <Knopf klein leise Icon={Download} onClick={() => setGaebMenue(m => !m)} aria-expanded={gaebMenue}>GAEB</Knopf>
           {gaebMenue && (
             <div role="menu" style={{ position: "absolute", top: 32, left: 0, zIndex: 20, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, boxShadow: "0 8px 24px rgba(22,24,29,0.12)", padding: 4, width: 260 }}>
@@ -462,7 +465,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
           <input value={suche} onChange={e => setSuche(e.target.value)} onKeyDown={e => { if (e.key === "Enter") sucheWeiter(); }} placeholder="Im LV suchen" aria-label="Im LV suchen"
             style={{ border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 13, width: 112, color: "var(--text)" }} />
         </label>
-        <div style={{ position: "relative" }}>
+        <div ref={pruefungRef} style={{ position: "relative" }}>
           <Knopf klein leise Icon={AlertTriangle} onClick={() => setPruefungOffen(o => !o)} disabled={!hinweise.length}
             style={{ color: hinweise.length ? "var(--akzent)" : undefined }} title={hinweise.length ? undefined : "Keine Prüfhinweise"}>{hinweise.length ? `${hinweise.length} Prüfhinweise` : "Prüfung"}</Knopf>
           {pruefungOffen && hinweise.length > 0 && (

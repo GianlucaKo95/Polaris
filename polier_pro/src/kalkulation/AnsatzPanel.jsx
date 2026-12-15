@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, Boxes, Save } from "lucide-react";
 import { Knopf, euro, zahlLesen, Meldung } from "./ui.jsx";
 import { useStammdaten } from "./stammdaten.js";
+import { useAussenklick } from "../lib/useAussenklick.js";
 import {
   KOSTENARTEN, KOSTENART_LABEL, MITTELLOHN_ID, ansatzMenge, ansatzPreis, ansatzFormelFehler, variablenVon,
   bausteinZuAnsaetze, ansaetzeZuBaustein, kostenartAusKategorie, epAusSaetzen,
@@ -65,6 +66,7 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
   const sd = useStammdaten();
   const [meldung, setMeldung] = useState(null);
   const [bausteinSuche, setBausteinSuche] = useState(false);
+  const bausteinRef = useAussenklick(bausteinSuche, () => setBausteinSuche(false));
   const vars = { ...geerbt, ...variablenVon(k) };
   const preise = sd.kalkulationspreise || [];
   const preisNachLabel = useMemo(() => new Map(preise.map(p => [`${p.bezeichnung} · ${p.einheit || "–"} · ${euro(p.preis)} €`, p])), [preise]);
@@ -172,7 +174,7 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
       <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
         {!gesperrt && KOSTENARTEN.map(ka => <Knopf key={ka} klein leise Icon={Plus} onClick={() => neuerAnsatz(ka)}>{KOSTENART_LABEL[ka]}</Knopf>)}
         {!gesperrt && (
-          <div style={{ position: "relative" }}>
+          <div ref={bausteinRef} style={{ position: "relative" }}>
             <Knopf klein leise Icon={Boxes} onClick={() => setBausteinSuche(s => !s)} disabled={!(sd.stammpositionen || []).length}>Baustein</Knopf>
             {bausteinSuche && <BausteinWahl stammpositionen={sd.stammpositionen || []} einheit={k.einheit} onWahl={bausteinEinfuegen} onSchliessen={() => setBausteinSuche(false)} />}
           </div>
