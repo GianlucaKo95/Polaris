@@ -19,6 +19,7 @@ import { TermineBereich } from "./Termine.jsx";
 import { PlaeneBereich } from "./Plaene.jsx";
 import { BestellungenBereich } from "./Bestellungen.jsx";
 import { SchriftverkehrBereich } from "./Schriftverkehr.jsx";
+import { Kosten276Bereich } from "./Kosten276.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import { standBerechnen, zuschlaegeNormalisieren, variablenKontext } from "../lib/kalk/rechenkern.js";
 import { angebotHtml } from "../lib/kalk/angebotDruck.js";
@@ -33,7 +34,7 @@ import { parseGaeb90, gaeb90DateiLesen } from "../lib/gaeb90.js";
 import { gaebX84Schreiben } from "../lib/gaebX84.js";
 import { gaebLesen, gaebInKnoten, preiseUebernehmen, zuschlaegeNachziehen, x84Schreiben } from "../lib/kalk/gaeb33.js";
 
-const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["bestellungen", "Bestellungen"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["termine", "Termine"], ["schriftverkehr", "Schriftverkehr"], ["protokoll", "Protokoll"]];
+const REITER = [["uebersicht", "Übersicht"], ["lv", "LV & Kalkulation"], ["zuschlaege", "Zuschläge"], ["auswertung", "Auswertung"], ["vergabe", "Vergabe"], ["bestellungen", "Bestellungen"], ["plaene", "Pläne"], ["abrechnung", "Abrechnung"], ["controlling", "Controlling"], ["din276", "DIN 276"], ["termine", "Termine"], ["schriftverkehr", "Schriftverkehr"], ["protokoll", "Protokoll"]];
 
 function herunterladen(name, inhalt, typ = "application/xml") {
   const blob = inhalt instanceof Blob ? inhalt : new Blob([inhalt], { type: typ });
@@ -97,10 +98,10 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
             </label>
           )}
         </div>
-        <div role="tablist" style={{ display: "flex", gap: 4, marginTop: 12 }}>
+        <div role="tablist" style={{ display: "flex", gap: 2, marginTop: 12, overflowX: "auto", scrollbarWidth: "thin" }}>
           {REITER.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={reiter === id} onClick={() => setReiter(id)} className="desk-reiter"
-              style={{ height: 40, padding: "0 12px", border: "none", background: "none", font: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1,
+              style={{ height: 40, padding: "0 10px", border: "none", background: "none", font: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1, whiteSpace: "nowrap", flexShrink: 0,
                 color: reiter === id ? "var(--text)" : "var(--text2)", fontWeight: reiter === id ? 500 : 400, boxShadow: reiter === id ? "inset 0 -2px 0 var(--text)" : "none" }}>{label}</button>
           ))}
         </div>
@@ -131,6 +132,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
             onStandGeaendert={async () => { await ladeProjekt(); onProjektGeaendert?.(); }}
             onStandOeffnen={id => { setStandId(id); setReiter("lv"); }} />
         )}
+        {reiter === "din276" && <Kosten276Bereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler} onProjektAendern={projektAendern} />}
         {reiter === "termine" && <TermineBereich key={projekt.id} speicher={speicher} projekt={projekt} staende={staende} darf={recht >= 2} onFehler={setFehler} onProjektAendern={projektAendern} />}
         {reiter === "schriftverkehr" && <SchriftverkehrBereich key={projekt.id} speicher={speicher} projekt={projekt} darf={recht >= 2} kiAktiv={kiAktiv} onFehler={setFehler} />}
         {reiter === "protokoll" && <Protokoll speicher={speicher} projektId={projekt.id} staende={staende} />}
