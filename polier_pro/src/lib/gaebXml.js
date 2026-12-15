@@ -156,7 +156,8 @@ function itemVerarbeiten(itemKind, titelPfad, ozPfad, positionen, warnungen) {
   // Angebote für den Preisspiegel) — in X83 fehlt <UP>, ep bleibt 0.
   const upM = inhalt.match(/<UP>([^<]*)<\/UP>/);
   const descKind = direkteKinder(inhalt, ["Description"])[0];
-  const bez = descKind ? beschreibungsTextAus(descKind.inhalt) : "";
+  // Preisdateien (X84/X86 eines Bieters) tragen nach Schema keine Texte: dann nur OZ als Bezeichnung
+  const bez = (descKind ? beschreibungsTextAus(descKind.inhalt) : "") || (upM && !descKind ? `Position ${oz}` : "");
   const stlk = descKind ? stlkAus(descKind.inhalt) : null;
   if (!bez) warnungen.push(`Position ${oz}: kein Text gefunden`);
   const art = provisM ? provisLabel(provisM[1]) : null;

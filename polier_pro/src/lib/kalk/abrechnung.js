@@ -277,29 +277,42 @@ export function aufmassX31(stand, knoten, aufmass, { projekt = {}, datum = new D
     const e = String(eltern?.oz || "");
     return (e && oz.startsWith(e) ? oz.slice(e.length) : oz).replace(/^\./, "") || String(n);
   };
-  const body = (parent, eltern) => {
+  const laengen = [];
+  let itemLaenge = 0;
+  const merke = (tiefe, t) => { laengen[tiefe] = Math.max(laengen[tiefe] || 0, t.length); return t; };
+  const body = (parent, eltern, tiefe = 0) => {
     const kinder = index.kinderVon(parent);
     let xml = "<BoQBody>";
-    for (const k of kinder.filter(k => k.typ === "titel")) xml += `<BoQCtgy ID="C${n++}" RNoPart="${xmlEsc(teil(k, eltern))}">${body(k.id, k)}</BoQCtgy>`;
+    const titel = kinder.filter(k => k.typ === "titel");
     const pos = kinder.filter(k => k.typ === "position" && jePos.has(schluessel(stand.id, k.id)));
-    if (pos.length) {
-      xml += "<Itemlist>";
-      for (const k of pos) {
-        xml += `<Item ID="I${n++}" RNoPart="${xmlEsc(teil(k, eltern))}"><QtyDeterm><Qty>${jePos.get(schluessel(stand.id, k.id)).menge.toFixed(3)}</Qty></QtyDeterm></Item>`;
+    const itemlist = (liste, el) => {
+      let x = "<Itemlist>";
+      for (const k of liste) {
+        const t = k.extra?.gaeb?.rno || teil(k, el);
+        itemLaenge = Math.max(itemLaenge, t.length);
+        const idx = k.extra?.gaeb?.index ? ` RNoIndex="${xmlEsc(k.extra.gaeb.index)}"` : "";
+        x += `<Item ID="I${n++}" RNoPart="${xmlEsc(t)}"${idx}><QtyDeterm><Qty>${jePos.get(schluessel(stand.id, k.id)).menge.toFixed(3)}</Qty></QtyDeterm></Item>`;
         items++;
       }
-      xml += "</Itemlist>";
-    }
+      return x + "</Itemlist>";
+    };
+    if (titel.length) {
+      for (const k of titel) xml += `<BoQCtgy ID="C${n++}" RNoPart="${xmlEsc(merke(tiefe, k.extra?.gaeb?.rno || teil(k, eltern)))}">${body(k.id, k, tiefe + 1)}</BoQCtgy>`;
+      // GAEB erlaubt je Ebene nur Titel oder Positionen: lose Positionen in einen eigenen Titel
+      if (pos.length) xml += `<BoQCtgy ID="C${n++}" RNoPart="${"9".repeat(Math.max(2, laengen[tiefe] || 2))}"><BoQBody>${itemlist(pos, eltern)}</BoQBody></BoQCtgy>`;
+    } else if (pos.length) xml += itemlist(pos, eltern);
     return xml + "</BoQBody>";
   };
   const b = body(null, null);
+  const bkdn = [...laengen].map(l => `<BoQBkdn><Type>BoQLevel</Type><Length>${l || 2}</Length><Num>Yes</Num></BoQBkdn>`).join("")
+    + `<BoQBkdn><Type>Item</Type><Length>${itemLaenge || 4}</Length><Num>Yes</Num></BoQBkdn>`;
   const text = `<?xml version="1.0" encoding="UTF-8"?>
 <GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA31/3.3">
 <GAEBInfo><Version>3.3</Version><VersDate>2021-05</VersDate><Date>${datum}</Date><ProgSystem>Polaris</ProgSystem><ProgName>Polaris</ProgName></GAEBInfo>
-<QtyDeterm><PrjInfo><RefPrjName>${xmlEsc(projekt.name || "")}</RefPrjName></PrjInfo>
-<QtyDetermInfo><MethodDescription>Aufmaß nach REB, Mengen je Position</MethodDescription><OrdDescr>${xmlEsc(stand.bezeichnung || "")}</OrdDescr><ServiceProvisionEndDate>${bis}</ServiceProvisionEndDate></QtyDetermInfo>
+<QtyDeterm><PrjInfo><RefPrjName>${xmlEsc(String(projekt.name || "Projekt").slice(0, 60))}</RefPrjName></PrjInfo>
+<QtyDetermInfo><MethodDescription>REB23003-2009</MethodDescription>${stand.bezeichnung ? `<OrdDescr>${xmlEsc(String(stand.bezeichnung).slice(0, 40))}</OrdDescr>` : ""}<ProjDescr>Aufmaß nach REB, Mengen je Position</ProjDescr><ServiceProvisionEndDate>${bis}</ServiceProvisionEndDate></QtyDetermInfo>
 <DP>31</DP>
-<BoQ ID="B1"><RefBoQName>${xmlEsc(stand.bezeichnung || projekt.name || "")}</RefBoQName>
+<BoQ ID="B1"><RefBoQName>${xmlEsc(String(stand.bezeichnung || projekt.name || "LV").slice(0, 20))}</RefBoQName>${bkdn}
 ${b}
 </BoQ></QtyDeterm>
 </GAEB>

@@ -61,7 +61,10 @@ test("Rundreise: GAEB X83 → Baum → flach → X84 behält Positionen und Summ
   assert.deepEqual(xml.warnungen, []);
   const zurueck = gaebZuKnoten(parseGaebXml(xml.text));
   assert.equal(zurueck.filter(x => x.typ === "position").length, k.filter(x => x.typ === "position").length);
-  assert.equal(summen(zurueck).gesamtCent, summen(k).gesamtCent);
+  assert.equal(Math.round(xml.summe * 100), summen(k).gesamtCent);
+  // Positionsarten (Provis) stehen nach Schema nur in der X83
+  const x83 = gaebZuKnoten(parseGaebXml(gaebX84Schreiben(flach, { projektTitel: "Test", phase: 83 }).text));
+  assert.deepEqual(x83.filter(x => x.typ === "position").map(x => x.art), k.filter(x => x.typ === "position").map(x => x.art));
 });
 
 test("Alte Angebotspositionen mit Kopfzeilen, Hinweisen, Unterpositionen und Kalkulation", () => {
@@ -100,7 +103,8 @@ test("Export eines GAEB-90-LVs: Gliederung, Titelnamen und Unterbeschreibungen b
   const k = gaebZuKnoten(parseGaeb90(readFileSync(join(fx, "gaeb-sample.d83"), "latin1"))).map((x, i) => (x.typ === "position" ? { ...x, ep: 10 + i } : x));
   const r = gaebX84Schreiben(knotenZuFlach(k), { projektTitel: "Test" });
   assert.deepEqual(r.warnungen, []);
-  const zurueck = parseGaebXml(r.text).positionen.filter(p => p.typ === "position");
+  // Gliederung und Texte stehen in der X83, die X84 trägt nur Mengen und Preise
+  const zurueck = parseGaebXml(gaebX84Schreiben(knotenZuFlach(k), { projektTitel: "Test", phase: 83 }).text).positionen.filter(p => p.typ === "position");
   assert.equal(zurueck.length, k.filter(x => x.typ === "position").length);
   const wand = zurueck.find(p => p.oz === "01.01.0010");
   assert.ok(wand, "OZ nach Maske: 01.01.0010");

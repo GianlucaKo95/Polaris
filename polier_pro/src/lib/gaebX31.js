@@ -10,6 +10,7 @@
 // Rechenansätzen braucht, erstellt sie weiterhin im Aufmaßprogramm.
 
 import { baumBauen, ebenenLaengen } from "./gaebX84.js";
+import { adresseXml } from "./kalk/gaeb33.js";
 
 function xmlEscape(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -44,18 +45,18 @@ export function gaebX31Schreiben({ auftrag, fortschritt, projekt, bieter, datum 
   const { wurzel } = baumBauen(positionen, warnungen);
   const laengen = ebenenLaengen(wurzel);
   const bkdn = [];
-  for (let i = 0; i < laengen.length; i++) bkdn.push(`<BoQBkdn><Type>BoQLevel</Type><Length>${laengen[i] || 2}</Length></BoQBkdn>`);
-  bkdn.push(`<BoQBkdn><Type>Item</Type><Length>${laengen.item || 4}</Length></BoQBkdn>`);
+  for (let i = 0; i < laengen.length; i++) bkdn.push(`<BoQBkdn><Type>BoQLevel</Type><Length>${laengen[i] || 2}</Length><Num>Yes</Num></BoQBkdn>`);
+  bkdn.push(`<BoQBkdn><Type>Item</Type><Length>${laengen.item || 4}</Length><Num>Yes</Num></BoQBkdn>`);
   const ids = { n: 1, items: 0 };
   const body = bodyXml(wurzel, ids);
-  const ctr = bieter?.name ? `<CTR><Address><Name1>${xmlEscape(bieter.name)}</Name1></Address></CTR>` : "";
+  const ctr = bieter?.name ? `<CTR>${adresseXml(bieter)}</CTR>` : "";
   const text = `<?xml version="1.0" encoding="UTF-8"?>
 <GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA31/3.3">
 <GAEBInfo><Version>3.3</Version><VersDate>2021-05</VersDate><Date>${datum}</Date><ProgSystem>Polaris</ProgSystem><ProgName>Polaris</ProgName></GAEBInfo>
-<QtyDeterm><PrjInfo><RefPrjName>${xmlEscape(projekt?.name || auftrag?.titel || "")}</RefPrjName></PrjInfo>
-<QtyDetermInfo><MethodDescription>Leistungsstand je Position</MethodDescription><OrdDescr>${xmlEscape(auftrag?.titel || "")}</OrdDescr><ServiceProvisionEndDate>${datum}</ServiceProvisionEndDate></QtyDetermInfo>
+<QtyDeterm><PrjInfo><RefPrjName>${xmlEscape(String(projekt?.name || auftrag?.titel || "Projekt").slice(0, 60))}</RefPrjName></PrjInfo>
+<QtyDetermInfo><MethodDescription>REB23003-2009</MethodDescription>${auftrag?.titel ? `<OrdDescr>${xmlEscape(String(auftrag.titel).slice(0, 40))}</OrdDescr>` : ""}<ProjDescr>Leistungsstand je Position</ProjDescr><ServiceProvisionEndDate>${datum}</ServiceProvisionEndDate></QtyDetermInfo>
 <DP>31</DP>${ctr}
-<BoQ ID="B1"><RefBoQName>${xmlEscape(auftrag?.titel || "")}</RefBoQName>${bkdn.join("")}
+<BoQ ID="B1">${auftrag?.titel ? `<RefBoQName>${xmlEscape(String(auftrag.titel).slice(0, 20))}</RefBoQName>` : ""}${bkdn.join("")}
 ${body}
 </BoQ></QtyDeterm>
 </GAEB>

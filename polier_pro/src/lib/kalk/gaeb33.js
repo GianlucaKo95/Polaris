@@ -19,6 +19,9 @@ import { neueId, upMilli, gpCent, rundeMenge, rundeEp, inSumme, titelNachlassCen
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const dekodieren = s => String(s).replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) =>
   e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e] ?? m);
+// Adresse nach GAEB: Name1, Straße, PLZ und Ort sind Pflicht (Schema tgAddress), Längen begrenzt
+export const adresseXml = (a = {}, ersatz = "k.A.") => `<Address><Name1>${esc(String(a.name || ersatz).slice(0, 40))}</Name1><Street>${esc(String(a.strasse || ersatz).slice(0, 40))}</Street>`
+  + `<PCode>${esc(String(a.plz || ersatz).slice(0, 20))}</PCode><City>${esc(String(a.ort || ersatz).slice(0, 40))}</City></Address>`;
 export const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Kleiner XML-Parser (GAEB-Dateien sind wohlgeformt). Knoten: { tag (ohne Präfix), attrs, kinder: [Knoten | String] }
@@ -286,7 +289,19 @@ export function x84Schreiben(knoten, kopf = {}, { bieter = {}, mwst = 19, nachla
   const bodyXml = (parent, ebene) => {
     let xml = "<BoQBody>", summe = 0, items = "";
     const flush = () => { if (items) { xml += `<Itemlist>${items}</Itemlist>`; items = ""; } };
-    for (const k of nachParent.get(parent) || []) {
+    let liste = nachParent.get(parent) || [];
+    // GAEB erlaubt auf einer Ebene entweder Titel oder Positionen: lose Positionen neben Titeln
+    // kommen in einen eigenen Titel „Sonstige Positionen“
+    if (liste.some(k => k.typ === "titel") && liste.some(k => k.typ === "position")) {
+      const lose = liste.filter(k => k.typ === "position");
+      const nrn = new Set(liste.filter(k => k.typ === "titel").map(rnoTitel));
+      let rno = "99"; for (let i = 99; i > 0 && nrn.has(String(i)); i--) rno = String(i - 1).padStart(2, "0");
+      const sammel = { id: `__sammel_${parent ?? "wurzel"}`, parent_id: parent, typ: "titel", sort: Infinity, oz: rno, kurztext: "Sonstige Positionen", extra: { gaeb: { rno } } };
+      nachParent.set(sammel.id, lose.map(k => ({ ...k, parent_id: sammel.id })));
+      liste = [...liste.filter(k => k.typ !== "position"), sammel];
+      warnungen.push(`${lose.length} Positionen ohne Titel stehen neben Titeln; sie gehen als Titel ${rno} „Sonstige Positionen“ in die Datei.`);
+    }
+    for (const k of liste) {
       if (k.typ === "titel") {
         flush();
         tiefe.titel = Math.max(tiefe.titel, ebene + 1);
@@ -298,7 +313,7 @@ export function x84Schreiben(knoten, kopf = {}, { bieter = {}, mwst = 19, nachla
         if (!titelIstAlternativ(k)) summe += basis - nl;
         const nlXml = (lsum != null ? `<TotalLSUM>${f2(lsum)}</TotalLSUM>` : "")
           + (nl ? (n.pcnt != null && Number(n.pcnt) ? `<DiscountPcnt>${Number(n.pcnt).toFixed(2)}</DiscountPcnt>` : `<DiscountAmt>${f2(nl)}</DiscountAmt>`) + `<TotAfterDisc>${f2(basis - nl)}</TotAfterDisc>` : "");
-        xml += `<BoQCtgy ID="${esc(k.extra?.gaeb?.id || genId("CT"))}" RNoPart="${esc(rnoTitel(k))}">${kopf.boqId ? "" : `<LblTx><p><span>${esc(k.kurztext)}</span></p></LblTx>`}${inner.xml}<Totals><Total>${f2(inner.summe)}</Total>${nlXml}</Totals></BoQCtgy>`;
+        xml += `<BoQCtgy ID="${esc(k.extra?.gaeb?.id || genId("CT"))}" RNoPart="${esc(rnoTitel(k))}">${inner.xml}<Totals><Total>${f2(inner.summe)}</Total>${nlXml}</Totals></BoQCtgy>`;
       } else if (k.typ === "position") {
         const r = itemXml(k);
         items += r.xml;
@@ -318,12 +333,13 @@ export function x84Schreiben(knoten, kopf = {}, { bieter = {}, mwst = 19, nachla
   const netto = summe - nl;
   const ust = Math.round(netto * (Number(mwst) || 0) / 100);
   const totals = `<Totals><Total>${f2(summe)}</Total>${nl ? `<DiscountPcnt>${Number(nachlass).toFixed(2)}</DiscountPcnt><DiscountAmt>${f2(nl)}</DiscountAmt><TotAfterDisc>${f2(netto)}</TotAfterDisc>` : ""}<VAT>${Number(mwst).toFixed(2)}</VAT><VATAmount>${f2(ust)}</VATAmount><TotalGross>${f2(netto + ust)}</TotalGross></Totals>`;
-  const adr = `<Address><Name1>${esc(bieter.name || "Bieter")}</Name1>${bieter.strasse ? `<Street>${esc(bieter.strasse)}</Street>` : ""}${bieter.plz ? `<PCode>${esc(bieter.plz)}</PCode>` : ""}${bieter.ort ? `<City>${esc(bieter.ort)}</City>` : ""}</Address>`;
+  const adr = adresseXml({ name: bieter.name || "Bieter", ...bieter });
+  if (!bieter.strasse || !bieter.plz || !bieter.ort) warnungen.push("Anschrift des Bieters unvollständig (Firmendaten): in der Datei steht „k.A.“.");
   const text = `<?xml version="1.0" encoding="UTF-8"?>
 <GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA${phase}/3.3"><GAEBInfo><Version>3.3</Version><VersDate>2021-05</VersDate><Date>${datum}</Date><Time>${zeit}</Time><ProgSystem>Polaris</ProgSystem><ProgName>Polaris Kalkulation</ProgName></GAEBInfo>`
-    + `<PrjInfo>${kopf.namePrj ? `<NamePrj>${esc(kopf.namePrj)}</NamePrj>` : ""}<LblPrj>${esc(kopf.lblPrj || kopf.namePrj || "Angebot")}</LblPrj></PrjInfo>`
-    + `<Award><DP>${phase}</DP><AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl></AwardInfo><CTR>${adr}${kopf.dpNo ? `<DPNo>${esc(kopf.dpNo)}</DPNo>` : ""}${kopf.awardNo ? `<AwardNo>${esc(kopf.awardNo)}</AwardNo>` : ""}</CTR>`
-    + `<BoQ ID="${esc(kopf.boqId || genId("BQ"))}"><BoQInfo><Name>${esc(kopf.name || "LV")}</Name>${bkdnXml}${totals}</BoQInfo>${body}</BoQ></Award></GAEB>
+    + `<PrjInfo><NamePrj>${esc(String(kopf.namePrj || kopf.lblPrj || "Angebot").slice(0, 60))}</NamePrj>${kopf.lblPrj ? `<LblPrj>${esc(String(kopf.lblPrj).slice(0, 100))}</LblPrj>` : ""}</PrjInfo>`
+    + `<Award><DP>${phase}</DP><AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl></AwardInfo><CTR>${adr}${kopf.dpNo ? `<DPNo>${esc(String(kopf.dpNo).slice(0, 60))}</DPNo>` : ""}${kopf.awardNo ? `<AwardNo>${esc(String(kopf.awardNo).slice(0, 60))}</AwardNo>` : ""}</CTR>`
+    + `<BoQ ID="${esc(kopf.boqId || genId("BQ"))}"><BoQInfo><Name>${esc(String(kopf.name || "LV").slice(0, 20))}</Name>${bkdnXml}${totals}</BoQInfo>${body}</BoQ></Award></GAEB>
 `;
   return { text, warnungen, positionen, summe: summe / 100, netto: netto / 100, brutto: (netto + ust) / 100 };
 }

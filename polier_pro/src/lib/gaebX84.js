@@ -22,6 +22,7 @@
 // Kopfzeilen ("── … ──") liefern die Titelbezeichnungen (LblTx).
 
 import { positionsart, inSumme } from "./lv.js";
+import { adresseXml } from "./kalk/gaeb33.js";
 
 function xmlEscape(s) {
   return String(s ?? "")
@@ -76,7 +77,22 @@ export function baumBauen(positionen, warnungen) {
     });
     knoten.items.push({ rnopart: teile.at(-1), p });
   }
+  ebenenTrennen(wurzel, warnungen);
   return { wurzel, autoNummer };
+}
+
+// GAEB erlaubt je Ebene entweder Titel oder Positionen. Positionen neben Titeln
+// kommen in einen eigenen Titel „Sonstige Positionen“ (höchste freie Nummer).
+function ebenenTrennen(knoten, warnungen) {
+  for (const kind of knoten.kinder.values()) ebenenTrennen(kind, warnungen);
+  if (!knoten.kinder.size || !knoten.items.length) return;
+  const laenge = Math.max(...[...knoten.kinder.keys()].map(t => t.length));
+  let nr = 10 ** laenge - 1;
+  while (nr > 0 && knoten.kinder.has(String(nr).padStart(laenge, "0"))) nr--;
+  const teil = String(nr).padStart(laenge, "0");
+  knoten.kinder.set(teil, { kinder: new Map(), items: knoten.items, label: "Sonstige Positionen" });
+  warnungen?.push(`${knoten.items.length} Positionen ohne Titel stehen neben Titeln; sie gehen als Titel ${teil} „Sonstige Positionen“ in die Datei.`);
+  knoten.items = [];
 }
 
 export function ebenenLaengen(knoten, tiefe = 0, laengen = []) {
@@ -105,14 +121,16 @@ function itemXml({ rnopart, p }, id, phase = 84) {
   const langtext = p.langtext ? textXml(p.langtext) : "";
   const provis = PROVIS[positionsart(p)];
   const bez = String(p.bez).replace(/^\[[^\]]+\]\s*/, "");
+  // X84 kennt nach dem Schema weder Einheit noch Provis (die stehen in der X83)
   return `<Item ID="I${id}" RNoPart="${xmlEscape(rnopart)}">`
-    + `<Qty>${zahl(p.menge, 3)}</Qty><QU>${xmlEscape(p.einheit || "")}</QU>`
-    + (provis ? `<Provis>${provis}</Provis>` : "")
+    + (provis && phase !== 84 ? `<Provis>${provis}</Provis>` : "")
+    + `<Qty>${zahl(p.menge, 3)}</Qty>${phase === 84 ? "" : `<QU>${xmlEscape(String(p.einheit || "").slice(0, 4))}</QU>`}`
     + (phase >= 84 ? `<UP>${zahl(up, 2)}</UP><IT>${zahl(it, 2)}</IT>` : "")
-    + `<Description>${p.stlk ? `<StLNo Type="StLK">${xmlEscape(p.stlk)}</StLNo>` : ""}`
+    // X84 trägt keine Texte (die stehen in der zugehörigen X83)
+    + (phase === 84 ? "</Item>" : `<Description>${p.stlk ? `<StLNo Type="StLK">${xmlEscape(p.stlk)}</StLNo>` : ""}`
     + `<CompleteText><DetailTxt><Text>${textXml(bez)}${langtext}</Text></DetailTxt>`
     + `<OutlineText><OutlTxt><TextOutlTxt>${textXml(bez.slice(0, 70))}</TextOutlTxt></OutlTxt></OutlineText>`
-    + `</CompleteText></Description></Item>`;
+    + `</CompleteText></Description></Item>`);
 }
 
 function bodyXml(knoten, zaehler, phase = 84) {
@@ -121,7 +139,7 @@ function bodyXml(knoten, zaehler, phase = 84) {
   for (const [teil, kind] of knoten.kinder) {
     const inner = bodyXml(kind, zaehler, phase);
     summe += inner.summe;
-    xml += `<BoQCtgy ID="C${zaehler.n++}" RNoPart="${xmlEscape(teil)}"><LblTx>${textXml(kind.label)}</LblTx>`
+    xml += `<BoQCtgy ID="C${zaehler.n++}" RNoPart="${xmlEscape(teil)}">${phase === 84 ? "" : `<LblTx>${textXml(kind.label || teil)}</LblTx>`}`
       + inner.xml + (phase >= 84 ? `<Totals><Total>${zahl(inner.summe, 2)}</Total></Totals>` : "") + `</BoQCtgy>`;
   }
   if (knoten.items.length) {
@@ -138,7 +156,7 @@ function bodyXml(knoten, zaehler, phase = 84) {
 
 // phase 84 = Angebotsabgabe mit Preisen (Standard), 83 = Angebotsaufforderung ohne Preise,
 // 86 = Auftragserteilung (mit Preisen, z.B. NU-Auftrag)
-export function gaebX84Schreiben(positionen, { projektTitel = "Angebot", datum = new Date().toISOString().slice(0, 10), bieter = null, phase = 84 } = {}) {
+export function gaebX84Schreiben(positionen, { projektTitel = "Angebot", datum = new Date().toISOString().slice(0, 10), bieter = null, auftraggeber = null, phase = 84 } = {}) {
   const warnungen = [];
   const { wurzel } = baumBauen(positionen || [], warnungen);
   const laengen = ebenenLaengen(wurzel);
@@ -151,17 +169,19 @@ export function gaebX84Schreiben(positionen, { projektTitel = "Angebot", datum =
   const { xml: body, summe } = bodyXml(wurzel, zaehler, phase);
   const anzahl = zaehler.items;
 
-  const ctr = bieter?.name
-    ? `<CTR><Address><Name1>${xmlEscape(bieter.name)}</Name1>${bieter.strasse ? `<Street>${xmlEscape(bieter.strasse)}</Street>` : ""}`
-      + `${bieter.plz ? `<PCode>${xmlEscape(bieter.plz)}</PCode>` : ""}${bieter.ort ? `<City>${xmlEscape(bieter.ort)}</City>` : ""}</Address></CTR>`
-    : "";
-
+  // Parteien nach Schema: X83 Auftraggeber (OWN), X84 Bieter (CTR), X86 beide
+  const vollstaendig = a => a?.name && a?.strasse && a?.plz && a?.ort;
+  if (phase !== 84 && auftraggeber && !vollstaendig(auftraggeber)) warnungen.push("Anschrift des Auftraggebers unvollständig: in der Datei steht „k.A.“.");
+  if (phase !== 83 && bieter && !vollstaendig(bieter)) warnungen.push("Anschrift des Bieters unvollständig: in der Datei steht „k.A.“.");
+  const own = phase === 84 ? "" : `<OWN>${adresseXml(auftraggeber || {})}</OWN>`;
+  const ctr = phase === 83 ? "" : `<CTR>${adresseXml(bieter || {}, "k.A.")}</CTR>`;
+  const awardInfo = phase === 83 ? `<AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl><OpenDate>${datum}</OpenDate></AwardInfo>` : `<AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl></AwardInfo>`;
   const text = `<?xml version="1.0" encoding="UTF-8"?>
 <GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA${phase}/3.3">
 <GAEBInfo><Version>3.3</Version><VersDate>2021-05</VersDate><Date>${datum}</Date><ProgSystem>Polaris</ProgSystem><ProgName>Polaris</ProgName></GAEBInfo>
-<PrjInfo><LblPrj>${xmlEscape(projektTitel)}</LblPrj><Cur>EUR</Cur><CurLbl>Euro</CurLbl></PrjInfo>
-<Award><DP>${phase}</DP><AwardInfo><Cur>EUR</Cur><CurLbl>Euro</CurLbl></AwardInfo>${ctr}
-<BoQ ID="BoQ1"><BoQInfo><LblBoQ>${xmlEscape(projektTitel)}</LblBoQ><Date>${datum}</Date>${bkdn.join("")}${phase >= 84 ? `<Totals><Total>${zahl(summe, 2)}</Total></Totals>` : ""}</BoQInfo>
+<PrjInfo><NamePrj>${xmlEscape(String(projektTitel).slice(0, 60))}</NamePrj><LblPrj>${xmlEscape(String(projektTitel).slice(0, 100))}</LblPrj>${phase === 84 ? "" : "<Cur>EUR</Cur><CurLbl>Euro</CurLbl>"}</PrjInfo>
+<Award><DP>${phase}</DP>${awardInfo}${own}${ctr}
+<BoQ ID="BoQ1"><BoQInfo><Name>${xmlEscape(String(projektTitel).slice(0, 20))}</Name>${phase === 84 ? "" : `<LblBoQ>${xmlEscape(String(projektTitel).slice(0, 60))}</LblBoQ><Date>${datum}</Date><OutlCompl>AllTxt</OutlCompl>`}${bkdn.join("")}${phase >= 84 ? `<Totals><Total>${zahl(summe, 2)}</Total></Totals>` : ""}</BoQInfo>
 ${body}
 </BoQ></Award>
 </GAEB>

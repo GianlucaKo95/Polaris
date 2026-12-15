@@ -94,7 +94,7 @@ test("X84 schreiben: IDs, Index, UP mit drei Stellen, Zuschläge, Bieterangaben,
   const r = x84Schreiben(knoten, kopf, { bieter: { name: "Bieter GmbH", ort: "Duisburg" }, mwst: 19, datum: "2027-01-04", zeit: "10:00:00" });
   const x = r.text;
   assert.match(x, /DA84\/3\.3/);
-  assert.match(x, /<CTR><Address><Name1>Bieter GmbH<\/Name1><City>Duisburg<\/City><\/Address><DPNo>A-1<\/DPNo><AwardNo>V-7<\/AwardNo><\/CTR>/);
+  assert.match(x, /<CTR><Address><Name1>Bieter GmbH<\/Name1><Street>k\.A\.<\/Street><PCode>k\.A\.<\/PCode><City>Duisburg<\/City><\/Address><DPNo>A-1<\/DPNo><AwardNo>V-7<\/AwardNo><\/CTR>/);
   assert.match(x, /<BoQ ID="BQ1">/);
   assert.match(x, /<Item ID="I2" RNoPart="0010" RNoIndex="A"><UP>50\.000<\/UP><IT>100\.00<\/IT><\/Item>/);
   assert.match(x, /<Item ID="I4" RNoPart="0030"><UP>12\.000<\/UP><IT>0\.00<\/IT><\/Item>/);           // Wahlposition
@@ -106,7 +106,7 @@ test("X84 schreiben: IDs, Index, UP mit drei Stellen, Zuschläge, Bieterangaben,
   assert.match(x, /<Total>925\.51<\/Total><DiscountPcnt>10\.00<\/DiscountPcnt><TotAfterDisc>832\.96<\/TotAfterDisc>/);
   assert.equal(r.summe, 2912.96);
   assert.match(x, /<Total>2912\.96<\/Total><VAT>19\.00<\/VAT><VATAmount>553\.46<\/VATAmount><TotalGross>3466\.42<\/TotalGross>/);
-  assert.deepEqual(r.warnungen, []);
+  assert.deepEqual(r.warnungen, ["Anschrift des Bieters unvollständig (Firmendaten): in der Datei steht „k.A.“."]);
   // Rücklauf: X84 in ein frisches LV aus der X83 einlesen ergibt dieselbe Summe
   let frisch = gaebInKnoten(gaebLesen(X83)).knoten;
   const u = preiseUebernehmen(frisch, gaebLesen(x));

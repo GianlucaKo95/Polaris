@@ -27,12 +27,12 @@ test("X83 importieren, bepreisen, als X84 schreiben: gleiche OZ, Mengen und Text
   const neu = zurueck.positionen.filter(p => p.typ === "position");
   assert.deepEqual(neu.map(p => p.oz), orig.map(p => p.oz));
   assert.deepEqual(neu.map(p => p.menge), orig.map(p => p.menge));
-  assert.deepEqual(neu.map(p => p.stlk), orig.map(p => p.stlk));
 
   // Summe = Σ Menge × EP, und die Titelbezeichnungen kommen aus den Kopfzeilen
   const erwartet = positionen.filter(p => p.oz && inSumme(p)).reduce((s, p) => s + Math.round(p.menge * p.ep * 100) / 100, 0);
   assert.equal(summe, Math.round(erwartet * 100) / 100);
-  assert.match(text, /<LblTx><p><span>Baustelleneinrichtung<\/span><\/p><\/LblTx>/);
+  // X84 nach Schema: nur Mengen und Preise, Texte und Titel stehen in der X83
+  assert.doesNotMatch(text, /<LblTx>|<Description>|<QU>/);
 });
 
 test("Eigenes Angebot ohne OZ wird automatisch nummeriert, Rabatt steckt im UP", () => {
@@ -44,11 +44,11 @@ test("Eigenes Angebot ohne OZ wird automatisch nummeriert, Rabatt steckt im UP",
   assert.match(text, /RNoPart="0010"/);
   assert.match(text, /RNoPart="0020"/);
   assert.match(text, /<UP>36\.00<\/UP><IT>3600\.00<\/IT>/);
-  assert.match(text, /XPS &amp; Co &lt;120 mm&gt;/);
   assert.equal(summe, 4450);
   const zurueck = parseGaebXml(text);
-  assert.equal(zurueck.positionen[0].oz, "01.0010");
-  assert.equal(zurueck.positionen[0].bez, "Perimeterdämmung XPS & Co <120 mm>");
+  assert.equal(zurueck.positionen.find(p => p.typ === "position")?.oz, "01.0010");
+  // als Anfrage (X83) gehen die Texte mit
+  assert.match(gaebX84Schreiben([{ bez: "Perimeterdämmung XPS & Co <120 mm>", menge: 1, einheit: "m²", ep: 1 }], { phase: 83 }).text, /XPS &amp; Co &lt;120 mm&gt;/);
 });
 
 test("Einzelne Positionen ohne OZ in einem OZ-LV werden übersprungen", () => {

@@ -29,6 +29,7 @@ test("Bedarf ohne GB und Alternativen zählen nicht zur Summe", () => {
 test("X84 kennzeichnet Positionen ohne Gesamtbetrag und zählt sie nicht", () => {
   const { text, summe } = gaebX84Schreiben(lv);
   assert.equal(summe, 1107);
-  assert.match(text, /<Provis>WithoutTotal<\/Provis>/);
+  assert.doesNotMatch(text, /<Provis>/); // in der X84 nicht zulässig, steht in der X83
+  assert.match(gaebX84Schreiben(lv, { phase: 83 }).text, /<Provis>WithoutTotal<\/Provis>/);
   assert.doesNotMatch(text, /\[Bedarfsposition/);
 });
