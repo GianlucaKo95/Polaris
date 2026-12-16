@@ -35,4 +35,21 @@ create policy plan_config_lesen on public.plan_config
   for select to anon, authenticated using (true);
 revoke insert, update, delete on public.plan_config from anon, authenticated;
 
+-- ─── 4. firmen.anthropic_api_key: für Nutzer nicht lesbar ──────────────
+-- Die Zeilenregel firmen_eigen lässt jedes Mitglied der Firma seine Firmenzeile
+-- lesen, bisher also auch den KI-Schlüssel per direktem API-Aufruf. Die App
+-- lädt ihn nie; ab jetzt verweigert ihn auch die Datenbank. Schreiben bleibt
+-- für Administratoren möglich, die Serverfunktion ki-proxy liest ihn weiter.
+-- Wichtig: Neue Spalten in firmen sind erst lesbar, wenn dieser Block erneut
+-- läuft. Nach jeder Migration, die firmen erweitert, diese Datei noch einmal ausführen.
+do $$
+declare spalten text;
+begin
+  select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into spalten
+  from information_schema.columns
+  where table_schema = 'public' and table_name = 'firmen' and column_name <> 'anthropic_api_key';
+  execute 'revoke select on public.firmen from anon, authenticated';
+  execute format('grant select (%s) on public.firmen to authenticated', spalten);
+end $$;
+
 notify pgrst, 'reload schema';
