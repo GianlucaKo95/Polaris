@@ -6,7 +6,7 @@
 // Bei jedem Release mit anheben (siehe config.yaml/package.json) — der
 // Name bestimmt den Cache-Namen, und nur ein geänderter Name lässt den
 // activate-Handler unten die alten, jetzt verwaisten Caches abräumen.
-const APP_VERSION   = "polier-pro-v2.35.0";
+const APP_VERSION   = "polier-pro-v2.36.0";
 const STATIC_CACHE  = `${APP_VERSION}-static`;
 const DYNAMIC_CACHE = `${APP_VERSION}-dynamic`;
 const IMG_CACHE     = `${APP_VERSION}-images`;
@@ -18,6 +18,13 @@ const PRECACHE_ASSETS = [
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  // Abbildungen des Handbuchs (Hilfe), damit es auch ohne Netz vollständig ist
+  "/hilfe/ueberblick.png",
+  "/hilfe/auftragsweg.png",
+  "/hilfe/staende.png",
+  "/hilfe/rechnungspruefung.png",
+  "/hilfe/nachtrag.png",
+  "/hilfe/behinderung.png",
 ];
 
 // Diese URLs NIE cachen (immer live)
@@ -74,7 +81,8 @@ self.addEventListener("fetch", (e) => {
   if (request.destination === "image") {
     e.respondWith(
       caches.open(IMG_CACHE).then(async cache => {
-        const cached = await cache.match(request);
+        // auch vorab geladene Bilder (Handbuch) aus dem Static-Cache finden
+        const cached = await cache.match(request) || await caches.match(request);
         if (cached) return cached;
         try {
           const fresh = await fetch(request);

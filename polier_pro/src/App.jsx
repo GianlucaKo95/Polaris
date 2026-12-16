@@ -37,6 +37,9 @@ import { PinSperreScreen } from "./views/PinSperreScreen.jsx";
 import { RollenBadge } from "./components/RollenBadge.jsx";
 import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import { OnboardingFlow } from "./views/OnboardingFlow.jsx";
+import { ErsteSchritte } from "./components/ErsteSchritte.jsx";
+import { HilfeKnopf } from "./components/Hilfe.jsx";
+import { hilfeKontextSetzen, oeffneHilfe } from "./lib/hilfeStore.js";
 import { ProjektFormular } from "./views/ProjektFormular.jsx";
 import { Chip } from "./components/Chip.jsx";
 import { SupervisorShell } from "./views/SupervisorShell.jsx";
@@ -635,6 +638,13 @@ export default function PolierApp() {
   const webRolle = !aktiveRolle || WEB_ROLLEN.includes(aktiveRolle);
   const desktopAnsicht = istDesktop && webRolle;
   useEffect(() => { setzeNurApp(!webRolle); }, [webRolle]);
+
+  // Hilfe (components/Hilfe.jsx): Rolle melden und Sprünge aus Schnellstart und
+  // Checkliste ermöglichen. Desktop- und App-Ansicht setzen zielOeffnenRef unten.
+  const zielOeffnenRef = useRef(null);
+  useEffect(() => {
+    hilfeKontextSetzen({ rolle: aktiveRolle, zielOeffnen: ziel => zielOeffnenRef.current?.(ziel) });
+  }, [aktiveRolle]);
 
   // Erstmaliges Sperren nach Login/App-Start, sobald ein Profil mit
   // hinterlegter PIN feststeht (pro Profil nur einmal, nicht bei jedem
@@ -1387,6 +1397,18 @@ export default function PolierApp() {
       // sonst zeigt die Seite Inhalt, zu dem kein Reiter markiert ist
       setTab(erlaubt(tabId) ? tabId : (["aufgaben", "stempeln", "tagebuch", "kolonnen"].find(erlaubt) || tabId));
     };
+    // Sprungziele aus Schnellstart und Checkliste (hilfe/schnellstart.js)
+    zielOeffnenRef.current = ziel => {
+      if (ziel.seite && (nav.some(n => n.id === ziel.seite) || UNTERSEITEN[ziel.seite])) {
+        geheZu(ziel.seite);
+        if (ziel.tab && erlaubt(ziel.tab)) setTab(ziel.tab);
+      } else if (ziel.tab && erlaubt(ziel.tab)) {
+        const p = projekte.find(x => String(x.id) === String(aktivId)) || aktiveProjekte[0];
+        if (p) baustelleOeffnen(p.id, ziel.tab); else geheZu("baustellen");
+      }
+    };
+    const ersteSchritte = <ErsteSchritte rolle={aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
+      kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
       : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
@@ -1428,8 +1450,8 @@ export default function PolierApp() {
       const jetzt = new Date();
       untertitel = jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       aktionen = kannNeu ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
-      inhalt = <CockpitView session={auth.session} projekte={aktiveProjekte} firmenDaten={firmenDaten} kalkulationspreise={kalkulationspreise}
-        onProjektOeffnen={(id, tabId) => id == null ? geheZu(tabId) : baustelleOeffnen(id, tabId)} />;
+      inhalt = <>{ersteSchritte}<CockpitView session={auth.session} projekte={aktiveProjekte} firmenDaten={firmenDaten} kalkulationspreise={kalkulationspreise}
+        onProjektOeffnen={(id, tabId) => id == null ? geheZu(tabId) : baustelleOeffnen(id, tabId)} /></>;
     } else if (seite === "baustellen") {
       titel = "Baustellen";
       aktionen = kannNeu ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
@@ -1454,6 +1476,9 @@ export default function PolierApp() {
     }
 
     const befehle = [
+      { id: "hilfe", label: "Hilfe und Handbuch", gruppe: "Hilfe", immer: true,
+        anzeige: t => t ? `Im Handbuch suchen: „${t}“` : "Hilfe und Handbuch öffnen",
+        aktion: t => oeffneHilfe(t ? { suche: t } : null) },
       { id: "ki", label: "KI fragen", gruppe: "KI", immer: true,
         anzeige: t => aktivId ? (t ? `KI fragen: „${t}“` : `KI zu ${projekt?.name || "dieser Baustelle"} fragen`) : "KI fragen (zuerst eine Baustelle öffnen)",
         aktion: t => { if (!aktivId) { geheZu("baustellen"); return; } setKiStartFrage(t); setTab("ki_frage"); } },
@@ -1479,6 +1504,19 @@ export default function PolierApp() {
       </DesktopShell>
     );
   }
+
+  // Sprungziele aus Schnellstart und Checkliste in der App-Ansicht
+  zielOeffnenRef.current = ziel => {
+    const SEITE_ZU_TAB = { stammdaten: "admin_params", planung: "planung", fristen: "fristen", finanzen: "finanzen", lohn: "lohn",
+      arbeitsschutz: "arbeitsschutz", geraete: "geraete", profil: "profil", abwesenheiten: "abwesenheiten" };
+    if (ziel.seite === "einstellungen" && ziel.tab === "firmen" && !appSchlank) { setAktivId(null); setHomeTab("firmen"); return; }
+    const tabId = ziel.tab || SEITE_ZU_TAB[ziel.seite];
+    if (tabId && TABS.some(x => x.id === tabId)) {
+      const p = projekte.find(x => String(x.id) === String(aktivId)) || projekte.find(x => !x.archiviert);
+      if (p) { setAktivId(p.id); setTab(tabId); return; }
+    }
+    setAktivId(null); setHomeTab("projekte");
+  };
 
   if (!aktivId) {
 
@@ -1536,6 +1574,7 @@ export default function PolierApp() {
                 </div>
               </div>
               <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                <HilfeKnopf hell />
                 <ThemeToggle dark={theme.dark} toggle={theme.toggle} />
                 <div style={{ width:40, height:40, background:"rgba(255,255,255,.08)",
                   display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>
@@ -1611,6 +1650,8 @@ export default function PolierApp() {
 
             {homeTab === "projekte" && (
               <>
+                <ErsteSchritte rolle={aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
+                  kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />
                 <div style={{ display:"flex", justifyContent:"space-between",
                   alignItems:"center", marginBottom:9 }}>
                   <div style={{ color:"var(--text)", fontWeight:800, fontSize:13 }}>
@@ -1835,6 +1876,7 @@ export default function PolierApp() {
           <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
             <div style={{ width:8, height:8, borderRadius:4, flexShrink:0,
               background: sbConnected ? "#22C55E" : "var(--ink-text2)" }} />
+            <HilfeKnopf hell groesse={34} />
             <span data-navigation-frei style={{ display:"contents" }}><ThemeToggle dark={theme.dark} toggle={theme.toggle} /></span>
             <button onClick={abmelden}
               style={{ width:34, height:34, flexShrink:0,

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PolarisMarke } from "./PolarisMarke.jsx";
 import { emojiAusTextknoten } from "../lib/utils.js";
 import { verlassenBestaetigen } from "../lib/ungespeichert.js";
-import { LogOut, Moon, Sun, Search, User, Palmtree } from "lucide-react";
+import { LogOut, Moon, Sun, Search, User, Palmtree, CircleHelp } from "lucide-react";
+import { oeffneHilfe } from "../lib/hilfeStore.js";
 
 // Desktop-Rahmen (ab 1024 px): Seitenleiste nach Arbeitsbereichen, Kopf mit
 // Titel, Reitern und Aktionen, Suche über ⌘K. Die Handy-App nutzt ihn nicht.
@@ -82,6 +83,11 @@ export function DesktopShell({
         </div>
 
         <div style={{ flexGrow: 1, minHeight: 24 }} />
+        <button className="desk-nav" data-navigation-frei onClick={() => oeffneHilfe()} title="Hilfe (F1)" style={{ ...zeile(false), marginBottom: 8 }}>
+          <CircleHelp size={18} strokeWidth={1.5} aria-hidden="true" />
+          <span style={{ flexGrow: 1 }}>Hilfe und Handbuch</span>
+          <span style={{ fontFamily: "var(--font-zahl)", fontSize: 12, color: "var(--muted)" }}>F1</span>
+        </button>
         <div style={{ borderRadius: 8, background: "var(--bg)", padding: 4 }}>
           <div style={{ padding: "8px 8px 4px", fontSize: 13, color: "var(--text2)" }}>
             <div style={{ fontWeight: 500, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{firmenName || "Polaris"}</div>

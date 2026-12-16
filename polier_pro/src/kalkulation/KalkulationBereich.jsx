@@ -2,7 +2,8 @@
 // Arbeitsfläche. Gemeinsam mit Polaris sind Anmeldung, Firma, Rollen und
 // Baustellen. Nur Desktop.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug, CalendarClock, Target } from "lucide-react";
+import { FolderKanban, ArrowDownToLine, Building, ArrowLeft, Moon, Sun, BarChart3, Plug, CalendarClock, Target, CircleHelp } from "lucide-react";
+import { oeffneHilfe } from "../lib/hilfeStore.js";
 import { FristenBereich } from "./Schriftverkehr.jsx";
 import { AkquiseBereich } from "./Akquise.jsx";
 import { pipeline as akquisePipeline } from "../lib/kalk/akquise.js";
@@ -162,6 +163,9 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
           ))}
         </div>
         <div style={{ flex: 1 }} />
+        <button className="desk-nav" style={{ ...zeile(false), marginBottom: 4 }} onClick={() => oeffneHilfe("Kalkulation")} title="Hilfe (F1)">
+          <CircleHelp size={18} strokeWidth={1.5} aria-hidden="true" /> Hilfe zur Kalkulation
+        </button>
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
           <button className="desk-nav" style={{ ...zeile(false), flex: 1 }} onClick={() => { history.replaceState(null, "", location.pathname + location.search); onZurueck(); }}>
             <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" /> Zurück zu Polaris
