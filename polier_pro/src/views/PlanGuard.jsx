@@ -3,6 +3,7 @@ import { Lock, Zap, TriangleAlert } from "lucide-react";
 import { PLAN_CONFIG } from "../config/konstanten.js";
 import { sbStripeCheckoutStarten, sbPlanConfigListe, planConfigAnzeige } from "../lib/supabase.js";
 import { Spinner } from "../components/Spinner.jsx";
+import IntervallWahl from "../components/IntervallWahl.jsx";
 
 // Nur Administrator/Geschäftsführer können einen Plan wählen oder ein Abo
 // verlängern — ein Facharbeiter, der hier auf "Pro wählen, 99 €/Monat"
@@ -19,6 +20,7 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
   // (einzige echte Quelle, siehe sbPlanConfigListe), überschreibt das
   // diesen Startwert.
   const [planConfig, setPlanConfig] = useState(PLAN_CONFIG);
+  const [intervall, setIntervall] = useState("monat");
 
   useEffect(() => {
     sbPlanConfigListe(session).then(rows => {
@@ -33,7 +35,7 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
   // bleibt die mailto-Anfrage.
   async function planWaehlen(planKey) {
     setFehler(""); setLaedtPlan(planKey);
-    const { url, fehler: f } = await sbStripeCheckoutStarten(planKey, session);
+    const { url, fehler: f } = await sbStripeCheckoutStarten(planKey, session, intervall);
     if (!url) { setFehler(f || "Checkout konnte nicht gestartet werden."); setLaedtPlan(null); return; }
     window.location.href = url;
   }
@@ -86,12 +88,13 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:10,
         width:"100%", maxWidth:340 }}>
+        <IntervallWahl wert={intervall} onChange={setIntervall} />
         {[
-          { key:"starter",    label:planConfig.starter.label,    preis:planConfig.starter.preis,
+          { key:"starter",    label:planConfig.starter.label,    preis:(intervall === "jahr" && planConfig.starter.preisJahr) || planConfig.starter.preis,
             features:`${planConfig.starter.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.starter.preisJeWeitere}` },
-          { key:"pro",        label:planConfig.pro.label,        preis:planConfig.pro.preis,
+          { key:"pro",        label:planConfig.pro.label,        preis:(intervall === "jahr" && planConfig.pro.preisJahr) || planConfig.pro.preis,
             features:`${planConfig.pro.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.pro.preisJeWeitere}, + KI-Features & Kundenportal` },
-          ...(planConfig.bauunternehmen ? [{ key:"bauunternehmen", label:planConfig.bauunternehmen.label, preis:planConfig.bauunternehmen.preis,
+          ...(planConfig.bauunternehmen ? [{ key:"bauunternehmen", label:planConfig.bauunternehmen.label, preis:(intervall === "jahr" && planConfig.bauunternehmen.preisJahr) || planConfig.bauunternehmen.preis,
             features:`${planConfig.bauunternehmen.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.bauunternehmen.preisJeWeitere}` }] : []),
           { key:"enterprise", label:planConfig.enterprise.label, preis:planConfig.enterprise.preis,
             features:"Unbegrenzte Baustellen, individuelle Vereinbarung" },

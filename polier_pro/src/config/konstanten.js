@@ -272,21 +272,21 @@ export const PLAN_STATUS_LABEL = {
 export const PLAN_CONFIG = {
   trial:      { label:"Testversion", preis:"kostenlos · 14 Tage", farbe:"#64748B", icon:"⏱️",
                 inklusiveBaustellen:null, preisJeWeitere:null },
-  starter:    { label:"Starter",     preis:"149 € / Monat netto", farbe:"#2563EB", icon:"",
+  starter:    { label:"Starter",     preis:"149 € / Monat netto", preisJahr:"1.490 € / Jahr netto", farbe:"#2563EB", icon:"",
                 inklusiveBaustellen:5,    preisJeWeitere:"29 € / Monat",
                 features:[
                   "Baustellen-App, Bautagebuch, Zeiterfassung",
                   "Kalkulation, Angebote, Abrechnung",
                   "5 Baustellen inklusive, je weitere 29 € / Monat",
                 ] },
-  pro:        { label:"Pro",         preis:"449 € / Monat netto", farbe:"#F5C400", icon:"",
+  pro:        { label:"Pro",         preis:"449 € / Monat netto", preisJahr:"4.490 € / Jahr netto", farbe:"#F5C400", icon:"",
                 inklusiveBaustellen:10,   preisJeWeitere:"25 € / Monat",
                 features:[
                   "Alles aus Starter",
                   "KI-Funktionen und Kundenportal",
                   "10 Baustellen inklusive, je weitere 25 € / Monat",
                 ] },
-  bauunternehmen: { label:"Bauunternehmen", preis:"949 € / Monat netto", farbe:"#16181D", icon:"",
+  bauunternehmen: { label:"Bauunternehmen", preis:"949 € / Monat netto", preisJahr:"9.490 € / Jahr netto", farbe:"#16181D", icon:"",
                 inklusiveBaustellen:25,   preisJeWeitere:"19 € / Monat",
                 features:[
                   "Alles aus Pro",

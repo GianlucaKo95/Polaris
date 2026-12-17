@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Building2, MapPin, User, Phone, Euro, RefreshCw, Pencil, Plus, CircleX, Trash2, ChevronLeft, ChevronRight, Lock, CreditCard, TriangleAlert, Check } from "lucide-react";
+import IntervallWahl from "../components/IntervallWahl.jsx";
 import { sbClientMitToken, sbSubSpeichern, sbSubLoeschen, sbStripeCheckoutStarten, sbStripePortalOeffnen, sbPlanConfigListe, planConfigAnzeige } from "../lib/supabase.js";
 import { ALLE_GEWERKE, ONBOARDING_KEY, PLAN_CONFIG, PLAN_STATUS_LABEL } from "../config/konstanten.js";
 import { Chip } from "../components/Chip.jsx";
@@ -22,6 +23,7 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
   // PLAN_CONFIG nur als Startwert/Fallback — siehe PlanGuard.jsx für
   // dieselbe Begründung, einzige echte Quelle ist plan_config in der DB.
   const [planConfig, setPlanConfig] = useState(PLAN_CONFIG);
+  const [intervall, setIntervall] = useState("monat");
 
   useEffect(() => {
     sbPlanConfigListe(session).then(rows => {
@@ -46,7 +48,7 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
     setAbrechnungFehler(""); setAbrechnungLaedt(planOderPortal);
     const { url, fehler } = planOderPortal === "portal"
       ? await sbStripePortalOeffnen(session)
-      : await sbStripeCheckoutStarten(planOderPortal, session);
+      : await sbStripeCheckoutStarten(planOderPortal, session, intervall);
     if (!url) { setAbrechnungFehler(fehler || "Konnte nicht geöffnet werden."); setAbrechnungLaedt(null); return; }
     window.location.href = url;
   }
@@ -457,6 +459,8 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
                 {abrechnungLaedt === "portal" ? <Spinner size={13} /> : <>Zahlungsmittel, Plan & Kündigung verwalten</>}
               </button>
             ) : (
+              <>
+              <IntervallWahl wert={intervall} onChange={setIntervall} />
               <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
                 {["starter", "pro", "bauunternehmen"].filter(k => planConfig[k]).map(k => (
                   <button key={k} onClick={() => abrechnungOeffnen(k)} disabled={abrechnungLaedt !== null}
@@ -465,10 +469,11 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
                       border:"1px solid var(--border)", borderRadius:8, padding:"9px 10px",
                       cursor: abrechnungLaedt ? "default" : "pointer", fontWeight:700, fontSize:12.5,
                       fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
-                    {abrechnungLaedt === k ? <Spinner size={13} /> : `${planConfig[k].label} wählen — ${planConfig[k].preis}`}
+                    {abrechnungLaedt === k ? <Spinner size={13} /> : `${planConfig[k].label} wählen — ${(intervall === "jahr" && planConfig[k].preisJahr) || planConfig[k].preis}`}
                   </button>
                 ))}
               </div>
+              </>
             )}
 
             {abrechnungFehler && (

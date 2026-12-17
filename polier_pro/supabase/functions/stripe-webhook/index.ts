@@ -36,7 +36,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.4.0";
-import { INKLUSIVE_BAUSTELLEN, preisEinordnen, preisId, zusatzSchluessel, type Plan } from "../_shared/preise.ts";
+import { INKLUSIVE_BAUSTELLEN, preisEinordnen, preisId, zusatzSchluessel, type Plan, type Intervall } from "../_shared/preise.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY     = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -54,16 +54,19 @@ function json(body: unknown, status = 200) {
 // Positionen heraus, indem die Price-IDs gegen die bekannten Env-
 // Variablen verglichen werden — robuster als sich auf eine feste
 // item-Reihenfolge zu verlassen (Stripe garantiert die nicht).
+type OverageItem = { itemId: string; plan: string; intervall: Intervall; quantity: number };
+
 function subscriptionAnalysieren(subscription: Stripe.Subscription) {
   let plan: Plan | null = null;
-  const overageItems: { itemId: string; plan: string; quantity: number }[] = [];
+  let intervall: Intervall = "monat";
+  const overageItems: OverageItem[] = [];
   for (const item of subscription.items.data) {
     const einordnung = preisEinordnen(item.price);
     if (!einordnung) continue;
-    if (einordnung.art === "basis") plan = einordnung.plan;
-    else overageItems.push({ itemId: item.id, plan: einordnung.plan, quantity: item.quantity ?? 0 });
+    if (einordnung.art === "basis") { plan = einordnung.plan; intervall = einordnung.intervall; }
+    else overageItems.push({ itemId: item.id, plan: einordnung.plan, intervall: einordnung.intervall, quantity: item.quantity ?? 0 });
   }
-  return { plan, overageItems };
+  return { plan, intervall, overageItems };
 }
 
 // Korrigiert eine zum aktuellen Basis-Plan nicht passende Overage-
@@ -89,11 +92,15 @@ function subscriptionAnalysieren(subscription: Stripe.Subscription) {
 // fügt die Position bei Bedarf einfach direkt im Customer Portal hinzu
 // (Stripe erlaubt das Hinzufügen eines noch nicht vorhandenen, dafür
 // konfigurierten Produkts) — erst dann existiert sie mit Menge ≥ 1.
-async function overagePositionKorrigieren(plan: Plan, overageItems: { itemId: string; plan: string; quantity: number }[]): Promise<number> {
-  const passend = overageItems.find(o => o.plan === plan);
-  const unpassend = overageItems.filter(o => o.plan !== plan);
+//
+// "Passend" heißt gleiches Paket UND gleiches Intervall wie die Grundposition
+// (monatlich oder jährlich).
+async function overagePositionKorrigieren(plan: Plan, intervall: Intervall, overageItems: OverageItem[]): Promise<number> {
+  const istPassend = (o: OverageItem) => o.plan === plan && o.intervall === intervall;
+  const passend = overageItems.find(istPassend);
+  const unpassend = overageItems.filter(o => !istPassend(o));
   let overageMenge = passend?.quantity ?? 0;
-  const richtigerPreis = unpassend.length ? await preisId(stripe, zusatzSchluessel(plan)) : null;
+  const richtigerPreis = unpassend.length ? await preisId(stripe, zusatzSchluessel(plan, intervall)) : null;
   if (unpassend.length && !richtigerPreis) return overageMenge;
 
   for (const falsch of unpassend) {
@@ -141,7 +148,7 @@ function planStatusAusSubscription(status: Stripe.Subscription.Status): string {
 
 async function firmaUeberSubscriptionAktualisieren(subscription: Stripe.Subscription) {
   const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
-  const { plan, overageItems } = subscriptionAnalysieren(subscription);
+  const { plan, intervall, overageItems } = subscriptionAnalysieren(subscription);
 
   const update: Record<string, unknown> = {
     stripe_subscription_id: subscription.id,
@@ -167,7 +174,7 @@ async function firmaUeberSubscriptionAktualisieren(subscription: Stripe.Subscrip
     // customer.subscription.updated-Event aus, das dann bereits eine
     // konsistente Zuordnung vorfindet und ohne weitere Korrektur
     // terminiert (kein Endlosschleifen-Risiko).
-    const overageMenge = await overagePositionKorrigieren(plan, overageItems);
+    const overageMenge = await overagePositionKorrigieren(plan, intervall, overageItems);
     update.plan = plan;
     update.max_baustellen = INKLUSIVE_BAUSTELLEN[plan] + overageMenge;
   }

@@ -602,7 +602,7 @@ export async function sbAdminPasswortZuruecksetzen(profilId, neuesPasswort, sess
 // Grund, warum ein späterer Wechsel/Kündigen stattdessen über
 // sbStripePortalOeffnen läuft. Nur für administrator/geschaeftsfuehrer
 // (serverseitig geprüft). Liefert die Stripe-Checkout-URL zum Weiterleiten.
-export async function sbStripeCheckoutStarten(plan, session) {
+export async function sbStripeCheckoutStarten(plan, session, intervall = "monat") {
   if (!session?.access_token) return { url: null, fehler: "Keine gültige Sitzung." };
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/stripe-checkout-session`, {
@@ -611,7 +611,7 @@ export async function sbStripeCheckoutStarten(plan, session) {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify({ plan, returnUrl: window.location.href }),
+      body: JSON.stringify({ plan, intervall, returnUrl: window.location.href }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.url) return { url: null, fehler: data?.error || `Checkout fehlgeschlagen (${res.status})` };
@@ -717,6 +717,10 @@ export function planConfigAnzeige(row) {
     preis,
     icon: row.icon || "",
     inklusiveBaustellen: row.baustellen_inklusive,
+    // Jahrespreis = 10 Monatspreise (2 Monate gratis), wie in Stripe
+    preisJahr: Number(row.preis_monat) > 0
+      ? `${Math.round(Number(row.preis_monat) * 10).toLocaleString("de-DE")} € / Jahr netto`
+      : null,
     preisJeWeitere: row.preis_je_weitere_baustelle != null
       ? `${Math.round(Number(row.preis_je_weitere_baustelle))} € / Monat`
       : null,

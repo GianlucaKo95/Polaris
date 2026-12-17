@@ -32,7 +32,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.4.0";
-import { istPlan, basisSchluessel, preisId } from "../_shared/preise.ts";
+import { istPlan, istIntervall, basisSchluessel, preisId, type Intervall } from "../_shared/preise.ts";
 
 const SUPABASE_URL     = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -58,10 +58,11 @@ Deno.serve(async (req: Request) => {
   const jwt = authHeader.replace(/^Bearer\s+/i, "");
   if (!jwt) return json({ error: "Nicht angemeldet." }, 401);
 
-  let plan: string, returnUrl: string;
+  let plan: string, returnUrl: string, intervall: Intervall;
   try {
     const body = await req.json();
     plan = typeof body.plan === "string" ? body.plan : "";
+    intervall = istIntervall(body.intervall) ? body.intervall : "monat";
     returnUrl = typeof body.returnUrl === "string" ? body.returnUrl : "";
   } catch {
     return json({ error: "Ungültige Anfrage." }, 400);
@@ -89,7 +90,7 @@ Deno.serve(async (req: Request) => {
   const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-12-18.acacia" });
 
   // Grundpreis über den festen Kennnamen (siehe _shared/preise.ts)
-  const basePriceId = await preisId(stripe, basisSchluessel(plan));
+  const basePriceId = await preisId(stripe, basisSchluessel(plan, intervall));
   if (!basePriceId) {
     return json({ error: "Für dieses Paket ist in Stripe kein aktiver Preis hinterlegt." }, 500);
   }
