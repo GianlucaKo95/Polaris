@@ -711,7 +711,7 @@ export function planConfigAnzeige(row) {
   const preis =
     row.preis_monat == null ? "individuell" :
     Number(row.preis_monat) === 0 ? "kostenlos · 14 Tage" :
-    `${Math.round(Number(row.preis_monat))} € / Monat`;
+    `${Math.round(Number(row.preis_monat))} € / Monat netto`;
   return {
     label: row.label,
     preis,

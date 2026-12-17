@@ -91,6 +91,8 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
             features:`${planConfig.starter.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.starter.preisJeWeitere}` },
           { key:"pro",        label:planConfig.pro.label,        preis:planConfig.pro.preis,
             features:`${planConfig.pro.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.pro.preisJeWeitere}, + KI-Features & Kundenportal` },
+          ...(planConfig.bauunternehmen ? [{ key:"bauunternehmen", label:planConfig.bauunternehmen.label, preis:planConfig.bauunternehmen.preis,
+            features:`${planConfig.bauunternehmen.inklusiveBaustellen} Baustellen inklusive, je weitere ${planConfig.bauunternehmen.preisJeWeitere}` }] : []),
           { key:"enterprise", label:planConfig.enterprise.label, preis:planConfig.enterprise.preis,
             features:"Unbegrenzte Baustellen, individuelle Vereinbarung" },
         ].map(p => (

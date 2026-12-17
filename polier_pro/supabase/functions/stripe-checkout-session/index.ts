@@ -25,34 +25,18 @@
 // Metadata) — das macht die Webhook-Function robuster, siehe
 // stripe-webhook/index.ts.
 //
-// ─── Setup (einmalig, in Stripe Dashboard + Supabase) ───────────────────
-// 1. Stripe-Account anlegen, Produkte "Starter" und "Pro" mit jeweils
-//    einer wiederkehrenden Monats-Price anlegen (59€/129€).
-// 2. Für jeden Plan zusätzlich eine "Zusätzliche Baustelle"-Price anlegen
-//    (19€ Starter-Overage, 15€ Pro-Overage), ebenfalls wiederkehrend,
-//    pro Einheit (licensed, nicht metered).
-// 3. Die vier Price-IDs sowie den Secret Key als Supabase Edge Function
-//    Secrets hinterlegen:
-//    STRIPE_SECRET_KEY, STRIPE_PRICE_STARTER, STRIPE_PRICE_PRO,
-//    STRIPE_PRICE_STARTER_OVERAGE, STRIPE_PRICE_PRO_OVERAGE
-// 4. supabase functions deploy stripe-checkout-session
+// ─── Setup ───────────────────────────────────────────────────────────────
+// Pakete und Preise liegen in Stripe mit festen Kennnamen (lookup_key),
+// siehe _shared/preise.ts. Als Secret wird nur STRIPE_SECRET_KEY gebraucht.
+// Deploy: supabase functions deploy stripe-checkout-session stripe-webhook
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.4.0";
+import { istPlan, basisSchluessel, preisId } from "../_shared/preise.ts";
 
 const SUPABASE_URL     = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const STRIPE_SECRET_KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
-
-// Muss exakt zu PLAN_CONFIG in src/config/konstanten.js passen.
-const PLAN_PRICE_ENV: Record<string, string> = {
-  starter: "STRIPE_PRICE_STARTER",
-  pro:     "STRIPE_PRICE_PRO",
-};
-const OVERAGE_PRICE_ENV: Record<string, string> = {
-  starter: "STRIPE_PRICE_STARTER_OVERAGE",
-  pro:     "STRIPE_PRICE_PRO_OVERAGE",
-};
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin":  "*",
@@ -82,7 +66,7 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "Ungültige Anfrage." }, 400);
   }
-  if (!PLAN_PRICE_ENV[plan]) {
+  if (!istPlan(plan)) {
     return json({ error: "Unbekannter Plan." }, 400);
   }
   if (!returnUrl) return json({ error: "Keine Rücksprung-URL übergeben." }, 400);
@@ -102,13 +86,13 @@ Deno.serve(async (req: Request) => {
     .from("firmen").select("id, name, email, stripe_customer_id").eq("id", profil.firma_id).maybeSingle();
   if (!firma) return json({ error: "Firma nicht gefunden." }, 404);
 
-  const basePriceId    = Deno.env.get(PLAN_PRICE_ENV[plan]) ?? "";
-  const overagePriceId = Deno.env.get(OVERAGE_PRICE_ENV[plan]) ?? "";
-  if (!basePriceId || !overagePriceId) {
-    return json({ error: "Stripe-Preise für diesen Plan sind serverseitig noch nicht konfiguriert." }, 500);
-  }
-
   const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-12-18.acacia" });
+
+  // Grundpreis über den festen Kennnamen (siehe _shared/preise.ts)
+  const basePriceId = await preisId(stripe, basisSchluessel(plan));
+  if (!basePriceId) {
+    return json({ error: "Für dieses Paket ist in Stripe kein aktiver Preis hinterlegt." }, 500);
+  }
 
   try {
     let customerId = firma.stripe_customer_id as string | null;
@@ -138,6 +122,12 @@ Deno.serve(async (req: Request) => {
       success_url: returnUrl,
       cancel_url: returnUrl,
       locale: "de",
+      // Preise sind netto: Stripe Tax rechnet die MwSt dazu (Registrierung DE),
+      // bei Firmen im EU-Ausland mit USt-IdNr. als Reverse Charge.
+      automatic_tax: { enabled: true },
+      billing_address_collection: "required",
+      tax_id_collection: { enabled: true },
+      customer_update: { address: "auto", name: "auto" },
     });
 
     return json({ url: checkoutSession.url });

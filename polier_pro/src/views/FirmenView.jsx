@@ -457,10 +457,10 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
                 {abrechnungLaedt === "portal" ? <Spinner size={13} /> : <>Zahlungsmittel, Plan & Kündigung verwalten</>}
               </button>
             ) : (
-              <div style={{ display:"flex", gap:8 }}>
-                {["starter", "pro"].map(k => (
+              <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+                {["starter", "pro", "bauunternehmen"].filter(k => planConfig[k]).map(k => (
                   <button key={k} onClick={() => abrechnungOeffnen(k)} disabled={abrechnungLaedt !== null}
-                    style={{ flex:1, background: k === "pro" ? "var(--yellow)" : "var(--surface2)",
+                    style={{ flex:"1 1 200px", background: k === "pro" ? "var(--yellow)" : "var(--surface2)",
                       color: k === "pro" ? "#1a1200" : "var(--text)",
                       border:"1px solid var(--border)", borderRadius:8, padding:"9px 10px",
                       cursor: abrechnungLaedt ? "default" : "pointer", fontWeight:700, fontSize:12.5,
@@ -487,14 +487,14 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
           </div>
 
           <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-            {["starter", "pro", "enterprise"].map(k => {
+            {["starter", "pro", "bauunternehmen", "enterprise"].filter(k => planConfig[k]).map(k => {
               const p = planConfig[k];
               // Solange kein kostenpflichtiger Plan aktiv ist (Trial), wird
               // Pro als Empfehlung hervorgehoben — sobald die Firma
               // tatsächlich einen Plan gebucht hat, weicht das der
               // Markierung des wirklich aktiven Plans.
               const istAktiv = k === firma.plan;
-              const istEmpfohlen = !["starter", "pro"].includes(firma.plan) && k === "pro";
+              const istEmpfohlen = !["starter", "pro", "bauunternehmen"].includes(firma.plan) && k === "pro";
               const hervorgehoben = istAktiv || istEmpfohlen;
               return (
                 <div key={k} style={{ background:"var(--surface)", borderRadius:14,

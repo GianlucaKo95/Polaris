@@ -36,25 +36,12 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.4.0";
+import { INKLUSIVE_BAUSTELLEN, preisEinordnen, preisId, zusatzSchluessel, type Plan } from "../_shared/preise.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY     = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const STRIPE_SECRET_KEY    = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 const STRIPE_WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
-
-// Muss exakt zu PLAN_CONFIG.inklusiveBaustellen in
-// src/config/konstanten.js passen — von dort nicht automatisch
-// importierbar, da diese Function in einer separaten Deno-Runtime läuft.
-const INKLUSIVE_BAUSTELLEN: Record<string, number> = { starter: 3, pro: 10 };
-
-const PLAN_PRICE_ENV: Record<string, string> = {
-  starter: "STRIPE_PRICE_STARTER",
-  pro:     "STRIPE_PRICE_PRO",
-};
-const OVERAGE_PRICE_ENV: Record<string, string> = {
-  starter: "STRIPE_PRICE_STARTER_OVERAGE",
-  pro:     "STRIPE_PRICE_PRO_OVERAGE",
-};
 
 const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-12-18.acacia" });
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -68,16 +55,13 @@ function json(body: unknown, status = 200) {
 // Variablen verglichen werden — robuster als sich auf eine feste
 // item-Reihenfolge zu verlassen (Stripe garantiert die nicht).
 function subscriptionAnalysieren(subscription: Stripe.Subscription) {
-  let plan: string | null = null;
+  let plan: Plan | null = null;
   const overageItems: { itemId: string; plan: string; quantity: number }[] = [];
   for (const item of subscription.items.data) {
-    const priceId = item.price.id;
-    for (const [planKey, envName] of Object.entries(PLAN_PRICE_ENV)) {
-      if (priceId === Deno.env.get(envName)) plan = planKey;
-    }
-    for (const [planKey, envName] of Object.entries(OVERAGE_PRICE_ENV)) {
-      if (priceId === Deno.env.get(envName)) overageItems.push({ itemId: item.id, plan: planKey, quantity: item.quantity ?? 0 });
-    }
+    const einordnung = preisEinordnen(item.price);
+    if (!einordnung) continue;
+    if (einordnung.art === "basis") plan = einordnung.plan;
+    else overageItems.push({ itemId: item.id, plan: einordnung.plan, quantity: item.quantity ?? 0 });
   }
   return { plan, overageItems };
 }
@@ -105,16 +89,18 @@ function subscriptionAnalysieren(subscription: Stripe.Subscription) {
 // fügt die Position bei Bedarf einfach direkt im Customer Portal hinzu
 // (Stripe erlaubt das Hinzufügen eines noch nicht vorhandenen, dafür
 // konfigurierten Produkts) — erst dann existiert sie mit Menge ≥ 1.
-async function overagePositionKorrigieren(plan: string, overageItems: { itemId: string; plan: string; quantity: number }[]): Promise<number> {
+async function overagePositionKorrigieren(plan: Plan, overageItems: { itemId: string; plan: string; quantity: number }[]): Promise<number> {
   const passend = overageItems.find(o => o.plan === plan);
   const unpassend = overageItems.filter(o => o.plan !== plan);
   let overageMenge = passend?.quantity ?? 0;
+  const richtigerPreis = unpassend.length ? await preisId(stripe, zusatzSchluessel(plan)) : null;
+  if (unpassend.length && !richtigerPreis) return overageMenge;
 
   for (const falsch of unpassend) {
     if (falsch.quantity === 0) {
       // Nichts zu übernehmen, aber die Position zeigt sonst dauerhaft auf
       // den falschen Preis — trotzdem auf den passenden umstellen.
-      await stripe.subscriptionItems.update(falsch.itemId, { price: Deno.env.get(OVERAGE_PRICE_ENV[plan]) });
+      await stripe.subscriptionItems.update(falsch.itemId, { price: richtigerPreis! });
       continue;
     }
     if (passend) {
@@ -128,7 +114,7 @@ async function overagePositionKorrigieren(plan: string, overageItems: { itemId: 
       // Keine passende Position vorhanden — die falsche direkt auf den
       // richtigen Preis ummappen, Menge bleibt erhalten.
       overageMenge = falsch.quantity;
-      await stripe.subscriptionItems.update(falsch.itemId, { price: Deno.env.get(OVERAGE_PRICE_ENV[plan]), quantity: falsch.quantity });
+      await stripe.subscriptionItems.update(falsch.itemId, { price: richtigerPreis!, quantity: falsch.quantity });
     }
   }
 
