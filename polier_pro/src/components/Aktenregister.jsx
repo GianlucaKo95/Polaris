@@ -40,14 +40,14 @@ export function Aktenregister({ projekte, aktivId, onSelect, onNeu }) {
             </div>
           );
         })}
-        {/* + Neue Baustelle */}
-        <div style={{ width:1, background:"var(--border)", margin:"8px 0", flexShrink:0 }} />
-        <button onClick={onNeu}
+        {/* + Neue Baustelle (nur mit Recht zum Anlegen) */}
+        {onNeu && <div style={{ width:1, background:"var(--border)", margin:"8px 0", flexShrink:0 }} />}
+        {onNeu && <button onClick={onNeu} aria-label="Neue Baustelle"
           style={{ flexShrink:0, padding:"10px 16px 14px", cursor:"pointer",
             background:"none", border:"none", color:"var(--muted)", fontSize:20,
             fontFamily:"inherit", lineHeight:1 }}>
           ＋
-        </button>
+        </button>}
       </div>
     </div>
   );

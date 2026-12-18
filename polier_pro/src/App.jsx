@@ -1156,7 +1156,7 @@ export default function PolierApp() {
     { id:"kosten",        icon:"💰",  label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
     { id:"wetter",        icon:"🌤️", label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"kolonnen",      icon:"👷",  label:"Kolonnen",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"tagebuch",      icon:"📋",  label:"Tagebuch",    rollen:["administrator","geschaeftsfuehrer","polier"] },
+    { id:"tagebuch",      icon:"📋",  label:"Tagebuch",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Stundenlohnzettel nach § 15 VOB/B mit Unterschrift des AG (views/RegieView.jsx, lib/regie.js).
     { id:"regie",         icon:"✍️",  label:"Regie",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"stempeln",      icon:"⏱️",  label:"Stempeln",    rollen:["administrator","polier","vorarbeiter","facharbeiter"] },
@@ -1168,7 +1168,7 @@ export default function PolierApp() {
     // Polier: erstellt Angebote (v.a. per KI-Assistent) und reicht sie zur
     // internen Freigabe beim GF ein — versenden darf er erst danach (siehe
     // interne_freigabe in AngebotEditor.jsx).
-    { id:"angebot",       icon:"📄",  label:"Angebot",     rollen:["administrator","geschaeftsfuehrer","polier"] },
+    { id:"angebot",       icon:"📄",  label:"Angebot",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"rechnungen",    icon:"🧾",  label:"Rechnungen",  rollen:["administrator","geschaeftsfuehrer"] },
     // Offene Posten, Eingangsrechnungen, Mahnungen, DATEV (views/FinanzenView.jsx).
     { id:"finanzen",      icon:"🏦",  label:"Finanzen",    rollen:["administrator","geschaeftsfuehrer"] },
@@ -1185,7 +1185,7 @@ export default function PolierApp() {
     // Ein Vorarbeiter führt eine Kolonne, keine ganze Baustelle (siehe
     // Kommentar bei der vorarbeiter-Rolle weiter unten) — deshalb weder
     // Abschluss-Button noch Lese-Zugriff auf die Abschlussakte für ihn.
-    { id:"abschluss",     icon:"🗂️",  label:"Abschluss",   rollen:["administrator","geschaeftsfuehrer","polier"] },
+    { id:"abschluss",     icon:"🗂️",  label:"Abschluss",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"admin_params",  icon:"⚙️",  label:"Parameter",   rollen:["administrator"] },
     { id:"nutzer",        icon:"👥",  label:"Nutzer",      rollen:["administrator"] },
     // Fehlte bisher komplett in dieser Liste, obwohl ROLLEN.administrator.tabs
@@ -1418,6 +1418,7 @@ export default function PolierApp() {
         border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" }}>{text}</button>
     );
     const kannNeu = rolleConfig?.kannBearbeiten !== false;
+    const kannAnlegen = !!rolleConfig?.kannBaustelleAnlegen;
 
     // Eigener Bereich mit eigener Navigation (src/kalkulation)
     if (seite === "kalkulation") {
@@ -1449,12 +1450,12 @@ export default function PolierApp() {
       titel = "Cockpit";
       const jetzt = new Date();
       untertitel = jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      aktionen = kannNeu ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
+      aktionen = kannAnlegen ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
       inhalt = <>{ersteSchritte}<CockpitView session={auth.session} projekte={aktiveProjekte} firmenDaten={firmenDaten} kalkulationspreise={kalkulationspreise}
         onProjektOeffnen={(id, tabId) => id == null ? geheZu(tabId) : baustelleOeffnen(id, tabId)} /></>;
     } else if (seite === "baustellen") {
       titel = "Baustellen";
-      aktionen = kannNeu ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
+      aktionen = kannAnlegen ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
       inhalt = <BaustellenListeView projekte={projekte} firmenDaten={firmenDaten} geldSichtbar={istBuero} onOeffnen={id => baustelleOeffnen(id)}
         archiv={<ArchivView firmaId={firma?.id} session={auth.session} onOeffnen={archivProjektOeffnen} />} />;
     } else if (seite === "angebote") {
@@ -1692,8 +1693,10 @@ export default function PolierApp() {
                     <div style={{ fontWeight:700, color:"var(--text)", marginBottom:6 }}>
                       Noch keine Baustellen
                     </div>
-                    <div style={{ marginBottom:14 }}>Leg deine erste Baustelle an um loszulegen.</div>
-                    {auth.session?.access_token && !firma?.id ? (
+                    <div style={{ marginBottom:14 }}>{rolleConfig?.kannBaustelleAnlegen
+                      ? "Leg deine erste Baustelle an um loszulegen."
+                      : "Sobald das Büro dich einer Baustelle zuordnet, erscheint sie hier."}</div>
+                    {!rolleConfig?.kannBaustelleAnlegen ? null : auth.session?.access_token && !firma?.id ? (
                       <div style={{ color:"var(--muted)", fontSize:13 }}>
                         Firmendaten werden geladen…
                       </div>
@@ -1770,7 +1773,7 @@ export default function PolierApp() {
                     im Leerzustand übernimmt der große "Erste Baustelle
                     anlegen"-Button oben dieselbe Aktion, zwei Buttons dafür
                     wären doppelt. */}
-                {projekte.length > 0 && (
+                {projekte.length > 0 && rolleConfig?.kannBaustelleAnlegen && (
                   <div onClick={() => setNeuProjekt(true)}
                     style={{ border:"2px dashed var(--yellow)",
                       display:"flex", alignItems:"center", justifyContent:"center", gap:8,
@@ -1894,7 +1897,7 @@ export default function PolierApp() {
           projekte={projekte}
           aktivId={aktivId}
           onSelect={id => { setAktivId(id); setTab("dashboard"); }}
-          onNeu={() => setNeuProjekt(true)}
+          onNeu={rolleConfig?.kannBaustelleAnlegen ? () => setNeuProjekt(true) : undefined}
         />
       </div>
 

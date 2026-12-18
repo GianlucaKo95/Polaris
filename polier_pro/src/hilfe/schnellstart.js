@@ -77,7 +77,7 @@ export const SCHNELLSTART = {
     intro: "Ihr steuert die Baustellen im Büro: Planung, Kalkulation, Abrechnung und Fristen. So kommt ihr in den ersten Tagen in den Takt.",
     schritte: [
       { id: "baustellen", titel: "Eigene Baustellen prüfen",
-        text: "Unter Baustellen jede Baustelle öffnen und prüfen, ob Zeitraum, Auftraggeber und Polier stimmen. Fehlt eine, mit „Neue Baustelle“ anlegen.",
+        text: "Unter Baustellen jede Baustelle öffnen und prüfen, ob Zeitraum, Auftraggeber und Polier stimmen. Fehlt eine, legt sie die Geschäftsführung oder der Administrator an.",
         ziel: { seite: "baustellen" }, pruefen: "baustelle", kapitel: "Eine Baustelle im Büro" },
       { id: "planung", titel: "Woche planen",
         text: "Planung: Kolonnen und Geräte je Kalenderwoche den Baustellen zuordnen. Konflikte wie Urlaub, fällige Prüfungen oder einen anderen Einsatzort markiert Polaris.",
