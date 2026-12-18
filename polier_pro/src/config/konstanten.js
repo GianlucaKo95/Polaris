@@ -378,7 +378,7 @@ export const ROLLEN = {
     label: "Vorarbeiter",
     icon: "👷",
     farbe: "#EA580C",
-    tabs: ["dashboard","felder","kolonnen","tagebuch","stempeln"],
+    tabs: ["dashboard","felder","kolonnen","stempeln"],
     kannBearbeiten: true,
     kannAufgabenBearbeiten: false,
     kannBaustelleAnlegen: false,
