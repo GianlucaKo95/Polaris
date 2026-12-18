@@ -632,7 +632,7 @@ export default function PolierApp() {
   } : null);
   const aktiveRolle  = aktiveProfil?.rolle || null;
   const rolleConfig  = aktiveRolle ? ROLLEN[aktiveRolle] : null;
-  // Websicht nur fürs Büro (Admin, GF, Bauleiter). Alle anderen bekommen auch
+  // Websicht für Admin, GF, Bauleiter und Polier. Alle anderen bekommen auch
   // am großen Bildschirm die App — mittig in Handybreite. Vor der Anmeldung
   // (keine Rolle) entscheidet weiter die Breite.
   const webRolle = !aktiveRolle || WEB_ROLLEN.includes(aktiveRolle);
@@ -1455,7 +1455,7 @@ export default function PolierApp() {
     } else if (seite === "baustellen") {
       titel = "Baustellen";
       aktionen = kannNeu ? knopf("Neue Baustelle", () => setNeuProjekt(true), true) : null;
-      inhalt = <BaustellenListeView projekte={projekte} firmenDaten={firmenDaten} onOeffnen={id => baustelleOeffnen(id)}
+      inhalt = <BaustellenListeView projekte={projekte} firmenDaten={firmenDaten} geldSichtbar={istBuero} onOeffnen={id => baustelleOeffnen(id)}
         archiv={<ArchivView firmaId={firma?.id} session={auth.session} onOeffnen={archivProjektOeffnen} />} />;
     } else if (seite === "angebote") {
       titel = "Angebote";

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 // Ab 1024 px Breite bekommt Polaris im Browser das Desktop-Layout
 // (Seitenleiste, Werkplan-Farben) — aber nur für Rollen mit Websicht
-// (WEB_ROLLEN: Admin, GF, Bauleiter). Alle anderen sehen auch am großen
+// (WEB_ROLLEN: Admin, GF, Bauleiter, Polier). Alle anderen sehen auch am großen
 // Bildschirm die App, mittig in Handybreite (data-layout="app-breit").
 // Das Attribut data-layout auf <html> schaltet die Farben in theme.css.
 const ABFRAGE = "(min-width: 1024px)";

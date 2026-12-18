@@ -304,9 +304,11 @@ export const PLAN_CONFIG = {
 export const ONBOARDING_KEY = "polier_pro_onboarding_done";
 export const ONBOARDING_DRAFT_KEY = "polier_pro_onboarding_draft";
 
-// Rollen mit Websicht (Desktop-Oberfläche mit Kalkulation, Abrechnung, Finanzen …).
-// Alle anderen nutzen nur die App, auch am großen Bildschirm.
-export const WEB_ROLLEN = ["administrator", "geschaeftsfuehrer", "bauleiter"];
+// Rollen mit Websicht (Office-Version am großen Bildschirm). Was eine Rolle dort
+// sieht, regeln weiter ROLLEN.tabs und die Navigation in App.jsx; der Polier
+// startet z. B. bei Baustellen statt im Cockpit. Vorarbeiter und Facharbeiter
+// sind auf der Baustelle und nutzen nur die App, auch am großen Bildschirm.
+export const WEB_ROLLEN = ["administrator", "geschaeftsfuehrer", "bauleiter", "polier"];
 
 // Tabs, die GF und Admin nur in der Webansicht sehen (die App bleibt schlank).
 export const NUR_WEB_TABS = ["kosten", "lohn", "rechnungen", "finanzen", "fristen", "admin_params", "nutzer", "firmen"];

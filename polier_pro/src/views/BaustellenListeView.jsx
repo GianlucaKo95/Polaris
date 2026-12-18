@@ -11,7 +11,8 @@ function letzterAbschnitt(id) {
 }
 
 // Desktop: alle laufenden Baustellen als Tabelle; Archiv als zweiter Reiter.
-export function BaustellenListeView({ projekte = [], firmenDaten, onOeffnen, archiv }) {
+// geldSichtbar: false für Rollen ohne Büro-Rechte (Polier) — dann fehlt die Spalte "Auftrag netto".
+export function BaustellenListeView({ projekte = [], firmenDaten, onOeffnen, archiv, geldSichtbar = true }) {
   const [reiter, setReiter] = useState("laufend");
   const [suche, setSuche] = useState("");
   const zeilen = useMemo(() => baustellenUebersicht({ projekte: projekte.filter(p => !p.archiviert), angebote: firmenDaten.angebote, baufortschritt: firmenDaten.baufortschritt }),
@@ -52,7 +53,7 @@ export function BaustellenListeView({ projekte = [], firmenDaten, onOeffnen, arc
                 <th style={{ padding: "12px", fontWeight: 400 }}>Zuletzt gemeldet</th>
                 <th style={{ padding: "12px", fontWeight: 400, textAlign: "right" }}>Aufgaben in Verzug</th>
                 <th style={{ padding: "12px", fontWeight: 400 }}>Leistungsstand</th>
-                <th style={{ padding: "12px 20px", fontWeight: 400, textAlign: "right" }}>Auftrag netto</th>
+                {geldSichtbar && <th style={{ padding: "12px 20px", fontWeight: 400, textAlign: "right" }}>Auftrag netto</th>}
               </tr>
             </thead>
             <tbody>
@@ -82,11 +83,11 @@ export function BaustellenListeView({ projekte = [], firmenDaten, onOeffnen, arc
                         </div>
                       )}
                     </td>
-                    <td style={{ padding: "12px 20px", textAlign: "right", ...zahl }}>{b.auftragNetto ? eur(b.auftragNetto) : "–"}</td>
+                    {geldSichtbar && <td style={{ padding: "12px 20px", textAlign: "right", ...zahl }}>{b.auftragNetto ? eur(b.auftragNetto) : "–"}</td>}
                   </tr>
                 );
               })}
-              {!sichtbar.length && <tr><td colSpan={7} style={{ padding: 20, color: "var(--text2)" }}>{zeilen.length ? "Keine Baustelle passt zur Suche" : "Noch keine Baustellen angelegt"}</td></tr>}
+              {!sichtbar.length && <tr><td colSpan={geldSichtbar ? 7 : 6} style={{ padding: 20, color: "var(--text2)" }}>{zeilen.length ? "Keine Baustelle passt zur Suche" : "Noch keine Baustellen angelegt"}</td></tr>}
             </tbody>
           </table>
         </section>
