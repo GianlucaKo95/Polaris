@@ -635,7 +635,9 @@ export default function PolierApp() {
   // Zusatzrolle sieht er nur die Verwaltung.
   const istVerwalter = aktiveProfil?.rolle === "administrator";
   const aktiveRolle  = (istVerwalter && aktiveProfil?.zusatzrolle) || aktiveProfil?.rolle || null;
-  const nurVerwaltung = istVerwalter && !aktiveProfil?.zusatzrolle;
+  // Erst wenn die Datenbank die Spalte kennt (Wert null statt undefined); vorher
+  // behält ein Administrator alle bisherigen Rechte.
+  const nurVerwaltung = istVerwalter && aktiveProfil?.zusatzrolle === null;
   const rolleConfig  = aktiveRolle ? ROLLEN[aktiveRolle] : null;
   // Websicht für Admin, GF, Bauleiter und Polier. Alle anderen bekommen auch
   // am großen Bildschirm die App — mittig in Handybreite. Vor der Anmeldung
