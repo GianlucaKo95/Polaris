@@ -4,7 +4,7 @@
 --    (bisher: Administrator, Polier, Vorarbeiter – der Geschäftsführer fehlte).
 --  · Bauleiter dürfen Angebote anlegen und ändern (Kalkulation) und Baustellen
 --    abschließen (Abschluss setzt projekte.archiviert).
---  · Bautagebuch (tagesberichte): lesen und schreiben nur Administrator,
+--  · Bautagebuch (tagesberichte): lesen, schreiben und löschen nur Administrator,
 --    Geschäftsführer, Bauleiter und Polier. Vorarbeiter und Facharbeiter sehen es
 --    nicht mehr (bisher durfte jedes Firmenmitglied über berichte_tenant alles).
 
@@ -63,6 +63,11 @@ create policy tagesberichte_aendern on public.tagesberichte
     projekt_id in (select id from public.projekte where firma_id = eigene_firma_id())
     and eigene_rolle() = any (array['administrator','geschaeftsfuehrer','bauleiter','polier']::user_rolle[])
   );
--- tagesberichte_loeschen bleibt: Administrator und Polier.
+drop policy if exists tagesberichte_loeschen on public.tagesberichte;
+create policy tagesberichte_loeschen on public.tagesberichte
+  for delete using (
+    projekt_id in (select id from public.projekte where firma_id = eigene_firma_id())
+    and eigene_rolle() = any (array['administrator','geschaeftsfuehrer','bauleiter','polier']::user_rolle[])
+  );
 
 notify pgrst, 'reload schema';
