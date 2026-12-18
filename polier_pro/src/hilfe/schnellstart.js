@@ -39,12 +39,13 @@ export const SCHNELLSTART = {
         text: "Einstellungen › Nutzer › Einladung erstellen: Rolle wählen, Vorarbeiter und Facharbeiter gleich einer Kolonne zuordnen, Link per Messenger oder QR-Code weitergeben.",
         ziel: { seite: "einstellungen", tab: "nutzer" }, kapitel: "Mitarbeiter einladen" },
       { id: "baustelle", titel: "Erste Baustelle anlegen",
-        text: "Cockpit › Neue Baustelle: Name, Anschrift, Auftraggeber und Zeitraum eintragen und einen Polier zuweisen. Die Baustelle erscheint sofort in seiner App.",
+        text: "Cockpit › Neue Baustelle: Name, Anschrift, Auftraggeber und Zeitraum eintragen und einen Polier zuweisen. Die Baustelle erscheint sofort in seiner App. Neue Baustellen legt nur die Geschäftsführung an; wer die Firma registriert hat, ist Administrator und Geschäftsführer zugleich.",
         ziel: { seite: "baustellen" }, pruefen: "baustelle", kapitel: "Erste Baustelle" },
     ],
     tipps: [
       "Mit Single Sign-on treten Mitarbeiter mit eurer Firmen-E-Mail-Domain automatisch bei. Einzurichten in der Kalkulation unter Gesellschaften & Rechte.",
       "KI-Funktionen laufen über euren eigenen Schlüssel beim KI-Anbieter. Ohne Schlüssel funktioniert alles andere ganz normal.",
+      "Als Administrator verwaltet ihr Nutzer, Unternehmen und Stammdaten. Unter Einstellungen › Nutzer legt „Arbeitet auf Baustellen als“ fest, ob ein Administrator zusätzlich als Geschäftsführer, Bauleiter oder Polier arbeitet.",
     ],
   },
 
@@ -77,7 +78,7 @@ export const SCHNELLSTART = {
     intro: "Ihr steuert die Baustellen im Büro: Planung, Kalkulation, Abrechnung und Fristen. So kommt ihr in den ersten Tagen in den Takt.",
     schritte: [
       { id: "baustellen", titel: "Eigene Baustellen prüfen",
-        text: "Unter Baustellen jede Baustelle öffnen und prüfen, ob Zeitraum, Auftraggeber und Polier stimmen. Fehlt eine, legt sie die Geschäftsführung oder der Administrator an.",
+        text: "Unter Baustellen jede Baustelle öffnen und prüfen, ob Zeitraum, Auftraggeber und Polier stimmen. Fehlt eine, legt sie die Geschäftsführung an.",
         ziel: { seite: "baustellen" }, pruefen: "baustelle", kapitel: "Eine Baustelle im Büro" },
       { id: "planung", titel: "Woche planen",
         text: "Planung: Kolonnen und Geräte je Kalenderwoche den Baustellen zuordnen. Konflikte wie Urlaub, fällige Prüfungen oder einen anderen Einsatzort markiert Polaris.",
@@ -119,6 +120,8 @@ export const SCHNELLSTART = {
     tipps: [
       "Was nicht im Bautagebuch steht, ist nicht passiert: Behinderungen und Anordnungen am selben Tag notieren, mit Foto.",
       "Ohne Netz: Tagesberichte werden gespeichert und später übertragen. Alles andere braucht eine Verbindung.",
+      "Am Rechner öffnet sich die Büroansicht: Baustellen, Angebote, Planung, Stunden und Geräte. Ein schnelles Angebot für den Kunden vor Ort geht auch dort.",
+      "Einträge der Bauleitung oder Geschäftsführung im Tagebuch und in Angeboten könnt ihr lesen, aber nicht ändern.",
     ],
   },
 

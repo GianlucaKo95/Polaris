@@ -23,7 +23,7 @@ Polaris ist ein System für Bau- und Ausbaubetriebe: von der Ausschreibung über
 
 ### Die drei Bereiche
 
-- **Baustellen-App** für Polier, Vorarbeiter und Kolonne: Aufgaben, Bautagebuch, Stempeln, Regieberichte, Wareneingang, Arbeitsschutz. Läuft auf dem Handy und als Web-App.
+- **Baustellen-App** für Polier, Vorarbeiter und Kolonne: Aufgaben, Bautagebuch (Polier), Stempeln, Regieberichte, Wareneingang, Arbeitsschutz. Läuft auf dem Handy und als Web-App.
 - **Büro** (ab 1024 Pixel Bildschirmbreite) für Geschäftsführung, Bauleitung und Verwaltung: Cockpit, Baustellen, Angebote, Finanzen, Planung, Fristen, Arbeitsschutz, Lohn, Geräte, Stammdaten, Einstellungen.
 - **Kalkulation** als eigener Arbeitsbereich mit eigener Navigation: Projekte mit Leistungsverzeichnis, Vergabe, Bestellungen, Pläne, Abrechnung, Controlling, Kosten nach DIN 276, Termine, Schriftverkehr, Akquise und Fristen.
 
@@ -31,16 +31,18 @@ Dazu kommen Portale für Externe, die ohne eigenes Konto über einen Link arbeit
 
 ### Rollen und was sie sehen
 
-Jede Person hat genau eine Rolle. Die Rolle bestimmt, welche Reiter und Funktionen sichtbar sind. Geschäftsführung, Bauleitung und Administrator arbeiten am Rechner in der Büroansicht; alle anderen nutzen die App, auch an einem großen Bildschirm.
+Jede Person hat eine Rolle; ein Administrator kann zusätzlich eine Rolle auf der Baustelle haben, etwa Administrator und Geschäftsführer zugleich. Die Rolle bestimmt, welche Reiter und Funktionen sichtbar sind. Geschäftsführung, Bauleitung, Polier und Administrator arbeiten am Rechner in der Büroansicht; Vorarbeiter und Facharbeiter nutzen die App, auch an einem großen Bildschirm.
 
 | Rolle | Ansicht | Typische Aufgaben |
 | --- | --- | --- |
-| Administrator | Büro und App | Alles, dazu Nutzer, Unternehmen und Stammdaten verwalten |
-| Geschäftsführer | Büro und App | Alle Baustellen, Kosten, Angebote freigeben, Rechnungen, Finanzen, Lohn |
-| Bauleiter | Büro und App | Baustellen steuern, Zeitplan, Planung, Fristen, Arbeitsschutz, Regie abrechnen |
-| Polier | App | Eigene Baustellen führen: Aufgaben, Tagebuch, Kolonnen, Zeitplan, Angebote vorbereiten, Abschluss |
+| Administrator | Büro | Verwaltung: Nutzer und Rechte, Unternehmen, Stammdaten, Abo. Mit Zusatzrolle zusätzlich deren Aufgaben |
+| Geschäftsführer | Büro und App | Alle Baustellen, neue Baustellen anlegen, Kosten, Angebote freigeben, Rechnungen, Finanzen, Lohn |
+| Bauleiter | Büro und App | Baustellen steuern, Kalkulation und Angebote, Bautagebuch und Abschluss, Zeitplan, Planung, Fristen, Arbeitsschutz, Regie abrechnen |
+| Polier | Büro und App | Eigene Baustellen führen: Aufgaben, Bautagebuch, Kolonnen, Zeitplan, schnelle Angebote vor Ort, Abschluss |
 | Vorarbeiter | App | Eine Kolonne führen: Aufgaben, Stempeln, Regie, Wareneingang, Unterweisungen |
 | Facharbeiter | App | Eigene Aufgaben, Stempeln, Abwesenheit, Profil |
+
+Bei Bautagebuch, Angeboten und Kalkulationen gilt eine Rangfolge: Geschäftsführung vor Bauleitung vor Polier. Einen Eintrag ändern oder löschen darf, wer mindestens so hoch steht wie die Person, die ihn angelegt hat; Kollegen derselben Stufe dürfen es auch. Den Tagesbericht eines Poliers können also Polier, Bauleitung und Geschäftsführung ändern, ein Angebot der Geschäftsführung nur die Geschäftsführung. Vorarbeiter und Facharbeiter sehen das Bautagebuch nicht.
 
 In der Kalkulation gilt zusätzlich ein Recht je Gesellschaft und Projekt (lesen, bearbeiten, freigeben, verwalten). So kann ein Bauleiter zum Beispiel nur die Projekte seiner Niederlassung bearbeiten. Details stehen im Kapitel Verwaltung.
 
@@ -121,7 +123,7 @@ Rollen ändern, Personen sperren oder Baustellen zuweisen geht jederzeit unter E
 
 ### Erste Baustelle
 
-1. Im Cockpit oder unter Baustellen „Neue Baustelle“ wählen.
+1. Im Cockpit oder unter Baustellen „Neue Baustelle“ wählen. Das kann nur die Geschäftsführung, auch ein Administrator mit Zusatzrolle Geschäftsführer.
 2. Name, Anschrift, Auftraggeber, Gewerk und Zeitraum eintragen, Polier zuweisen.
 3. Speichern. Die Baustelle erscheint sofort in der App des Poliers.
 
@@ -268,7 +270,7 @@ Hier stehen Bürgschaften und Bareinbehalte, Gewährleistungsfristen, Abnahmen, 
 
 ### Finanzen
 
-Für Geschäftsführung und Administrator:
+Für die Geschäftsführung:
 
 - offene Forderungen und Verbindlichkeiten mit Altersstruktur
 - Eingangsrechnungen erfassen, Skonto nutzen, Mahnungen schreiben
@@ -739,7 +741,7 @@ Unter Lohn & Zeiten › Stunden-Export filtert ihr Buchungen nach Zeitraum, Baus
 
 ### Lohnvorerfassung einrichten
 
-Einmalig unter Lohn & Zeiten › Lohnvorerfassung (Geschäftsführung oder Administrator):
+Einmalig unter Lohn & Zeiten › Lohnvorerfassung (Geschäftsführung oder Bauleitung):
 
 1. Bundesland wählen. Es bestimmt die gesetzlichen Feiertage, auch für Fristen im Schriftverkehr.
 2. Soll-Stunden je Wochentag und Wochen-Soll eintragen (Standard 8 Stunden Montag bis Freitag, 40 Stunden).
@@ -764,7 +766,7 @@ Verwalter regeln, wer was sieht und darf, binden andere Systeme an und halten be
 
 ### Nutzer
 
-Unter Einstellungen › Nutzer: Einladungen erstellen, Rollen ändern, Vorarbeiter und Facharbeiter Kolonnen zuordnen, Nutzer deaktivieren und wieder aktivieren. Deaktivierte Nutzer können sich nicht mehr anmelden; ihre Einträge bleiben erhalten.
+Unter Einstellungen › Nutzer: Einladungen erstellen, Rollen ändern, Vorarbeiter und Facharbeiter Kolonnen zuordnen, Nutzer deaktivieren und wieder aktivieren. Beim Administrator legt „Arbeitet auf Baustellen als“ fest, ob er zusätzlich als Geschäftsführer, Bauleiter oder Polier arbeitet; mit „Nur Verwaltung“ sieht er nur Nutzer, Unternehmen und Stammdaten. Wer eine Firma registriert, ist Administrator und Geschäftsführer zugleich. Deaktivierte Nutzer können sich nicht mehr anmelden; ihre Einträge bleiben erhalten.
 
 ### Gesellschaften und Rechte in der Kalkulation
 
@@ -782,7 +784,7 @@ Größere Unternehmen arbeiten mit mehreren Gesellschaften oder Niederlassungen.
 
 3. **Freigabe bis:** der höchste Nettobetrag, den jemand als Angebot freigeben, an einen Nachunternehmer vergeben oder als NU-Rechnung freigeben darf. Leer heißt ohne Grenze.
 
-Ohne eigenen Eintrag gilt die Rolle in Polaris: Administrator und Geschäftsführer verwalten. Einzelne Projekte lassen sich als vertraulich markieren; dann sehen sie nur das Projektteam und Verwalter.
+Ohne eigenen Eintrag gilt die Rolle auf der Baustelle: Geschäftsführer verwalten, Bauleiter bearbeiten, Poliere lesen; ein Administrator ohne Zusatzrolle kalkuliert nicht. Hat ein Höhergestellter eine Kalkulation angelegt, kann ein Niedrigerer sie nur lesen. Einzelne Projekte lassen sich als vertraulich markieren; dann sehen sie nur das Projektteam und Verwalter.
 
 **Single Sign-On:** Für eine Gesellschaft lässt sich eine E-Mail-Domain hinterlegen. Wer sich mit einer Adresse dieser Domain anmeldet, tritt automatisch mit der festgelegten Rolle bei.
 
@@ -823,7 +825,7 @@ Polaris hält nur, was regelmäßig eingetragen wird. Diese Routinen genügen, d
 
 | Rolle | Täglich | Wöchentlich | Monatlich |
 | --- | --- | --- | --- |
-| Polier, Vorarbeiter | Ein- und ausstempeln, Aufgaben abhaken, Bautagebuch schreiben, Lieferungen im Wareneingang melden | Fertige Abschnitte melden, Regieberichte unterschreiben lassen, offene Mängel prüfen | Jahresunterweisungen nachholen, Geräte auf der Baustelle prüfen |
+| Polier, Vorarbeiter | Ein- und ausstempeln, Aufgaben abhaken, Bautagebuch schreiben (Polier), Lieferungen im Wareneingang melden | Fertige Abschnitte melden, Regieberichte unterschreiben lassen, offene Mängel prüfen | Jahresunterweisungen nachholen, Geräte auf der Baustelle prüfen |
 | Bauleitung | Cockpit und Fristen ansehen, Eingänge im Schriftverkehr erfassen, Behinderungen sofort anzeigen | Planung der nächsten Woche, Abschnitte ins Aufmaß übernehmen, Regie abrechnen, neue Planstände verteilen | Aufmaß abschließen, Abschlagsrechnung stellen, Leistungsmeldung im Controlling |
 | Kalkulation, Einkauf | Akquise-Termine prüfen, Bieterfragen stellen | Vergaben und Preisspiegel, Bestellungen auslösen, Lieferanten- und NU-Rechnungen prüfen | Ergebnisse in der Akquise eintragen, Stammpositionen aus der Nachkalkulation pflegen |
 | Geschäftsführung | Angebote freigeben | Offene Posten und Mahnungen, Fristen des Auftraggebers | Konzernbericht, Trefferquote und Abstand zum Bestbieter, Lohnvorerfassung exportieren |

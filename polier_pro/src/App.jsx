@@ -650,8 +650,9 @@ export default function PolierApp() {
   // Checkliste ermöglichen. Desktop- und App-Ansicht setzen zielOeffnenRef unten.
   const zielOeffnenRef = useRef(null);
   useEffect(() => {
-    hilfeKontextSetzen({ rolle: aktiveRolle, zielOeffnen: ziel => zielOeffnenRef.current?.(ziel) });
-  }, [aktiveRolle]);
+    // Administratoren sehen ihren Einrichtungs-Schnellstart, auch mit Zusatzrolle
+    hilfeKontextSetzen({ rolle: istVerwalter ? "administrator" : aktiveRolle, zielOeffnen: ziel => zielOeffnenRef.current?.(ziel) });
+  }, [aktiveRolle, istVerwalter]);
 
   // Erstmaliges Sperren nach Login/App-Start, sobald ein Profil mit
   // hinterlegter PIN feststeht (pro Profil nur einmal, nicht bei jedem
@@ -1417,7 +1418,7 @@ export default function PolierApp() {
         if (p) baustelleOeffnen(p.id, ziel.tab); else geheZu("baustellen");
       }
     };
-    const ersteSchritte = <ErsteSchritte rolle={aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
+    const ersteSchritte = <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
       kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
       : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
@@ -1663,7 +1664,7 @@ export default function PolierApp() {
 
             {homeTab === "projekte" && (
               <>
-                <ErsteSchritte rolle={aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
+                <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
                   kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />
                 <div style={{ display:"flex", justifyContent:"space-between",
                   alignItems:"center", marginBottom:9 }}>
