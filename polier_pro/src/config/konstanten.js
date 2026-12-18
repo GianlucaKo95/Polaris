@@ -311,6 +311,9 @@ export const ONBOARDING_DRAFT_KEY = "polier_pro_onboarding_draft";
 export const WEB_ROLLEN = ["administrator", "geschaeftsfuehrer", "bauleiter", "polier"];
 
 // Tabs, die GF und Admin nur in der Webansicht sehen (die App bleibt schlank).
+// Was ein Administrator ohne Zusatzrolle sieht: nur Verwaltung.
+export const VERWALTUNGS_TABS = ["nutzer", "firmen", "admin_params"];
+
 export const NUR_WEB_TABS = ["kosten", "lohn", "rechnungen", "finanzen", "fristen", "admin_params", "nutzer", "firmen"];
 
 export const ROLLEN = {
@@ -322,7 +325,7 @@ export const ROLLEN = {
     kannBearbeiten: true,
     kannAufgabenBearbeiten: true,
     // Neue Baustellen legt nur das Büro an (Admin, Geschäftsführer).
-    kannBaustelleAnlegen: true,
+    kannBaustelleAnlegen: false,
     kannNutzerVerwalten: true,
     kannKolonneLoeschen: true,
     siehtAlleProjekte: true,

@@ -16,7 +16,7 @@ import { AngeboteListeView } from "./views/AngeboteListeView.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useBackButton } from "./hooks/useBackButton.js";
-import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS } from "./config/konstanten.js";
+import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS, VERWALTUNGS_TABS } from "./config/konstanten.js";
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
 import { useOfflineSync } from "./hooks/useOfflineSync.js";
@@ -630,7 +630,12 @@ export default function PolierApp() {
     nachname: ROLLEN[demoRolle]?.label || demoRolle,
     rolle: demoRolle, kolonne_id: demoRolle === "vorarbeiter" ? 1 : null,
   } : null);
-  const aktiveRolle  = aktiveProfil?.rolle || null;
+  // Doppelrolle: Ein Administrator macht Verwaltung. Mit Zusatzrolle (z. B.
+  // Geschäftsführer) arbeitet er auf den Baustellen in dieser Rolle; ohne
+  // Zusatzrolle sieht er nur die Verwaltung.
+  const istVerwalter = aktiveProfil?.rolle === "administrator";
+  const aktiveRolle  = (istVerwalter && aktiveProfil?.zusatzrolle) || aktiveProfil?.rolle || null;
+  const nurVerwaltung = istVerwalter && !aktiveProfil?.zusatzrolle;
   const rolleConfig  = aktiveRolle ? ROLLEN[aktiveRolle] : null;
   // Websicht für Admin, GF, Bauleiter und Polier. Alle anderen bekommen auch
   // am großen Bildschirm die App — mittig in Handybreite. Vor der Anmeldung
@@ -1210,8 +1215,11 @@ export default function PolierApp() {
   // Lohn, Stammdaten) in der Webansicht. In der App behalten sie Cockpit,
   // Baustellenstatus, Freigaben und die Baustellen-Funktionen des Poliers.
   const appSchlank = !desktopAnsicht && (aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer");
-  const TABS = ALLE_TABS.filter(t => (!aktiveRolle || t.rollen.includes(aktiveRolle))
-    && !(appSchlank && NUR_WEB_TABS.includes(t.id)));
+  const TABS = ALLE_TABS.filter(t => {
+    if (nurVerwaltung) return VERWALTUNGS_TABS.includes(t.id);
+    const erlaubt = !aktiveRolle || t.rollen.includes(aktiveRolle) || (istVerwalter && VERWALTUNGS_TABS.includes(t.id));
+    return erlaubt && !(appSchlank && NUR_WEB_TABS.includes(t.id));
+  });
 
   // ── Navigation gruppieren: Hauptfunktionen sichtbar, Rest unter "Mehr" ──
   const HAUPT_TAB_IDS = ["dashboard", "aufgaben", "tagebuch", "kolonnen", "stempeln"];
@@ -1353,7 +1361,7 @@ export default function PolierApp() {
   // tabInhalt() über den passenden tab-Wert.
   if (desktopAnsicht && !editProjekt && !neuProjekt) {
     const erlaubt = id => TABS.some(t => t.id === id);
-    const istBuero = ["administrator", "geschaeftsfuehrer", "bauleiter"].includes(aktiveRolle);
+    const istBuero = !nurVerwaltung && ["administrator", "geschaeftsfuehrer", "bauleiter"].includes(aktiveRolle);
     const UNTERSEITEN = {
       finanzen: ["finanzen"], lohn: ["lohn", "stunden"], planung: ["planung"], arbeitsschutz: ["arbeitsschutz"], fristen: ["fristen"], geraete: ["geraete"], stammdaten: ["admin_params"],
       einstellungen: ["firmen", "nutzer"], profil: ["profil"], abwesenheiten: ["abwesenheiten"],
@@ -1367,7 +1375,7 @@ export default function PolierApp() {
       abnahmeJeProjekt: abnahmeJeProjekt(projekte) }));
     const nav = [
       istBuero && { id: "cockpit", label: "Cockpit", Icon: LayoutGrid },
-      { id: "baustellen", label: "Baustellen", Icon: Building2, zahl: aktiveProjekte.length || null },
+      !nurVerwaltung && { id: "baustellen", label: "Baustellen", Icon: Building2, zahl: aktiveProjekte.length || null },
       erlaubt("angebot") && { id: "angebote", label: "Angebote", Icon: FileText, zahl: freigaben || null },
       istBuero && erlaubt("angebot") && { id: "kalkulation", label: "Kalkulation", Icon: Calculator },
       erlaubt("finanzen") && { id: "finanzen", label: "Finanzen", Icon: Landmark },
@@ -1379,7 +1387,7 @@ export default function PolierApp() {
       erlaubt("admin_params") && { id: "stammdaten", label: "Stammdaten", Icon: Database },
       (erlaubt("firmen") || erlaubt("nutzer")) && { id: "einstellungen", label: "Einstellungen", Icon: Settings },
     ].filter(Boolean);
-    const startSeite = istBuero ? "cockpit" : "baustellen";
+    const startSeite = nurVerwaltung ? "einstellungen" : istBuero ? "cockpit" : "baustellen";
     const seite = aktivId ? "baustelle" : (nav.some(n => n.id === desktopSeite) || UNTERSEITEN[desktopSeite] ? desktopSeite : startSeite);
 
     const geheZu = id => {
@@ -1473,6 +1481,8 @@ export default function PolierApp() {
       if (seite === "arbeitsschutz") untertitel = "Qualifikationen, Unterweisungen und Gefährdungsbeurteilungen aller Baustellen";
       if (seite === "geraete") untertitel = "Standort, Prüffristen und interne Miete";
       if (seite === "stammdaten") untertitel = "Stammpositionen, Preise, Vorlagen und Regeln für die Kalkulation";
+      // Ohne passenden Reiter (z. B. Startseite des Administrators) den ersten wählen
+      if (!unter.includes(tab) && unter.length) setTab(unter[0]);
       inhalt = unter.includes(tab) ? tabInhalt() : null;
     }
 

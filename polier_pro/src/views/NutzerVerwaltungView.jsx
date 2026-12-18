@@ -99,7 +99,20 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
       body: JSON.stringify({ rolle: neueRolle }),
     });
     if (!ok?.length) { setAktionsFehler("Rolle konnte nicht geändert werden."); return; }
-    setNutzer(prev => prev.map(n => n.id === id ? { ...n, rolle: neueRolle } : n));
+    // Die Datenbank leert die Zusatzrolle, sobald jemand kein Administrator mehr ist
+    setNutzer(prev => prev.map(n => n.id === id ? { ...n, rolle: neueRolle, zusatzrolle: ok[0].zusatzrolle ?? null } : n));
+  }
+
+  // Doppelrolle: Ein Administrator arbeitet auf den Baustellen nur mit Zusatzrolle
+  async function zusatzrolleAendern(id, zusatz) {
+    setAktionsFehler("");
+    const ok = await sbFetch(`profile?id=eq.${id}`, {
+      method: "PATCH",
+      headers: { "Authorization": `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ zusatzrolle: zusatz || null }),
+    });
+    if (!ok?.length) { setAktionsFehler("Zusatzrolle konnte nicht geändert werden."); return; }
+    setNutzer(prev => prev.map(n => n.id === id ? { ...n, zusatzrolle: zusatz || null } : n));
   }
 
   async function aktivitaetToggle(id, aktiv) {
@@ -294,10 +307,10 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                       </div>
                       <div style={{ display:"flex", gap:6, marginTop:2,
                         alignItems:"center" }}>
-                        {desk ? <div style={{ color:"var(--text2)", fontSize:13 }}>{rolle.label}</div> : <div style={{ background:`${rolle.farbe}22`,
+                        {desk ? <div style={{ color:"var(--text2)", fontSize:13 }}>{rolle.label}{n.zusatzrolle && ROLLEN[n.zusatzrolle] ? ` und ${ROLLEN[n.zusatzrolle].label}` : ""}</div> : <div style={{ background:`${rolle.farbe}22`,
                           color:rolle.farbe, borderRadius:20,
                           padding:"1px 8px", fontSize:10, fontWeight:700 }}>
-                          {!desk && <>{rolle.icon} </>}{rolle.label}
+                          {!desk && <>{rolle.icon} </>}{rolle.label}{n.zusatzrolle && ROLLEN[n.zusatzrolle] ? ` + ${ROLLEN[n.zusatzrolle].label}` : ""}
                         </div>}
                         {kolonne && (
                           <div style={{ color:"var(--muted)", fontSize:11,
@@ -346,6 +359,24 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                         ))}
                       </select>
                     </div>
+
+                    {n.rolle === "administrator" && (
+                      <div>
+                        <div style={{ color:"var(--muted)", fontSize:11,
+                          fontWeight:600, marginBottom:4 }}>Arbeitet auf Baustellen als</div>
+                        <select value={n.zusatzrolle || ""}
+                          onChange={e => zusatzrolleAendern(n.id, e.target.value)}
+                          style={{ width:"100%", background:"var(--surface2)",
+                            color:"var(--text)", border:"1px solid var(--border)",
+                            borderRadius:8, padding:"8px 10px", fontSize:13,
+                            cursor:"pointer", fontFamily:"inherit" }}>
+                          <option value="">Nur Verwaltung</option>
+                          {["geschaeftsfuehrer", "bauleiter", "polier"].map(k => (
+                            <option key={k} value={k}>{ROLLEN[k].label}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
                     {kolonnen.length > 0 && (
                       <div>
