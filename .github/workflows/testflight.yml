@@ -1,0 +1,75 @@
+name: TestFlight
+
+# Baut die Polaris-App für iOS und lädt sie zu TestFlight hoch. Nur von Hand:
+# Actions › TestFlight › Run workflow. Vorgehen wie Hausgeist und Meeterz
+# (Zertifikat je Lauf, danach wieder freigegeben – Apple erlaubt nur zwei).
+#
+# Secrets (dieselben Werte wie im Hausgeist-Repo):
+#   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_P8
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (schon für Add-on und APK vorhanden)
+# Die Team-ID liest das Skript aus dem erzeugten Zertifikat.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac-Runner"
+        type: choice
+        options: [xcode-27, macos-latest]
+        default: xcode-27
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Xcode (neueste Release-Version, keine Beta) auswählen
+        run: |
+          for dir in $(ls -d /Applications/Xcode_2* /Applications/Xcode.app 2>/dev/null | grep -viE "beta|candidate|_RC" | sort -Vr); do
+            build=$(DEVELOPER_DIR="$dir" xcodebuild -version 2>/dev/null | awk '/Build version/ {print $3}')
+            echo "Kandidat: $dir ($build)"
+            if [ -n "$build" ] && ! echo "$build" | grep -q '[a-z]$'; then sudo xcode-select -s "$dir"; break; fi
+          done
+          xcodebuild -version
+
+      - name: Bauen, signieren und hochladen
+        working-directory: polier_pro
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_PUSH_VAPID_PUBLIC: ${{ secrets.VITE_PUSH_VAPID_PUBLIC }}
+        run: ./ci/testflight.sh
+
+  # Zertifikat dieses Laufs freigeben, sobald Apple den Build verarbeitet hat (max. 2 Distributions-
+  # zertifikate je Team – Meeterz, Hausgeist, Couchpotato und Wizzo brauchen den Platz auch)
+  release-cert:
+    needs: upload
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zertifikat freigeben
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          CI_PREFIX: Polaris CI
+        run: |
+          [ -n "$ASC_KEY_P8" ] || exit 0
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/key.p8"
+          export ASC_KEY_PATH="$RUNNER_TEMP/key.p8"
+          python3 polier_pro/ci/asc.py release "$GITHUB_RUN_NUMBER" de.koeven.polaris

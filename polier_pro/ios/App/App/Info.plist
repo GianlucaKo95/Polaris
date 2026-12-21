@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Polier Pro</string>
+        <string>Polaris</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -57,7 +57,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<!-- Nur Hochformat — die App (siehe manifest.json "orientation":
 	     "portrait-primary") ist nicht für Querformat ausgelegt. -->
@@ -69,6 +69,12 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- iPad nur im Hochformat: dafür verlangt Apple Vollbild (ohne Split View) -->
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<!-- Nur HTTPS des Systems, keine eigene Verschlüsselung: keine Exportfrage je Build -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>
