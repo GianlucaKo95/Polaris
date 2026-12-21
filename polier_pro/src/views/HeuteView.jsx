@@ -8,6 +8,8 @@ import { Tagesleiste } from "../components/app/Tagesleiste.jsx";
 import { taetigkeitAnzeige } from "../config/konstanten.js";
 import { heutigeBuchungenLaden, pauseStarten, pauseBeenden, ausstempeln, nettoMinuten, dauerText, uhrzeit } from "../lib/stempeln.js";
 
+// Datum nach Ortszeit, z. B. „2026-12-22“ (toISOString wäre UTC und kippt nach Mitternacht)
+const heuteLokal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const datumHeute = () => new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
 const ortZeile = p => [p?.ort || p?.adresse, p?.projektnummer].filter(Boolean).join(" · ");
 
@@ -29,10 +31,13 @@ function Stempelkarte({ profil, session, projekt, onStempeluhr }) {
   const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState("");
   const [frage, setFrage] = useState(false);
+  // null = lädt noch, "fehler" = Stand unbekannt (offline), sonst geladen
+  const [stand, setStand] = useState(null);
   const token = session?.access_token;
 
   const laden = useCallback(async () => {
-    try { setBuchungen(await heutigeBuchungenLaden(profil?.id, token)); } catch { /* offline: alte Anzeige bleibt */ }
+    try { setBuchungen(await heutigeBuchungenLaden(profil?.id, token)); setStand("ok"); }
+    catch { setStand(s => s === "ok" ? "ok" : "fehler"); }
   }, [profil?.id, token]);
   useEffect(() => { laden(); }, [laden]);
   useEffect(() => { const t = setInterval(() => setJetzt(new Date()), 30000); return () => clearInterval(t); }, []);
@@ -52,6 +57,8 @@ function Stempelkarte({ profil, session, projekt, onStempeluhr }) {
   const punkt = aktiv?.status === "aktiv" ? "var(--green)" : aktiv?.status === "pause" ? "var(--akzent)" : "var(--muted)";
   const status = aktiv?.status === "aktiv" ? `Eingestempelt seit ${uhrzeit(aktiv.eingestempelt_at)}`
     : aktiv?.status === "pause" ? `Pause seit ${uhrzeit(aktiv.pause_start_at)}`
+    : stand === null ? "Stand wird geladen"
+    : stand === "fehler" ? "Stand nicht abrufbar, keine Verbindung"
     : letzte ? `Ausgestempelt um ${uhrzeit(letzte.ausgestempelt_at || letzte.eingestempelt_at)}`
     : "Noch nicht eingestempelt";
   const taetigkeit = aktiv?.taetigkeit && taetigkeitAnzeige(aktiv.taetigkeit)?.label;
@@ -69,13 +76,13 @@ function Stempelkarte({ profil, session, projekt, onStempeluhr }) {
       </div>
       <Tagesleiste bloecke={bloeckeAus(buchungen, jetzt)} jetzt={jetzt} />
       {fehler && <div role="alert" style={{ fontSize: 14, color: "var(--red)" }}>{fehler}</div>}
-      {!aktiv && <Knopf haupt onClick={onStempeluhr}>Einstempeln</Knopf>}
+      {!aktiv && <Knopf haupt disabled={stand === null} onClick={onStempeluhr}>Einstempeln</Knopf>}
       {aktiv && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
           {aktiv.status === "pause"
             ? <Knopf haupt disabled={laeuft} onClick={() => schritt(pauseBeenden)}>Pause beenden</Knopf>
             : <Knopf disabled={laeuft || !!aktiv.pause_start_at} onClick={() => schritt(pauseStarten)}
-                title={aktiv.pause_start_at ? "Die Pause für diese Buchung ist schon erfasst" : undefined}>Pause</Knopf>}
+              >{aktiv.pause_start_at ? "Pause erfasst" : "Pause"}</Knopf>}
           <Knopf disabled={laeuft} onClick={() => setFrage(true)}>Ausstempeln</Knopf>
         </div>
       )}
@@ -100,7 +107,7 @@ function AufgabenKarte({ aufgaben, profil, rolle, onAlle }) {
     ? offen.filter(a => a.zustaendig === profil?.id || (a.kolonne_id && a.kolonne_id === profil?.kolonne_id))
     : rolle === "vorarbeiter" && profil?.kolonne_id ? offen.filter(a => !a.kolonne_id || a.kolonne_id === profil.kolonne_id) : offen;
   const liste = [...meine].sort((a, b) => (a.faellig_am || "9999").localeCompare(b.faellig_am || "9999")).slice(0, 4);
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = heuteLokal();
   return (
     <div style={{ ...KARTE, overflow: "hidden" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 16px 8px" }}>
@@ -138,7 +145,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
         <div style={{ ...KARTE, overflow: "hidden" }}>
           {daten.length === 0 && <div style={{ padding: 16, fontSize: 14, color: "var(--text2)" }}>Noch keine Baustellen</div>}
           {daten.map(({ p, pct, verzug }, i) => (
-            <button key={p.id} onClick={() => onBaustelleOeffnen(p.id)}
+            <button key={p.id} className="tipp" onClick={() => onBaustelleOeffnen(p.id)}
               style={{ all: "unset", boxSizing: "border-box", cursor: "pointer", width: "100%", display: "flex", flexDirection: "column",
                 gap: 8, padding: 16, borderTop: i ? "1px solid var(--border)" : "none" }}>
               <span style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
@@ -159,7 +166,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
   }
 
   const mehrere = projekte.filter(p => !p.archiviert).length > 1;
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = heuteLokal();
   const berichtHeute = (berichte || []).find(b => String(b.datum || "").slice(0, 10) === heute);
   const kannStempeln = ["polier", "vorarbeiter", "facharbeiter"].includes(rolle);
 
@@ -169,7 +176,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
         unter={projekt ? ortZeile(projekt) : "Noch keiner Baustelle zugeordnet"}
         onTitel={mehrere ? onBaustelleWaehlen : undefined} rechts={ich} />
       {oben}
-      {kannStempeln && <Stempelkarte profil={profil} session={session} projekt={projekt} onStempeluhr={() => onOeffnen("stempeln")} />}
+      {kannStempeln && projekt && <Stempelkarte profil={profil} session={session} projekt={projekt} onStempeluhr={() => onOeffnen("stempeln")} />}
       {rolle === "vorarbeiter" && (
         <div style={{ ...KARTE, overflow: "hidden" }}>
           <Zeile erste Icon={Users} titel="Für die Kolonne stempeln" unter="Alle auf einmal buchen" onClick={() => onOeffnen("stempeln")} />

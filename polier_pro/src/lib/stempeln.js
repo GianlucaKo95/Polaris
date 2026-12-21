@@ -7,9 +7,10 @@ const kopf = token => ({ "Authorization": `Bearer ${token}` });
 
 export async function heutigeBuchungenLaden(profilId, token) {
   if (!token || !profilId) return [];
-  const heute = new Date().toISOString().slice(0, 10);
+  // Tagesbeginn nach Ortszeit (nicht UTC), dazu eine noch offene Buchung von gestern
+  const mitternacht = new Date(); mitternacht.setHours(0, 0, 0, 0);
   const data = await sbFetch(
-    `zeitbuchungen?profil_id=eq.${profilId}&eingestempelt_at=gte.${heute}T00:00:00&order=eingestempelt_at.asc`,
+    `zeitbuchungen?profil_id=eq.${profilId}&or=(eingestempelt_at.gte.${mitternacht.toISOString()},status.neq.abgeschlossen)&order=eingestempelt_at.asc`,
     { headers: kopf(token) }
   );
   return Array.isArray(data) ? data : [];

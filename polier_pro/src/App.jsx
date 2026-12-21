@@ -240,7 +240,10 @@ export default function PolierApp() {
   const [appSeite,      setAppSeite]    = useState("heute");
   const [unterseite,    setUnterseite]  = useState(null);
   const [appBlatt,      setAppBlatt]    = useState(null); // "ich" | "erfassen" | "baustelle"
-  useBackButton(!!unterseite, () => setUnterseite(null));
+  // Ein gemeinsamer Verlaufseintrag für Blatt und Unterseite: Zurück schließt
+  // zuerst das Blatt, sonst die Unterseite. Getrennte Einträge würden beim
+  // Wechsel Blatt → Unterseite die neue Unterseite sofort wieder schließen.
+  useBackButton(!!unterseite || !!appBlatt, () => (appBlatt ? setAppBlatt(null) : setUnterseite(null)));
   const [projektSort,       setProjektSort]       = useState("zuletzt");
   const [projektSortOffen,  setProjektSortOffen]  = useState(false);
   const projektSortRef = useRef(null);
@@ -1679,7 +1682,7 @@ export default function PolierApp() {
       background: "var(--bg)", color: "var(--text)" }}>
       {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => setUnterseite(null)} />}
       <PlanGuard firma={firma} ressource="app" rolle={aktiveRolle} session={auth.session}>
-        <main className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch",
+        <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch",
           overscrollBehaviorY: "contain", padding: unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
           <React.Suspense fallback={<TabLadeFallback />}>{inhalt}</React.Suspense>
         </main>
