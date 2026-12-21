@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -50,6 +50,9 @@ import { PlanGuard } from "./views/PlanGuard.jsx";
 import { DashboardView } from "./views/DashboardView.jsx";
 import { AufgabenView } from "./views/AufgabenView.jsx";
 import { ArchivView } from "./views/ArchivView.jsx";
+import { HeuteView } from "./views/HeuteView.jsx";
+import { BaustelleSeite } from "./views/BaustelleSeite.jsx";
+import { KARTE, IchKnopf, SeitenKopf, UnterKopf, AppNav, Blatt, Zeile } from "./components/app/AppHuelle.jsx";
 import { Spinner } from "./components/Spinner.jsx";
 import { PWABanner } from "./components/PWABanner.jsx";
 import { PushBanner } from "./components/PushBanner.jsx";
@@ -233,6 +236,11 @@ export default function PolierApp() {
   const [eigeneFirma,   setEigeneFirma] = useState({ name:"", strasse:"", plz:"", ort:"", telefon:"", email:"", geschaeftsfuehrer:"", steuernummer:"", gewerke:[], logo:null, pin_pflicht:false });
   const [subs,          setSubs]        = useState([]);
   const [homeTab,       setHomeTab]     = useState("projekte");
+  // Handy-App: Hauptseite (Navigation unten), Unterseite (ein Tab mit Zurück) und offenes Blatt
+  const [appSeite,      setAppSeite]    = useState("heute");
+  const [unterseite,    setUnterseite]  = useState(null);
+  const [appBlatt,      setAppBlatt]    = useState(null); // "ich" | "erfassen" | "baustelle"
+  useBackButton(!!unterseite, () => setUnterseite(null));
   const [projektSort,       setProjektSort]       = useState("zuletzt");
   const [projektSortOffen,  setProjektSortOffen]  = useState(false);
   const projektSortRef = useRef(null);
@@ -645,6 +653,18 @@ export default function PolierApp() {
   const webRolle = !aktiveRolle || WEB_ROLLEN.includes(aktiveRolle);
   const desktopAnsicht = istDesktop && webRolle;
   useEffect(() => { setzeNurApp(!webRolle); }, [webRolle]);
+  useEffect(() => {
+    if (desktopAnsicht || aktivId) return;
+    const aktiv = projekte.filter(p => !p.archiviert);
+    if (!aktiv.length) return;
+    let gemerkt = null;
+    try { gemerkt = localStorage.getItem("polaris-app-baustelle"); } catch { /* privat */ }
+    setAktivId((aktiv.find(p => String(p.id) === gemerkt) || aktiv[0]).id);
+  }, [desktopAnsicht, aktivId, projekte]);
+  useEffect(() => {
+    if (!aktivId || desktopAnsicht) return;
+    try { localStorage.setItem("polaris-app-baustelle", String(aktivId)); } catch { /* privat */ }
+  }, [aktivId, desktopAnsicht]);
 
   // Hilfe (components/Hilfe.jsx): Rolle melden und Sprünge aus Schnellstart und
   // Checkliste ermöglichen. Desktop- und App-Ansicht setzen zielOeffnenRef unten.
@@ -880,6 +900,7 @@ export default function PolierApp() {
     }
     setAktivId(id);
     setTab("abschluss");
+    setUnterseite("abschluss");
   }
 
 
@@ -1519,523 +1540,193 @@ export default function PolierApp() {
     );
   }
 
+  // ── Handy-App (Werkplan-Optik wie die Office-Version) ─────────────────
+  // Unten eine Navigation je Rolle, „Heute“ als Startseite, alle weiteren
+  // Funktionen als Unterseiten mit Zurück. Die Inhalte kommen aus tabInhalt().
+  const NAV_JE_ROLLE = {
+    facharbeiter:      ["heute", "aufgaben", "erfassen", "baustelle"],
+    vorarbeiter:       ["heute", "aufgaben", "erfassen", "baustelle"],
+    polier:            ["heute", "aufgaben", "erfassen", "tagebuch", "baustelle"],
+    bauleiter:         ["heute", "erfassen", "baustelle"],
+    geschaeftsfuehrer: ["heute", "erfassen", "baustelle"],
+    administrator:     ["heute", "erfassen", "baustelle"],
+  };
+  const NAV_DEF = {
+    heute: { label: "Heute", Icon: Sun }, aufgaben: { label: "Aufgaben", Icon: CircleCheckBig },
+    erfassen: { label: "Erfassen" }, tagebuch: { label: "Tagebuch", Icon: NotebookPen }, baustelle: { label: "Baustelle", Icon: Building2 },
+  };
+  const tabErlaubt = id => TABS.some(x => x.id === id);
+  const navIds = nurVerwaltung ? [] : (NAV_JE_ROLLE[aktiveRolle] || NAV_JE_ROLLE.facharbeiter)
+    .filter(id => !["aufgaben", "tagebuch"].includes(id) || tabErlaubt(id));
+  const ERFASSEN = [
+    ["aufgaben", "Mangel oder Aufgabe", CircleCheckBig], ["tagebuch", "Bautagebuch", NotebookPen],
+    ["regie", "Regiebericht", FileSignature], ["abschnitte", "Abschnitt fertig melden", Grid3x3],
+    ["wareneingang", "Lieferung bestätigen", Truck], ["sicherheit", "Unterweisung oder Gefährdung", HardHat],
+    ["stempeln", "Stempeluhr", Clock],
+  ].filter(([id]) => tabErlaubt(id));
+  const OHNE_BAUSTELLE = ["profil", "abwesenheiten", "nutzer", "firmen", "admin_params", "archiv"];
+  const UNTER_TITEL = { dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz", archiv: "Archiv",
+    profil: "Mein Profil", abwesenheiten: "Abwesenheit", firmen: "Unternehmen", admin_params: "Stammdaten", nutzer: "Nutzer" };
+  const unterTitel = id => UNTER_TITEL[id] || TABS.find(x => x.id === id)?.label || "";
+  const aktiveBaustellen = projekte.filter(p => !p.archiviert);
+
+  const oeffneUnterseite = id => { setAppBlatt(null); setTab(id); setUnterseite(id); };
+  const waehleNav = id => {
+    if (id === "erfassen") { setAppBlatt("erfassen"); return; }
+    setUnterseite(null); setAppSeite(id);
+    if (id === "aufgaben" || id === "tagebuch") setTab(id);
+  };
+  const baustelleOeffnenApp = id => { setAktivId(id); setUnterseite(null); setAppSeite("baustelle"); };
+
   // Sprungziele aus Schnellstart und Checkliste in der App-Ansicht
   zielOeffnenRef.current = ziel => {
     const SEITE_ZU_TAB = { stammdaten: "admin_params", planung: "planung", fristen: "fristen", finanzen: "finanzen", lohn: "lohn",
-      arbeitsschutz: "arbeitsschutz", geraete: "geraete", profil: "profil", abwesenheiten: "abwesenheiten" };
-    if (ziel.seite === "einstellungen" && ziel.tab === "firmen" && !appSchlank) { setAktivId(null); setHomeTab("firmen"); return; }
+      arbeitsschutz: "arbeitsschutz", geraete: "geraete", profil: "profil", abwesenheiten: "abwesenheiten", einstellungen: "firmen" };
     const tabId = ziel.tab || SEITE_ZU_TAB[ziel.seite];
-    if (tabId && TABS.some(x => x.id === tabId)) {
-      const p = projekte.find(x => String(x.id) === String(aktivId)) || projekte.find(x => !x.archiviert);
-      if (p) { setAktivId(p.id); setTab(tabId); return; }
+    if (ziel.seite === "baustellen" && !ziel.tab) { setUnterseite(null); setAppSeite(navIds.includes("baustelle") ? "baustelle" : "heute"); return; }
+    if (tabId && tabErlaubt(tabId)) {
+      if (navIds.includes(tabId)) { waehleNav(tabId); return; }
+      oeffneUnterseite(tabId); return;
     }
-    setAktivId(null); setHomeTab("projekte");
+    setUnterseite(null); setAppSeite("heute");
   };
 
-  if (!aktivId) {
-
-    // Baustelle anlegen → direkt Formular zeigen
-    if (neuProjekt) {
-      return (
-        <ProjektFormular
-          subs={subs}
-          onSave={handleSaveProjekt}
-          onClose={() => setNeuProjekt(false)}
-          speicherFehler={projekteLadeFehler}
-          session={auth.session}
-          istAdmin={aktiveRolle === "administrator"}
-        />
-      );
-    }
-
-    const verzugGesamt = projekte.reduce((s,p) => {
-      const eltern = (p.felder||[]).filter(f=>!f.parentId);
-      return s + eltern.filter(f=>f.status!=="done" && f.geplant && new Date(f.geplant)<new Date()).length;
-    }, 0);
-
-    // Nur für die Anzeige sortieren, "projekte" selbst bleibt unangetastet
-    // (andere Stellen wie der Stempeln-Tab verlassen sich auf projekte[0]
-    // als Default-Auswahl). .sort() ist stabil, "zuletzt" behält also die
-    // von Supabase gelieferte created_at.desc-Reihenfolge einfach bei.
-    // Archivierte Baustellen (siehe archivProjektOeffnen) können in diesem
-    // selben projekte-Array landen, sobald man sie aus dem Archiv öffnet —
-    // hier trotzdem ausblenden, die gehören in den Archiv-Tab, nicht in
-    // "Meine Baustellen".
-    const projekteSortiert = [...projekte].filter(p => !p.archiviert).sort((a, b) => {
-      if (projektSort === "name")   return (a.name||"").localeCompare(b.name||"", "de");
-      if (projektSort === "nummer") return (a.projektnummer||"").localeCompare(b.projektnummer||"", "de", { numeric:true });
-      return 0;
-    });
-
-    return (
-      <>
-        <div style={{ background:"var(--bg)", minHeight:"100dvh", color:"var(--text)" }}>
-
-          {/* Header — dunkler Anker */}
-          <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 18px 0",
-            paddingTop:"calc(20px + env(safe-area-inset-top))" }}>
-            <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"flex-start" }}>
-              <div>
-                <div style={{ fontSize:11, fontWeight:700, letterSpacing:2.4,
-                  textTransform:"uppercase", color:"var(--yellow)" }}>Polaris</div>
-                <div style={{ fontSize:25, fontWeight:800, letterSpacing:-0.8,
-                  marginTop:6, lineHeight:1.1 }}>
-                  Moin{aktiveProfil?.vorname ? `, ${aktiveProfil.vorname}` : ""}
-                </div>
-                <div style={{ fontSize:12.5, color:"var(--ink-text2)", marginTop:2 }}>
-                  {new Date().toLocaleDateString("de-DE", { weekday:"long", day:"2-digit", month:"long" })}
-                </div>
-              </div>
-              <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-                <HilfeKnopf hell />
-                <ThemeToggle dark={theme.dark} toggle={theme.toggle} />
-                <div style={{ width:40, height:40, background:"rgba(255,255,255,.08)",
-                  display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>
-                  <Bell size={18} />
-                  {(firmaLadeFehler || projekteLadeFehler) && (
-                    <div style={{ position:"absolute", top:9, right:10, width:7, height:7,
-                      background:"var(--yellow)", borderRadius:"50%" }} />
-                  )}
-                </div>
-                <button onClick={abmelden} title="Abmelden"
-                  style={{ width:40, height:40, background:"rgba(255,255,255,.08)", border:"none",
-                    color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>
-                  <LogOut size={17} />
-                </button>
-              </div>
-            </div>
-
-            <div style={{ display:"flex", gap:8, marginTop:14 }}>
-              <RollenBadge rolle={aktiveRolle} />
-            </div>
-
-            {/* Stat-Streifen */}
-            <div style={{ display:"flex", gap:10, marginTop:16 }}>
-              <div style={{ flex:1, background:"rgba(255,255,255,.07)", padding:"9px 14px",
-                borderLeft:"3px solid var(--yellow)" }}>
-                <div className="num" style={{ fontSize:24, fontWeight:800, lineHeight:1 }}>{projekte.length}</div>
-                <div style={{ fontSize:10.5, color:"var(--ink-text2)", fontWeight:700, marginTop:3 }}>
-                  {projekte.length === 1 ? "Baustelle" : "Baustellen"}
-                </div>
-              </div>
-              <div style={{ flex:1, background:"rgba(255,255,255,.07)", padding:"9px 14px",
-                borderLeft:`3px solid ${verzugGesamt > 0 ? "#EF4444" : "#22C55E"}` }}>
-                <div className="num" style={{ fontSize:24, fontWeight:800, lineHeight:1 }}>{verzugGesamt}</div>
-                <div style={{ fontSize:10.5, color:"var(--ink-text2)", fontWeight:700, marginTop:3 }}>Verzug</div>
-              </div>
-            </div>
-
-            {/* Home Tabs — kein "Supervisor"-Tab mehr hier: ein
-                ist_supervisor-Profil erreicht diese Ansicht serverseitig gar
-                nicht mehr, siehe SupervisorShell-Weiche weiter oben in
-                App.jsx ("Der Supervisor soll Zugriff auf keine Unternehmen
-                haben, nur diese Fenster sehen"). */}
-            <div style={{ display:"flex", gap:22, marginTop:18 }}>
-              {[["projekte","Baustellen"],["firmen","Unternehmen"],["archiv","Archiv"]].filter(([id]) => !(id === "firmen" && appSchlank))
-                .map(([id,label]) => (
-                <button key={id} onClick={() => setHomeTab(id)}
-                  style={{ background:"none", border:"none", cursor:"pointer",
-                    padding:"0 0 10px", fontFamily:"inherit", fontSize:13, fontWeight:700,
-                    color: homeTab===id ? "#fff" : "var(--ink-text2)",
-                    borderBottom:`3px solid ${homeTab===id ? "var(--yellow)" : "transparent"}` }}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ padding:"18px 14px 100px" }}>
-            {firmaLadeFehler && (
-              <div style={{ background:"var(--rbg)", color:"var(--red)",
-                padding:"9px 16px", marginBottom:10, fontSize:12,
-                border:"1px solid var(--red)" }}>
-                {firmaLadeFehler}
-              </div>
-            )}
-
-            {projekteLadeFehler && (
-              <div style={{ background:"var(--rbg)", color:"var(--red)",
-                padding:"9px 16px", marginBottom:10, fontSize:12,
-                border:"1px solid var(--red)" }}>
-                {projekteLadeFehler}
-              </div>
-            )}
-
-            {homeTab === "projekte" && (
-              <>
-                <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
-                  kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />
-                <div style={{ display:"flex", justifyContent:"space-between",
-                  alignItems:"center", marginBottom:9 }}>
-                  <div style={{ color:"var(--text)", fontWeight:800, fontSize:13 }}>
-                    Meine Baustellen
-                  </div>
-                  <div style={{ position:"relative" }} ref={projektSortRef}>
-                    <button onClick={() => setProjektSortOffen(o => !o)}
-                      style={{ display:"flex", alignItems:"center", gap:5, color:"var(--muted)",
-                        fontSize:12, fontWeight:600, background:"none", border:"none",
-                        padding:0, cursor:"pointer", fontFamily:"inherit" }}>
-                      <Ellipsis size={14} />
-                      {PROJEKT_SORT_OPTIONEN.find(o => o.id===projektSort)?.label}
-                    </button>
-                    {projektSortOffen && (
-                      <div style={{ position:"absolute", top:"calc(100% + 6px)", right:0, zIndex:20,
-                        background:"var(--surface)", border:"1px solid var(--border)",
-                        minWidth:160, boxShadow:"0 4px 16px rgba(0,0,0,.18)" }}>
-                        {PROJEKT_SORT_OPTIONEN.map(o => (
-                          <div key={o.id}
-                            onClick={() => { setProjektSort(o.id); setProjektSortOffen(false); }}
-                            style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-                              gap:10, padding:"10px 12px", cursor:"pointer", fontSize:12.5,
-                              fontWeight: projektSort===o.id ? 700 : 500,
-                              color: projektSort===o.id ? "var(--text)" : "var(--muted)" }}>
-                            {o.label}
-                            {projektSort===o.id && <Check size={13} />}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {projekte.length === 0 && (
-                  <div style={{ textAlign:"center", padding:"29px 20px",
-                    color:"var(--muted)", fontSize:14 }}>
-                    <Building2 size={44} style={{ marginBottom:12, opacity:0.5 }} />
-                    <div style={{ fontWeight:700, color:"var(--text)", marginBottom:6 }}>
-                      Noch keine Baustellen
-                    </div>
-                    <div style={{ marginBottom:14 }}>{rolleConfig?.kannBaustelleAnlegen
-                      ? "Leg deine erste Baustelle an um loszulegen."
-                      : "Sobald das Büro dich einer Baustelle zuordnet, erscheint sie hier."}</div>
-                    {!rolleConfig?.kannBaustelleAnlegen ? null : auth.session?.access_token && !firma?.id ? (
-                      <div style={{ color:"var(--muted)", fontSize:13 }}>
-                        Firmendaten werden geladen…
-                      </div>
-                    ) : (
-                      <button onClick={() => setNeuProjekt(true)}
-                        style={{ background:"var(--yellow)", color:"#1a1200",
-                          border:"none", padding:"14px 28px",
-                          fontWeight:800, fontSize:16, cursor:"pointer",
-                          fontFamily:"inherit" }}>
-                        Erste Baustelle anlegen
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {projekteSortiert.map(p => {
-                  const eltern  = (p.felder||[]).filter(f=>!f.parentId);
-                  const done    = eltern.filter(f=>f.status==="done").length;
-                  const total   = eltern.length;
-                  const pct     = total > 0 ? Math.round(done/total*100) : 0;
-                  const delayed = eltern.filter(f=>f.status!=="done" && f.geplant && new Date(f.geplant)<new Date()).length;
-                  return (
-                    <div key={p.id} onClick={() => { setAktivId(p.id); setTab("dashboard"); }}
-                      style={{ background:"var(--surface)",
-                        border:"1px solid var(--border)", marginBottom:9, cursor:"pointer" }}>
-                      <div style={{ height:4, background:p.farbe }} />
-                      <div style={{ padding:"12px 18px" }}>
-                        <div style={{ display:"flex", justifyContent:"space-between",
-                          alignItems:"flex-start", gap:10 }}>
-                          <div style={{ flex:1 }}>
-                            <div style={{ color:"var(--text)", fontWeight:700,
-                              fontSize:16.5, letterSpacing:-0.3 }}>{p.name}</div>
-                            <div style={{ display:"flex", alignItems:"center", gap:5,
-                              color:"var(--muted)", fontSize:12, marginTop:4 }}>
-                              <MapPin size={13} />
-                              {[p.adresse, [p.plz, p.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
-                            </div>
-                          </div>
-                          {total > 0 && (
-                            <div className="num" style={{ fontSize:22, fontWeight:800, color:"var(--text)", lineHeight:1 }}>
-                              {pct}<span style={{ fontSize:13, color:"var(--muted)" }}>%</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {total > 0 && (
-                          <div style={{ height:6, background:"var(--surface2)", marginTop:12 }}>
-                            <div style={{ height:"100%", width:`${pct}%`, background:p.farbe,
-                              transition:"width 0.5s" }} />
-                          </div>
-                        )}
-
-                        <div style={{ display:"flex", gap:6, marginTop:12, flexWrap:"wrap" }}>
-                          <Chip icon={PROJEKTTYPEN[p.typ]?.icon||"🏗️"} label={PROJEKTTYPEN[p.typ]?.label||p.typ} />
-                          {p.projektnummer && <Chip icon={<Hash size={11} />} label={p.projektnummer} />}
-                          {delayed > 0 && (
-                            <div style={{ display:"flex", alignItems:"center", gap:5,
-                              background:"var(--rbg)", color:"var(--red)", padding:"5px 9px",
-                              fontSize:11, fontWeight:700 }}>
-                              <TriangleAlert size={13} />{delayed} Verzug
-                            </div>
-                          )}
-                        </div>
-                        {total === 0 && (
-                          <div style={{ color:"var(--muted)", fontSize:12,
-                            marginTop:10 }}>Noch keine Felder angelegt</div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Neue Baustelle — nur wenn schon mindestens eine existiert:
-                    im Leerzustand übernimmt der große "Erste Baustelle
-                    anlegen"-Button oben dieselbe Aktion, zwei Buttons dafür
-                    wären doppelt. */}
-                {projekte.length > 0 && rolleConfig?.kannBaustelleAnlegen && (
-                  <div onClick={() => setNeuProjekt(true)}
-                    style={{ border:"2px dashed var(--yellow)",
-                      display:"flex", alignItems:"center", justifyContent:"center", gap:8,
-                      padding:"12px", textAlign:"center", cursor:"pointer",
-                      background:"var(--ybg)", color:"var(--ydark)",
-                      fontWeight:700, fontSize:14 }}>
-                    <Plus size={18} />Neue Baustelle
-                  </div>
-                )}
-              </>
-            )}
-
-            {homeTab === "archiv" && (
-              <ArchivView firmaId={firma?.id} session={auth.session} onOeffnen={archivProjektOeffnen} />
-            )}
-
-            {homeTab === "firmen" && !appSchlank && (
-              <React.Suspense fallback={<TabLadeFallback />}>
-                <FirmenView
-                  owneFirma={eigeneFirma}
-                  setEigeneFirma={setEigeneFirma}
-                  subs={subs}
-                  setSubs={setSubs}
-                  onOnboardingReset={() => setOnboardingDone(false)}
-                  session={auth.session}
-                  firmaId={firma?.id}
-                />
-              </React.Suspense>
-            )}
-          </div>
-        </div>
-
-      </>
-    );
-  }
-
-  // ── Projekt bearbeiten ──
   if (editProjekt && projekt) {
     return (
-      <ProjektFormular
-        initial={projekt}
-        subs={subs}
-        onSave={handleSaveProjekt}
-        onClose={() => setEditProjekt(false)}
-        speicherFehler={projekteLadeFehler}
-        session={auth.session}
-        istAdmin={aktiveRolle === "administrator"}
-        firmaId={firma?.id}
-        profil={aktiveProfil}
-      />
+      <ProjektFormular initial={projekt} subs={subs} onSave={handleSaveProjekt} onClose={() => setEditProjekt(false)}
+        speicherFehler={projekteLadeFehler} session={auth.session} istAdmin={aktiveRolle === "administrator"}
+        firmaId={firma?.id} profil={aktiveProfil} />
     );
   }
-
-  // ── Neue Baustelle (aus dem Aktenregister heraus aufrufbar) ──
   if (neuProjekt) {
     return (
-      <ProjektFormular
-        subs={subs}
-        onSave={handleSaveProjekt}
-        onClose={() => setNeuProjekt(false)}
-        speicherFehler={projekteLadeFehler}
-        session={auth.session}
-        istAdmin={aktiveRolle === "administrator"}
-      />
+      <ProjektFormular subs={subs} onSave={handleSaveProjekt} onClose={() => setNeuProjekt(false)}
+        speicherFehler={projekteLadeFehler} session={auth.session} istAdmin={aktiveRolle === "administrator"} />
     );
   }
 
+  const ichKnopf = <IchKnopf profil={aktiveProfil} onClick={() => setAppBlatt("ich")} />;
+  const hinweise = (
+    <>
+      {[firmaLadeFehler, projekteLadeFehler].filter(Boolean).map(f => (
+        <div key={f} role="alert" style={{ padding: "12px 16px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{f}</div>
+      ))}
+      <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
+        kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />
+      <PushBanner erlaubt={push.erlaubt} berechtigung={() => push.berechtigung(auth.session)} />
+    </>
+  );
+  const ohneBaustelle = (
+    <div style={{ ...KARTE, padding: 16, fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
+      Sobald das Büro dich einer Baustelle zuordnet, erscheint sie hier.
+    </div>
+  );
+
+  let inhalt;
+  if (unterseite) {
+    inhalt = unterseite === "archiv"
+      ? <ArchivView firmaId={firma?.id} session={auth.session} onOeffnen={archivProjektOeffnen} />
+      : (projekt || OHNE_BAUSTELLE.includes(unterseite)) ? tabInhalt() : ohneBaustelle;
+  } else if (nurVerwaltung) {
+    inhalt = (
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <SeitenKopf ueber={eigeneFirma?.name || firma?.name} titel="Verwaltung" rechts={ichKnopf} />
+        {hinweise}
+        <div style={{ ...KARTE, overflow: "hidden" }}>
+          {VERWALTUNGS_TABS.filter(tabErlaubt).map((id, i) => (
+            <Zeile key={id} erste={i === 0} Icon={TAB_ICONS[id]} titel={unterTitel(id)} onClick={() => oeffneUnterseite(id)} />
+          ))}
+        </div>
+        <div style={{ fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
+          Baustellen, Kalkulation und Abrechnung gibt es mit einer Zusatzrolle, etwa Geschäftsführer. Das stellt ihr unter Nutzer ein.
+        </div>
+      </div>
+    );
+  } else if (appSeite === "baustelle") {
+    inhalt = (
+      <BaustelleSeite projekt={projekt} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} ich={ichKnopf}
+        onBaustelleWaehlen={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined}
+        onOeffnen={oeffneUnterseite}
+        onBearbeiten={rolleConfig?.kannBearbeiten !== false && projekt && !projekt.archiviert ? () => setEditProjekt(true) : undefined} />
+    );
+  } else if (appSeite === "aufgaben" || appSeite === "tagebuch") {
+    inhalt = (
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <SeitenKopf ueber={projekt?.name} titel={NAV_DEF[appSeite].label} rechts={ichKnopf}
+          onTitel={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined} />
+        <div>{projekt ? tabInhalt() : ohneBaustelle}</div>
+      </div>
+    );
+  } else {
+    inhalt = (
+      <HeuteView rolle={aktiveRolle} profil={aktiveProfil} session={auth.session} projekt={projekt} projekte={projekte}
+        aufgaben={felder} berichte={berichte} ich={ichKnopf} oben={hinweise}
+        onBaustelleWaehlen={() => setAppBlatt("baustelle")} onOeffnen={id => (navIds.includes(id) ? waehleNav(id) : oeffneUnterseite(id))}
+        onBaustelleOeffnen={baustelleOeffnenApp} />
+    );
+  }
+
+  const ichZeilen = [
+    tabErlaubt("profil") && ["profil", "Mein Profil", User],
+    tabErlaubt("abwesenheiten") && ["abwesenheiten", "Abwesenheit", Palmtree],
+    aktiveRolle !== "facharbeiter" && !nurVerwaltung && ["archiv", "Archiv", Archive],
+    ...(istVerwalter && !nurVerwaltung ? VERWALTUNGS_TABS.filter(tabErlaubt).map(id => [id, unterTitel(id), TAB_ICONS[id]]) : []),
+  ].filter(Boolean);
+  const rollenText = [ROLLEN[aktiveProfil?.rolle]?.label, aktiveProfil?.zusatzrolle && ROLLEN[aktiveProfil.zusatzrolle]?.label].filter(Boolean).join(" und ");
 
   return (
-    // position:fixed auf html/body war der Bug (siehe theme.css) — aber
-    // eine weitere Lücke zur Referenz-PWA blieb: die hat zusätzlich
-    // #root { height:100dvh } in ihrem globalen CSS, wir hatten height
-    // bisher nur auf diesem Shell-Div selbst gesetzt, nie auf #root
-    // (siehe theme.css). Jetzt exakt nachgezogen, statt auf einen anderen
-    // Mechanismus (window.screen.height) auszuweichen.
-    // Scroll-Eindämmung kommt allein über overscroll-behavior (html/body,
-    // siehe theme.css) plus das eigene overflow:"hidden" hier.
-    <div style={{ height:"100dvh", width:"100%",
-      display:"flex", flexDirection:"column", overflow:"hidden",
-      background:"var(--bg)", color:"var(--text)" }}>
-
-      {/* ── TOP BAR — dunkler Anker ──
-          Kein zusätzlicher Abstand über den Notch/Dynamic-Island-Bereich
-          hinaus — jeder Pixel Platz zählt auf dem kleinen Bildschirm. */}
-      <div data-navigation style={{ background:"var(--ink)", padding:"13px 16px 0",
-        paddingTop:"env(safe-area-inset-top)",
-        flexShrink:0, zIndex:60 }}>
-        <div style={{ display:"flex", justifyContent:"space-between",
-          alignItems:"center", marginBottom:7 }}>
-          {/* Zurück zur Übersicht — bisher gab es dafür keinen Weg in der
-              App selbst (aktivId wurde nirgends außer per Browser-Zurück
-              wieder auf null gesetzt), in einer installierten PWA ganz ohne
-              Browser-Chrome kam man faktisch nie mehr zurück. */}
-          <button onClick={() => { setAktivId(null); setTab("dashboard"); }}
-            style={{ display:"flex", alignItems:"center", gap:4, minWidth:0, flexShrink:1,
-              overflow:"hidden", background:"none", border:"none", padding:0, cursor:"pointer" }}>
-            <ChevronLeft size={18} color="var(--ink-text2)" style={{ flexShrink:0 }} />
-            <div style={{ fontWeight:800, fontSize:18, letterSpacing:-0.6,
-              color:"#fff", lineHeight:1, whiteSpace:"nowrap" }}>
-              <span style={{ color:"var(--yellow)" }}>★</span> POLARIS
-            </div>
-          </button>
-          <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
-            <div style={{ width:8, height:8, borderRadius:4, flexShrink:0,
-              background: sbConnected ? "#22C55E" : "var(--ink-text2)" }} />
-            <HilfeKnopf hell groesse={34} />
-            <span data-navigation-frei style={{ display:"contents" }}><ThemeToggle dark={theme.dark} toggle={theme.toggle} /></span>
-            <button onClick={abmelden}
-              style={{ width:34, height:34, flexShrink:0,
-                background:"rgba(255,255,255,.08)", border:"none", color:"#fff",
-                cursor:"pointer", display:"flex",
-                alignItems:"center", justifyContent:"center" }}
-              title="Abmelden">
-              <LogOut size={15} />
-            </button>
-          </div>
-        </div>
-
-        {/* ── AKTENREGISTER ── */}
-        <Aktenregister
-          projekte={projekte}
-          aktivId={aktivId}
-          onSelect={id => { setAktivId(id); setTab("dashboard"); }}
-          onNeu={rolleConfig?.kannBaustelleAnlegen ? () => setNeuProjekt(true) : undefined}
-        />
-      </div>
-
-      {/* ── PROJEKT INFO STRIP — nur auf dem Dashboard, stört sonst nur ── */}
-      {tab === "dashboard" && <ProjektInfoStrip projekt={projekt} aufgaben={felder}
-        onEdit={rolleConfig?.kannBearbeiten !== false ? () => setEditProjekt(true) : undefined} />}
-
-      {/* ── CONTENT — einziger scrollender Bereich ── */}
+    <div style={{ height: "100dvh", width: "100%", display: "flex", flexDirection: "column", overflow: "hidden",
+      background: "var(--bg)", color: "var(--text)" }}>
+      {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => setUnterseite(null)} />}
       <PlanGuard firma={firma} ressource="app" rolle={aktiveRolle} session={auth.session}>
-      <div style={{ padding:"16px 14px 20px", background:"var(--bg)",
-        flex:"1 1 0", minHeight:0, overflowY:"auto", WebkitOverflowScrolling:"touch",
-        overscrollBehaviorY:"contain" }}>
-        {tabInhalt()}
-      </div>
+        <main className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch",
+          overscrollBehaviorY: "contain", padding: unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
+          <React.Suspense fallback={<TabLadeFallback />}>{inhalt}</React.Suspense>
+        </main>
       </PlanGuard>
-
-      {/* ── BOTTOM NAV — Flex-Geschwister statt position:fixed, siehe Kommentar oben ──
-          Der Home-Indicator-Sicherheitsabstand bleibt (Labels/Buttons sollen
-          nicht unter der Wisch-Geste liegen), aber so knapp wie möglich —
-          14px weniger als der volle Sicherheitsabstand, nie unter 4px.
-          Bei einer archivierten Baustelle (BaustellenAbschlussView, nur
-          lesend) komplett ausgeblendet: Dashboard/Aufgaben/Tagebuch/
-          Kolonnen & Co. sind Live-Bearbeitungs-Tabs einer aktiven Baustelle
-          — bei einer bereits abgeschlossenen Akte gäbe es darüber sonst
-          einen Weg, sie nachträglich doch noch zu bearbeiten, und die Tabs
-          passen inhaltlich schlicht nicht zu einer geschlossenen Baustelle. */}
-      {!projekt?.archiviert && (
-      <div data-navigation style={{ flexShrink:0,
-        background:"var(--surface)", borderTop:"1px solid var(--border)",
-        display:"flex", padding:"6px 6px",
-        paddingBottom:"max(4px, calc(env(safe-area-inset-bottom) - 14px))" }}>
-        {hauptTabs.map(t => {
-          const Icon = TAB_ICONS[t.id];
-          const aktiv = tab===t.id;
-          return (
-            <button key={t.id} onClick={() => { setTab(t.id); setZeigeMehr(false); }}
-              style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center",
-                gap:4, background:"none", border:"none", cursor:"pointer", fontFamily:"inherit",
-                color: aktiv ? "var(--ink)" : "var(--muted)" }}>
-              <div style={{ background: aktiv ? "var(--yellow)" : "transparent",
-                padding:"7px 12px", display:"flex" }}>
-                {Icon ? <Icon size={20} /> : <span style={{ fontSize:20 }}>{t.icon}</span>}
-              </div>
-              <div style={{ fontSize:10, fontWeight: aktiv ? 700 : 600 }}>{t.label}</div>
-            </button>
-          );
-        })}
-        {mehrTabs.length > 0 && (
-          <button onClick={() => setZeigeMehr(m => !m)} data-navigation-frei
-            style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center",
-              gap:4, background:"none", border:"none", cursor:"pointer", fontFamily:"inherit",
-              color: (aktivInMehr || zeigeMehr) ? "var(--ink)" : "var(--muted)" }}>
-            <div style={{ background: (aktivInMehr || zeigeMehr) ? "var(--yellow)" : "transparent",
-              padding:"7px 12px", display:"flex" }}>
-              <Ellipsis size={20} />
-            </div>
-            <div style={{ fontSize:10, fontWeight: (aktivInMehr || zeigeMehr) ? 700 : 600 }}>Mehr</div>
-          </button>
-        )}
-      </div>
+      {!unterseite && navIds.length > 1 && (
+        <AppNav aktiv={appSeite} onWahl={waehleNav}
+          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id] }))} />
       )}
 
-      {/* ── MEHR-MENÜ (Bottom Sheet) ── */}
-      {zeigeMehr && !projekt?.archiviert && (
-        <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0,
-          background:"rgba(11,17,32,0.55)", zIndex:60 }}
-          onClick={() => setZeigeMehr(false)}>
-          <div onClick={e => e.stopPropagation()} data-navigation
-            style={{ position:"absolute", bottom:0, left:0, right:0,
-              background:"var(--surface)", transform:`translateY(${mehrDragY}px)`,
-              transition: mehrDragging ? "none" : "transform 0.25s ease",
-              padding:"14px 16px", paddingBottom:"calc(20px + env(safe-area-inset-bottom))" }}>
-            {/* Der sichtbare Griff ist nur 4px hoch — als alleiniges Touch-
-                Ziel auf einem echten Finger (~40-44px) praktisch nicht
-                sicher zu treffen, das Wischen landete also meist neben dem
-                Element und onTouchStart feuerte nie. Die Touch-Handler
-                sitzen jetzt auf einem deutlich größeren, unsichtbaren
-                Bereich darum herum statt direkt auf dem 4px-Strich. */}
-            <div
-              onTouchStart={e => { mehrDragStartY.current = e.touches[0].clientY; setMehrDragging(true); }}
-              onTouchMove={e => {
-                if (mehrDragStartY.current == null) return;
-                const delta = e.touches[0].clientY - mehrDragStartY.current;
-                if (delta > 0) setMehrDragY(delta);
-              }}
-              onTouchEnd={() => {
-                if (mehrDragY > 80) setZeigeMehr(false);
-                setMehrDragY(0);
-                mehrDragStartY.current = null;
-                setMehrDragging(false);
-              }}
-              style={{ display:"flex", justifyContent:"center",
-                padding:"12px 0 20px", margin:"-12px 0 -2px", touchAction:"none" }}>
-              <div style={{ width:40, height:4, background:"rgba(0,0,0,.15)" }} />
-            </div>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div style={{ color:"var(--text)", fontWeight:800, fontSize:15 }}>Weitere Funktionen</div>
-              <button onClick={() => setZeigeMehr(false)}
-                style={{ width:30, height:30, background:"var(--surface2)", border:"none",
-                  color:"var(--text2)", cursor:"pointer" }}>✕</button>
-            </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10 }}>
-              {mehrTabs.map(t => {
-                const Icon = TAB_ICONS[t.id];
-                return (
-                <button key={t.id} onClick={() => { setTab(t.id); setZeigeMehr(false); }}
-                  style={{ background: tab===t.id ? "var(--ybg)" : "var(--surface2)",
-                    border:`1px solid ${tab===t.id ? "var(--yellow)" : "var(--border)"}`,
-                    padding:"14px 8px", cursor:"pointer",
-                    display:"flex", flexDirection:"column", alignItems:"center",
-                    gap:6, fontFamily:"inherit" }}>
-                  <span style={{ display:"flex", color: tab===t.id ? "var(--ydark)" : "var(--text2)" }}>
-                    {Icon ? <Icon size={20} /> : <span style={{ fontSize:22 }}>{t.icon}</span>}
-                  </span>
-                  <span style={{ color: tab===t.id ? "var(--ydark)" : "var(--text2)",
-                    fontSize:11, fontWeight:600, textAlign:"center" }}>{t.label}</span>
-                </button>
-                );
-              })}
-            </div>
+      {appBlatt === "ich" && (
+        <Blatt titel={[aktiveProfil?.vorname, aktiveProfil?.nachname].filter(Boolean).join(" ") || "Ich"} onSchliessen={() => setAppBlatt(null)}>
+          <div style={{ padding: "0 16px 8px", fontSize: 14, color: "var(--text2)" }}>
+            {[rollenText, eigeneFirma?.name || firma?.name].filter(Boolean).join(" · ")}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginLeft: 8 }}>
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: sbConnected ? "var(--green)" : "var(--muted)" }} />
+              {sbConnected ? "Verbunden" : "Offline"}
+            </span>
           </div>
-        </div>
+          {ichZeilen.map(([id, titel, Icon], i) => <Zeile key={id} erste={i === 0} Icon={Icon} titel={titel} onClick={() => oeffneUnterseite(id)} />)}
+          <Zeile Icon={CircleHelp} titel="Hilfe und Handbuch" onClick={() => { setAppBlatt(null); oeffneHilfe(); }} />
+          <Zeile Icon={theme.dark ? Sun : Moon} titel={theme.dark ? "Heller Modus" : "Dunkler Modus"} onClick={theme.toggle} ende={null} />
+          <Zeile Icon={LogOut} titel="Abmelden" onClick={() => { setAppBlatt(null); abmelden(); }} ende={null} />
+        </Blatt>
       )}
-
+      {appBlatt === "erfassen" && (
+        <Blatt titel="Erfassen" onSchliessen={() => setAppBlatt(null)}>
+          {!projekt && <div style={{ padding: "0 16px 16px" }}>{ohneBaustelle}</div>}
+          {projekt && ERFASSEN.map(([id, titel, Icon], i) => (
+            <Zeile key={id} erste={i === 0} Icon={Icon} titel={titel}
+              onClick={() => (navIds.includes(id) ? (setAppBlatt(null), waehleNav(id)) : oeffneUnterseite(id))} />
+          ))}
+        </Blatt>
+      )}
+      {appBlatt === "baustelle" && (
+        <Blatt titel="Baustelle wählen" onSchliessen={() => setAppBlatt(null)}>
+          {aktiveBaustellen.map((p, i) => (
+            <Zeile key={p.id} erste={i === 0} titel={p.name} unter={[p.ort, p.projektnummer].filter(Boolean).join(" · ")}
+              ende={String(p.id) === String(aktivId) ? <Check size={20} strokeWidth={1.5} /> : null}
+              onClick={() => { setAktivId(p.id); setAppBlatt(null); }} />
+          ))}
+          {rolleConfig?.kannBaustelleAnlegen && (
+            <Zeile Icon={Plus} titel="Neue Baustelle" onClick={() => { setAppBlatt(null); setNeuProjekt(true); }} />
+          )}
+        </Blatt>
+      )}
       <PWABanner pwa={pwa} />
     </div>
   );
+
 }
