@@ -21,7 +21,7 @@ const PlanAbschnitteDialog = lazy(() => import("./PlanAbschnitte.jsx").then(m =>
 const AufmassWerkzeug = lazy(() => import("../components/AufmassWerkzeug.jsx").then(m => ({ default: m.AufmassWerkzeug })));
 const POS_HOEHE = 50, KOPF_HOEHE = 33;
 const UNTER = [["aufmass", "Aufmaß"], ["nachtraege", "Nachträge"], ["rechnungen", "Rechnungen"], ["nu", "NU-Rechnungen"], ["vertrag", "Vertrag"]];
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const dateiName = s => String(s || "Datei").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 function herunterladen(name, inhalt, typ = "application/xml") {
   const url = URL.createObjectURL(new Blob([inhalt], { type: typ }));

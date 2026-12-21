@@ -11,7 +11,7 @@ import {
   datumText, tageZwischen,
 } from "../lib/kalk/schriftverkehr.js";
 
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const mailto = (an, { betreff, text }) => `mailto:${encodeURIComponent(an || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
 const dateiName = s => String(s || "").replace(/[^\wäöüÄÖÜß-]+/g, "_").slice(0, 50);
 // Beträge: „4.850“ ist hier ein Tausenderpunkt, kein Komma

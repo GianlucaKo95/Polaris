@@ -9,7 +9,7 @@ import { ausgangsPosten, eingangsPosten, opUebersicht, mahnVorschlag, mahnungHtm
 
 const eur = n => (n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const de = iso => iso ? iso.split("-").reverse().join(".") : "—";
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const LEER = { lieferant: "", rechnungsnr: "", datum: heute(), faellig_am: "", netto: "", ust_satz: 19, brutto: "", projekt_id: "",
   konto: "", bauleistung: false, freistellung: false, skonto_prozent: "", skonto_tage: "", notiz: "" };
 

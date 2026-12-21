@@ -54,7 +54,7 @@ In der Kalkulation gilt zusätzlich ein Recht je Gesellschaft und Projekt (lesen
 
 ### Handy und Rechner
 
-Polaris passt sich der Bildschirmbreite an. Auf dem Handy führt eine Leiste unten zu den wichtigsten Bereichen (Übersicht, Aufgaben, Tagebuch, Kolonnen, Stempeln), alles Weitere liegt unter „Mehr“. Am Rechner zeigt die Büroansicht links eine Navigation nach Arbeitsbereichen; eine Baustelle öffnet sich als Seite mit Reitern.
+Polaris passt sich der Bildschirmbreite an. Auf dem Handy führt eine Leiste unten zu „Heute“, den Aufgaben, dem Tagebuch (Polier), den Freigaben (Bauleitung und Geschäftsführung) und der Baustelle; das orange Plus in der Mitte erfasst etwas Neues. Am Rechner zeigt die Büroansicht links eine Navigation nach Arbeitsbereichen; eine Baustelle öffnet sich als Seite mit Reitern.
 
 Um Polaris wie eine App zu installieren: im Browser „Zum Startbildschirm hinzufügen“ (iPhone: Teilen-Menü in Safari, Android: Menü in Chrome) wählen.
 
@@ -135,9 +135,21 @@ Auf der Baustelle läuft alles über das Handy: Aufgaben abarbeiten, Zeiten stem
 
 ### Aufbau der App
 
-Unten führt eine Leiste zu Übersicht, Aufgaben, Tagebuch, Kolonnen und Stempeln. Unter „Mehr“ liegen Zeitplan, Wetter, Regie, Abschnitte, Wareneingang, Arbeitsschutz, KI fragen, Abwesenheit und das eigene Profil. Welche Einträge erscheinen, hängt von der Rolle ab (siehe Einleitung).
+Die App ist bewusst schlanker als die Büroansicht. Unten liegt eine Leiste, je Rolle mit diesen Einträgen:
 
-Die **Übersicht** einer Baustelle zeigt Fortschritt, heute anstehende und überfällige Aufgaben, das Wetter und die Kolonnen vor Ort.
+| Rolle | Leiste unten |
+|---|---|
+| Facharbeiter, Vorarbeiter | Heute · Aufgaben · Plus · Baustelle |
+| Polier | Heute · Aufgaben · Plus · Tagebuch · Baustelle |
+| Bauleiter, Geschäftsführer | Heute · Freigaben · Plus · Baustelle |
+
+- **Heute** zeigt die aktuelle Baustelle mit der Tagesleiste von 6 bis 18 Uhr: gestempelte Zeit als Balken, der orange Strich ist jetzt. Pause und Ausstempeln gehen direkt hier, dazu die Aufgaben, die heute dran sind. Bauleitung und Geschäftsführung sehen stattdessen alle laufenden Baustellen mit Fortschritt und Verzug.
+- **Das orange Plus** erfasst etwas Neues und öffnet das Formular sofort: Mangel melden, Aufgabe anlegen, Bautagebuch-Eintrag, Regiebericht, Abschnitt fertig melden, Lieferung bestätigen, Unterweisung oder Gefährdung, Stempeluhr. Was die Rolle nicht darf, erscheint nicht.
+- **Baustelle** zeigt den Fortschritt nach Aufgaben und darunter alles Weitere: Übersicht, Zeitplan, Kolonnen, Stunden, Wetter, Regie, Abschnitte, Wareneingang, Arbeitsschutz, Angebote und Baustellenabschluss, je nach Rolle.
+- **Freigaben** sammelt für Bauleitung und Geschäftsführung, was auf eine Entscheidung wartet: von der Kolonne fertig gemeldete Aufgaben, Urlaubsanträge und Abschnitt-Meldungen, über alle Baustellen. Die Zahl an der Leiste zeigt, wie viele offen sind.
+- **Das Kürzel oben rechts** öffnet Profil, Abwesenheit, Archiv, Hilfe, hellen oder dunklen Modus und Abmelden.
+
+Wer auf mehreren Baustellen arbeitet, wechselt mit einem Tipp auf den Baustellennamen oben.
 
 ### Aufgaben
 

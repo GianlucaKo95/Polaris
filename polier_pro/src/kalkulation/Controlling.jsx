@@ -13,7 +13,7 @@ import { zeitansaetzeAnpassen } from "../lib/nachkalkulation.js";
 import { vergabenUebernehmen, ansaetzeNachher } from "../lib/kalk/arbeitskalk.js";
 import { argePruefen, argeAufteilung, argeBerichtHtml, neuerPartner } from "../lib/kalk/arge.js";
 
-const heuteMonat = () => monatsErster(new Date().toISOString().slice(0, 10));
+const heuteMonat = () => monatsErster(new Date().toLocaleDateString("sv-SE"));
 const prozent = x => (x == null ? "—" : `${(x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`);
 const vorzeichen = x => `${x > 0 ? "+" : x < 0 ? "−" : ""}${euro(Math.abs(x))}`;
 

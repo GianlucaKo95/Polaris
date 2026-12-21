@@ -430,7 +430,7 @@ Erfinde NICHTS, was sich nicht aus dem Text ableiten lässt — nicht erkennbare
 
 export async function kiTagesabschluss(diktat, projekt, kolonnen, wetter, aufgaben, session) {
   const heute = new Date().toLocaleDateString("de-DE");
-  const heuteISO = new Date().toISOString().slice(0,10);
+  const heuteISO = new Date().toLocaleDateString("sv-SE");
   const wetterInfo = wetter
     ? `${wetter.temp}°C, Wind ${wetter.wind}km/h, Niederschlag ${wetter.rain}mm`
     : "keine Wetterdaten";

@@ -25,7 +25,7 @@ const cent = x => Math.round((Number(x) || 0) * 100);
 const eur = c => c / 100;
 const betragC = (menge, ep) => Math.round((Number(menge) || 0) * (Number(ep) || 0) * 100);
 const m3 = x => Math.round((Number(x) || 0) * 1000) / 1000;
-const heuteIso = () => new Date().toISOString().slice(0, 10);
+const heuteIso = () => new Date().toLocaleDateString("sv-SE");
 
 export function neueBestellung(felder = {}) {
   return { id: neueId(), nummer: null, titel: "", vergabe_id: null, lieferant: { name: "", email: "" }, bestellt_am: null, liefertermin: null,

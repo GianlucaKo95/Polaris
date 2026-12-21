@@ -21,7 +21,7 @@ const STATUS_FARBE = {
   abgelehnt: { bg: "var(--rbg)", fg: "var(--red)" },
 };
 
-function heute() { return new Date().toISOString().slice(0, 10); }
+function heute() { return new Date().toLocaleDateString("sv-SE"); }
 
 function datumKurz(iso) {
   const [j, m, t] = (iso || "").split("-");

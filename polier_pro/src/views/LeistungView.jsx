@@ -20,7 +20,7 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
   const auftraege = useMemo(() => angebote.filter(a => a.status === "angenommen" && a.positionen?.length), [angebote]);
   const [verteilung, setVerteilung] = useState([]);
   const [status, setStatus] = useState(null); // null | ok | fehlt
-  const [datum, setDatum] = useState(new Date().toISOString().slice(0, 10));
+  const [datum, setDatum] = useState(new Date().toLocaleDateString("sv-SE"));
   const [eingabe, setEingabe] = useState({}); // key → Stunden (Text)
   const [speichert, setSpeichert] = useState(false);
   const [meldung, setMeldung] = useState("");

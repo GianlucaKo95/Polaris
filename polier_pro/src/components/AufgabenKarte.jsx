@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { Calendar, CalendarX, User, Ruler, Camera, TriangleAlert, Check, X } from "lucide-react";
-import { AUFGABEN_TYPEN, AUFGABEN_STATUS, AUFGABEN_PRIO } from "../config/konstanten.js";
+import { Camera, Check, X } from "lucide-react";
+import { AUFGABEN_STATUS } from "../config/konstanten.js";
 import { SwipeToDelete } from "./SwipeToDelete.jsx";
 import { MangelBehebenDialog } from "./MangelBehebenDialog.jsx";
 
 export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleErledigt, onVorschlagen, onEntscheiden, istStunden = 0 }) {
   const [zeigeMangelDialog, setZeigeMangelDialog] = useState(false);
-  const typ    = AUFGABEN_TYPEN[aufgabe.typ]    || AUFGABEN_TYPEN.allgemein;
   const status = AUFGABEN_STATUS[aufgabe.status] || AUFGABEN_STATUS.offen;
-  const prio   = AUFGABEN_PRIO[aufgabe.prioritaet] || AUFGABEN_PRIO.mittel;
   const erledigt = aufgabe.status === "abgeschlossen";
   const wartetAufBestaetigung = aufgabe.status === "zur_pruefung";
 
@@ -18,9 +16,9 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
   const sollStunden = aufgabe.soll_stunden;
   const abweichungProzent = sollStunden > 0 ? Math.round(((istStunden - sollStunden) / sollStunden) * 100) : null;
   const produktivitaet = abweichungProzent === null ? null
-    : abweichungProzent > 15 ? { icon:"🔴", farbe:"var(--red)", label:`${abweichungProzent}% über Plan` }
-    : abweichungProzent > 0  ? { icon:"🟠", farbe:"var(--yellow)", label:`${abweichungProzent}% über Plan` }
-    : { icon:"🟢", farbe:"var(--green)", label:"im Plan" };
+    : abweichungProzent > 15 ? { farbe:"var(--red)", label:`${abweichungProzent}% über Plan` }
+    : abweichungProzent > 0  ? { farbe:"var(--akzent)", label:`${abweichungProzent}% über Plan` }
+    : { farbe:"var(--green)", label:"im Plan" };
   const ueberfaellig = aufgabe.faellig_am &&
     new Date(aufgabe.faellig_am) < new Date() &&
     !erledigt && !wartetAufBestaetigung;
@@ -101,111 +99,75 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
     );
   }
 
+  // Handy-App: eine Zeile in der Aufgabenkarte. Links das Häkchen (44 px
+  // Tippfläche), rechts Titel und eine ruhige Infozeile; Farbe nur für
+  // Überfällig, Mangel und Abweichung vom Plan.
+  const tag = d => new Date(d).toLocaleDateString("de-DE", { day:"numeric", month:"short" });
+  const infos = [
+    aufgabe.ist_mangel && { text:"Mangel", farbe:"var(--red)" },
+    aufgabe.prioritaet === "kritisch" && !erledigt && { text:"Kritisch", farbe:"var(--red)" },
+    !erledigt && aufgabe.faellig_am && { text: ueberfaellig ? `Überfällig seit ${tag(aufgabe.faellig_am)}` : `Fällig ${tag(aufgabe.faellig_am)}`, farbe: ueberfaellig ? "var(--red)" : undefined },
+    !erledigt && aufgabe.zustaendig && { text: aufgabe.zustaendig },
+    !erledigt && aufgabe.m2 > 0 && { text: `${aufgabe.m2} m²` },
+    aufgabe.gemeldet_von_kunde && { text:"vom Kunden" },
+    wartetAufBestaetigung && { text:"Fertig gemeldet, wartet auf Bestätigung" },
+    erledigt && { text:"Erledigt" },
+  ].filter(Boolean);
+  const rund = haupt => ({ width:44, height:44, borderRadius:22, flexShrink:0, cursor:"pointer",
+    display:"flex", alignItems:"center", justifyContent:"center",
+    border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)",
+    color: haupt ? "var(--surface)" : "var(--text)" });
+  const haekchenText = istVorschlagenFlow ? "Als fertig melden" : erledigt ? "Wieder öffnen" : "Als erledigt markieren";
+
   return (
     <>
-    <SwipeToDelete style={{ marginBottom:6 }}
-      onDelete={onDelete ? () => onDelete(aufgabe) : undefined}
-      onClick={onClick}>
-      <div style={{ background:"var(--surface)", padding:"10px 16px",
-        cursor:"pointer", display:"flex", gap:12,
-        border:"1px solid var(--border)",
-        borderLeft:`4px solid ${ueberfaellig ? "var(--red)" : typ.farbe}`,
-        opacity: erledigt ? 0.62 : 1 }}>
-      {wartetAufBestaetigung && onEntscheiden ? (
-        <div onClick={e => e.stopPropagation()}
-          style={{ flex:"none", display:"flex", flexDirection:"column", gap:4 }}>
-          <button onClick={() => onEntscheiden(aufgabe, true)} title="Bestätigen"
-            style={{ width:26, height:26, border:"none", borderRadius:6, background:"var(--green)",
-              color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
-              fontWeight:900, fontSize:13, fontFamily:"inherit" }}>✓</button>
-          <button onClick={() => onEntscheiden(aufgabe, false)} title="Ablehnen, zurück auf Offen"
-            style={{ width:26, height:26, border:"none", borderRadius:6, background:"var(--red)",
-              color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
-              fontWeight:900, fontSize:13, fontFamily:"inherit" }}>✕</button>
-        </div>
-      ) : (
-        <div onClick={checkboxKlick ? (e) => { e.stopPropagation(); checkboxKlick(); } : undefined}
-          title={!onToggleErledigt && onVorschlagen && !erledigt && !wartetAufBestaetigung ? "Als erledigt vorschlagen" : undefined}
-          style={{ flex:"none", margin:-8, padding:8,
-            display:"flex", alignItems:"center", justifyContent:"center",
-            cursor: checkboxKlick ? "pointer" : "default" }}>
-          <div style={{ width:22, height:22, marginTop:1,
-            border:`2px solid ${erledigt ? "var(--green)" : wartetAufBestaetigung ? "var(--blue)" : "rgba(0,0,0,.18)"}`,
-            background: erledigt ? "var(--green)" : wartetAufBestaetigung ? "var(--blue)" : "transparent",
-            display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}>
-            {erledigt && <span style={{ fontSize:13, fontWeight:900 }}>✓</span>}
-            {wartetAufBestaetigung && !onEntscheiden && <span style={{ fontSize:12, fontWeight:900 }}>?</span>}
-          </div>
-        </div>
-      )}
-      <div style={{ flex:1, minWidth:0 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", gap:10 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:14.5, lineHeight:1.25,
-            textDecoration: erledigt ? "line-through" : "none" }}>
+    <SwipeToDelete onDelete={onDelete ? () => onDelete(aufgabe) : undefined} onClick={onClick}>
+      <div className="tipp" style={{ background:"var(--surface)", minHeight:64, padding:"8px 16px 8px 4px",
+        cursor: onClick ? "pointer" : "default", display:"flex", alignItems:"center", gap:4 }}>
+        {checkboxKlick ? (
+          <button onClick={e => { e.stopPropagation(); checkboxKlick(); }} role="checkbox" aria-checked={erledigt}
+            aria-label={`${aufgabe.titel || "Aufgabe"}: ${haekchenText}`}
+            style={{ width:44, height:44, flexShrink:0, border:"none", background:"none", cursor:"pointer",
+              display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <span style={{ width:24, height:24, borderRadius:6, boxSizing:"border-box",
+              border:`1.5px solid ${erledigt ? "var(--text)" : "var(--border2)"}`, background: erledigt ? "var(--text)" : "var(--surface)",
+              color:"var(--surface)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              {erledigt && <Check size={16} strokeWidth={2} />}
+            </span>
+          </button>
+        ) : <span style={{ width:12, flexShrink:0 }} />}
+        <div style={{ flex:1, minWidth:0, paddingLeft: checkboxKlick ? 0 : 4 }}>
+          <div style={{ fontSize:16, lineHeight:"20px", color: erledigt ? "var(--muted)" : "var(--text)",
+            textDecoration: erledigt ? "line-through" : "none", overflow:"hidden", display:"-webkit-box",
+            WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>
             {aufgabe.titel || "Unbenannte Aufgabe"}
           </div>
-          <div style={{ background:status.bg, color:status.farbe,
-            padding:"2px 8px", fontSize:10, fontWeight:800, whiteSpace:"nowrap", flexShrink:0 }}>
-            {status.label}
-          </div>
+          {infos.length > 0 && (
+            <div style={{ fontSize:14, lineHeight:"20px", color:"var(--text2)", marginTop:2 }}>
+              {infos.map((x, i) => <span key={i} style={{ color: x.farbe }}>{i ? " · " : ""}{x.text}</span>)}
+            </div>
+          )}
+          {produktivitaet && !erledigt && (
+            <div className="num" style={{ fontSize:14, lineHeight:"20px", color: abweichungProzent > 15 ? "var(--red)" : abweichungProzent > 0 ? "var(--ydark)" : "var(--text2)" }}>
+              {istStunden.toLocaleString("de-DE", { maximumFractionDigits:1 })} von {sollStunden} Std. · {produktivitaet.label}
+            </div>
+          )}
+          {aufgabe.fotos?.length > 0 && (
+            <div style={{ display:"flex", alignItems:"center", gap:4, fontSize:14, lineHeight:"20px", color:"var(--text2)" }}>
+              <Camera size={14} strokeWidth={1.5} /> {aufgabe.fotos.length} {aufgabe.fotos.length === 1 ? "Foto" : "Fotos"}
+            </div>
+          )}
         </div>
-        {produktivitaet && (
-          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4,
-            fontSize:11.5, fontWeight:700, color:produktivitaet.farbe }}>
-            <span>{produktivitaet.icon} {istStunden.toFixed(1)}h / {sollStunden}h Soll — {produktivitaet.label}</span>
-          </div>
+        {wartetAufBestaetigung && onEntscheiden && (
+          <span onClick={e => e.stopPropagation()} style={{ display:"flex", gap:8, flexShrink:0 }}>
+            <button className="tipp" onClick={() => onEntscheiden(aufgabe, false)} aria-label="Zurück auf offen" title="Zurück auf offen" style={rund(false)}>
+              <X size={20} strokeWidth={1.5} />
+            </button>
+            <button className="tipp" onClick={() => onEntscheiden(aufgabe, true)} aria-label="Als erledigt bestätigen" title="Als erledigt bestätigen" style={rund(true)}>
+              <Check size={20} strokeWidth={1.5} />
+            </button>
+          </span>
         )}
-        {aufgabe.beschreibung && !erledigt && (
-          <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.4, marginTop:4,
-            overflow:"hidden", display:"-webkit-box",
-            WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>
-            {aufgabe.beschreibung}
-          </div>
-        )}
-        {!erledigt && (
-          <div style={{ display:"flex", gap:12, flexWrap:"wrap", alignItems:"center", marginTop:8,
-            color:"var(--muted)", fontSize:11.5, fontWeight:600 }}>
-            {aufgabe.faellig_am && (
-              <span style={{ display:"flex", alignItems:"center", gap:4,
-                color: ueberfaellig ? "var(--red)" : "var(--muted)", fontWeight: ueberfaellig ? 700 : 600 }}>
-                {ueberfaellig ? <CalendarX size={13} /> : <Calendar size={13} />}
-                {new Date(aufgabe.faellig_am).toLocaleDateString("de-DE")}
-              </span>
-            )}
-            {aufgabe.zustaendig && (
-              <span style={{ display:"flex", alignItems:"center", gap:4 }}>
-                <User size={13} />{aufgabe.zustaendig}
-              </span>
-            )}
-            {aufgabe.m2 > 0 && (
-              <span style={{ display:"flex", alignItems:"center", gap:4 }}>
-                <Ruler size={13} />{aufgabe.m2} m²
-              </span>
-            )}
-            {aufgabe.fotos?.length > 0 && (
-              <span style={{ display:"flex", alignItems:"center", gap:4, color:"var(--blue)" }}>
-                <Camera size={13} />{aufgabe.fotos.length}
-              </span>
-            )}
-            {aufgabe.ist_mangel && (
-              <span style={{ background:"var(--rbg)", color:"var(--red)",
-                padding:"2px 8px", fontWeight:800, display:"inline-flex", alignItems:"center", gap:4 }}>
-                <TriangleAlert size={11} />MANGEL
-              </span>
-            )}
-            {aufgabe.gemeldet_von_kunde && (
-              <span title={aufgabe.gemeldet_kontakt ? `Kontakt: ${aufgabe.gemeldet_kontakt}` : undefined}
-                style={{ background:"var(--bbg)", color:"var(--blue)",
-                  padding:"2px 8px", fontWeight:800, display:"inline-flex", alignItems:"center", gap:4 }}>
-                <User size={11} />VOM KUNDEN
-              </span>
-            )}
-            {aufgabe.prioritaet === "kritisch" && (
-              <span style={{ color:prio.farbe, fontWeight:800 }}>‼ Kritisch</span>
-            )}
-          </div>
-        )}
-      </div>
       </div>
     </SwipeToDelete>
     {zeigeMangelDialog && (

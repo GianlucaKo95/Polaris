@@ -59,7 +59,7 @@ export function mengenJePosition(gruppen, zuordnung) {
 }
 
 // LV-Mengen setzen (Änderungspaket für useLvStand)
-export function bimInsLv(knoten, gruppen, zuordnung, { datei = "IFC", datum = new Date().toISOString().slice(0, 10) } = {}) {
+export function bimInsLv(knoten, gruppen, zuordnung, { datei = "IFC", datum = new Date().toLocaleDateString("sv-SE") } = {}) {
   const m = mengenJePosition(gruppen, zuordnung);
   const nachId = new Map(knoten.map(k => [k.id, k]));
   const aendern = [];

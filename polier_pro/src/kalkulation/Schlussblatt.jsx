@@ -46,7 +46,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
     const { druckePDF } = await import("../lib/pdf.jsx");
     const a = efbAuswertung(knoten, ansaetze, z);
     const html = efbHtml(a, {
-      angebot: { titel: stand.bezeichnung || "Angebot", datum: new Date().toISOString().slice(0, 10) }, eigeneFirma: sd.eigeneFirma || {},
+      angebot: { titel: stand.bezeichnung || "Angebot", datum: new Date().toLocaleDateString("sv-SE") }, eigeneFirma: sd.eigeneFirma || {},
       projekt: { name: projekt.name, ort: projekt.ort }, aufteilung: sd.standardZuschlaege?.aufteilung,
       mittellohn: mlStamm && Math.abs(mlStamm.kalkulationslohn - z.mittellohn) < 0.01 ? mlStamm : null, endsumme: a.endsumme,
     });

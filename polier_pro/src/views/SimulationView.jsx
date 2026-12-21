@@ -35,7 +35,7 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
   const [aufgabeId, setAufgabeId] = useState(offeneAufgaben[0]?.id ?? "");
   const [zusatzTage, setZusatzTage] = useState(3);
 
-  const [wetterStart, setWetterStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [wetterStart, setWetterStart] = useState(() => new Date().toLocaleDateString("sv-SE"));
   const [wetterTage,  setWetterTage]  = useState(3);
 
   const andereProjekte = projekte.filter(p => p.id !== projekt?.id);

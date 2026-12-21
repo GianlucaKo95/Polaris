@@ -352,7 +352,7 @@ export function csv(t) {
 const esc = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const euro = x => (x == null ? "" : `${(Math.round(x * 100) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
 // Bericht für den Bauherrn: ohne kalkulierte Kosten und Deckung
-export function berichtHtml(t, { projekt = {}, firma = {}, datum = new Date().toISOString().slice(0, 10), kw = [] } = {}) {
+export function berichtHtml(t, { projekt = {}, firma = {}, datum = new Date().toLocaleDateString("sv-SE"), kw = [] } = {}) {
   const z = r => `<tr class="e${r.ebene}"><td>${esc(r.kg || "")}</td><td>${esc(r.label)}</td><td class="r">${euro(r.budget)}</td><td class="r">${euro(r.auftrag)}</td><td class="r">${euro(r.ntBeauftragt)}</td><td class="r">${euro(r.ntOffen)}</td><td class="r"><b>${euro(r.prognose)}</b></td><td class="r${r.abweichung > 0 ? " rot" : ""}">${r.abweichung == null ? "" : euro(r.abweichung)}</td><td class="r">${euro(r.abgerechnet)}</td></tr>`;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Kosten nach DIN 276 – ${esc(projekt.name)}</title>
 <style>body{font:9.5pt system-ui,sans-serif;color:#16181d;margin:14mm}h1{font-size:14pt;font-weight:600;margin:0}p{margin:2px 0 12px;color:#555}

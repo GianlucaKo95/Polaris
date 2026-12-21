@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Camera, Paperclip, X, TriangleAlert } from "lucide-react";
+import { Camera, Paperclip, X, TriangleAlert, CircleCheck } from "lucide-react";
 import { Spinner } from "./Spinner.jsx";
 import { sbKundenportalMangelMelden } from "../lib/supabase.js";
 
@@ -68,7 +68,7 @@ export function KundenMangelMelden({ token, onClose }) {
 
         {gesendet ? (
           <div style={{ textAlign:"center", padding:"20px 0" }}>
-            <div style={{ fontSize:34, marginBottom:10 }}>✅</div>
+            <CircleCheck size={40} strokeWidth={1.5} color="var(--green)" style={{ marginBottom:10 }} />
             <div style={{ fontWeight:800, fontSize:16, color:"var(--text)", marginBottom:6 }}>
               Danke für die Meldung
             </div>

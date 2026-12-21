@@ -7,7 +7,7 @@ import { lokaleNotification, pushBerechtigung, synchronisierePushAbo } from "../
 // jede Minute" (wenn man die Stunde nur per Intervall neu prüft).
 function schonHeuteBenachrichtigt(typ) {
   const key = `polaris-reminder-${typ}`;
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = new Date().toLocaleDateString("sv-SE");
   if (localStorage.getItem(key) === heute) return true;
   localStorage.setItem(key, heute);
   return false;

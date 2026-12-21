@@ -1,10 +1,10 @@
 import { projektAusDb } from "./lib/projekt.js";
-import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator,
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -16,6 +16,7 @@ import { AngeboteListeView } from "./views/AngeboteListeView.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useBackButton } from "./hooks/useBackButton.js";
+import { useOhneEmoji } from "./hooks/useOhneEmoji.js";
 import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS, VERWALTUNGS_TABS } from "./config/konstanten.js";
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
@@ -50,6 +51,8 @@ import { PlanGuard } from "./views/PlanGuard.jsx";
 import { DashboardView } from "./views/DashboardView.jsx";
 import { AufgabenView } from "./views/AufgabenView.jsx";
 import { ArchivView } from "./views/ArchivView.jsx";
+import { FreigabenView } from "./views/FreigabenView.jsx";
+import { FREIGABE_ROLLEN, freigabenLaden, freigabenAnzahl } from "./lib/freigaben.js";
 import { HeuteView } from "./views/HeuteView.jsx";
 import { BaustelleSeite } from "./views/BaustelleSeite.jsx";
 import { KARTE, IchKnopf, SeitenKopf, UnterKopf, AppNav, Blatt, Zeile } from "./components/app/AppHuelle.jsx";
@@ -240,6 +243,14 @@ export default function PolierApp() {
   const [appSeite,      setAppSeite]    = useState("heute");
   const [unterseite,    setUnterseite]  = useState(null);
   const [appBlatt,      setAppBlatt]    = useState(null); // "ich" | "erfassen" | "baustelle"
+  const [startModus,    setStartModus]  = useState(null); // { tab, modus } aus „Erfassen“: Formular sofort offen
+  // Formular aus „Erfassen“ fertig oder abgebrochen: zurück, wo man herkam
+  const startEnde = () => { setStartModus(null); setUnterseite(null); };
+  // Wer die Unterseite anders verlässt (Zurück), soll das Formular beim
+  // nächsten Öffnen nicht wieder sofort sehen
+  useEffect(() => { if (!unterseite) setStartModus(null); }, [unterseite]);
+  // Handy-App und Office-Version ohne Emoji-Symbole (ältere Ansichten)
+  useOhneEmoji();
   // Ein gemeinsamer Verlaufseintrag für Blatt und Unterseite: Zurück schließt
   // zuerst das Blatt, sonst die Unterseite. Getrennte Einträge würden beim
   // Wechsel Blatt → Unterseite die neue Unterseite sofort wieder schließen.
@@ -668,6 +679,25 @@ export default function PolierApp() {
     if (!aktivId || desktopAnsicht) return;
     try { localStorage.setItem("polaris-app-baustelle", String(aktivId)); } catch { /* privat */ }
   }, [aktivId, desktopAnsicht]);
+
+  // Freigaben (Handy-App, Bauleitung und Geschäftsführung): beim Start, bei
+  // Rückkehr in die App und alle zwei Minuten neu, damit die Zahl unten stimmt
+  const [freigaben, setFreigaben] = useState(null);
+  const [freigabenFehler, setFreigabenFehler] = useState("");
+  const zeigtFreigaben = !desktopAnsicht && FREIGABE_ROLLEN.includes(aktiveRolle) && !!auth.session?.access_token && !demoRolle;
+  const freigabenNeu = useCallback(async () => {
+    if (!zeigtFreigaben) return;
+    try { setFreigaben(await freigabenLaden(auth.session)); setFreigabenFehler(""); }
+    catch { setFreigabenFehler("Freigaben konnten nicht geladen werden. Bitte Verbindung prüfen."); }
+  }, [zeigtFreigaben, auth.session]);
+  useEffect(() => {
+    if (!zeigtFreigaben) return;
+    freigabenNeu();
+    const t = setInterval(freigabenNeu, 120000);
+    const sichtbar = () => { if (document.visibilityState === "visible") freigabenNeu(); };
+    document.addEventListener("visibilitychange", sichtbar);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", sichtbar); };
+  }, [zeigtFreigaben, freigabenNeu]);
 
   // Hilfe (components/Hilfe.jsx): Rolle melden und Sprünge aus Schnellstart und
   // Checkliste ermöglichen. Desktop- und App-Ansicht setzen zielOeffnenRef unten.
@@ -1307,6 +1337,7 @@ export default function PolierApp() {
             offlineSpeichern={offline.speichereOffline}
             aufgaben={felder} setAufgaben={setFelder}
             session={auth.session}
+            startModus={startModus?.tab === "tagebuch" ? startModus.modus : null} onStartEnde={startEnde}
             onNavigate={(tabId, filter) => {
               if (filter) setAufgabenFilter(filter);
               else setAufgabenFilter("alle");
@@ -1319,7 +1350,8 @@ export default function PolierApp() {
             darfEntscheiden={["administrator","polier","bauleiter"].includes(aktiveRolle)}
             onVorschlagen={aufgabeVorschlagen} onEntscheiden={aufgabeEntscheiden}
             zeitbuchungen={zeitbuchungen} projekt={projekt}
-            session={auth.session} firmaId={firma?.id} profil={aktiveProfil} />}
+            session={auth.session} firmaId={firma?.id} profil={aktiveProfil}
+            startModus={startModus?.tab === "aufgaben" ? startModus.modus : null} onStartEnde={startEnde} />}
         {/* key={projekt?.id}: KostenView hält Budget-Positionen/Stundensatz
             in lokalem State, initialisiert nur aus dem projekt-Prop beim
             ersten Mount — ohne key blieb beim Wechsel der Baustelle (ohne
@@ -1353,7 +1385,8 @@ export default function PolierApp() {
             onProjektSaetze={saetze => projektTeilSpeichern(projekt.id, { regie_saetze: saetze })}
             onAngebotSpeichern={angebotSpeichern} eigeneFirma={eigeneFirma} land={lohnEinstellungen?.bundesland || "NW"}
             darfErfassen={["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"].includes(aktiveRolle)}
-            darfAbrechnen={["administrator","geschaeftsfuehrer","bauleiter"].includes(aktiveRolle)} />}
+            darfAbrechnen={["administrator","geschaeftsfuehrer","bauleiter"].includes(aktiveRolle)}
+            startModus={startModus?.tab === "regie" ? startModus.modus : null} />}
         {tab === "geraete"       && <GeraeteView geraeteApi={geraeteApi} projekte={projekte} grundlagen={kalkulationsgrundlagen}
             darfBearbeiten={["administrator","geschaeftsfuehrer","bauleiter","polier"].includes(aktiveRolle)}
             darfStammdaten={["administrator","geschaeftsfuehrer","bauleiter"].includes(aktiveRolle)} land={lohnEinstellungen?.bundesland || "NW"} />}
@@ -1550,23 +1583,27 @@ export default function PolierApp() {
     facharbeiter:      ["heute", "aufgaben", "erfassen", "baustelle"],
     vorarbeiter:       ["heute", "aufgaben", "erfassen", "baustelle"],
     polier:            ["heute", "aufgaben", "erfassen", "tagebuch", "baustelle"],
-    bauleiter:         ["heute", "erfassen", "baustelle"],
-    geschaeftsfuehrer: ["heute", "erfassen", "baustelle"],
+    bauleiter:         ["heute", "freigaben", "erfassen", "baustelle"],
+    geschaeftsfuehrer: ["heute", "freigaben", "erfassen", "baustelle"],
     administrator:     ["heute", "erfassen", "baustelle"],
   };
   const NAV_DEF = {
     heute: { label: "Heute", Icon: Sun }, aufgaben: { label: "Aufgaben", Icon: CircleCheckBig },
-    erfassen: { label: "Erfassen" }, tagebuch: { label: "Tagebuch", Icon: NotebookPen }, baustelle: { label: "Baustelle", Icon: Building2 },
+    erfassen: { label: "Erfassen" }, freigaben: { label: "Freigaben", Icon: ClipboardCheck }, tagebuch: { label: "Tagebuch", Icon: NotebookPen }, baustelle: { label: "Baustelle", Icon: Building2 },
   };
   const tabErlaubt = id => TABS.some(x => x.id === id);
   const navIds = nurVerwaltung ? [] : (NAV_JE_ROLLE[aktiveRolle] || NAV_JE_ROLLE.facharbeiter)
-    .filter(id => !["aufgaben", "tagebuch"].includes(id) || tabErlaubt(id));
+    .filter(id => (!["aufgaben", "tagebuch"].includes(id) || tabErlaubt(id)) && (id !== "freigaben" || zeigtFreigaben));
+  const darfAufgabenAnlegen = rolleConfig?.kannAufgabenBearbeiten !== false;
   const ERFASSEN = [
-    ["aufgaben", "Mangel oder Aufgabe", CircleCheckBig], ["tagebuch", "Bautagebuch", NotebookPen],
-    ["regie", "Regiebericht", FileSignature], ["abschnitte", "Abschnitt fertig melden", Grid3x3],
+    ...(darfAufgabenAnlegen
+      ? [["aufgaben:mangel", "Mangel melden", TriangleAlert], ["aufgaben:aufgabe", "Aufgabe anlegen", CircleCheckBig]]
+      : [["aufgaben", "Aufgabe fertig melden", CircleCheckBig]]),
+    ["tagebuch:neu", "Bautagebuch-Eintrag", NotebookPen],
+    ["regie:neu", "Regiebericht", FileSignature], ["abschnitte", "Abschnitt fertig melden", Grid3x3],
     ["wareneingang", "Lieferung bestätigen", Truck], ["sicherheit", "Unterweisung oder Gefährdung", HardHat],
     ["stempeln", "Stempeluhr", Clock],
-  ].filter(([id]) => tabErlaubt(id));
+  ].filter(([id]) => tabErlaubt(id.split(":")[0]));
   const OHNE_BAUSTELLE = ["profil", "abwesenheiten", "nutzer", "firmen", "admin_params", "archiv"];
   const UNTER_TITEL = { dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz", archiv: "Archiv",
     profil: "Mein Profil", abwesenheiten: "Abwesenheit", firmen: "Unternehmen", admin_params: "Stammdaten", nutzer: "Nutzer" };
@@ -1574,6 +1611,12 @@ export default function PolierApp() {
   const aktiveBaustellen = projekte.filter(p => !p.archiviert);
 
   const oeffneUnterseite = id => { setAppBlatt(null); setTab(id); setUnterseite(id); };
+  // Erfassen-Einträge „tab:modus“ öffnen das Formular direkt (startModus)
+  const erfassenOeffnen = eintrag => {
+    const [id, modus] = eintrag.split(":");
+    setStartModus(modus ? { tab: id, modus, n: Date.now() } : null);
+    oeffneUnterseite(id);
+  };
   const waehleNav = id => {
     if (id === "erfassen") { setAppBlatt("erfassen"); return; }
     setUnterseite(null); setAppSeite(id);
@@ -1652,6 +1695,14 @@ export default function PolierApp() {
         onOeffnen={oeffneUnterseite}
         onBearbeiten={rolleConfig?.kannBearbeiten !== false && projekt && !projekt.archiviert ? () => setEditProjekt(true) : undefined} />
     );
+  } else if (appSeite === "freigaben") {
+    inhalt = (
+      <FreigabenView freigaben={freigaben} fehler={freigabenFehler} session={auth.session} projekte={projekte} ich={ichKnopf}
+        onNeuLaden={freigabenNeu}
+        onAufgabeEntschieden={(a, ok) => setAktProjektAufgaben(prev => prev.map(x => x.id === a.id
+          ? { ...x, status: ok ? "abgeschlossen" : "offen", vorschlag_von: null, vorschlag_am: null } : x))}
+        onAbschnitteOeffnen={pid => { if (pid) setAktivId(pid); oeffneUnterseite("abschnitte"); }} />
+    );
   } else if (appSeite === "aufgaben" || appSeite === "tagebuch") {
     inhalt = (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -1689,7 +1740,7 @@ export default function PolierApp() {
       </PlanGuard>
       {!unterseite && navIds.length > 1 && (
         <AppNav aktiv={appSeite} onWahl={waehleNav}
-          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id] }))} />
+          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id], zahl: id === "freigaben" ? freigabenAnzahl(freigaben) : 0 }))} />
       )}
 
       {appBlatt === "ich" && (
@@ -1712,7 +1763,7 @@ export default function PolierApp() {
           {!projekt && <div style={{ padding: "0 16px 16px" }}>{ohneBaustelle}</div>}
           {projekt && ERFASSEN.map(([id, titel, Icon], i) => (
             <Zeile key={id} erste={i === 0} Icon={Icon} titel={titel}
-              onClick={() => (navIds.includes(id) ? (setAppBlatt(null), waehleNav(id)) : oeffneUnterseite(id))} />
+              onClick={() => (navIds.includes(id) ? (setAppBlatt(null), waehleNav(id)) : erfassenOeffnen(id))} />
           ))}
         </Blatt>
       )}

@@ -103,7 +103,7 @@ export function erfahrungJeStammposition(beob, stammpositionen, kalkulationsprei
 
 // Neuen Zeitansatz übernehmen: Lohnzeilen skalieren, Historie mit den
 // verwendeten Beobachtungen, damit sie nicht noch einmal zählen.
-export function zeitansatzUebernehmen(stammpositionen, eintrag, neuerZeitansatz, kalkulationspreise, datum = new Date().toISOString().slice(0, 10)) {
+export function zeitansatzUebernehmen(stammpositionen, eintrag, neuerZeitansatz, kalkulationspreise, datum = new Date().toLocaleDateString("sv-SE")) {
   if (!(eintrag.aktuell > 0) || !(neuerZeitansatz > 0)) return stammpositionen;
   const faktor = neuerZeitansatz / eintrag.aktuell;
   const quelle = `Erfahrungswerte aus ${eintrag.baustellen} Baustelle${eintrag.baustellen === 1 ? "" : "n"}`;

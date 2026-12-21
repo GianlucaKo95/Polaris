@@ -131,7 +131,7 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
     const gebucht = { ...stand.gebucht };
     const elemente = {};
     for (const t of ergebnis.treffer) if (t.anteil > 0) { gebucht[t.element.id] = (gebucht[t.element.id] || 0) + t.anteil; elemente[t.element.id] = t.anteil; }
-    const eintrag = { id: Date.now(), datum: new Date().toISOString().slice(0, 10), bereich: ergebnis.bereich,
+    const eintrag = { id: Date.now(), datum: new Date().toLocaleDateString("sv-SE"), bereich: ergebnis.bereich,
       text: abschnittAlsText(ergebnis), positionen: vorschau.map(v => ({ key: v.key, alt: v.alt, neu: v.neu })), elemente };
     aktualisieren({ ...stand, gebucht, zuordnung: { ...stand.zuordnung, ...zuordnung }, log: [eintrag, ...(stand.log || [])].slice(0, 100) });
     setBucht(false);

@@ -34,7 +34,7 @@ function bodyXml(knoten, ids) {
 }
 
 // auftrag: angenommenes Angebot; fortschritt: [{position_id, prozent}]
-export function gaebX31Schreiben({ auftrag, fortschritt, projekt, bieter, datum = new Date().toISOString().slice(0, 10) }) {
+export function gaebX31Schreiben({ auftrag, fortschritt, projekt, bieter, datum = new Date().toLocaleDateString("sv-SE") }) {
   const prozent = new Map((fortschritt || []).map(f => [String(f.position_id), Number(f.prozent) || 0]));
   const positionen = (auftrag?.positionen || []).map(p => {
     if (!p?.bez || p.bez.startsWith("──")) return p;

@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Mic, Camera, PenLine, CloudSun, CloudRain, Users, TriangleAlert, Plus } from "lucide-react";
+import { Mic, Camera, PenLine, CloudSun, CloudRain, TriangleAlert, Plus, X, Images } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 import { KITagesabschlussButton } from "./KITagesabschlussButton.jsx";
-import { leereAufgabe, layoutText } from "../lib/utils.js";
+import { leereAufgabe } from "../lib/utils.js";
 import { WordExportButton } from "../components/WordExportButton.jsx";
 import { RevisionssichererExport } from "./RevisionssichererExport.jsx";
 import { Label, inputStyle } from "../components/Label.jsx";
@@ -14,9 +14,9 @@ import { AUFGABEN_STATUS, AUFGABEN_PRIO } from "../config/konstanten.js";
 import { useUngespeichert } from "../hooks/useUngespeichert.js";
 import { verlassenBestaetigen } from "../lib/ungespeichert.js";
 
-export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eigeneFirma, kolonnen, zeitbuchungen, tagebuchVorlage, offlineSpeichern, aufgaben, setAufgaben, session, onNavigate }) {
+export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eigeneFirma, kolonnen, zeitbuchungen, tagebuchVorlage, offlineSpeichern, aufgaben, setAufgaben, session, onNavigate, startModus = null, onStartEnde }) {
   const istDesktop = useIstDesktop();
-  const [open,       setOpen]       = useState(false);
+  const [open,       setOpen]       = useState(startModus === "neu");
   const [detail,     setDetail]     = useState(null);
   const [form,       setForm]       = useState({ taetigkeit:"", besonderheiten:"", material:"", arbeiter:0, maengel:0 });
   const [bilder,     setBilder]     = useState([]);
@@ -120,7 +120,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
     const nb = {
       id:             berichtId,
       datum:          new Date().toLocaleDateString("de-DE"),
-      datumRaw:       new Date().toISOString().slice(0,10),
+      datumRaw:       new Date().toLocaleDateString("sv-SE"),
       wetter:         wetterStr,
       wetterData:     wetter,
       arbeiter:       Number(form.arbeiter) || 0,
@@ -139,7 +139,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
     if (!sbConnected && offlineSpeichern) {
       const berichtData = {
         ...form, projekt_id: projekt?.id,
-        datum: new Date().toISOString().slice(0,10),
+        datum: new Date().toLocaleDateString("sv-SE"),
         bilder: JSON.stringify(bildUrls), wetter: wetterStr,
       };
       await offlineSpeichern("save-bericht", berichtData, session?.access_token);
@@ -148,6 +148,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
     setOpen(false);
     setForm({ taetigkeit:"", besonderheiten:"", material:"", arbeiter:0, maengel:0 });
     setBilder([]);
+    if (startModus) onStartEnde?.();
   }
 
   async function resetForm() {
@@ -155,6 +156,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
     setOpen(false);
     setForm({ taetigkeit:"", besonderheiten:"", material:"", arbeiter:0, maengel:0 });
     setBilder([]);
+    if (startModus) onStartEnde?.();
   }
 
   return (
@@ -162,30 +164,27 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
       {/* Diktat zuerst: der Haupteinstieg in einen neuen Bericht */}
       {/* Desktop: Diktat, Foto und Tippen öffnen dasselbe Formular, dort ist das Mikrofon — der Knopf „Bericht“ reicht */}
       {!istDesktop && <>
-      <div onClick={() => setOpen(true)}
-        style={{ background:"var(--ink)", color:"#fff", padding:13, marginBottom:9, cursor:"pointer" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-          <div style={{ width:52, height:52, background:"var(--yellow)", color:"var(--ink)",
-            display:"flex", alignItems:"center", justifyContent:"center", flex:"none" }}>
-            <Mic size={26} />
-          </div>
-          <div style={{ flex:1 }}>
-            <div style={{ fontSize:14.5, fontWeight:700 }}>Bericht diktieren</div>
-            <div style={{ fontSize:11.5, color:"var(--ink-text2)", marginTop:2 }}>
-              Sprechen — Polaris füllt Tätigkeit, Besonderheiten und Material
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display:"flex", gap:8, marginBottom:14 }}>
-        {[[Camera,"Foto"],[PenLine,"Tippen"]].map(([Icon,label]) => (
-          <button key={label} onClick={() => setOpen(true)}
-            style={{ flex:1, background:"var(--surface)", border:"1px solid var(--border)",
-              padding:12, display:"flex", flexDirection:"column", alignItems:"center", gap:6,
-              cursor:"pointer", fontFamily:"inherit" }}>
-            <Icon size={20} color="var(--text2)" />
-            <span style={{ fontSize:11.5, fontWeight:700, color:"var(--text)" }}>{label}</span>
+      <button className="tipp" onClick={() => setOpen(true)}
+        style={{ width:"100%", display:"flex", alignItems:"center", gap:12, padding:16, marginBottom:8, textAlign:"left",
+          background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, cursor:"pointer", fontFamily:"inherit", color:"var(--text)" }}>
+        <span style={{ width:48, height:48, borderRadius:24, background:"var(--text)", color:"var(--surface)", flexShrink:0,
+          display:"flex", alignItems:"center", justifyContent:"center" }}>
+          <Mic size={24} strokeWidth={1.5} />
+        </span>
+        <span style={{ minWidth:0 }}>
+          <span style={{ display:"block", fontSize:16, lineHeight:"20px", fontWeight:500 }}>Bericht diktieren</span>
+          <span style={{ display:"block", fontSize:14, lineHeight:"20px", color:"var(--text2)", marginTop:2 }}>
+            Frei sprechen, Polaris füllt Tätigkeit, Besonderheiten und Material
+          </span>
+        </span>
+      </button>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:8, marginBottom:24 }}>
+        {[[Camera,"Mit Foto"],[PenLine,"Tippen"]].map(([Icon,label]) => (
+          <button key={label} className="tipp" onClick={() => setOpen(true)}
+            style={{ height:48, background:"var(--surface)", border:"1px solid var(--border2)", borderRadius:8,
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", fontFamily:"inherit",
+              fontSize:16, color:"var(--text)" }}>
+            <Icon size={20} strokeWidth={1.5} color="var(--text2)" /> {label}
           </button>
         ))}
       </div>
@@ -194,7 +193,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:9, gap:10, flexWrap:"wrap" }}>
         {istDesktop
           ? <h2 style={{ margin:0, fontSize:16, lineHeight:"40px", fontWeight:500 }}>Berichte</h2>
-          : <div style={{ color: "var(--text)", fontWeight:800, fontSize:13, paddingTop:6 }}>Einträge</div>}
+          : <h2 style={{ margin:0, fontSize:16, lineHeight:"40px", fontWeight:500 }}>Einträge</h2>}
         <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
           <KITagesabschlussButton
             projekt={projekt} kolonnen={kolonnen} wetter={wetter} aufgaben={aufgaben} session={session}
@@ -235,13 +234,13 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
               }
             }}
           />
-          <button onClick={() => setOpen(true)}
-            className={istDesktop ? "desk-knopf-auto" : undefined}
+          {istDesktop && <button onClick={() => setOpen(true)}
+            className="desk-knopf-auto"
             style={{ background: "var(--yellow)", color:"#1C2027", border:"none",
               padding:"6px 14px", fontWeight: istDesktop ? 500 : 700, cursor:"pointer", fontSize:13,
               alignItems:"center", gap:6 }}>
-            {istDesktop ? <><Plus size={16} strokeWidth={1.5} /> Bericht</> : "+ Bericht"}
-          </button>
+            <Plus size={16} strokeWidth={1.5} /> Bericht
+          </button>}
         </div>
       </div>
 
@@ -277,44 +276,35 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
           ))}
         </div>
       )}
-      {!istDesktop && berichte.map((b, i) => (
-        <div key={i} onClick={() => setDetail(b)}
-          style={{ background:"var(--surface)", padding:"12px 18px", marginBottom:7,
-            borderLeft:`4px solid ${'var(--yellow)'}`, border:"1px solid var(--border)", cursor:"pointer" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, alignItems:"flex-start" }}>
-            <div style={{ color: "var(--text)", fontWeight:700 }}>{b.datum}</div>
-            <div style={{ display:"flex", gap:6, alignItems:"center" }} onClick={e => e.stopPropagation()}>
-              <WordExportButton bericht={b} projekt={projekt} eigeneFirma={eigeneFirma} wetter={b.wetterData || wetter}
-                kolonnen={kolonnenMitStundenFuerTag(b.datumRaw || b.datum)} tagebuchVorlage={tagebuchVorlage} />
-              {b.bilder?.length > 0 && (
-                <div style={{ background: "var(--blue)"+"33", color: "var(--blue)", fontSize:10, padding:"2px 7px", display:"flex", alignItems:"center", gap:3 }}>
-                  <Camera size={10} />{b.bilder.length}
-                </div>
-              )}
-            </div>
-          </div>
-          <div style={{ display:"flex", alignItems:"center", gap:12, color: "var(--muted)", fontSize:11.5, fontWeight:600, marginBottom:6 }}>
-            <span style={{ display:"flex", alignItems:"center", gap:4 }}>
-              {(b.wetterData?.rain ?? 0) > 0 ? <CloudRain size={13} /> : <CloudSun size={13} />}{b.wetter}
-            </span>
-            <span style={{ display:"flex", alignItems:"center", gap:4 }}><Users size={13} />{b.arbeiter}</span>
-          </div>
-          <div style={{ color: "var(--text2)", fontSize:13.5, lineHeight:1.4 }}>{b.taetigkeit}</div>
-          {b.maengel > 0 && <div style={{ color: "var(--orange)", fontSize:12, marginTop:6, fontWeight:700 }}>{layoutText("⚠")} {b.maengel} Mängel</div>}
-          {b.bilder?.length > 0 && (
-            <div style={{ display:"flex", gap:6, marginTop:10, flexWrap:"wrap" }}>
-              {b.bilder.slice(0,4).map((url, j) => (
-                <img key={j} src={url} alt="" style={{ width:56, height:56, objectFit:"cover", border:`1px solid ${'var(--border)'}` }} />
-              ))}
-              {b.bilder.length > 4 && (
-                <div style={{ width:56, height:56, background: "var(--border)", display:"flex", alignItems:"center", justifyContent:"center", color: "var(--muted)", fontSize:12, fontWeight:700 }}>
-                  +{b.bilder.length - 4}
-                </div>
-              )}
-            </div>
-          )}
+      {!istDesktop && berichte.length === 0 && (
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16, fontSize:14, lineHeight:"20px", color:"var(--text2)" }}>
+          Noch keine Einträge. Diktieren geht am schnellsten.
         </div>
-      ))}
+      )}
+      {!istDesktop && berichte.length > 0 && (
+        <div className="app-liste" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden" }}>
+          {berichte.map((b, i) => (
+            <div key={i} className="tipp" onClick={() => setDetail(b)} role="button" tabIndex={0}
+              onKeyDown={e => { if (e.key === "Enter") setDetail(b); }}
+              style={{ padding:"12px 8px 12px 16px", cursor:"pointer", display:"flex", gap:8 }}>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ fontSize:16, lineHeight:"20px", fontWeight:500 }}>{datumDe(b.datumRaw || b.datum)}</div>
+                <div style={{ fontSize:14, lineHeight:"20px", color:"var(--text2)", display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", marginTop:2 }}>
+                  {(b.wetterData?.rain ?? 0) > 0 ? <CloudRain size={14} strokeWidth={1.5} /> : <CloudSun size={14} strokeWidth={1.5} />}
+                  <span>{[b.wetter, b.arbeiter ? `${b.arbeiter} Personen` : null, b.bilder?.length ? `${b.bilder.length} Fotos` : null].filter(Boolean).join(" · ")}</span>
+                </div>
+                {b.taetigkeit && <div style={{ fontSize:14, lineHeight:"20px", color:"var(--text)", marginTop:4, overflow:"hidden",
+                  display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>{b.taetigkeit}</div>}
+                {b.maengel > 0 && <div style={{ fontSize:14, lineHeight:"20px", color:"var(--red)", marginTop:2 }}>{b.maengel} {b.maengel === 1 ? "Mangel" : "Mängel"}</div>}
+              </div>
+              <div onClick={e => e.stopPropagation()} style={{ flexShrink:0 }}>
+                <WordExportButton kompakt bericht={b} projekt={projekt} eigeneFirma={eigeneFirma} wetter={b.wetterData || wetter}
+                  kolonnen={kolonnenMitStundenFuerTag(b.datumRaw || b.datum)} tagebuchVorlage={tagebuchVorlage} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ── Detail-Ansicht ── */}
       {/* Als Portal gerendert — verschachtelt im normalen Baum bricht die
@@ -327,7 +317,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
           <div style={{ background: "var(--surface)", minHeight:"100dvh", maxWidth:520, margin:"0 auto", padding:14,
             paddingTop:"calc(20px + env(safe-area-inset-top))" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-              <div style={{ color: "var(--yellow)", fontWeight:700, fontSize:16 }}>{layoutText("📋")} {detail.datum}</div>
+              <h2 style={{ margin:0, color:"var(--text)", fontWeight:500, fontSize:18 }}>Bericht vom {datumDe(detail.datumRaw || detail.datum)}</h2>
               <div style={{ display:"flex", gap:8 }}>
                 <RevisionssichererExport
                   bericht={detail}
@@ -338,9 +328,9 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
                   datum={detail?.datum}
                   session={session}
                 />
-                <button onClick={() => setDetail(null)}
-                  style={{ background: "var(--border)", border:"none", color: "var(--text)",
-                    borderRadius:8, padding:"6px 14px", cursor:"pointer", fontFamily:"inherit" }}>✕</button>
+                <button onClick={() => setDetail(null)} aria-label="Schließen"
+                  style={{ width:44, height:44, background:"none", border:"none", color:"var(--text2)",
+                    borderRadius:8, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}><X size={22} strokeWidth={1.5} /></button>
               </div>
             </div>
 
@@ -375,8 +365,8 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
             {/* Mängel-Liste */}
             {maengelDesTages.length > 0 && (
               <div style={{ marginBottom:10 }}>
-                <div style={{ color: "var(--muted)", fontSize:11, marginBottom:6 }}>
-                  MÄNGEL ({maengelDesTages.length})
+                <div style={{ color:"var(--text2)", fontSize:14, marginBottom:8 }}>
+                  Mängel dieses Tages ({maengelDesTages.length})
                 </div>
                 {maengelDesTages.map(m => {
                   const statusCfg = AUFGABEN_STATUS[m.status] || AUFGABEN_STATUS.offen;
@@ -414,7 +404,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
                     style={{ background:"none", border:"1px solid var(--border)", color:"var(--text2)",
                       borderRadius:8, padding:"6px 12px", fontSize:12, fontWeight:600, cursor:"pointer",
                       fontFamily:"inherit", width:"100%" }}>
-                    Alle Mängel im Aufgaben-Bereich öffnen →
+                    Alle Mängel bei den Aufgaben öffnen
                   </button>
                 )}
               </div>
@@ -451,11 +441,12 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
               marginBottom:12, paddingTop:"calc(6px + env(safe-area-inset-top))",
               position:"sticky", top:0, background:"var(--surface)", zIndex:5 }}>
-              <div style={{ color: "var(--yellow)", fontWeight:700, fontSize:16 }}>
-                {layoutText("📋")} Tagesbericht – {new Date().toLocaleDateString("de-DE")}
-              </div>
-              <button onClick={resetForm}
-                style={{ background:"none", border:"none", color: "var(--muted)", fontSize:22, cursor:"pointer" }}>✕</button>
+              <h2 style={{ margin:0, color:"var(--text)", fontWeight:500, fontSize:18 }}>
+                Tagesbericht {new Date().toLocaleDateString("de-DE")}
+              </h2>
+              <button onClick={resetForm} aria-label="Schließen"
+                style={{ width:44, height:44, background:"none", border:"none", color:"var(--text2)", cursor:"pointer",
+                  display:"flex", alignItems:"center", justifyContent:"center", borderRadius:8 }}><X size={22} strokeWidth={1.5} /></button>
             </div>
 
             {/* Zahlenfelder */}
@@ -497,18 +488,13 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
 
               {/* Upload-Button */}
               <div style={{ display:"flex", gap:8, marginTop:6, marginBottom:7 }}>
-                <button onClick={() => { fileRef.current.removeAttribute("capture"); fileRef.current.click(); }}
-                  style={{ flex:1, background: "var(--border)", color: "var(--text)",
-                    border:`1px dashed ${'var(--muted)'}`, borderRadius:10, padding:"10px 0",
-                    cursor:"pointer", fontSize:13 }}>
-                  {layoutText("📁")} Galerie
-                </button>
-                <button onClick={() => { fileRef.current.setAttribute("capture","environment"); fileRef.current.click(); }}
-                  style={{ flex:1, background: "var(--border)", color: "var(--text)",
-                    border:`1px dashed ${'var(--muted)'}`, borderRadius:10, padding:"10px 0",
-                    cursor:"pointer", fontSize:13 }}>
-                  {layoutText("📷")} Kamera
-                </button>
+                {[[Images, "Galerie", false], [Camera, "Kamera", true]].map(([Icon, l, kamera]) => (
+                  <button key={l} className="tipp" onClick={() => { if (kamera) fileRef.current.setAttribute("capture","environment"); else fileRef.current.removeAttribute("capture"); fileRef.current.click(); }}
+                    style={{ flex:1, height:48, background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)",
+                      borderRadius:8, cursor:"pointer", fontSize:16, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                    <Icon size={20} strokeWidth={1.5} color="var(--text2)" /> {l}
+                  </button>
+                ))}
               </div>
 
               {/* Vorschau */}
@@ -523,10 +509,10 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
                       <button onClick={() => bildEntfernen(i)}
                         style={{ position:"absolute", top:4, right:4,
                           background:"rgba(0,0,0,0.65)", border:"none",
-                          color:"#fff", borderRadius:12, width:22, height:22,
-                          cursor:"pointer", fontSize:12, display:"flex",
-                          alignItems:"center", justifyContent:"center", padding:0 }}>
-                        ✕
+                          color:"#fff", borderRadius:16, width:32, height:32,
+                          cursor:"pointer", display:"flex",
+                          alignItems:"center", justifyContent:"center", padding:0 }} aria-label="Foto entfernen">
+                        <X size={16} strokeWidth={2} />
                       </button>
                       <div style={{ color: "var(--muted)", fontSize:9, marginTop:2,
                         textAlign:"center", overflow:"hidden", textOverflow:"ellipsis",
@@ -539,18 +525,16 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
 
             {/* Speichern */}
             <div style={{ display:"flex", gap:10 }}>
-              <button onClick={resetForm}
-                style={{ flex:1, background: "var(--surface2)", color: "var(--muted)",
-                  border:"1px solid var(--border)", padding:15, cursor:"pointer", fontWeight:600 }}>
+              <button className="tipp" onClick={resetForm}
+                style={{ flex:1, height:48, background:"var(--surface)", color:"var(--text)", borderRadius:8,
+                  border:"1px solid var(--border2)", cursor:"pointer", fontFamily:"inherit", fontSize:16 }}>
                 Abbrechen
               </button>
-              <button onClick={saveBericht} disabled={uploading}
-                style={{ flex:2, background: uploading ? "var(--border)" : "var(--yellow)",
-                  color: uploading ? "var(--muted)" : "#1C2027",
-                  border:"none", padding:15, fontWeight:800,
-                  cursor: uploading ? "default" : "pointer", fontSize:15 }}>
-                {uploading ? "Bilder werden hochgeladen…"
-                  : sbConnected ? "Speichern & Sync" : "Speichern"}
+              <button className="tipp" onClick={saveBericht} disabled={uploading}
+                style={{ flex:2, height:48, background:"var(--text)", color:"var(--surface)", borderRadius:8, opacity: uploading ? 0.6 : 1,
+                  border:"none", fontWeight:500, fontFamily:"inherit",
+                  cursor: uploading ? "default" : "pointer", fontSize:16 }}>
+                {uploading ? "Fotos werden hochgeladen" : sbConnected ? "Speichern" : "Speichern, wird später übertragen"}
               </button>
             </div>
           </div>

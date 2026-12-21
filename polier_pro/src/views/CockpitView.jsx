@@ -5,7 +5,7 @@ import { leistungsfaktor } from "../lib/nachkalkulation.js";
 
 const eur = n => `${Math.round(n || 0).toLocaleString("de-DE")} €`;
 const std = n => `${Math.round(n || 0).toLocaleString("de-DE")} h`;
-const heuteIso = () => new Date().toISOString().slice(0, 10);
+const heuteIso = () => new Date().toLocaleDateString("sv-SE");
 const zahlFont = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const karte = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12 };
 

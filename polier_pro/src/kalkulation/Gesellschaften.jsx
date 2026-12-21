@@ -191,7 +191,7 @@ function FirmenProtokoll({ speicher, nutzer, onFehler }) {
   const pruefen = async () => { setPruefung("laeuft"); laden(false); try { setPruefung(await speicher.protokollPruefen()); } catch (e) { setPruefung(null); onFehler(e.nutzerText || e.message); } };
   const csv = () => {
     const url = URL.createObjectURL(new Blob([protokollCsv(eintraege || [], { namen })], { type: "text/csv;charset=utf-8" }));
-    Object.assign(document.createElement("a"), { href: url, download: `Polaris-Protokoll-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+    Object.assign(document.createElement("a"), { href: url, download: `Polaris-Protokoll-${new Date().toLocaleDateString("sv-SE")}.csv` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (

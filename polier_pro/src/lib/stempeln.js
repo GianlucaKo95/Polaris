@@ -1,19 +1,21 @@
 // Stempeln ohne Oberfläche: von „Heute“ genutzt. Die Stempeluhr
 // (views/StempeluhrView.jsx) hat dieselben Schritte noch eigenständig.
-import { sbFetch } from "./supabase.js";
+import { sbFetch, sbClientMitToken } from "./supabase.js";
 import { getGPSPosition, reverseGeocode } from "./geo.js";
 
 const kopf = token => ({ "Authorization": `Bearer ${token}` });
 
 export async function heutigeBuchungenLaden(profilId, token) {
   if (!token || !profilId) return [];
-  // Tagesbeginn nach Ortszeit (nicht UTC), dazu eine noch offene Buchung von gestern
+  // Tagesbeginn nach Ortszeit (nicht UTC), dazu eine noch offene Buchung von
+  // gestern. sbFetch kennt kein or=, daher direkt über den Client.
   const mitternacht = new Date(); mitternacht.setHours(0, 0, 0, 0);
-  const data = await sbFetch(
-    `zeitbuchungen?profil_id=eq.${profilId}&or=(eingestempelt_at.gte.${mitternacht.toISOString()},status.neq.abgeschlossen)&order=eingestempelt_at.asc`,
-    { headers: kopf(token) }
-  );
-  return Array.isArray(data) ? data : [];
+  const { data, error } = await sbClientMitToken({ access_token: token }).from("zeitbuchungen").select("*")
+    .eq("profil_id", profilId)
+    .or(`eingestempelt_at.gte.${mitternacht.toISOString()},status.neq.abgeschlossen`)
+    .order("eingestempelt_at", { ascending: true });
+  if (error) throw error;
+  return data || [];
 }
 
 export async function standortHolen() {

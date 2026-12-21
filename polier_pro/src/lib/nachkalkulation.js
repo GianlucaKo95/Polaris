@@ -52,7 +52,7 @@ export function leistungsfaktor({ angebote, fortschritt, zeitbuchungen, kalkulat
 // Skaliert die Lohnzeilen (Einheit h) der genannten Stammpositionen mit dem
 // Faktor und hält die Anpassung in einer Historie fest, damit sie
 // nachvollziehbar und rückgängig zu machen bleibt.
-export function zeitansaetzeAnpassen(stammpositionen, ids, faktor, kalkulationspreise, { projekt = "", datum = new Date().toISOString().slice(0, 10) } = {}) {
+export function zeitansaetzeAnpassen(stammpositionen, ids, faktor, kalkulationspreise, { projekt = "", datum = new Date().toLocaleDateString("sv-SE") } = {}) {
   if (!faktor || !Number.isFinite(faktor)) return stammpositionen;
   const ziel = new Set(ids);
   return (stammpositionen || []).map(sp => {

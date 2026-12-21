@@ -121,7 +121,7 @@ export function artikelSuchen(artikel, suche, max = 200) {
 
 // Übernahme in die Kalkulationspreise (Kategorie Material). Bestehende Preise
 // desselben Lieferanten und derselben Artikelnummer werden aktualisiert.
-export function inKalkulationspreise(bestehend, auswahl, { lieferant = "", rabatte = [], pauschalRabatt = 0, datum = new Date().toISOString().slice(0, 10), neueId = () => Date.now() + Math.random(), quelle = "datanorm" } = {}) {
+export function inKalkulationspreise(bestehend, auswahl, { lieferant = "", rabatte = [], pauschalRabatt = 0, datum = new Date().toLocaleDateString("sv-SE"), neueId = () => Date.now() + Math.random(), quelle = "datanorm" } = {}) {
   const liste = [...(bestehend || [])];
   let neu = 0, aktualisiert = 0;
   for (const a of auswahl) {

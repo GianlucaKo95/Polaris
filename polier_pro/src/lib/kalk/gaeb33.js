@@ -247,7 +247,7 @@ const tc = (markLbl, antwort) => (String(antwort ?? "").trim()
 
 // knoten: Kalkulations-LV; kopf: aus gaebLesen (oder leer bei eigenem LV);
 // optionen: { bieter: { name, strasse, plz, ort }, mwst, nachlass, datum, zeit, phase }
-export function x84Schreiben(knoten, kopf = {}, { bieter = {}, mwst = 19, nachlass = 0, datum = new Date().toISOString().slice(0, 10), zeit = new Date().toTimeString().slice(0, 8), phase = 84 } = {}) {
+export function x84Schreiben(knoten, kopf = {}, { bieter = {}, mwst = 19, nachlass = 0, datum = new Date().toLocaleDateString("sv-SE"), zeit = new Date().toTimeString().slice(0, 8), phase = 84 } = {}) {
   const warnungen = [];
   let n = 0;
   const genId = p => `${p}${(++n).toString(16).toUpperCase().padStart(6, "0")}`;

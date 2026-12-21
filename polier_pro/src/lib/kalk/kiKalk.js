@@ -25,7 +25,7 @@ import {
 const kurz = (s, n) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 const zahlDe = (n, st = 3) => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: st });
 const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const toolAntwort = (antwort, name) => (antwort?.content || []).find(b => b.type === "tool_use" && b.name === name)?.input || null;
 
 // ── Katalog ───────────────────────────────────────────────────────────────

@@ -65,7 +65,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
       setRechte(r);
       const alt = speicher.alteAngeboteLaden ? await speicher.alteAngeboteLaden().catch(() => []) : eingaben.current.alteAngebote;
       const schon = await speicher.bereitsMigriert();
-      if (speicher.schriftverkehrAlleLaden) speicher.schriftverkehrAlleLaden().then(sv => setFristenZahl(dringendeFristen(sv, new Date().toISOString().slice(0, 10), { land: eingaben.current.stammdaten.bundesland || "NW" }))).catch(() => {});
+      if (speicher.schriftverkehrAlleLaden) speicher.schriftverkehrAlleLaden().then(sv => setFristenZahl(dringendeFristen(sv, new Date().toLocaleDateString("sv-SE"), { land: eingaben.current.stammdaten.bundesland || "NW" }))).catch(() => {});
       setOffeneUebernahme(planZusammenfassung(migrationsPlan(alt, eingaben.current.baustellen, { bereitsMigriert: schon, kalkulationspreise: eingaben.current.stammdaten.kalkulationspreise })).staende);
       setFehler(null);
     } catch (e) { setFehler(e.nutzerText || e.message); setProjekte(p => p || []); }
@@ -91,7 +91,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
   const nav = [
     { id: "projekte", label: "Projekte", Icon: FolderKanban, zahl: projekte?.length || null },
     offeneUebernahme > 0 && { id: "uebernahme", label: "Angebote übernehmen", Icon: ArrowDownToLine, zahl: offeneUebernahme },
-    { id: "akquise", label: "Akquise", Icon: Target, zahl: projekte ? akquisePipeline(projekte, new Date().toISOString().slice(0, 10)).zeilen.length || null : null },
+    { id: "akquise", label: "Akquise", Icon: Target, zahl: projekte ? akquisePipeline(projekte, new Date().toLocaleDateString("sv-SE")).zeilen.length || null : null },
     { id: "fristen", label: "Fristen", Icon: CalendarClock, zahl: fristenZahl || null },
     { id: "konzern", label: "Konzern", Icon: BarChart3 },
     istVerwalter && { id: "gesellschaften", label: "Gesellschaften & Rechte", Icon: Building },

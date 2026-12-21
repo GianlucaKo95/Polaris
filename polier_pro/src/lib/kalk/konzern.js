@@ -16,7 +16,7 @@ function tageSeit(monat, heute) {
   return Math.floor((Date.parse(heute) - ende) / 86400000);
 }
 
-export function ampel(z, { heute = new Date().toISOString().slice(0, 10) } = {}) {
+export function ampel(z, { heute = new Date().toLocaleDateString("sv-SE") } = {}) {
   if (!z.meldung) return z.auftrag > 0 ? "grau" : null;
   if (z.ergebnisPrognose < 0 || (z.auftrag > 0 && z.abweichung / z.auftrag < -0.05)) return "rot";
   if (z.abweichung < 0 || tageSeit(z.meldung, heute) > AMPEL_TAGE) return "gelb";

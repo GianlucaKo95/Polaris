@@ -63,7 +63,8 @@
   --obg:     #2A1F18;
   --akzent:  #F08A4B;
   --auf-akzent: #16181D;
-  --ink:     #0D0E10;
+  /* --ink: dunkle Fläche mit heller Schrift; im Dunkelmodus eine Stufe über der Karte, damit sie sichtbar bleibt */
+  --ink:     #34363C;
 }
 * { box-sizing: border-box; }
 /* GEFUNDEN (v1.0.88, Abgleich mit einer nachweislich funktionierenden
@@ -230,7 +231,8 @@ input, textarea, select {
   --blue:    #8DB4E8;
   --bbg:     #182231;
   --akzent:  #F08A4B;
-  --ink:     #0D0E10;
+  /* --ink: dunkle Fläche mit heller Schrift; im Dunkelmodus eine Stufe über der Karte, damit sie sichtbar bleibt */
+  --ink:     #34363C;
 }
 :root[data-layout="desktop"] body { font-size: 14px; }
 :root[data-layout="desktop"] body::before,
@@ -507,3 +509,31 @@ textarea.kb-eingabe { height: auto; padding: 8px 10px; line-height: 20px; resize
 .tipp-rund > span { transition: transform 120ms ease-out; }
 .tipp-rund:active > span { transform: scale(0.94); }
 @media (prefers-reduced-motion: reduce) { .tipp, .tipp-rund > span { transition: none; } }
+
+/* Listen der Handy-App: Zeilen in einer Karte, getrennt durch Haarlinien */
+.app-liste > * + * { border-top: 1px solid var(--border); }
+
+/* ── Handy-App: ältere Ansichten an die Werkplan-Optik angleichen ─────────
+   Gegenstück zu den Desktop-Regeln oben, mit Handy-Maßen: Felder 48 px hoch
+   und 16 px Schrift (kein Zoom unter iOS), Karten mit 12 px Radius,
+   Unterreiter als waagerecht wischbare Unterstrich-Reiter. */
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .feld-label { font-size: 14px !important; font-weight: 400 !important; color: var(--text2) !important; margin-bottom: 4px !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) input:not(.ohne-rahmen):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([style*="border: none"]):not(.eigen-felder *),
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) select:not([style*="border: none"]):not(.eigen-felder *),
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) textarea:not([style*="border: none"]):not(.eigen-felder *) {
+  box-sizing: border-box; min-height: 48px; padding: 12px !important; font-size: 16px !important; line-height: 22px;
+  border: 1px solid var(--border2) !important; border-radius: 8px !important; background-color: var(--surface); color: var(--text);
+  transition: border-color 120ms ease-out; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) :is(input, select, textarea):not(.ohne-rahmen):focus { outline: none; border-color: var(--akzent) !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--text); width: 20px; height: 20px; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .unter-reiter { display: flex !important; gap: 20px !important; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 16px !important; scrollbar-width: none; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .unter-reiter > button { flex: none !important; min-height: 44px; padding: 0 !important; margin-bottom: -1px; background: none !important; border: none !important;
+  border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: var(--text2) !important; font-size: 15px !important; font-weight: 400 !important; white-space: nowrap; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .unter-reiter > button[aria-selected="true"] { color: var(--text) !important; border-bottom-color: var(--text) !important; font-weight: 500 !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .ki-zweitknopf { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border2) !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .desk-leer { text-align: left !important; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px !important; color: var(--text2) !important; font-size: 14px !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .desk-kennzahl { border: 1px solid var(--border) !important; border-radius: 12px !important; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) div[style*="dashed var(--border)"] { background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 12px !important; }
+/* Eckige Karten der älteren Ansichten: gleicher Radius wie die neuen */
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) [style*="background: var(--surface)"][style*="border: 1px solid var(--border)"]:not([style*="border-radius"]):not(button):not(input):not(.app-liste *) { border-radius: 12px; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) button:not([style*="border-radius"]):not(.unter-reiter > button) { border-radius: 8px; }

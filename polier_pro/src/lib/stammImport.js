@@ -237,7 +237,7 @@ export function inStammpositionen(eintraege, { bestehend = [], kalkulationspreis
       bez: e.kurztext, langtext: e.langtext || (vorhanden != null ? liste[vorhanden].langtext || "" : ""), gewerk: e.gewerk || (vorhanden != null ? liste[vorhanden].gewerk || "" : ""),
       einheit: e.einheit || "St", variablen: vorhanden != null ? liste[vorhanden].variablen || [] : [], rezeptur, fremdleistungJeEinheit: r4(fremd),
       ...(e.nummer ? { nummer: String(e.nummer) } : {}),
-      import: { ep: e.ep ?? null, aufgeschluesselt, am: new Date().toISOString().slice(0, 10) },
+      import: { ep: e.ep ?? null, aufgeschluesselt, am: new Date().toLocaleDateString("sv-SE") },
     };
     if (e.ep) {
       const neuEp = stammpositionEp(sp, preise, standardZuschlaege);

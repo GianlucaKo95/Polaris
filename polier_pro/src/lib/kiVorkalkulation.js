@@ -223,7 +223,7 @@ export function rezepturMengeAendern(pos, neueMenge, kalkulationspreise) {
 export function alsStammposition(pos, v, gewerk = "") {
   return { id: Date.now() + Math.floor(Math.random() * 1000), bez: pos.bez, langtext: pos.langtext || "", gewerk, einheit: pos.einheit,
     variablen: [], rezeptur: v.rezeptur.map(z => ({ stammId: z.stammId, mengeJeEinheit: z.mengeJeEinheit })), fremdleistungJeEinheit: 0,
-    herkunft: { art: "ki_vorkalkulation", am: new Date().toISOString().slice(0, 10), begruendung: v.begruendung } };
+    herkunft: { art: "ki_vorkalkulation", am: new Date().toLocaleDateString("sv-SE"), begruendung: v.begruendung } };
 }
 
 // Ein Block Positionen an die KI. rufeKi(system, messages, tools, toolChoice)

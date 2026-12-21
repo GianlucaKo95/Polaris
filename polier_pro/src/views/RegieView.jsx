@@ -73,7 +73,7 @@ function Zeilen({ spalten, zeilen, onAendern, gesperrt, neu, hinzuLabel, extra }
 }
 
 export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [], einstellungen, setEinstellungen, onProjektSaetze, angebote = [], onAngebotSpeichern,
-  eigeneFirma, darfErfassen = true, darfAbrechnen = false, land = "NW" }) {
+  eigeneFirma, darfErfassen = true, darfAbrechnen = false, land = "NW", startModus = null }) {
   const einst = regieSaetzeFuer(einstellungen, projekt);
   const { zeilen: berichte, fehler, speichern, loeschen } = api;
   const istDesktop = useIstDesktop();
@@ -120,6 +120,8 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
     setEntwurf(leererBericht(projekt.id, naechsteNummer(berichte), heute));
     setGeaendert(false);
   };
+  // Aus „Erfassen“ der App: gleich einen neuen Bericht beginnen
+  useEffect(() => { if (startModus === "neu" && darfErfassen && projekt) neu(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function sichern(b = entwurf, text = "Gespeichert") {
     if (!b.beschreibung?.trim()) { setMeldung("Bitte die ausgeführte Leistung beschreiben"); return null; }
     const g = await speichern(b);

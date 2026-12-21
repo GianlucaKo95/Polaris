@@ -29,7 +29,7 @@ export function angebotSummen(knoten, stand) {
   return { netto, nachlass, nachlassBetrag, nettoNach, mwst, steuer, brutto: rundeCent(nettoNach + steuer) };
 }
 
-export function angebotHtml(knoten, { stand, projekt, firma = {}, datum = new Date().toISOString().slice(0, 10), gueltigBis = null, mitLangtext = true, einleitung = "" } = {}) {
+export function angebotHtml(knoten, { stand, projekt, firma = {}, datum = new Date().toLocaleDateString("sv-SE"), gueltigBis = null, mitLangtext = true, einleitung = "" } = {}) {
   const index = baumIndex(knoten);
   const sm = summen(knoten, index);
   const s = angebotSummen(knoten, stand);

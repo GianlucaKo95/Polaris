@@ -140,7 +140,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
         zIndex:10, display:"flex", justifyContent:"space-between",
         alignItems:"center" }}>
         <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:17 }}>
-          {initial ? "Aufgabe bearbeiten" : "Neue Aufgabe"}
+          {!(alleAufgaben || []).some(x => x.id === initial?.id) ? (initial?.ist_mangel ? "Mangel melden" : "Neue Aufgabe") : initial.ist_mangel ? "Mangel bearbeiten" : "Aufgabe bearbeiten"}
         </div>
         <button onClick={async () => { if (await schutz.pruefen()) onClose(); }}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)",

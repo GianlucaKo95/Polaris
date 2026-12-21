@@ -891,7 +891,7 @@ export async function sbAngebotSpeichern(a, projektId, session, istNeu) {
     projekt_id:  projektId,
     titel:       a.titel || "",
     empfaenger:  a.empfaenger || "",
-    datum:       a.datum || new Date().toISOString().slice(0,10),
+    datum:       a.datum || new Date().toLocaleDateString("sv-SE"),
     gueltig_bis: a.gueltig_bis || null,
     positionen:  a.positionen || [],
     rabatt:      a.rabatt || 0,
@@ -977,7 +977,7 @@ export async function sbRechnungSpeichern(r, projektId, session, istNeu) {
     angebot_id: r.angebot_id,
     typ: r.typ || "abschlag",
     nummer: r.nummer || "",
-    datum: r.datum || new Date().toISOString().slice(0,10),
+    datum: r.datum || new Date().toLocaleDateString("sv-SE"),
     status: r.status || "entwurf",
     positionen_snapshot: r.positionen_snapshot || [],
     netto_betrag: r.netto_betrag || 0,
@@ -1095,7 +1095,7 @@ export async function sbBerichtSpeichern(b, projektId, session) {
   if (!session?.access_token || !projektId) return { daten: null, fehler: "Keine gültige Sitzung." };
   const payload = {
     projekt_id:      projektId,
-    datum:           b.datumRaw || new Date().toISOString().slice(0,10),
+    datum:           b.datumRaw || new Date().toLocaleDateString("sv-SE"),
     wetter:          b.wetter || "",
     wetter_data:     b.wetterData || null,
     arbeiter:        b.arbeiter || 0,

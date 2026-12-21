@@ -181,7 +181,7 @@ function demoFinden(token) {
   }
   return null;
 }
-export const portalOffen = (v, b, heute = new Date().toISOString().slice(0, 10)) =>
+export const portalOffen = (v, b, heute = new Date().toLocaleDateString("sv-SE")) =>
   ["entwurf", "angefragt", "ausgewertet"].includes(v.status) && b.status !== "abgesagt" && (!v.frist || v.frist >= heute);
 
 export function demoPortalDaten(token) {

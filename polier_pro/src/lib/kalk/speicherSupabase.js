@@ -423,7 +423,7 @@ export function supabaseSpeicher({ session, firmaId }) {
         if (error) throw nutzerFehler(error, /bucket/i.test(error.message || "") ? "Der Dateispeicher für Pläne fehlt. Bitte supabase-plaene.sql in Supabase ausführen." : "Plandatei nicht hochgeladen");
       }
       const r = await db().from("kalk_planstaende").insert({ id, firma_id: firmaId, kalk_projekt_id: projektId, plan_id: planId,
-        plan_index: String(felder.plan_index || "").trim().toLowerCase(), datum: felder.datum || new Date().toISOString().slice(0, 10), aenderung: felder.aenderung || "",
+        plan_index: String(felder.plan_index || "").trim().toLowerCase(), datum: felder.datum || new Date().toLocaleDateString("sv-SE"), aenderung: felder.aenderung || "",
         status: felder.status || "vorabzug", datei_pfad: pfad, datei_name: datei?.name || "", datei_groesse: datei?.size || null, datei_typ: datei?.type || "" }).select().single();
       if (r.error) {
         if (pfad) await db().storage.from(PLAN_BUCKET).remove([pfad]);

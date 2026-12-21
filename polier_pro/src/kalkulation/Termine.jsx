@@ -11,7 +11,7 @@ import { auswertung5d, terminplanVorschlag, neuerVorgang, STANDARD_TERMINPLAN, z
 import { vorgangKolonnen, ausfuehrungVorschlagen, geraeteListe } from "../lib/disposition.js";
 import { kostenAusBestellungen } from "../lib/kalk/bestellung.js";
 
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const pz = x => (x == null ? "—" : `${Math.round(x * 100)} %`);
 const kz2 = x => (x == null ? "—" : x.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const STATUS = { fertig: ["Fertig", "var(--green)"], verzug: ["Verzug", "var(--red)"], voraus: ["Voraus", "var(--green)"], laeuft: ["Läuft", "var(--text2)"], offen: ["Offen", "var(--muted)"] };

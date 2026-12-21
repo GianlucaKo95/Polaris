@@ -154,24 +154,19 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
 
   return (
     <div>
-      {/* Kopf */}
+      {/* Kopf: Kürzel oder Foto, Name, Rolle als ruhiger Text */}
       <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:16 }}>
-        <div style={{ width:48, height:48, borderRadius:24,
-          background:`${rolle.farbe}22`, border:`2px solid ${rolle.farbe}`,
-          display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>
+        <div style={{ width:48, height:48, borderRadius:24, background:"var(--surface)", border:"1px solid var(--border2)",
+          display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:500, flexShrink:0, overflow:"hidden" }}>
           {profil.avatar_url
-            ? <img src={profil.avatar_url} style={{ width:44, height:44, borderRadius:22, objectFit:"cover" }} />
-            : rolle.icon}
+            ? <img src={profil.avatar_url} alt="" style={{ width:48, height:48, objectFit:"cover" }} />
+            : [profil.vorname, profil.nachname].filter(Boolean).map(s => s.trim()[0]).join("").toUpperCase().slice(0, 2) || "?"}
         </div>
         <div>
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:17 }}>
-            {profil.vorname || "—"} {profil.nachname || ""}
+          <div style={{ color:"var(--text)", fontWeight:500, fontSize:18, lineHeight:"24px" }}>
+            {profil.vorname || "–"} {profil.nachname || ""}
           </div>
-          <div style={{ background:`${rolle.farbe}22`, color:rolle.farbe, borderRadius:20,
-            padding:"1px 8px", fontSize:11, fontWeight:700, display:"inline-flex",
-            alignItems:"center", gap:4, marginTop:3 }}>
-            {rolle.icon} {rolle.label}
-          </div>
+          <div style={{ color:"var(--text2)", fontSize:14, lineHeight:"20px" }}>{rolle.label}</div>
         </div>
       </div>
 

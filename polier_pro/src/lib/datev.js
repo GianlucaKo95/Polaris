@@ -45,7 +45,7 @@ const SPALTEN_BIS_KOST1 = [
 export function datevStapel(buchungen, einstellungen, { erstellt = new Date(), bezeichnung = "Polaris" } = {}) {
   const e = { ...STANDARD_DATEV, ...(einstellungen || {}) };
   const daten = (buchungen || []).map(r => r.datum).filter(Boolean).sort();
-  const von = daten[0] || new Date().toISOString().slice(0, 10);
+  const von = daten[0] || new Date().toLocaleDateString("sv-SE");
   const bis = daten.at(-1) || von;
   const wj = e.wjBeginn || `${von.slice(0, 4)}-01-01`;
   const zeitstempel = erstellt.toISOString().replace(/[-:TZ.]/g, "").slice(0, 17);

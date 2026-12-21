@@ -258,7 +258,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
       if (key && p.preisNetto != null) preise[key] = p.preisNetto;
     }
     const vorhanden = v.bieter.find(b => b.name === korb.lieferant);
-    const felder = { preise, quelle: korb.format === "OCI" ? "oci" : "ids", status: "abgegeben", eingang: new Date().toISOString().slice(0, 10) };
+    const felder = { preise, quelle: korb.format === "OCI" ? "oci" : "ids", status: "abgegeben", eingang: new Date().toLocaleDateString("sv-SE") };
     if (vorhanden) bieterSetzen(vorhanden.id, { ...felder, preise: { ...vorhanden.preise, ...preise } }, { sofort: true });
     else onAendern({ ...v, status: ["entwurf", "angefragt"].includes(v.status) ? "ausgewertet" : v.status, bieter: [...v.bieter, neuerBieter({ ...felder, name: korb.lieferant })] }, { sofort: true });
     const fehlt = korb.positionen.length - Object.keys(preise).length;
@@ -368,10 +368,10 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
       }
       if (bieterId) {
         const b = v.bieter.find(x => x.id === bieterId);
-        bieterSetzen(bieterId, { ...felder, name: b.name || felder.name, preise: { ...b.preise, ...felder.preise }, eingang: felder.eingang || new Date().toISOString().slice(0, 10) }, { sofort: true });
+        bieterSetzen(bieterId, { ...felder, name: b.name || felder.name, preise: { ...b.preise, ...felder.preise }, eingang: felder.eingang || new Date().toLocaleDateString("sv-SE") }, { sofort: true });
       } else {
         onAendern({ ...v, status: ["entwurf", "angefragt"].includes(v.status) ? "ausgewertet" : v.status,
-          bieter: [...v.bieter, neuerBieter({ ...felder, eingang: felder.eingang || new Date().toISOString().slice(0, 10) })] }, { sofort: true });
+          bieter: [...v.bieter, neuerBieter({ ...felder, eingang: felder.eingang || new Date().toLocaleDateString("sv-SE") })] }, { sofort: true });
       }
       setImport(null);
     } catch (e) { setImport(null); onFehler(e.nutzerText || e.message); }

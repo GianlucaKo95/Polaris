@@ -47,7 +47,7 @@ const centVon = x => Math.round(rundeCent(x) * 100);
 export function neueAufmassZeile(felder = {}) {
   const formel = felder.formel ?? "";
   return { id: neueId(), blatt: "", ort: "", bezeichnung: "", abzug: false, quelle: "hand", toleranz: null,
-    datum: new Date().toISOString().slice(0, 10), sort: Date.now(), extra: {}, ...felder, formel, menge: rundeMenge(felder.menge ?? formelAuswerten(formel) ?? 0) };
+    datum: new Date().toLocaleDateString("sv-SE"), sort: Date.now(), extra: {}, ...felder, formel, menge: rundeMenge(felder.menge ?? formelAuswerten(formel) ?? 0) };
 }
 
 export function aufmassZeileAendern(z, felder) {
@@ -268,7 +268,7 @@ ${weitereAnlagen}
 const xmlEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Mengen je Position im Baum des Stands, OZ-Teile als RNoPart
-export function aufmassX31(stand, knoten, aufmass, { projekt = {}, datum = new Date().toISOString().slice(0, 10), bis = datum } = {}) {
+export function aufmassX31(stand, knoten, aufmass, { projekt = {}, datum = new Date().toLocaleDateString("sv-SE"), bis = datum } = {}) {
   const jePos = aufmassJePosition(aufmass.filter(a => a.stand_id === stand.id));
   const index = baumIndex(knoten);
   let n = 1, items = 0;
@@ -514,5 +514,5 @@ td,th{padding:2px 4px;border-bottom:.5px solid #d6d6d6;text-align:left;vertical-
 ${s.einbehalt ? sz(`− Einbehalt ${mng(s.einbehaltProzent)} %`, `−${eurD(s.einbehalt)} €`) : ""}${s.bisher ? sz("− bisher geprüft", `−${eurD(s.bisher)} €`) : ""}
 ${sz("Geprüft zur Zahlung netto", `${eurD(s.geprueft)} €`, "s")}${s.gefordert != null ? sz("Gefordert netto", `${eurD(s.gefordert)} €`) : ""}${s.differenz ? sz("Kürzung", `${eurD(s.differenz)} €`) : ""}</table>
 ${ergebnis.befunde.length ? `<p><b>Befunde</b></p><ul>${ergebnis.befunde.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-<p style="margin-top:14mm">Geprüft: ${esc(pruefer || firma.name || "")}, ${datumDe(new Date().toISOString().slice(0, 10))}</p></body></html>`;
+<p style="margin-top:14mm">Geprüft: ${esc(pruefer || firma.name || "")}, ${datumDe(new Date().toLocaleDateString("sv-SE"))}</p></body></html>`;
 }

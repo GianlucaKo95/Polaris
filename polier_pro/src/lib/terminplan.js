@@ -33,7 +33,7 @@ function naechsterArbeitstag(iso) {
   return arbeitstageAddieren(new Date(Date.parse(`${iso}T12:00:00Z`) + 864e5).toISOString().slice(0, 10), 1);
 }
 
-export function terminplanAusAngebot(angebot, kalkulationspreise, { kolonnenStaerke = 3, stundenProTag = 8, start = new Date().toISOString().slice(0, 10) } = {}) {
+export function terminplanAusAngebot(angebot, kalkulationspreise, { kolonnenStaerke = 3, stundenProTag = 8, start = new Date().toLocaleDateString("sv-SE") } = {}) {
   const positionen = angebot?.positionen || [];
   const mitTiteln = positionen.some(istTitel);
   const gruppen = [];

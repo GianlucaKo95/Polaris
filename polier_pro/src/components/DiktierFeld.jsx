@@ -125,7 +125,7 @@ export function DiktierFeld({ label, value, rows = 3, onChange }) {
       {/* Textarea */}
       <textarea rows={rows} value={value}
         onChange={e => onChange(e.target.value)}
-        placeholder={aktiv ? "Diktat läuft…" : "Tippen oder 🎤 Diktieren"}
+        placeholder={aktiv ? "Diktat läuft…" : "Tippen oder diktieren"}
         style={{ width:"100%", background: aktiv ? "#1A1A2E" : "var(--surface2)",
           color: "var(--text)",
           border:`1px solid ${aktiv ? "var(--red)"+"66" : "var(--border)"}`,

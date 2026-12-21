@@ -493,7 +493,7 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
   }
 
   // ── Terminplan aus Kalkulation (lib/terminplan.js) ──
-  const [tp, setTp] = useState({ kolonnenStaerke: 3, stundenProTag: 8, start: new Date().toISOString().slice(0, 10) });
+  const [tp, setTp] = useState({ kolonnenStaerke: 3, stundenProTag: 8, start: new Date().toLocaleDateString("sv-SE") });
   const [tpMeldung, setTpMeldung] = useState("");
   const tpVorschau = terminplanAusAngebot(a, kalkulationspreise, tp);
   async function terminplanAnlegen() {
@@ -519,7 +519,7 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
   async function mehrkostenanzeigeDrucken() {
     await druckePDF(mehrkostenanzeigeHtml({ nachtrag: a, auftrag: nachtragZu, projekt, eigeneFirma, info: nInfo, esc: escapeHtml }),
       "Mehrkostenanzeige_" + a.titel.replace(/ /g, "_") + ".pdf");
-    if (!nInfo.angekuendigt_am) setNInfo({ angekuendigt_am: new Date().toISOString().slice(0, 10), status: nInfo.status && nInfo.status !== "entwurf" ? nInfo.status : "angekuendigt" });
+    if (!nInfo.angekuendigt_am) setNInfo({ angekuendigt_am: new Date().toLocaleDateString("sv-SE"), status: nInfo.status && nInfo.status !== "entwurf" ? nInfo.status : "angekuendigt" });
   }
 
   // ── Interne Freigabe (Polier → Geschäftsführung) ──

@@ -15,7 +15,7 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
     const d = new Date(); d.setDate(1); // Monatserster
     return d.toISOString().slice(0,10);
   });
-  const [bisDatum, setBisDatum] = useState(new Date().toISOString().slice(0,10));
+  const [bisDatum, setBisDatum] = useState(new Date().toLocaleDateString("sv-SE"));
   const [laden,    setLaden]    = useState(false);
   const [buchungen,setBuchungen]= useState([]);
   const [geladen,  setGeladen]  = useState(false);

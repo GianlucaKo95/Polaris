@@ -8,7 +8,7 @@ import {
   labelVon, wahrscheinlichkeit, preisabstand,
 } from "../lib/kalk/akquise.js";
 
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const betragLesen = t => (/^\d{1,3}(\.\d{3})+$/.test(String(t).trim()) ? Number(String(t).trim().replace(/\./g, "")) : zahlLesen(t));
 const prozent = (x, n = 0) => (x == null ? "–" : `${(x * 100).toLocaleString("de-DE", { maximumFractionDigits: n, minimumFractionDigits: n })} %`);
 const EMPF_FARBE = { ja: "var(--green, #15803d)", pruefen: "var(--akzent, #b45309)", nein: "var(--red)" };

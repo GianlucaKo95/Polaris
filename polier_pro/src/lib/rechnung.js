@@ -90,7 +90,7 @@ export function rechnungGesamt(nettoBetrag, { sicherheitseinbehaltProzent = 0, m
 // bei Angeboten) — Jahr + laufende Nummer unter den bisherigen Rechnungen
 // desselben Auftrags.
 export function naechsteRechnungsnummer(bisherigeRechnungen, datum) {
-  const jahr = (datum || new Date().toISOString().slice(0,10)).slice(0, 4);
+  const jahr = (datum || new Date().toLocaleDateString("sv-SE")).slice(0, 4);
   const n = (bisherigeRechnungen || []).length + 1;
   return `${jahr}-${String(n).padStart(3, "0")}`;
 }

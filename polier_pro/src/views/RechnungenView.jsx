@@ -185,8 +185,8 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
       const r = {
         angebot_id: auftrag.id,
         typ: schluss ? "schluss" : "abschlag",
-        nummer: naechsteRechnungsnummer(rechnungen, new Date().toISOString().slice(0,10)),
-        datum: new Date().toISOString().slice(0,10),
+        nummer: naechsteRechnungsnummer(rechnungen, new Date().toLocaleDateString("sv-SE")),
+        datum: new Date().toLocaleDateString("sv-SE"),
         status: "entwurf",
         positionen_snapshot: snapshot,
         netto_betrag: netto,

@@ -90,7 +90,7 @@ const EMOJI_KNOTEN = new RegExp(EMOJI.source + " ?", "gu");
 export function emojiAusTextknoten(text) {
   return String(text ?? "").replace(EMOJI_KNOTEN, "");
 }
-// Anzeigetext je Layout: auf dem Desktop ohne Emojis, auf dem Handy unverändert.
+// Anzeigetext: seit dem App-Rework (2.43) auch auf dem Handy ohne Emojis
 export function layoutText(text) {
-  return typeof document !== "undefined" && document.documentElement.dataset.layout === "desktop" ? ohneEmoji(text) : text;
+  return ohneEmoji(text);
 }

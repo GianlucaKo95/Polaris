@@ -32,7 +32,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
     const a = {
       titel:        `Angebot ${new Date().toLocaleDateString("de-DE")}`,
       empfaenger:   projekt?.auftraggeber || "",
-      datum:        new Date().toISOString().slice(0,10),
+      datum:        new Date().toLocaleDateString("sv-SE"),
       gueltig_bis:  new Date(Date.now()+30*864e5).toISOString().slice(0,10),
       positionen:   [],
       rabatt:       0,
@@ -53,7 +53,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
     const a = {
       titel:       `Nachtrag ${nr} zu ${auftrag.titel}`,
       empfaenger:  auftrag.empfaenger || "",
-      datum:       new Date().toISOString().slice(0,10),
+      datum:       new Date().toLocaleDateString("sv-SE"),
       gueltig_bis: new Date(Date.now()+30*864e5).toISOString().slice(0,10),
       positionen:  [], rabatt: 0, mwst: auftrag.mwst ?? 19, status: "entwurf",
       nachtrag_zu: auftrag.id,
@@ -95,7 +95,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
     const a = {
       titel:        `Angebot ${titel}`,
       empfaenger:   projekt?.auftraggeber || "",
-      datum:        new Date().toISOString().slice(0,10),
+      datum:        new Date().toLocaleDateString("sv-SE"),
       gueltig_bis:  new Date(Date.now()+30*864e5).toISOString().slice(0,10),
       positionen, rabatt: 0, mwst: 19, status: "entwurf",
     };

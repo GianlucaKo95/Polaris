@@ -368,7 +368,7 @@ export const LIEFER_BEDINGUNGEN = [
   "Es gelten unsere Einkaufsbedingungen; abweichende Bedingungen des Lieferanten gelten nur bei schriftlicher Bestätigung.",
 ];
 
-export function auftragHtml(v, knoten, { projekt = {}, firma = {}, datum = new Date().toISOString().slice(0, 10) } = {}) {
+export function auftragHtml(v, knoten, { projekt = {}, firma = {}, datum = new Date().toLocaleDateString("sv-SE") } = {}) {
   const b = (v.bieter || []).find(x => x.id === v.vergeben_an);
   if (!b) throw new Error("Noch nicht vergeben");
   const s = bieterSumme(v.zeilen, b);
@@ -418,7 +418,7 @@ export function preisspiegelHtml(v, { projekt = {} } = {}) {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Preisspiegel ${esc(v.titel)}</title><style>
 body{font:9pt/1.35 system-ui,sans-serif;margin:12mm}h1{font-size:13pt;font-weight:600}table{width:100%;border-collapse:collapse}
 td,th{padding:2px 4px;border-bottom:.5px solid #ccc;text-align:left}th{font-weight:500}.r{text-align:right;white-space:nowrap}.min{font-weight:600}.s td{font-weight:500;border-top:.5px solid #333}
-</style></head><body><h1>Preisspiegel ${esc(v.titel)}</h1><p>${esc(projekt.name || "")} · Stand ${datumDe(new Date().toISOString().slice(0, 10))} · * mehr als ${AUSREISSER * 100} % vom Median</p>
+</style></head><body><h1>Preisspiegel ${esc(v.titel)}</h1><p>${esc(projekt.name || "")} · Stand ${datumDe(new Date().toLocaleDateString("sv-SE"))} · * mehr als ${AUSREISSER * 100} % vom Median</p>
 <table><thead><tr><th>OZ</th><th>Leistung</th><th class="r">Menge</th><th class="r">Budget EP</th>${kopf}</tr></thead><tbody>${zeilen}
 ${fuss("Summe netto", b => `<td class="r">${eurD(b.netto)}</td>`)}${fuss("Wertung", b => `<td class="r">${eurD(b.wertung)}</td>`)}${fuss("Rang", b => `<td class="r">${b.rang ?? "—"}</td>`)}
 </tbody></table></body></html>`;

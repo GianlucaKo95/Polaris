@@ -156,7 +156,7 @@ function bodyXml(knoten, zaehler, phase = 84) {
 
 // phase 84 = Angebotsabgabe mit Preisen (Standard), 83 = Angebotsaufforderung ohne Preise,
 // 86 = Auftragserteilung (mit Preisen, z.B. NU-Auftrag)
-export function gaebX84Schreiben(positionen, { projektTitel = "Angebot", datum = new Date().toISOString().slice(0, 10), bieter = null, auftraggeber = null, phase = 84 } = {}) {
+export function gaebX84Schreiben(positionen, { projektTitel = "Angebot", datum = new Date().toLocaleDateString("sv-SE"), bieter = null, auftraggeber = null, phase = 84 } = {}) {
   const warnungen = [];
   const { wurzel } = baumBauen(positionen || [], warnungen);
   const laengen = ebenenLaengen(wurzel);

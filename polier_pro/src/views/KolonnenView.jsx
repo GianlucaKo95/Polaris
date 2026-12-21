@@ -35,7 +35,7 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
     const d = new Date(); d.setDate(d.getDate()-6);
     return d.toISOString().slice(0,10);
   });
-  const [bisDatum,    setBisDatum]    = useState(new Date().toISOString().slice(0,10));
+  const [bisDatum,    setBisDatum]    = useState(new Date().toLocaleDateString("sv-SE"));
   const [neueKolonne, setNeueKolonne] = useState(false);
   const [kName,       setKName]       = useState("");
   const [kVorarbeiter,setKVorarbeiter]= useState("");

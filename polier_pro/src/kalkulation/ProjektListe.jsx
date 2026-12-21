@@ -67,7 +67,7 @@ export function ProjektListe({ projekte, gesellschaften, darfAnlegen, onOeffnen,
             </thead>
             <tbody>
               {liste.map(p => {
-                const ueberfaellig = p.abgabe_am && OFFEN.has(p.status) && p.status !== "abgegeben" && p.abgabe_am < new Date().toISOString().slice(0, 10);
+                const ueberfaellig = p.abgabe_am && OFFEN.has(p.status) && p.status !== "abgegeben" && p.abgabe_am < new Date().toLocaleDateString("sv-SE");
                 return (
                   <tr key={p.id} onClick={() => onOeffnen(p.id)} tabIndex={0} onKeyDown={e => { if (e.key === "Enter") onOeffnen(p.id); }}>
                     <td className="kb-zahl" style={{ color: "var(--text2)" }}>{p.nummer}</td>

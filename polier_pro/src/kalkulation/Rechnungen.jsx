@@ -10,7 +10,7 @@ import {
 } from "../lib/kalk/abrechnung.js";
 import { ozNorm, rundeCent } from "../lib/kalk/lvBaum.js";
 
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const dateiName = s => String(s || "Datei").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 const STATUS_FARBE = { entwurf: "var(--muted)", gestellt: "var(--blue)", bezahlt: "var(--green)", storniert: "var(--muted)", eingegangen: "var(--akzent)", geprueft: "var(--blue)", freigegeben: "var(--green)", zurueckgewiesen: "var(--red)" };
 const Punkt = ({ s, label }) => <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: STATUS_FARBE[s] }} />{label}</span>;

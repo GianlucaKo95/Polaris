@@ -12,7 +12,7 @@ import {
 } from "../lib/kalk/bestellung.js";
 
 const STATUS_FARBE = { entwurf: "var(--muted)", bestellt: "var(--akzent, #b45309)", teilgeliefert: "var(--akzent, #b45309)", geliefert: "var(--text2)", abgerechnet: "var(--green)", storniert: "var(--muted)" };
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => new Date().toLocaleDateString("sv-SE");
 const mailto = (an, { betreff, text }) => `mailto:${encodeURIComponent(an || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
 const dateiName = s => String(s || "").replace(/[^\wäöüÄÖÜß-]+/g, "_").slice(0, 40);
 

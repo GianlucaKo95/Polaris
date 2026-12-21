@@ -19,7 +19,7 @@ const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius:
 const feld = { boxSizing: "border-box", height: 34, padding: "0 10px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 };
 
 export function SubmissionPanel({ angebot, stammpositionen = [], session, gesperrt, onAendern, onClose }) {
-  const s = { datum: new Date().toISOString().slice(0, 10), rang: "", bieter: [], bestbieterEp: {}, notiz: "", ...(angebot.submission || {}) };
+  const s = { datum: new Date().toLocaleDateString("sv-SE"), rang: "", bieter: [], bestbieterEp: {}, notiz: "", ...(angebot.submission || {}) };
   const setze = teil => onAendern({ ...s, ...teil });
   const [lauf, setLauf] = useState(false);
   const [fehler, setFehler] = useState(null);

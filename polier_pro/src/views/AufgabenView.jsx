@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, SlidersHorizontal, Plus, TriangleAlert, CircleCheck } from "lucide-react";
+import { Plus, CircleCheck } from "lucide-react";
 import { SchnellErstellung } from "./SchnellErstellung.jsx";
 import { AufgabenFormular } from "./AufgabenFormular.jsx";
 import { leereAufgabe } from "../lib/utils.js";
@@ -12,13 +12,16 @@ import { useIstDesktop } from "../hooks/useIstDesktop.js";
 
 export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, darfBearbeiten = true, initialFilter = "alle",
   initialEditId = null, kannVorschlagen = false, onVorschlagen, onEntscheiden, darfEntscheiden = darfBearbeiten,
-  zeitbuchungen = [], projekt, session, firmaId, profil }) {
+  zeitbuchungen = [], projekt, session, firmaId, profil, startModus = null, onStartEnde }) {
   const istDesktop = useIstDesktop();
   const projektTyp = projekt?.typ;
   const [ansicht,     setAnsicht]     = useState("liste");  // liste | kanban
   const [filter,      setFilter]      = useState(initialFilter);
-  const [neuAufgabe,  setNeuAufgabe]  = useState(false);
-  const [neuMangel,   setNeuMangel]   = useState(false);
+  // startModus aus „Erfassen“ der App: Formular sofort offen, danach zurück
+  const [neuAufgabe,  setNeuAufgabe]  = useState(startModus === "aufgabe" && darfBearbeiten);
+  const [neuMangel,   setNeuMangel]   = useState(startModus === "mangel" && darfBearbeiten);
+  const ausStart = !!startModus && darfBearbeiten;
+  const startEnde = () => { if (ausStart) onStartEnde?.(); };
   // Sprung aus dem Terminplan direkt in eine Aufgabe — initialEditId nur
   // beim ersten Rendern ausgewertet, wie initialFilter auch.
   const [editAufgabe, setEditAufgabe] = useState(() => aufgaben.find(a => a.id === initialEditId) || null);
@@ -42,11 +45,13 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
     }
     setNeuAufgabe(false);
     setEditAufgabe(null);
+    startEnde();
   }
 
   function handleSchnellSave(neueAufgaben) {
     setAufgaben(prev => [...neueAufgaben, ...prev]);
     setNeuAufgabe(false);
+    startEnde();
   }
 
   function handleDelete(a) {
@@ -62,7 +67,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
     return (
       <SchnellErstellung
         onSave={handleSchnellSave}
-        onClose={() => setNeuAufgabe(false)}
+        onClose={() => { setNeuAufgabe(false); startEnde(); }}
         projektTyp={projektTyp}
       />
     );
@@ -75,7 +80,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         kolonnen={kolonnen}
         alleAufgaben={aufgaben}
         onSave={handleSave}
-        onClose={() => setNeuMangel(false)}
+        onClose={() => { setNeuMangel(false); startEnde(); }}
         projektTyp={projektTyp}
       />
     );
@@ -123,10 +128,11 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
   const erledigtListe     = gefiltert.filter(a => a.status === "abgeschlossen");
 
   return (
-    <div style={{ position:"relative", paddingBottom:64 }}>
+    <div style={{ position:"relative", paddingBottom: istDesktop ? 64 : 0 }}>
       {/* Segment-Reiter über den Gesamtbestand (unabhängig vom Chip-Filter darunter) */}
-      <div style={istDesktop ? { display:"flex", alignItems:"center", gap:4, marginBottom:16 } : { display:"flex", gap:1, background:"var(--border)", marginBottom:10,
-        marginLeft:-14, marginRight:-14, width:"calc(100% + 28px)" }}>
+      <div role={istDesktop ? undefined : "tablist"} aria-label={istDesktop ? undefined : "Aufgaben filtern"}
+        style={istDesktop ? { display:"flex", alignItems:"center", gap:4, marginBottom:16 } : { display:"grid", gridTemplateColumns:"repeat(4, minmax(0, 1fr))",
+        gap:2, padding:2, background:"var(--surface2)", borderRadius:10, marginBottom:12 }}>
         {[["alle","Alle",stats.gesamt],["offen","Offen",stats.offen],["maengel","Mängel",stats.maengel],["abgeschlossen","Fertig",stats.abgeschlossen]].map(([k,l,v]) => istDesktop ? (
           <button key={k} className="desk-nav" aria-pressed={filter===k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
             style={{ height:32, padding:"0 12px", background: filter===k ? "var(--surface2)" : "none", color: filter===k ? "var(--text)" : "var(--text2)",
@@ -134,12 +140,11 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
             {l} <span style={{ fontFamily:"var(--font-zahl)", color:"var(--muted)" }}>{v}</span>
           </button>
         ) : (
-          <button key={k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
-            style={{ flex:1, background: filter===k ? "var(--ink)" : "var(--surface)",
-              color: filter===k ? "var(--yellow)" : "var(--muted)",
-              border:"none", padding:"9px 0", textAlign:"center",
-              fontSize:11.5, fontWeight: filter===k ? 800 : 600, cursor:"pointer", fontFamily:"inherit" }}>
-            {l} {v}
+          <button key={k} role="tab" aria-selected={filter===k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
+            style={{ minHeight:40, background: filter===k ? "var(--surface)" : "transparent", color: filter===k ? "var(--text)" : "var(--text2)",
+              border:"none", borderRadius:8, boxShadow: filter===k ? "0 1px 2px rgba(22,24,29,0.08)" : "none", textAlign:"center",
+              fontSize:14, fontWeight: filter===k ? 500 : 400, cursor:"pointer", fontFamily:"inherit" }}>
+            {l} <span className="num" style={{ color:"var(--muted)" }}>{v}</span>
           </button>
         ))}
         {istDesktop && darfBearbeiten && (
@@ -174,42 +179,30 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         </div>
       )}
       {!istDesktop && <>
-      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:9, overflowX:"auto" }}>
-        {[
-          ["alle","Alle"],
-          ["kritisch","Kritisch"],
-          ["beton","Betonage"],
-          ["schalung","Schalung"],
-          ["bewehrung","Bewehrung"],
-        ].map(([k,l]) => (
-          <FilterBtn key={k} active={filter===k}
-            onClick={() => setFilter(k)}>{l}</FilterBtn>
-        ))}
-        <div style={{ marginLeft:"auto", display:"flex", gap:6, flexShrink:0, color:"var(--muted)" }}>
-          <SlidersHorizontal size={17} />
+      {darfBearbeiten && (
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:8, marginBottom:12 }}>
+          {[["Mangel melden", () => setNeuMangel(true)], ["Aufgabe anlegen", () => setNeuAufgabe(true)]].map(([l, fn]) => (
+            <button key={l} className="tipp" onClick={fn}
+              style={{ height:48, borderRadius:8, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)",
+                fontFamily:"inherit", fontSize:16, display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer" }}>
+              <Plus size={20} strokeWidth={1.5} /> {l}
+            </button>
+          ))}
         </div>
-      </div>
-
-      {/* Kanban / Liste Toggle */}
-      <div style={{ display:"flex", gap:6, marginBottom:10 }}>
-        {[["liste","Liste"],["kanban","Kanban"]].map(([v,l]) => (
-          <button key={v} onClick={() => setAnsicht(v)}
-            style={{ background: ansicht===v ? "var(--ink)" : "transparent",
-              color: ansicht===v ? "#fff" : "var(--muted)",
-              border:`1px solid ${ansicht===v ? "var(--ink)" : "var(--border)"}`,
-              padding:"5px 14px", cursor:"pointer",
-              fontSize:12, fontFamily:"inherit",
-              fontWeight: ansicht===v ? 700 : 500 }}>{l}</button>
+      )}
+      <div style={{ display:"flex", gap:8, marginBottom:4, overflowX:"auto", margin:"0 -16px 4px", padding:"0 16px" }}>
+        {[["alle","Alle Gewerke"],["kritisch","Kritisch"],["beton","Betonage"],["schalung","Schalung"],["bewehrung","Bewehrung"]].map(([k,l]) => (
+          <FilterBtn key={k} active={filter===k} onClick={() => setFilter(k)}>{l}</FilterBtn>
         ))}
       </div>
       </>}
 
       {/* Liste — nach Dringlichkeit gruppiert */}
-      {ansicht === "liste" && (
+      {(ansicht === "liste" || !istDesktop) && (
         <div>
           {gefiltert.length === 0 && (
-            <div style={{ textAlign:"center", padding:"29px 20px", color:"var(--muted)" }}>
-              <CircleCheck size={40} style={{ marginBottom:8, opacity:0.5 }} />
+            <div style={{ textAlign:"center", padding:"32px 16px", color:"var(--text2)", fontSize:14 }}>
+              <CircleCheck size={32} strokeWidth={1.5} color="var(--muted)" style={{ marginBottom:8 }} />
               <div>{filter === "maengel" ? "Keine Mängel erfasst" : "Keine Aufgaben gefunden"}</div>
             </div>
           )}
@@ -267,7 +260,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
       )}
 
       {/* Kanban */}
-      {ansicht === "kanban" && (
+      {istDesktop && ansicht === "kanban" && (
         <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
           {Object.entries(AUFGABEN_STATUS).map(([statusKey, statusCfg]) => {
             const spalte = gefiltert.filter(a => a.status === statusKey);
@@ -304,24 +297,13 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         </div>
       )}
 
-      {/* FAB */}
-      {darfBearbeiten && !istDesktop && (
-        <button onClick={() => filter === "maengel" ? setNeuMangel(true) : setNeuAufgabe(true)}
-          style={{ position:"fixed", right:16, bottom:100, width:56, height:56,
-            background: filter === "maengel" ? "var(--red)" : "var(--yellow)",
-            color: filter === "maengel" ? "#fff" : "#0B1120", border:"none",
-            display:"flex", alignItems:"center", justifyContent:"center",
-            cursor:"pointer", boxShadow:"0 6px 20px rgba(11,17,32,0.28)", zIndex:40 }}>
-          <Plus size={26} />
-        </button>
-      )}
     </div>
   );
 }
 
 // Desktop: Aufgaben einer Gruppe als Tafel mit Kopfzeile; Handy: Karten wie bisher
 function AufgabenGruppe({ d, children }) {
-  if (!d) return <>{children}</>;
+  if (!d) return <div className="app-liste" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden" }}>{children}</div>;
   return <div className="listen-gruppe"><AufgabenTabellenKopf />{children}</div>;
 }
 
@@ -329,11 +311,5 @@ function SektionsTitel({ label }) {
   if (document.documentElement.dataset.layout === "desktop") return (
     <h2 style={{ margin:"24px 0 12px", fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>
   );
-  return (
-    <div style={{ display:"flex", alignItems:"center", gap:8, margin:"16px 0 8px" }}>
-      <div style={{ color:"var(--muted)", fontSize:11, fontWeight:800,
-        letterSpacing:0.8, textTransform:"uppercase" }}>{label}</div>
-      <div style={{ flex:1, height:1, background:"var(--border)" }} />
-    </div>
-  );
+  return <h2 style={{ margin:"20px 0 8px", fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>;
 }

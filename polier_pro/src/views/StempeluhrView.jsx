@@ -112,7 +112,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
 
   async function ladeBuchungen() {
     if (!session?.access_token) return;
-    const heute = new Date().toISOString().slice(0,10);
+    const heute = new Date().toLocaleDateString("sv-SE");
     const data = await sbFetch(
       `zeitbuchungen?profil_id=eq.${profil.id}&eingestempelt_at=gte.${heute}T00:00:00&order=eingestempelt_at.desc`,
       { headers: { "Authorization": `Bearer ${session.access_token}` } }
@@ -427,9 +427,9 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     fontFamily:"inherit", textAlign:"left",
                     display:"flex", alignItems:"center", gap:12 }}>
                   <div style={{ width:22, height:22, flex:"none",
-                    border:`2px solid ${aktivProjekt===p.id ? "var(--yellow)" : "rgba(0,0,0,.18)"}`,
-                    background: aktivProjekt===p.id ? "var(--yellow)" : "transparent",
-                    display:"flex", alignItems:"center", justifyContent:"center", color:"var(--ink)" }}>
+                    border:`1.5px solid ${aktivProjekt===p.id ? "var(--text)" : "var(--border2)"}`, borderRadius:6,
+                    background: aktivProjekt===p.id ? "var(--text)" : "var(--surface)",
+                    display:"flex", alignItems:"center", justifyContent:"center", color:"var(--surface)" }}>
                     {aktivProjekt===p.id && <Check size={14} strokeWidth={3} />}
                   </div>
                   <span style={{ color:"var(--text)", fontSize:14.5,
@@ -443,11 +443,11 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
             {taetigkeitEingeklappt ? (
               <div onClick={() => setTaetigkeitEingeklappt(false)}
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-                  background:"var(--ink)", color:"#fff", padding:"10px 14px",
+                  background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
                   cursor:"pointer", marginTop:6 }}>
                 <span style={{ fontSize:12.5, fontWeight:700 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
-                  <span style={{ fontWeight:500, color:"var(--ink-text2)", marginLeft:7 }}>
+                  <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
                   </span>
                 </span>
@@ -457,11 +457,11 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
               <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:6 }}>
                 {sichtbareTaetigkeiten.map(([key, t]) => (
                   <button key={key} onClick={() => setTaetigkeit(key)}
-                    style={{ background: taetigkeit===key ? "var(--ink)" : "var(--surface)",
-                      color: taetigkeit===key ? "#fff" : "var(--text2)",
-                      border:`1px solid ${taetigkeit===key ? "var(--ink)" : "var(--border2)"}`,
-                      padding:"10px 14px", cursor:"pointer",
-                      fontSize:12.5, fontWeight: taetigkeit===key ? 700 : 600,
+                    style={{ background: taetigkeit===key ? "var(--text)" : "var(--surface)",
+                      color: taetigkeit===key ? "var(--surface)" : "var(--text2)",
+                      border:`1px solid ${taetigkeit===key ? "var(--text)" : "var(--border2)"}`,
+                      minHeight:44, padding:"0 16px", cursor:"pointer", borderRadius:22,
+                      fontSize:14, fontWeight: taetigkeit===key ? 700 : 600,
                       fontFamily:"inherit" }}>
                     {t.icon} {t.label}
                   </button>
@@ -509,9 +509,9 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {/* Heutige Buchungen */}
       {buchungen.filter(b=>b.status==="abgeschlossen").length > 0 && (
         <div style={{ marginTop: status==="aus" ? 4 : 20 }}>
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:13, marginBottom:7 }}>
+          <h2 style={{ margin:"0 0 8px", color:"var(--text)", fontWeight:500, fontSize:16 }}>
             Heute erfasst
-          </div>
+          </h2>
           {buchungen.filter(b=>b.status==="abgeschlossen").map(b => (
             <div key={b.id} style={{ background:"var(--surface)",
               padding:"9px 16px", marginBottom:6, border:"1px solid var(--border)",
@@ -544,26 +544,22 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
 
   return (
     <div>
-      {/* Uhr — dunkler Anker-Header, ein Daumen, ein Tap */}
-      <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 20px",
-        marginBottom:12, textAlign:"center", marginLeft:-14, marginRight:-14,
-        width:"calc(100% + 28px)" }}>
-        <div style={{ fontSize:11, fontWeight:600, color:"var(--ink-text2)",
-          textTransform:"uppercase", letterSpacing:2.4, marginBottom:6 }}>
-          {jetzt.toLocaleDateString("de-DE", { weekday:"long", day:"2-digit", month:"long" })}
+      {/* Uhr: ruhige Karte, große Uhrzeit, Status als Punkt mit Text */}
+      <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16,
+        marginBottom:16, textAlign:"center" }}>
+        <div style={{ fontSize:14, color:"var(--text2)", marginBottom:4 }}>
+          {jetzt.toLocaleDateString("de-DE", { weekday:"long", day:"numeric", month:"long" })}
         </div>
-        <div className="num" style={{ fontSize:56, fontWeight:800, color:"#fff",
-          letterSpacing:-2.5, lineHeight:1.05 }}>
+        <div className="num" style={{ fontSize:48, fontWeight:600, color:"var(--text)", lineHeight:"56px" }}>
           {jetzt.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" })}
         </div>
 
         {/* Status */}
         <div style={{ display:"inline-flex", alignItems:"center", gap:8,
-          background:"rgba(255,255,255,.09)", padding:"7px 14px", marginTop:12 }}>
+          background:"var(--surface2)", padding:"8px 16px", marginTop:12, borderRadius:20 }}>
           <div style={{ width:8, height:8, borderRadius:4,
-            background: STATUS_FARBE[status],
-            animation: status === "ein" ? "pulse 2s infinite" : "none" }} />
-          <span style={{ fontSize:12.5, fontWeight:700, color: status==="aus" ? "var(--ink-text2)" : "#fff" }}>
+            background: STATUS_FARBE[status] }} />
+          <span style={{ fontSize:14, color: status==="aus" ? "var(--text2)" : "var(--text)" }}>
             { status === "aus"   ? "Nicht eingestempelt"
             : status === "ein"   ? `Eingestempelt · ${laufzeitStr}`
             : `Pause · ${laufzeitStr}` }
@@ -572,16 +568,16 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
 
         {/* GPS Position */}
         {gps && (
-          <div style={{ marginTop:10, fontSize:11, color:"var(--ink-text2)", display:"flex",
-            alignItems:"center", justifyContent:"center", gap:5 }}>
-            <MapPin size={12} />{gps.adresse} · ±{gps.genauigkeit}m
+          <div style={{ marginTop:12, fontSize:14, color:"var(--text2)", display:"flex",
+            alignItems:"center", justifyContent:"center", gap:4 }}>
+            <MapPin size={14} strokeWidth={1.5} />{gps.adresse} · ±{gps.genauigkeit} m
           </div>
         )}
         {gpsError && (
-          <div style={{ marginTop:8, fontSize:11, color:"#FCA5A5" }}>{gpsError}</div>
+          <div style={{ marginTop:8, fontSize:14, color:"var(--red)" }}>{gpsError}</div>
         )}
         {geoWarnung && (
-          <div style={{ marginTop:8, fontSize:11, color:"#FDBA74" }}>{geoWarnung}</div>
+          <div style={{ marginTop:8, fontSize:14, color:"var(--ydark)" }}>{geoWarnung}</div>
         )}
         {aktionsFehler && (
           <div style={{ marginTop:8, fontSize:11, color:"#FCA5A5" }}>{aktionsFehler}</div>
@@ -616,9 +612,9 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     fontFamily:"inherit", textAlign:"left",
                     display:"flex", alignItems:"center", gap:12 }}>
                   <div style={{ width:22, height:22, flex:"none",
-                    border:`2px solid ${aktivProjekt===p.id ? "var(--yellow)" : "rgba(0,0,0,.18)"}`,
-                    background: aktivProjekt===p.id ? "var(--yellow)" : "transparent",
-                    display:"flex", alignItems:"center", justifyContent:"center", color:"var(--ink)" }}>
+                    border:`1.5px solid ${aktivProjekt===p.id ? "var(--text)" : "var(--border2)"}`, borderRadius:6,
+                    background: aktivProjekt===p.id ? "var(--text)" : "var(--surface)",
+                    display:"flex", alignItems:"center", justifyContent:"center", color:"var(--surface)" }}>
                     {aktivProjekt===p.id && <Check size={14} strokeWidth={3} />}
                   </div>
                   <span style={{ color:"var(--text)", fontSize:14.5,
@@ -632,11 +628,11 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
             {taetigkeitEingeklappt ? (
               <div onClick={() => setTaetigkeitEingeklappt(false)}
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-                  background:"var(--ink)", color:"#fff", padding:"10px 14px",
+                  background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
                   cursor:"pointer", marginTop:6 }}>
                 <span style={{ fontSize:12.5, fontWeight:700 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
-                  <span style={{ fontWeight:500, color:"var(--ink-text2)", marginLeft:7 }}>
+                  <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
                   </span>
                 </span>
@@ -646,11 +642,11 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
               <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:6 }}>
                 {sichtbareTaetigkeiten.map(([key, t]) => (
                   <button key={key} onClick={() => setTaetigkeit(key)}
-                    style={{ background: taetigkeit===key ? "var(--ink)" : "var(--surface)",
-                      color: taetigkeit===key ? "#fff" : "var(--text2)",
-                      border:`1px solid ${taetigkeit===key ? "var(--ink)" : "var(--border2)"}`,
-                      padding:"10px 14px", cursor:"pointer",
-                      fontSize:12.5, fontWeight: taetigkeit===key ? 700 : 600,
+                    style={{ background: taetigkeit===key ? "var(--text)" : "var(--surface)",
+                      color: taetigkeit===key ? "var(--surface)" : "var(--text2)",
+                      border:`1px solid ${taetigkeit===key ? "var(--text)" : "var(--border2)"}`,
+                      minHeight:44, padding:"0 16px", cursor:"pointer", borderRadius:22,
+                      fontSize:14, fontWeight: taetigkeit===key ? 700 : 600,
                       fontFamily:"inherit" }}>
                     {t.icon} {t.label}
                   </button>
@@ -729,53 +725,43 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       )}
 
       {/* Buttons — ein Daumen, ein Tap: mindestens 56px hoch */}
-      <div style={{ display:"flex", gap:10, marginBottom:12 }}>
+      <div style={{ display:"flex", gap:8, marginBottom:12 }}>
         {status === "aus" && (
           <button onClick={einstempeln} disabled={gpsLaden || aktionLaeuft || !aktivProjekt}
-            style={{ flex:1, background:"#15803D", color:"#fff",
-              border:"none", padding:22, fontWeight:800,
-              fontSize:19, cursor:"pointer", fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:12,
-              letterSpacing:-0.2,
-              boxShadow:"0 6px 18px rgba(21,128,61,0.28)",
+            className="tipp" style={{ flex:1, height:56, borderRadius:8, background:"var(--text)", color:"var(--surface)", border:"none", fontWeight:500,
+              fontSize:18, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
               opacity: gpsLaden || aktionLaeuft || !aktivProjekt ? 0.6 : 1 }}>
-            <Play size={26} fill="#fff" />{gpsLaden || aktionLaeuft ? "GPS…" : "Einstempeln"}
+            <Play size={22} strokeWidth={1.5} fill="currentColor" />{gpsLaden || aktionLaeuft ? "Standort wird ermittelt" : "Einstempeln"}
           </button>
         )}
         {status === "ein" && (
           <>
             <button onClick={pauseStart} disabled={aktionLaeuft}
-              style={{ flex:1, background:"var(--ybg)", color:"var(--ydark)",
-                border:"1.5px solid var(--yellow)", padding:18,
-                fontWeight:700, fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+              className="tipp" style={{ flex:1, height:56, borderRadius:8, background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)", fontWeight:400,
+                fontSize:16, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
                 opacity: aktionLaeuft ? 0.6 : 1 }}>
-              <Pause size={18} />Pause
+              <Pause size={20} strokeWidth={1.5} />Pause
             </button>
             <button onClick={ausstempeln} disabled={gpsLaden || aktionLaeuft}
-              style={{ flex:1, background:"var(--red)", color:"#fff",
-                border:"none", padding:18, fontWeight:800,
-                fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+              className="tipp" style={{ flex:1, height:56, borderRadius:8, background:"var(--text)", color:"var(--surface)", border:"none", fontWeight:500,
+              fontSize:16, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
                 opacity: gpsLaden || aktionLaeuft ? 0.6 : 1 }}>
-              <Square size={16} fill="#fff" />{gpsLaden || aktionLaeuft ? "…" : "Ausstempeln"}
+              <Square size={16} strokeWidth={1.5} fill="currentColor" />{gpsLaden || aktionLaeuft ? "Wird gespeichert" : "Ausstempeln"}
             </button>
           </>
         )}
         {status === "pause" && (
           <button onClick={pauseEnde} disabled={aktionLaeuft}
-            style={{ flex:1, background:"var(--yellow)", color:"#1a1200",
-              border:"none", padding:22, fontWeight:800,
-              fontSize:19, cursor:"pointer", fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:12 }}>
-            <Play size={26} fill="#1a1200" />Weiterarbeiten
+            className="tipp" style={{ flex:1, height:56, borderRadius:8, background:"var(--text)", color:"var(--surface)", border:"none", fontWeight:500,
+              fontSize:18, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+            <Play size={22} strokeWidth={1.5} fill="currentColor" />Weiterarbeiten
           </button>
         )}
       </div>
       {status === "aus" && (
         <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6,
-          marginBottom:14, color:"var(--muted)", fontSize:11.5, fontWeight:600 }}>
-          <SatelliteDish size={13} />GPS wird beim Stempeln erfasst
+          marginBottom:16, color:"var(--text2)", fontSize:14 }}>
+          <SatelliteDish size={16} strokeWidth={1.5} />Der Standort wird beim Stempeln mitgespeichert
         </div>
       )}
 
