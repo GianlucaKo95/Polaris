@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+// Version aus package.json (versionName) und der CI-Laufnummer (versionCode).
+// Lokal ohne -PversionCode: 1. Android lässt ein Update nur zu, wenn
+// versionCode steigt, daher kommt er in GitHub Actions aus github.run_number.
+def paketVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def versionCodeAusCi = (project.findProperty('versionCode') ?: '1') as Integer
+
+// Signierung für Release-APKs: Schlüssel kommt in der CI aus GitHub Secrets
+// (siehe .github/workflows/android.yml), nie aus dem Repo.
+def keystoreDatei = System.getenv('POLARIS_KEYSTORE_PATH')
+def mitSignatur = keystoreDatei && file(keystoreDatei).exists()
+
 android {
     namespace = "de.koeven.polaris"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +18,8 @@ android {
         applicationId "de.koeven.polaris"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode versionCodeAusCi
+        versionName paketVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +27,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (mitSignatur) {
+            release {
+                storeFile file(keystoreDatei)
+                storePassword System.getenv('POLARIS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('POLARIS_KEY_ALIAS')
+                keyPassword System.getenv('POLARIS_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (mitSignatur) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

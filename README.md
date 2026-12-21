@@ -62,6 +62,21 @@ npm run build
 # Output in /dist
 ```
 
+## Android-App (APK)
+
+GitHub Actions baut die App bei jedem Push auf `main` (Workflow „Android-APK bauen“). Die APK liegt am Lauf unter *Artifacts › polaris-apk*; bei einem Tag `v*` hängt sie zusätzlich am GitHub-Release. Die Versionsnummer kommt aus `package.json`, der versionCode aus der Laufnummer.
+
+Ohne Signierschlüssel entsteht eine Debug-APK. Für Geräte im Einsatz einmalig einen eigenen Schlüssel anlegen und **sicher aufbewahren**: Wer ihn verliert, kann die installierte App nie wieder aktualisieren.
+
+```bash
+keytool -genkeypair -keystore polaris.jks -alias polaris -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 polaris.jks   # Ausgabe als Secret POLARIS_KEYSTORE_BASE64
+```
+
+Secrets unter *Settings › Secrets and variables › Actions*: `POLARIS_KEYSTORE_BASE64`, `POLARIS_KEYSTORE_PASSWORD`, `POLARIS_KEY_ALIAS` (z. B. `polaris`), `POLARIS_KEY_PASSWORD`. Danach baut der Workflow signierte Release-APKs.
+
+Lokal: `npm run cap:sync` und dann `cd android && ./gradlew assembleDebug` (Android SDK und JDK 21 nötig).
+
 ## Supabase (optional)
 
 Für Datenpersistenz und Foto-Upload:

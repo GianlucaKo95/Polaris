@@ -1,6 +1,6 @@
 {
   "appId": "de.koeven.polaris",
-  "appName": "Polier Pro",
+  "appName": "Polaris",
   "webDir": "dist",
-  "backgroundColor": "#1C2027"
+  "backgroundColor": "#F5F5F2"
 }

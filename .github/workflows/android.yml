@@ -1,0 +1,133 @@
+name: Android-APK bauen
+
+# Baut die Polaris-App (Capacitor, Ordner polier_pro/android) als APK.
+#
+# - Jeder Push auf main, der die App ändert: APK als Artefakt am Lauf
+#   (Actions › Lauf › Artifacts › polaris-apk).
+# - Tag v* (z. B. v2.43.0): APK zusätzlich als Anhang eines GitHub-Release.
+# - Von Hand: Actions › „Android-APK bauen“ › Run workflow.
+#
+# Secrets (Repo › Settings › Secrets and variables › Actions):
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   Pflicht, wie beim Add-on-Build
+#   VITE_PUSH_VAPID_PUBLIC                      optional
+#   POLARIS_KEYSTORE_BASE64                     optional: Upload-Schlüssel (base64 der .jks)
+#   POLARIS_KEYSTORE_PASSWORD, POLARIS_KEY_ALIAS, POLARIS_KEY_PASSWORD
+# Ohne Schlüssel entsteht eine Debug-APK. Die lässt sich installieren, aber
+# Updates gehen nur über dieselbe Signatur: für den echten Einsatz den
+# Schlüssel einmal anlegen und als Secret hinterlegen (siehe README).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "polier_pro/src/**"
+      - "polier_pro/public/**"
+      - "polier_pro/android/**"
+      - "polier_pro/package.json"
+      - "polier_pro/package-lock.json"
+      - "polier_pro/capacitor.config.json"
+      - ".github/workflows/android.yml"
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # für den Release-Anhang bei Tags
+    defaults:
+      run:
+        working-directory: polier_pro
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: polier_pro/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Secrets prüfen (nur Länge)
+        run: |
+          if [ -z "${{ secrets.VITE_SUPABASE_URL }}" ] || [ -z "${{ secrets.VITE_SUPABASE_ANON_KEY }}" ]; then
+            echo "::error::VITE_SUPABASE_URL oder VITE_SUPABASE_ANON_KEY fehlt (Settings › Secrets and variables › Actions)"
+            exit 1
+          fi
+
+      - name: Web-App bauen und in Android übernehmen
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_PUSH_VAPID_PUBLIC: ${{ secrets.VITE_PUSH_VAPID_PUBLIC }}
+        run: |
+          npx vite build
+          npx cap sync android
+
+      - name: Signierschlüssel bereitstellen
+        id: schluessel
+        env:
+          KEYSTORE_BASE64: ${{ secrets.POLARIS_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/polaris.jks"
+            echo "pfad=$RUNNER_TEMP/polaris.jks" >> "$GITHUB_OUTPUT"
+            echo "art=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Kein POLARIS_KEYSTORE_BASE64: es wird eine Debug-APK gebaut."
+            echo "art=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: APK bauen
+        working-directory: polier_pro/android
+        env:
+          POLARIS_KEYSTORE_PATH: ${{ steps.schluessel.outputs.pfad }}
+          POLARIS_KEYSTORE_PASSWORD: ${{ secrets.POLARIS_KEYSTORE_PASSWORD }}
+          POLARIS_KEY_ALIAS: ${{ secrets.POLARIS_KEY_ALIAS }}
+          POLARIS_KEY_PASSWORD: ${{ secrets.POLARIS_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.schluessel.outputs.art }}" = "release" ]; then
+            ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }}
+          else
+            ./gradlew --no-daemon assembleDebug -PversionCode=${{ github.run_number }}
+          fi
+
+      - name: APK benennen
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          ART=${{ steps.schluessel.outputs.art }}
+          QUELLE=$(ls android/app/build/outputs/apk/$ART/*.apk | head -1)
+          ZIEL="polaris-$VERSION-$ART.apk"
+          cp "$QUELLE" "$ZIEL"
+          echo "datei=polier_pro/$ZIEL" >> "$GITHUB_OUTPUT"
+          echo "Gebaut: $ZIEL (versionCode ${{ github.run_number }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polaris-apk
+          path: ${{ steps.apk.outputs.datei }}
+          retention-days: 30
+
+      - name: An Release anhängen (nur bei Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.datei }}
