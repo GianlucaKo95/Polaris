@@ -146,19 +146,25 @@ def purge(max_age_seconds=7200):
             except SystemExit:
                 pass
 
-def release(run_number, bundle_identifier, max_wait=45 * 60):
+def release(run_number, bundle_identifier, max_wait=45 * 60, hochgeladen=True):
     """Räumt Zertifikat und Profile DIESES Laufs weg, sobald Apple den Build verarbeitet hat (vorher → ITMS-90035).
-    Läuft als eigener Linux-Job nach dem Upload, damit der Platz für Zertifikate (max. 2) sofort wieder frei ist –
-    z. B. für Couchpotato. Ohne laufende Verarbeitung (Upload fehlgeschlagen) wird sofort geräumt."""
+    Läuft als eigener Linux-Job nach dem Upload, damit der Platz für Zertifikate (max. 2) bald wieder frei ist.
+    Gewartet wird auf den Build mit der Nummer dieses Laufs (CURRENT_PROJECT_VERSION = Laufnummer): Direkt nach
+    dem Upload ist er bei Apple oft noch gar nicht gelistet – „nichts in Verarbeitung“ hieße dann fälschlich
+    „fertig“. Ohne Upload (Lauf vorher gescheitert) wird sofort geräumt."""
     app = api("GET", f"/v1/apps?filter[bundleId]={bundle_identifier}").get("data", [])
     start = time.time()
-    while app and time.time() - start < max_wait:
-        builds = api("GET", f"/v1/builds?filter[app]={app[0]['id']}&sort=-uploadedDate&limit=3").get("data", [])
-        processing = [b["attributes"].get("version") for b in builds if b["attributes"].get("processingState") == "PROCESSING"]
-        if not processing:
+    while hochgeladen and app and time.time() - start < max_wait:
+        builds = api("GET", f"/v1/builds?filter[app]={app[0]['id']}&filter[version]={run_number}&limit=5").get("data", [])
+        zustand = builds[0]["attributes"].get("processingState") if builds else None
+        if zustand and zustand != "PROCESSING":
+            print(f"Build {run_number}: {zustand}")
             break
-        print("Apple verarbeitet noch Build", ", ".join(processing), "– warte 60 s")
+        print(f"Build {run_number}:", "noch nicht gelistet" if not zustand else "Apple verarbeitet noch", "– warte 60 s")
         time.sleep(60)
+    else:
+        if hochgeladen and app:
+            print(f"::warning::Build {run_number} nach {max_wait // 60} Minuten noch nicht verarbeitet – räume trotzdem auf")
     prefixes = (f"{PREFIX} {run_number}-",)
     for prof in api("GET", "/v1/profiles?limit=200").get("data", []):
         name = prof["attributes"].get("name", "")
@@ -267,7 +273,10 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "certs": certs(sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else None); raise SystemExit
     if cmd == "purge": purge(); raise SystemExit
-    if cmd == "release": release(sys.argv[2], sys.argv[3]); raise SystemExit
+    if cmd == "release":
+        # 4. Argument: Ergebnis des Upload-Jobs (success → auf Apples Verarbeitung warten)
+        release(sys.argv[2], sys.argv[3], hochgeladen=(sys.argv[4] == "success") if len(sys.argv) > 4 else True)
+        raise SystemExit
     if cmd == "status": status(sys.argv[2]); raise SystemExit
     if cmd == "create": create(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "extra": extra(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])

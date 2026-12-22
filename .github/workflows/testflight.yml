@@ -75,4 +75,4 @@ jobs:
           [ -n "$ASC_KEY_P8" ] || exit 0
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/key.p8"
           export ASC_KEY_PATH="$RUNNER_TEMP/key.p8"
-          python3 polier_pro/ci/asc.py release "$GITHUB_RUN_NUMBER" de.koeven.polaris
+          python3 polier_pro/ci/asc.py release "$GITHUB_RUN_NUMBER" de.koeven.polaris "${{ needs.upload.result }}"
