@@ -62,7 +62,15 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      # Android SDK ist auf ubuntu-latest vorinstalliert (ANDROID_HOME); nur die
+      # Plattform und Build-Tools, die Capacitor 8 verlangt, nachinstallieren.
+      # (android-actions/setup-android@v3 scheiterte dort beim Einrichten.)
+      - name: Android SDK ergänzen
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
       - name: Abhängigkeiten
         run: npm ci
