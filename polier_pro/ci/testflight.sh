@@ -32,6 +32,12 @@ fi
 
 echo "== Web-App bauen und nach iOS übernehmen"
 npm ci --no-audit --no-fund || exit 21
+# package-lock.json enthält Rollup und esbuild nur für Linux (Docker-Build, APK). Auf dem Mac die
+# passenden Programmteile in genau derselben Version nachziehen, ohne die Paketdatei zu ändern.
+ARCH=$(uname -m | sed 's/x86_64/x64/')
+ROLLUP_V=$(node -p "require('./node_modules/rollup/package.json').version")
+ESBUILD_V=$(node -p "require('./node_modules/esbuild/package.json').version")
+npm install --no-save --no-audit --no-fund "@rollup/rollup-darwin-${ARCH}@${ROLLUP_V}" "@esbuild/darwin-${ARCH}@${ESBUILD_V}" || exit 24
 npx vite build || exit 22
 npx cap sync ios || exit 23
 
