@@ -16,7 +16,9 @@ on:
         description: "Mac-Runner"
         type: choice
         # xcode-27 gibt es nur in Meeterz/Hausgeist; macos-latest ist für öffentliche Repos kostenlos
-        options: [macos-latest, xcode-27]
+        # Findet GitHub 15 Minuten keinen freien Mac, bricht der Lauf ab („not acquired by Runner“):
+        # dann einen anderen Pool wählen – macos-15-intel ist ein eigener (Intel-)Pool
+        options: [macos-latest, macos-15, macos-15-intel, xcode-27]
         default: macos-latest
 
 concurrency:
