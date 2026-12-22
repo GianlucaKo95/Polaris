@@ -35,6 +35,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { nativSenden } from "../_shared/nativPush.ts";
 
 const SUPABASE_URL      = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -42,7 +43,9 @@ const VAPID_PUBLIC_KEY  = Deno.env.get("VAPID_PUBLIC_KEY")!;
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY")!;
 const VAPID_SUBJECT     = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com";
 
-webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+// Web-Push nur mit VAPID-Schlüsseln; native Mitteilungen laufen auch ohne
+const WEBPUSH_AKTIV = !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+if (WEBPUSH_AKTIV) webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -64,6 +67,7 @@ async function schonHeuteGesendet(typ: string): Promise<boolean> {
 
 async function sendeAnSubscriptions(subs: PushSub[], titel: string, text: string, tag: string): Promise<number> {
   let versendet = 0;
+  if (!WEBPUSH_AKTIV) return 0;
   for (const sub of subs) {
     try {
       await webpush.sendNotification(
@@ -84,10 +88,11 @@ async function sendeAnSubscriptions(subs: PushSub[], titel: string, text: string
   return versendet;
 }
 
-async function sendeAnAlle(titel: string, text: string, tag: string): Promise<number> {
+async function sendeAnAlle(titel: string, text: string, tag: string, ziel?: string): Promise<number> {
+  const nativ = await nativSenden(supabase, null, { titel, text, tag, ziel });
   const { data: subs, error } = await supabase.from("push_subscriptions").select("*");
-  if (error || !subs?.length) return 0;
-  return sendeAnSubscriptions(subs as PushSub[], titel, text, tag);
+  if (error || !subs?.length) return nativ;
+  return nativ + await sendeAnSubscriptions(subs as PushSub[], titel, text, tag);
 }
 
 // Push an alle Nutzer einer Firma mit einer der angegebenen Rollen.
@@ -95,9 +100,10 @@ async function sendeAnRollen(firmaId: number, rollen: string[], titel: string, t
   const { data: profile } = await supabase.from("profile").select("id").eq("firma_id", firmaId).in("rolle", rollen);
   const profilIds = (profile || []).map(p => p.id);
   if (!profilIds.length) return 0;
+  const nativ = await nativSenden(supabase, profilIds, { titel, text, tag, ziel: "aufgaben" });
   const { data: subs } = await supabase.from("push_subscriptions").select("*").in("profil_id", profilIds);
-  if (!subs?.length) return 0;
-  return sendeAnSubscriptions(subs as PushSub[], titel, text, tag);
+  if (!subs?.length) return nativ;
+  return nativ + await sendeAnSubscriptions(subs as PushSub[], titel, text, tag);
 }
 
 // Rollen, die bei Erreichen einer Stufe NEU informiert werden (kumulativ:
@@ -182,7 +188,7 @@ Deno.serve(async () => {
 
   if (stunde === 17 && !(await schonHeuteGesendet("tagesbericht"))) {
     ergebnis["tagesbericht"] = await sendeAnAlle(
-      "📋 Tagesbericht nicht vergessen", "Bitte den Tagesbericht für heute erfassen.", "tagesbericht"
+      "📋 Tagesbericht nicht vergessen", "Bitte den Tagesbericht für heute erfassen.", "tagesbericht", "tagebuch"
     );
   }
 

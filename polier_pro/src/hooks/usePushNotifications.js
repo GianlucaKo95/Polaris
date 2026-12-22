@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { lokaleNotification, pushBerechtigung, synchronisierePushAbo } from "../lib/push.js";
+import { istNativ } from "../lib/plattform.js";
+import { nativPushMoeglich, nativPushStatus, nativPushAktivieren } from "../lib/nativPush.js";
 
 // Nur einmal pro Kalendertag und Erinnerungstyp feuern (in localStorage
 // gemerkt) — verhindert sowohl "nie" (früher: nur ein einmaliger Check beim
@@ -13,15 +15,29 @@ function schonHeuteBenachrichtigt(typ) {
   return false;
 }
 
-export function usePushNotifications(projekte, eigeneFirma) {
+export function usePushNotifications(projekte, eigeneFirma, session) {
+  const nativ = istNativ();
   const [erlaubt, setErlaubt] = useState(
-    typeof Notification !== "undefined" ? Notification.permission === "granted" : false
+    !nativ && typeof Notification !== "undefined" ? Notification.permission === "granted" : false
   );
+  // Installierte App: Erlaubnis des Systems abfragen; ist sie schon erteilt,
+  // das Gerät bei jedem Start neu anmelden (Token kann sich ändern)
+  const nativMoeglich = nativPushMoeglich();
+  useEffect(() => {
+    if (!nativMoeglich || !session?.access_token) return;
+    nativPushStatus().then(s => {
+      if (s !== "granted") return;
+      setErlaubt(true);
+      nativPushAktivieren(session, { fragen: false });
+    });
+  }, [nativMoeglich, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
   const projekteRef = useRef(projekte);
   projekteRef.current = projekte;
 
   useEffect(() => {
-    if (!erlaubt) return;
+    // Lokale Erinnerungen nutzen die Browser-Notification-API – in der App
+    // kommen Erinnerungen als native Mitteilung vom Server
+    if (!erlaubt || nativ) return;
 
     function pruefeErinnerungen() {
       const now = new Date();
@@ -66,7 +82,11 @@ export function usePushNotifications(projekte, eigeneFirma) {
     return () => clearInterval(interval);
   }, [erlaubt]);
 
-  async function berechtigung(session) {
+  async function berechtigung(sitzung) {
+    if (nativ) {
+      setErlaubt(await nativPushAktivieren(sitzung || session));
+      return;
+    }
     const ok = await pushBerechtigung();
     setErlaubt(ok);
     if (ok) {
@@ -74,9 +94,10 @@ export function usePushNotifications(projekte, eigeneFirma) {
       // Läuft im Hintergrund weiter, auch wenn kein echter Push konfiguriert
       // ist (dann macht synchronisierePushAbo nichts) oder das Speichern
       // fehlschlägt — lokale Erinnerungen sind davon unabhängig.
-      synchronisierePushAbo(session).catch(() => {});
+      synchronisierePushAbo(sitzung || session).catch(() => {});
     }
   }
 
-  return { erlaubt, berechtigung };
+  // In der App ohne Firebase-Konfiguration (Android) gibt es keine Mitteilungen
+  return { erlaubt, berechtigung, verfuegbar: !nativ || nativMoeglich };
 }

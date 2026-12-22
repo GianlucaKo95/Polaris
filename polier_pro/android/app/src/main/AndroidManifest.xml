@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Rücksprung vom Firmen-Login (SSO): de.koeven.polaris://login -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="de.koeven.polaris" android:host="login" />
+            </intent-filter>
+
         </activity>
 
         <provider
@@ -36,10 +44,9 @@
         </provider>
     </application>
 
-    <!-- Permissions — die App nutzt ausschließlich Web-APIs
-         (navigator.geolocation für die Stempeluhr, getUserMedia für das
-         Diktierfeld, <input capture> für Baustellenfotos), keine nativen
-         Capacitor-Plugins dafür. Capacitors BridgeWebChromeClient fragt bei
+    <!-- Permissions — Standort (Stempeluhr) und Kamera (<input capture>) laufen
+         über Web-APIs; Diktat, Teilen und Mitteilungen über native Plugins
+         (src/lib/nativ.js, src/lib/nativPush.js). Capacitors BridgeWebChromeClient fragt bei
          vorhandenem Manifest-Eintrag automatisch die passende Android-
          Laufzeitberechtigung an, sobald die Web-API das erste Mal
          aufgerufen wird — ungetestet auf echtem Gerät/Emulator, da dafür
@@ -51,4 +58,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Android 13+: Mitteilungen brauchen eine eigene Erlaubnis (lib/nativPush.js) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

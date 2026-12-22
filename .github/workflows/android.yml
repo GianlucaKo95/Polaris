@@ -12,6 +12,9 @@ name: Android-APK bauen
 #   VITE_PUSH_VAPID_PUBLIC                      optional
 #   POLARIS_KEYSTORE_BASE64                     optional: Upload-Schlüssel (base64 der .jks)
 #   POLARIS_KEYSTORE_PASSWORD, POLARIS_KEY_ALIAS, POLARIS_KEY_PASSWORD
+#   GOOGLE_SERVICES_JSON                        optional: google-services.json aus Firebase
+#                                               (Android-App de.koeven.polaris), schaltet
+#                                               native Mitteilungen ein
 # Ohne Schlüssel entsteht eine Debug-APK. Die lässt sich installieren, aber
 # Updates gehen nur über dieselbe Signatur: für den echten Einsatz den
 # Schlüssel einmal anlegen und als Secret hinterlegen (siehe README).
@@ -71,8 +74,24 @@ jobs:
             exit 1
           fi
 
+      - name: Firebase-Konfiguration (Mitteilungen)
+        id: firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            grep -q '"de.koeven.polaris"' android/app/google-services.json \
+              || { echo "::error::google-services.json enthält die App de.koeven.polaris nicht"; exit 1; }
+            echo "aktiv=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Ohne GOOGLE_SERVICES_JSON: APK ohne native Mitteilungen"
+            echo "aktiv=0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Web-App bauen und in Android übernehmen
         env:
+          VITE_FCM_AKTIV: ${{ steps.firebase.outputs.aktiv }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_PUSH_VAPID_PUBLIC: ${{ secrets.VITE_PUSH_VAPID_PUBLIC }}

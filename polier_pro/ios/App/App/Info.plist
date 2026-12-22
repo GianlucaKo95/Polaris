@@ -6,6 +6,18 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<!-- Rücksprung vom Firmen-Login (SSO): de.koeven.polaris://login -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>de.koeven.polaris</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>de.koeven.polaris</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Polaris</string>
 	<key>CFBundleExecutable</key>

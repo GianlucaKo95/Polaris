@@ -301,7 +301,7 @@ export default function PolierApp() {
   // sonst landet null statt der gespeicherten Zuschläge in der Datenbank
   const [zuschlaegeGeladen, setZuschlaegeGeladen] = useState(false);
   const pwa  = usePWA();
-  const push = usePushNotifications(projekte, eigeneFirma);
+  const push = usePushNotifications(projekte, eigeneFirma, auth.session);
   const offline = useOfflineSync(pwa.online === false ? false : true, sbConnected);
 
   // Onboarding: gilt als abgeschlossen wenn entweder localStorage es sagt
@@ -706,6 +706,12 @@ export default function PolierApp() {
     // Administratoren sehen ihren Einrichtungs-Schnellstart, auch mit Zusatzrolle
     hilfeKontextSetzen({ rolle: istVerwalter ? "administrator" : aktiveRolle, zielOeffnen: ziel => zielOeffnenRef.current?.(ziel) });
   }, [aktiveRolle, istVerwalter]);
+  // Tipp auf eine native Mitteilung (lib/nativPush.js): Ziel wie „aufgaben“ öffnen
+  useEffect(() => {
+    const oeffnen = e => zielOeffnenRef.current?.({ tab: e.detail });
+    window.addEventListener("polaris-ziel", oeffnen);
+    return () => window.removeEventListener("polaris-ziel", oeffnen);
+  }, []);
 
   // Erstmaliges Sperren nach Login/App-Start, sobald ein Profil mit
   // hinterlegter PIN feststeht (pro Profil nur einmal, nicht bei jedem
@@ -1301,7 +1307,7 @@ export default function PolierApp() {
     return (
       <>
         {tab === "dashboard" && (
-          <PushBanner erlaubt={push.erlaubt} berechtigung={() => push.berechtigung(auth.session)} />
+          <PushBanner erlaubt={push.erlaubt || !push.verfuegbar} berechtigung={() => push.berechtigung(auth.session)} />
         )}
         {speicherFehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)",
@@ -1630,6 +1636,7 @@ export default function PolierApp() {
       arbeitsschutz: "arbeitsschutz", geraete: "geraete", profil: "profil", abwesenheiten: "abwesenheiten", einstellungen: "firmen" };
     const tabId = ziel.tab || SEITE_ZU_TAB[ziel.seite];
     if (ziel.seite === "baustellen" && !ziel.tab) { setUnterseite(null); setAppSeite(navIds.includes("baustelle") ? "baustelle" : "heute"); return; }
+    if (tabId && navIds.includes(tabId)) { setUnterseite(null); waehleNav(tabId); return; }
     if (tabId && tabErlaubt(tabId)) {
       if (navIds.includes(tabId)) { waehleNav(tabId); return; }
       oeffneUnterseite(tabId); return;
@@ -1659,7 +1666,7 @@ export default function PolierApp() {
       ))}
       <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
         kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />
-      <PushBanner erlaubt={push.erlaubt} berechtigung={() => push.berechtigung(auth.session)} />
+      <PushBanner erlaubt={push.erlaubt || !push.verfuegbar} berechtigung={() => push.berechtigung(auth.session)} />
     </>
   );
   const ohneBaustelle = (

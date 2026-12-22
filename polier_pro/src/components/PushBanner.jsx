@@ -5,9 +5,10 @@ import { useIstDesktop } from "../hooks/useIstDesktop.js";
 
 export function PushBanner({ erlaubt, berechtigung }) {
   const istDesktop = useIstDesktop();
-  // Web-Push gibt es in der installierten App nicht (WebView); native
-  // Mitteilungen kommen später über APNs/FCM
-  if (erlaubt || istNativ()) return null;
+  // In der installierten App fragt „Aktivieren“ das System nach der
+  // Erlaubnis für native Mitteilungen (APNs/FCM, siehe lib/nativPush.js)
+  if (erlaubt) return null;
+  const nativ = istNativ();
   return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 16px", marginBottom:16,
       display:"flex", alignItems:"center", gap:12 }}>
@@ -15,7 +16,7 @@ export function PushBanner({ erlaubt, berechtigung }) {
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ color:"var(--text)" }}>Erinnerungen aktivieren</div>
         <div style={{ color:"var(--text2)", fontSize: istDesktop ? 13 : 14 }}>
-          Wetterwarnung, Verzug und Tagesbericht{!PUSH_VAPID_PUBLIC && ", solange Polaris geöffnet ist"}
+          Wetterwarnung, Verzug und Tagesbericht{!nativ && !PUSH_VAPID_PUBLIC && ", solange Polaris geöffnet ist"}
         </div>
       </div>
       <button onClick={berechtigung} className="desk-nav"

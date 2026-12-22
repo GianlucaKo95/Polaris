@@ -21,6 +21,14 @@ export ASC_KEY_PATH="$KEYDIR/AuthKey_${ASC_KEY_ID}.p8"
 
 echo "== App-ID und App in App Store Connect prüfen"
 python3 ci/asc.py vorbereiten "$BUNDLE_ID" "Polaris" || exit $?
+# Native Mitteilungen: Fähigkeit an der App-ID einschalten (vor dem Profil, sonst fehlt sie darin).
+# Klappt das nicht, ohne Push bauen statt mit unpassendem Profil zu scheitern.
+if python3 ci/asc.py capability "$BUNDLE_ID" PUSH_NOTIFICATIONS; then
+  echo "Mitteilungen: an der App-ID aktiv"
+else
+  echo "::warning::Push an der App-ID nicht einschaltbar – Build ohne Mitteilungen"
+  sed -i '' '/CODE_SIGN_ENTITLEMENTS = App\/App.entitlements;/d' ios/App/App.xcodeproj/project.pbxproj
+fi
 
 echo "== Web-App bauen und nach iOS übernehmen"
 npm ci --no-audit --no-fund || exit 21

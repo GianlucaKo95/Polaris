@@ -29,6 +29,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { nativKonfiguriert, nativSenden } from "../_shared/nativPush.ts";
 
 const SUPABASE_URL      = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -64,7 +65,8 @@ Deno.serve(async (req: Request) => {
   // (siehe src/lib/push.js) — die Mängelmeldung selbst ist zu diesem
   // Zeitpunkt bereits erfolgreich gespeichert, das hier ist rein additiv,
   // also ein stiller No-Op statt eines Fehlers.
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return json({ ok: true, versendet: 0 });
+  const webpushAktiv = !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+  if (!webpushAktiv && !nativKonfiguriert()) return json({ ok: true, versendet: 0 });
 
   let token: string, titel: string;
   try {
@@ -94,9 +96,14 @@ Deno.serve(async (req: Request) => {
   const profilIds = (profile || []).map(p => p.id);
   if (!profilIds.length) return json({ ok: true, versendet: 0 });
 
+  // Native App (APNs/FCM) zuerst, dann Web-Push
+  const nativ = await nativSenden(admin, profilIds, {
+    titel: "Kunde hat einen Mangel gemeldet", text: `${projekt?.name || "Projekt"}: ${titel}`,
+    tag: "kundenportal-mangel", ziel: "aufgaben",
+  });
   const { data: subs } = await admin
     .from("push_subscriptions").select("*").in("profil_id", profilIds);
-  if (!subs?.length) return json({ ok: true, versendet: 0 });
+  if (!subs?.length || !webpushAktiv) return json({ ok: true, versendet: nativ });
 
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
@@ -106,7 +113,7 @@ Deno.serve(async (req: Request) => {
     tag: "kundenportal-mangel",
   });
 
-  let versendet = 0;
+  let versendet = nativ;
   for (const sub of subs as PushSub[]) {
     try {
       await webpush.sendNotification(

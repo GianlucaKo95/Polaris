@@ -77,6 +77,22 @@ Secrets unter *Settings › Secrets and variables › Actions*: `POLARIS_KEYSTOR
 
 Lokal: `npm run cap:sync` und dann `cd android && ./gradlew assembleDebug` (Android SDK und JDK 21 nötig).
 
+## Native Mitteilungen und Firmen-Login in der App
+
+Vorbereitet, aber erst aktiv, wenn die folgenden Schritte erledigt sind. Fehlt etwas, läuft die App ohne die jeweilige Funktion weiter.
+
+**Mitteilungen (iOS über APNs, Android über FCM)** – dieselben Erinnerungen wie Web-Push (Wetter morgens, Tagesbericht abends, Verzug, Kundenmängel):
+
+1. `supabase-push-geraete.sql` im SQL-Editor ausführen (Tabelle `push_geraete`).
+2. Secrets der Edge Functions im Polaris-Supabase-Projekt setzen, Werte wie bei Meeterz:
+   - `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (Inhalt der .p8): ein APNs-Schlüssel gilt für alle Apps des Teams. **`APNS_BUNDLE_ID` nicht übernehmen** – Polaris nutzt fest `de.koeven.polaris` (änderbar über `POLARIS_APNS_BUNDLE_ID`).
+   - `FCM_SERVICE_ACCOUNT`: im Meeterz-Firebase-Projekt eine Android-App `de.koeven.polaris` hinzufügen, dann gilt dasselbe Dienstkonto.
+3. Edge Functions `send-push-reminders` und `kundenportal-mangel-push` neu deployen (nutzen `_shared/nativPush.ts`).
+4. Android: die neue `google-services.json` aus Firebase als GitHub-Secret `GOOGLE_SERVICES_JSON` hinterlegen. Ohne sie baut der APK-Workflow ohne Mitteilungen (die App würde sonst beim Anmelden für Push abstürzen).
+5. iOS: nichts weiter – der TestFlight-Workflow schaltet die Push-Fähigkeit an der App-ID selbst ein.
+
+**Firmen-Login (SSO) in der App:** Die App öffnet den Login im In-App-Browser und kommt über `de.koeven.polaris://login` zurück. Dafür in Supabase unter *Authentication › URL Configuration › Redirect URLs* `de.koeven.polaris://login` eintragen.
+
 ## Supabase (optional)
 
 Für Datenpersistenz und Foto-Upload:

@@ -5,6 +5,15 @@ import { sbGetProfile, supabase, sbSignIn, sbSignOut, sbBenutzernameLoginEmails,
 export const istSsoKonto = user => String(user?.app_metadata?.provider || "").startsWith("sso:")
   || (user?.app_metadata?.providers || []).some(p => String(p).startsWith("sso:"));
 import { ROLLEN } from "../config/konstanten.js";
+import { App as NativeApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
+import { nativPushAbmelden } from "../lib/nativPush.js";
+import { istNativ } from "../lib/plattform.js";
+
+// Rücksprung vom Firmen-Login in die installierte App (URL-Schema in
+// Info.plist und AndroidManifest; in Supabase unter Auth › URL Configuration
+// als Redirect URL eintragen)
+export const SSO_APP_RUECKSPRUNG = "de.koeven.polaris://login";
 
 export function useAuth() {
   const [session, setSession]   = useState(() => {
@@ -36,13 +45,41 @@ export function useAuth() {
       // Session übernehmen wie bei der Anmeldung mit Passwort.
       sessionStorage.removeItem("polaris-sso");
       window.history.replaceState({}, "", window.location.pathname);
-      supabase.auth.getUser(token).then(({ data, error }) => {
-        if (error || !data?.user) { setFehler("Die Anmeldung über Single Sign-On ist fehlgeschlagen."); return; }
-        const neu = { access_token: token, refresh_token: refresh || "", expires_in: Number(params.get("expires_in")) || 3600, user: data.user };
-        localStorage.setItem("polaris-session", JSON.stringify(neu));
-        setSession(neu);
-      });
+      ssoSitzungUebernehmen(token, refresh, params.get("expires_in"));
     }
+  }, []);
+
+  // Token aus dem SSO-Rücksprung prüfen und als Session übernehmen wie bei der
+  // Anmeldung mit Passwort (Browser: Adress-Hash, App: URL-Schema)
+  function ssoSitzungUebernehmen(token, refresh, laufzeit) {
+    supabase.auth.getUser(token).then(({ data, error }) => {
+      if (error || !data?.user) { setFehler("Die Anmeldung über Single Sign-On ist fehlgeschlagen."); setLoading(false); return; }
+      const neu = { access_token: token, refresh_token: refresh || "", expires_in: Number(laufzeit) || 3600, user: data.user };
+      localStorage.setItem("polaris-session", JSON.stringify(neu));
+      setSession(neu);
+      setLoading(false);
+    });
+  }
+
+  // Installierte App: Rücksprung vom Firmen-Login über das URL-Schema
+  useEffect(() => {
+    if (!istNativ()) return;
+    const hoerer = NativeApp.addListener("appUrlOpen", ({ url }) => {
+      if (!String(url).startsWith(SSO_APP_RUECKSPRUNG)) return;
+      Browser.close().catch(() => {});
+      const teil = String(url).split("#")[1] || String(url).split("?")[1] || "";
+      const p = new URLSearchParams(teil);
+      const token = p.get("access_token");
+      if (!token) {
+        setFehler(p.get("error_description") || "Die Anmeldung über Single Sign-On wurde abgebrochen.");
+        setLoading(false);
+        return;
+      }
+      ssoSitzungUebernehmen(token, p.get("refresh_token"), p.get("expires_in"));
+    });
+    // Schließt jemand den In-App-Browser ohne Anmeldung, nicht ewig „lädt“
+    const zu = Browser.addListener("browserFinished", () => setLoading(false));
+    return () => { hoerer.then(h => h.remove()); zu.then(h => h.remove()); };
   }, []);
 
   // Single Sign-On über den Identity Provider der Firma (Azure AD/Entra ID,
@@ -52,8 +89,15 @@ export function useAuth() {
     if (!d.includes(".")) { setFehler("Bitte die Firmen-Domain angeben, z. B. musterbau.de."); return; }
     setLoading(true); setFehler("");
     try {
-      const { data, error } = await supabase.auth.signInWithSSO({ domain: d, options: { redirectTo: window.location.origin + window.location.pathname } });
+      const nativ = istNativ();
+      const { data, error } = await supabase.auth.signInWithSSO({ domain: d,
+        options: { redirectTo: nativ ? SSO_APP_RUECKSPRUNG : window.location.origin + window.location.pathname } });
       if (error || !data?.url) throw error || new Error("keine Adresse");
+      if (nativ) {
+        // In-App-Browser; die Sitzung kommt über appUrlOpen zurück
+        await Browser.open({ url: data.url, presentationStyle: "popover" });
+        return;
+      }
       sessionStorage.setItem("polaris-sso", "1");
       window.location.href = data.url;
     } catch {
@@ -306,6 +350,7 @@ export function useAuth() {
   }
 
   async function abmelden() {
+    if (session?.access_token) await nativPushAbmelden(session);
     if (session?.access_token) await sbSignOut(session.access_token);
     localStorage.removeItem("polaris-session");
     setSession(null); setProfil(null);

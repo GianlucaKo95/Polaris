@@ -1,2 +1,5 @@
 /build/*
 !/build/.npmkeep
+
+# Firebase-Konfiguration kommt im APK-Workflow aus dem Secret GOOGLE_SERVICES_JSON
+google-services.json
