@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { istIosApp } from "../lib/plattform.js";
 import { Building2, MapPin, User, Phone, Euro, RefreshCw, Pencil, Plus, CircleX, Trash2, ChevronLeft, ChevronRight, Lock, CreditCard, TriangleAlert, Check } from "lucide-react";
 import IntervallWahl from "../components/IntervallWahl.jsx";
 import { sbClientMitToken, sbSubSpeichern, sbSubLoeschen, sbStripeCheckoutStarten, sbStripePortalOeffnen, sbPlanConfigListe, planConfigAnzeige } from "../lib/supabase.js";
@@ -450,7 +451,8 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
               </div>
             )}
 
-            {firma.stripe_subscription_id ? (
+            {/* iOS-App: kein Abo-Kauf und keine Abo-Verwaltung (Apples Regeln) */}
+            {istIosApp() ? null : firma.stripe_subscription_id ? (
               <button onClick={() => abrechnungOeffnen("portal")} disabled={abrechnungLaedt !== null}
                 style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:8,
                   padding:"9px 16px", cursor: abrechnungLaedt ? "default" : "pointer", fontWeight:700,

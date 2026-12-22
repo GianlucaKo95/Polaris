@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, CalendarX, Users, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { WeatherView } from "./WeatherView.jsx";
 import { terminprognose } from "../lib/terminkette.js";
 import { useIstDesktop } from "../hooks/useIstDesktop.js";
@@ -11,7 +11,7 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
   const kritisch  = aufgaben.filter(a => a.prioritaet === "kritisch" && a.status !== "abgeschlossen").length;
   const maengel   = aufgaben.filter(a => a.ist_mangel && a.status !== "abgeschlossen").length;
   const ueberfaellig = aufgaben.filter(a => a.faellig_am &&
-    new Date(a.faellig_am) < new Date() && a.status !== "abgeschlossen");
+    String(a.faellig_am).slice(0, 10) < new Date().toLocaleDateString("sv-SE") && a.status !== "abgeschlossen");
   const totalMann = kolonnen.reduce((s,k) => s + (k.mitarbeiter?.length || 0), 0);
 
   // Baustellen-Cockpit — automatische Zusammenfassung ohne manuelles
@@ -91,14 +91,14 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
       )}
 
       {/* Kennzahlen — jede Kachel ist ein Sprungziel */}
-      <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", gap: istDesktop ? 16 : 10, marginBottom: istDesktop ? 24 : 12 }}>
-        <KpiKachel d={istDesktop} label="Offene Aufgaben" wert={offeneAufgaben.length}
+      <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", gap: istDesktop ? 16 : 8, marginBottom: 24 }}>
+        <KpiKachel label="Offene Aufgaben" wert={offeneAufgaben.length}
           farbe="var(--yellow)" onClick={() => springeZu("aufgaben","offen")} />
-        <KpiKachel d={istDesktop} label="Kritisch" wert={kritisch}
+        <KpiKachel label="Kritisch" wert={kritisch}
           farbe={kritisch>0 ? "var(--red)" : "var(--green)"} onClick={() => springeZu("aufgaben","kritisch")} />
-        <KpiKachel d={istDesktop} label="Mängel" wert={maengel}
+        <KpiKachel label="Mängel" wert={maengel}
           farbe={maengel>0 ? "var(--red)" : "var(--green)"} onClick={() => springeZu("aufgaben","maengel")} />
-        <KpiKachel d={istDesktop} label="Überfällig" wert={ueberfaellig.length}
+        <KpiKachel label="Überfällig" wert={ueberfaellig.length}
           farbe={ueberfaellig.length>0 ? "var(--orange)" : "var(--green)"} onClick={() => springeZu("aufgaben","alle")} />
       </div>
 
@@ -128,38 +128,23 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
               })}
             </div>
           )}
-          {!istDesktop && heuteDran.map(a => {
-            const istUeberfaellig = ueberfaellig.includes(a);
-            return (
-              <div key={a.id} onClick={() => springeZu("aufgaben")}
-                className={istDesktop ? "desk-zeile" : undefined}
-                style={{ background:"var(--surface)", border:"1px solid var(--border)",
-                  borderLeft: istDesktop ? "1px solid var(--border)" : `4px solid ${istUeberfaellig ? "var(--red)" : "var(--yellow)"}`,
-                  borderRadius: istDesktop ? 8 : undefined,
-                  marginBottom:6, display:"flex", cursor:"pointer" }}>
-                <div style={{ flex:1, padding:"9px 14px" }}>
-                  <div style={{ display:"flex", justifyContent:"space-between", gap:10 }}>
-                    <div style={{ fontSize:14, fontWeight:700, color:"var(--text)" }}>{a.titel}</div>
-                    <div style={{ background: istUeberfaellig ? "var(--rbg)" : "var(--ybg)",
-                      color: istUeberfaellig ? "var(--red)" : "var(--ydark)",
-                      padding:"3px 8px", fontSize:10, fontWeight:800, whiteSpace:"nowrap" }}>
-                      {istDesktop ? (istUeberfaellig ? "Überfällig" : "Offen") : istUeberfaellig ? "ÜBERFÄLLIG" : "OFFEN"}
-                    </div>
-                  </div>
-                  <div style={{ display:"flex", gap:14, marginTop:6, color:"var(--muted)", fontSize:11.5, fontWeight:600 }}>
-                    {a.faellig_am && (
-                      <span style={{ display:"flex", alignItems:"center", gap:4,
-                        color: istUeberfaellig ? "var(--red)" : "var(--muted)" }}>
-                        {istUeberfaellig ? <CalendarX size={13}/> : <Calendar size={13}/>}
-                        {new Date(a.faellig_am).toLocaleDateString("de-DE")}
-                      </span>
-                    )}
-                    {a.zustaendig && <span>{a.zustaendig}</span>}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {!istDesktop && (
+            <div className="app-liste" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden", marginBottom:24 }}>
+              {heuteDran.map(a => {
+                const istUeberfaellig = ueberfaellig.includes(a);
+                const tag = a.faellig_am ? new Date(a.faellig_am + "T12:00").toLocaleDateString("de-DE", { day:"numeric", month:"short" }) : null;
+                return (
+                  <button key={a.id} className="tipp" onClick={() => springeZu("aufgaben")}
+                    style={{ all:"unset", boxSizing:"border-box", width:"100%", cursor:"pointer", display:"block", padding:"12px 16px" }}>
+                    <span style={{ display:"block", fontSize:16, lineHeight:"20px" }}>{a.titel}</span>
+                    <span style={{ display:"block", fontSize:14, lineHeight:"20px", marginTop:2, color: istUeberfaellig ? "var(--red)" : "var(--text2)" }}>
+                      {[tag && (istUeberfaellig ? `Überfällig seit ${tag}` : `Fällig ${tag}`), a.zustaendig].filter(Boolean).join(" · ") || "Offen"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
 
@@ -168,8 +153,8 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
         <>
           <SektionsTitel label="Fortschritt" />
           <div onClick={() => springeZu("aufgaben","beton")}
-            style={{ background:"var(--surface)", padding:12,
-              marginBottom:12, cursor:"pointer", border:"1px solid var(--border)" }}>
+            style={{ background:"var(--surface)", padding:16, borderRadius:12,
+              marginBottom:16, cursor:"pointer", border:"1px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between",
               alignItems:"baseline", marginBottom:6 }}>
               <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>Betonage</div>
@@ -177,8 +162,8 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
                 {betonM2Fertig} / {betonM2Gesamt} m²
               </div>
             </div>
-            <div style={{ background:"var(--surface2)", height:8 }}>
-              <div style={{ background:"var(--yellow)", height:"100%",
+            <div style={{ background:"var(--surface2)", height:8, borderRadius:4, overflow:"hidden" }}>
+              <div style={{ background:"var(--text)", height:"100%",
                 width:`${betonM2Gesamt>0 ? (betonM2Fertig/betonM2Gesamt*100) : 0}%`,
                 transition:"width 0.5s" }} />
             </div>
@@ -192,15 +177,15 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
         <SektionsLabel label="Kolonnen vor Ort" />
         {kolonnen.length > 0 && (
           <button onClick={() => springeZu("kolonnen")}
-            style={{ background:"none", border:"none", color: istDesktop ? "var(--text2)" : "var(--ydark)",
-              fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
-            {istDesktop ? "Alle Kolonnen" : "Alle ansehen →"}
+            style={{ background:"none", border:"none", color:"var(--text2)", minHeight: istDesktop ? undefined : 44,
+              fontSize: istDesktop ? 12 : 14, cursor:"pointer", fontFamily:"inherit" }}>
+            Alle Kolonnen
           </button>
         )}
       </div>
       {kolonnen.length === 0 && (
-        <div style={{ background:"var(--surface)", padding:"14px 16px",
-          textAlign:"center", color:"var(--muted)", fontSize:13,
+        <div style={{ background:"var(--surface)", padding:16, borderRadius:12,
+          color:"var(--text2)", fontSize:14,
           border:"1px solid var(--border)" }}>
           Noch keine Kolonnen eingeteilt
         </div>
@@ -220,89 +205,47 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
           ))}
         </div>
       )}
-      {!istDesktop && kolonnen.slice(0,3).map(k => (
-        <div key={k.id} onClick={() => springeZu("kolonnen")}
-          style={{ background:"var(--surface)", padding:"9px 16px",
-            marginBottom:6, cursor:"pointer", border:"1px solid var(--border)",
-            display:"flex", alignItems:"center", gap:12 }}>
-          <div style={{ width:34, height:34, background:"var(--ink)", color:"var(--yellow)",
-            display:"flex", alignItems:"center", justifyContent:"center",
-            fontSize:12, fontWeight:800, flexShrink:0 }}>
-            {initialen(k.name)}
-          </div>
-          <div style={{ flex:1 }}>
-            <div style={{ color:"var(--text)", fontSize:13.5, fontWeight:700 }}>{k.name}</div>
-            {k.vorarbeiter && (
-              <div style={{ color:"var(--muted)", fontSize:11.5 }}>Vorarbeiter {k.vorarbeiter}</div>
-            )}
-          </div>
-          <div style={{ display:"flex", alignItems:"center", gap:5, color:"var(--green)",
-            fontSize:12.5, fontWeight:800 }}>
-            <Users size={13} />{(k.mitarbeiter||[]).length} Mann
-          </div>
+      {!istDesktop && kolonnen.length > 0 && (
+        <div className="app-liste" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden" }}>
+          {kolonnen.slice(0,3).map(k => (
+            <button key={k.id} className="tipp" onClick={() => springeZu("kolonnen")}
+              style={{ all:"unset", boxSizing:"border-box", width:"100%", cursor:"pointer", display:"flex", alignItems:"center", gap:12, padding:"12px 16px" }}>
+              <span aria-hidden="true" style={{ width:36, height:36, borderRadius:18, background:"var(--surface2)", color:"var(--text2)", flexShrink:0,
+                display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:500 }}>{initialen(k.name)}</span>
+              <span style={{ flex:1, minWidth:0 }}>
+                <span style={{ display:"block", fontSize:16, lineHeight:"20px" }}>{k.name}</span>
+                {k.vorarbeiter && <span style={{ display:"block", fontSize:14, lineHeight:"20px", color:"var(--text2)" }}>Vorarbeiter {k.vorarbeiter}</span>}
+              </span>
+              <span className="num" style={{ fontSize:14, color:"var(--text2)" }}>{(k.mitarbeiter||[]).length} Personen</span>
+            </button>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }
 
 function CockpitKarte({ ampelRot, ampelOrange, ampelGruen, totalMann, stundenGeplant,
   wetterGeladen, betonageVorsicht, betonageKritisch, hatOffeneBetonage, deltaTage }) {
-  if (document.documentElement.dataset.layout === "desktop") {
-    // Desktop: Ampel als Punkte, Lage als ruhige Wertepaare statt Emoji-Zeilen
-    const punkt = farbe => <span aria-hidden="true" style={{ width:8, height:8, borderRadius:4, background:farbe }} />;
-    const paar = (l, w, farbe) => (
-      <div><div style={{ fontSize:13, color:"var(--text2)" }}>{l}</div><div style={{ marginTop:4, color: farbe || "var(--text)" }}>{w}</div></div>
-    );
-    return (
-      <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px", marginBottom:16 }}>
-        <div style={{ display:"flex", gap:24, flexWrap:"wrap", alignItems:"center", paddingBottom:12, borderBottom:"1px solid var(--border)" }}>
-          <span style={{ color:"var(--text2)", fontSize:13 }}>Termine</span>
-          {[[ampelGruen, "im Plan", "var(--green)"], [ampelOrange, "gefährdet", "var(--akzent)"], [ampelRot, "Terminrisiko", "var(--red)"]].map(([n, l, f]) => (
-            <span key={l} style={{ display:"inline-flex", alignItems:"center", gap:8 }}>{punkt(f)}
-              <span style={{ fontFamily:"var(--font-zahl)" }}>{n}</span> {l}</span>
-          ))}
-        </div>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(160px, 1fr))", gap:16, paddingTop:12 }}>
-          {paar("Eingeplant", `${totalMann} Mitarbeiter${stundenGeplant > 0 ? `, ${stundenGeplant} h` : ""}`)}
-          {wetterGeladen && paar("Wetterrisiko", betonageKritisch ? "hoch" : betonageVorsicht ? "erhöht" : "gering", betonageKritisch ? "var(--red)" : undefined)}
-          {wetterGeladen && hatOffeneBetonage && paar("Betonage", betonageKritisch ? "nicht empfohlen" : betonageVorsicht ? "mit Vorsicht" : "möglich")}
-          {deltaTage !== null && paar("Terminprognose", deltaTage > 0 ? `${deltaTage} Tag${deltaTage === 1 ? "" : "e"} Verzug` : "im Plan", deltaTage > 0 ? "var(--red)" : undefined)}
-        </div>
-      </div>
-    );
-  }
-  const zeile = { display:"flex", alignItems:"center", gap:6, fontSize:12.5, color:"var(--text)", fontWeight:600 };
+  // Ampel als Punkte, Lage als ruhige Wertepaare (Office-Version und App)
+  const punkt = farbe => <span aria-hidden="true" style={{ width:8, height:8, borderRadius:4, background:farbe }} />;
+  const paar = (l, w, farbe) => (
+    <div><div style={{ fontSize:13, color:"var(--text2)" }}>{l}</div><div style={{ marginTop:4, color: farbe || "var(--text)" }}>{w}</div></div>
+  );
   return (
-    <div style={{ background:"var(--surface)", border:"1px solid var(--border)",
-      padding:"12px 16px", marginBottom:12 }}>
-      <div style={{ color:"var(--muted)", fontSize:10.5, fontWeight:700, textTransform:"uppercase",
-        letterSpacing:0.8, marginBottom:8 }}>Baustellen-Cockpit</div>
-
-      <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:8 }}>
-        <span style={zeile}>🟢 {ampelGruen} im Plan</span>
-        <span style={zeile}>🟠 {ampelOrange} gefährdet</span>
-        <span style={zeile}>🔴 {ampelRot} Terminrisiko</span>
+    <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px", marginBottom:16 }}>
+      <div style={{ display:"flex", gap:"8px 24px", flexWrap:"wrap", alignItems:"center", paddingBottom:12, borderBottom:"1px solid var(--border)" }}>
+        <span style={{ color:"var(--text2)", fontSize:13 }}>Termine</span>
+        {[[ampelGruen, "im Plan", "var(--green)"], [ampelOrange, "gefährdet", "var(--akzent)"], [ampelRot, "Terminrisiko", "var(--red)"]].map(([n, l, f]) => (
+          <span key={l} style={{ display:"inline-flex", alignItems:"center", gap:8 }}>{punkt(f)}
+            <span style={{ fontFamily:"var(--font-zahl)" }}>{n}</span> {l}</span>
+        ))}
       </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6 }}>
-        <span style={zeile}>👷 {totalMann} Mitarbeiter eingeplant</span>
-        {stundenGeplant > 0 && <span style={zeile}>⏱️ {stundenGeplant}h geplant</span>}
-        {wetterGeladen && (
-          <span style={zeile}>
-            🌦️ Wetterrisiko: {betonageKritisch ? "hoch" : betonageVorsicht ? "erhöht" : "gering"}
-          </span>
-        )}
-        {wetterGeladen && hatOffeneBetonage && (
-          <span style={zeile}>
-            🏗️ Betonage: {betonageKritisch ? "nicht empfohlen" : betonageVorsicht ? "mit Vorsicht möglich" : "möglich"}
-          </span>
-        )}
-        {deltaTage !== null && (
-          <span style={{ ...zeile, gridColumn:"1 / -1", color: deltaTage > 0 ? "var(--red)" : "var(--green)" }}>
-            📅 Terminprognose: {deltaTage > 0 ? `+${deltaTage} Tag${deltaTage===1?"":"e"} Verzug` : "im Plan"}
-          </span>
-        )}
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(140px, 1fr))", gap:16, paddingTop:12 }}>
+        {paar("Eingeplant", `${totalMann} Mitarbeiter${stundenGeplant > 0 ? `, ${stundenGeplant} h` : ""}`)}
+        {wetterGeladen && paar("Wetterrisiko", betonageKritisch ? "hoch" : betonageVorsicht ? "erhöht" : "gering", betonageKritisch ? "var(--red)" : undefined)}
+        {wetterGeladen && hatOffeneBetonage && paar("Betonage", betonageKritisch ? "nicht empfohlen" : betonageVorsicht ? "mit Vorsicht" : "möglich")}
+        {deltaTage !== null && paar("Terminprognose", deltaTage > 0 ? `${deltaTage} Tag${deltaTage === 1 ? "" : "e"} Verzug` : "im Plan", deltaTage > 0 ? "var(--red)" : undefined)}
       </div>
     </div>
   );
@@ -312,52 +255,25 @@ function initialen(name = "") {
   return name.split(" ").map(w => w[0]).filter(Boolean).slice(0,2).join("").toUpperCase() || "?";
 }
 
-function KpiKachel({ label, wert, farbe, onClick, d = false }) {
-  // Desktop: Kennzahl ohne Farbrand; ein Punkt nur, wenn die Zahl Handlung verlangt
-  if (d) {
-    const warnt = wert > 0 && (farbe === "var(--red)" || farbe === "var(--orange)");
-    return (
-      <button onClick={onClick} className="desk-zeile"
-        style={{ textAlign:"left", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px",
-          cursor:"pointer", fontFamily:"inherit", color:"var(--text)" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:8, color:"var(--text2)", fontSize:13 }}>
-          {label}{warnt && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: farbe }} />}
-        </div>
-        <div style={{ fontFamily:"var(--font-zahl)", fontVariantNumeric:"tabular-nums", fontSize:24, lineHeight:"32px", fontWeight:500, marginTop:8 }}>{wert}</div>
-      </button>
-    );
-  }
+// Kennzahl ohne Farbrand; ein Punkt nur, wenn die Zahl Handlung verlangt
+function KpiKachel({ label, wert, farbe, onClick }) {
+  const warnt = wert > 0 && (farbe === "var(--red)" || farbe === "var(--orange)");
   return (
-    <div onClick={onClick}
-      style={{ background:"var(--surface)", padding:"10px 16px",
-        borderLeft:`4px solid ${farbe}`, border:"1px solid var(--border)",
-        borderLeftWidth:4, borderLeftColor:farbe, cursor:"pointer" }}>
-      <div style={{ color:"var(--muted)", fontSize:10.5, fontWeight:700, textTransform:"uppercase",
-        letterSpacing:0.8 }}>{label}</div>
-      <div className="num" style={{ color:"var(--text)", fontSize:26, fontWeight:800, marginTop:2 }}>
-        {wert}
+    <button onClick={onClick} className="desk-zeile tipp"
+      style={{ textAlign:"left", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16,
+        cursor:"pointer", fontFamily:"inherit", color:"var(--text)" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, color:"var(--text2)", fontSize:14 }}>
+        {label}{warnt && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: farbe }} />}
       </div>
-    </div>
+      <div style={{ fontFamily:"var(--font-zahl)", fontVariantNumeric:"tabular-nums", fontSize:24, lineHeight:"32px", fontWeight:500, marginTop:8 }}>{wert}</div>
+    </button>
   );
 }
 
 function SektionsTitel({ label }) {
-  if (document.documentElement.dataset.layout === "desktop") return (
-    <h2 style={{ margin:"0 0 12px", fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>
-  );
-  return (
-    <div style={{ color:"var(--text)", fontWeight:800, marginBottom:7, fontSize:13,
-      letterSpacing:0.3 }}>
-      {label}
-    </div>
-  );
+  return <h2 style={{ margin:"0 0 12px", fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>;
 }
 
 function SektionsLabel({ label }) {
-  if (document.documentElement.dataset.layout === "desktop") return (
-    <h2 style={{ margin:0, fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>
-  );
-  return (
-    <div style={{ color:"var(--text)", fontWeight:800, fontSize:13 }}>{label}</div>
-  );
+  return <h2 style={{ margin:0, fontSize:16, lineHeight:"24px", fontWeight:500, color:"var(--text)" }}>{label}</h2>;
 }

@@ -18,6 +18,7 @@
 
 import { feiertage } from "./lohnvorerfassung.js";
 
+import { linkBasis } from "./plattform.js";
 // Startwerte; die Firma trägt ihre eigenen Verrechnungssätze ein.
 export const REGIE_STANDARD = {
   lohnsaetze: [
@@ -166,7 +167,7 @@ export function neuerFreigabeToken() {
   return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
 }
 
-export function freigabeLink(token, basis = typeof location !== "undefined" ? location.origin + location.pathname : "") {
+export function freigabeLink(token, basis = linkBasis(true)) {
   return `${basis}?regie=${encodeURIComponent(token)}`;
 }
 

@@ -3,6 +3,7 @@ import { ERINNERUNG_STANDARD, RHYTHMEN, erinnerungsPunkte, erinnerungPlanen, eri
 import { sbErinnerungTestmail } from "../lib/supabase.js";
 import { escapeHtml } from "../lib/utils.js";
 
+import { linkBasis } from "../lib/plattform.js";
 // Einstellungen und Vorschau der E-Mail-Erinnerung (lib/erinnerung.js,
 // Versand: supabase/functions/fristen-erinnerung).
 const ROLLEN = [["administrator", "Administration"], ["geschaeftsfuehrer", "Geschäftsführung"], ["bauleiter", "Bauleitung"]];
@@ -17,7 +18,7 @@ export function ErinnerungPanel({ einstellungen, setEinstellungen, darfAendern, 
   const heute = new Date().toLocaleDateString("sv-SE");
   const punkte = useMemo(() => erinnerungsPunkte({ ...daten, heute, vorlaufTage: e.vorlaufTage, land, fristWerktage }), [daten, heute, e.vorlaufTage, land, fristWerktage]);
   const plan = erinnerungPlanen({ punkte, heute, rhythmus: e.rhythmus });
-  const html = erinnerungHtml({ firmaName, neu: punkte, weiter: [], heute, appUrl: window.location.origin, esc: escapeHtml });
+  const html = erinnerungHtml({ firmaName, neu: punkte, weiter: [], heute, appUrl: linkBasis(), esc: escapeHtml });
   const setze = t => setEinstellungen?.({ ...e, ...t });
 
   return (

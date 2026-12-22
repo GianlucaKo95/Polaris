@@ -1,59 +1,41 @@
 import { WifiOff, RefreshCw, Download } from "lucide-react";
+import { istNativ } from "../lib/plattform.js";
+
+// Hinweise über der Leiste unten: offline, Update bereit, installieren.
+// In der installierten App entfallen Update und Installieren (das läuft
+// über TestFlight, den App Store bzw. eine neue APK).
+function Hinweis({ Icon, farbe, titel, text, knopf, onKnopf }) {
+  return (
+    <div role="status" style={{ background:"var(--surface)", border:"1px solid var(--border2)", borderRadius:12, padding:"12px 12px 12px 16px",
+      display:"flex", alignItems:"center", gap:12, boxShadow:"0 4px 16px rgba(22,24,29,0.12)" }}>
+      <Icon size={20} strokeWidth={1.5} color={farbe} style={{ flexShrink:0 }} />
+      <div style={{ flex:1, minWidth:0 }}>
+        <div style={{ color:"var(--text)", fontSize:14, fontWeight:500 }}>{titel}</div>
+        <div style={{ color:"var(--text2)", fontSize:14, lineHeight:"20px" }}>{text}</div>
+      </div>
+      {knopf && (
+        <button className="tipp" onClick={onKnopf}
+          style={{ height:44, padding:"0 16px", background:"var(--text)", color:"var(--surface)", border:"none",
+            borderRadius:8, cursor:"pointer", fontFamily:"inherit", fontSize:14, fontWeight:500, flexShrink:0 }}>{knopf}</button>
+      )}
+    </div>
+  );
+}
 
 export function PWABanner({ pwa }) {
-  if (!pwa.installierbar && !pwa.updateVerfügbar && !pwa.offline) return null;
+  const nativ = istNativ();
+  const update = pwa.updateVerfügbar && !nativ;
+  const installieren = pwa.installierbar && !pwa.installiert && !nativ;
+  if (!pwa.offline && !update && !installieren) return null;
   return (
-    <div style={{ position:"fixed", bottom:72, left:8, right:8, zIndex:999,
-      display:"flex", flexDirection:"column", gap:6 }}>
-
-      {/* Offline-Banner */}
-      {pwa.offline && (
-        <div style={{ background:"#2E1A1A", borderRadius:12, padding:"7px 14px",
-          display:"flex", alignItems:"center", gap:10,
-          border:`1px solid ${'var(--red)'}`, boxShadow:"0 4px 20px rgba(0,0,0,0.5)" }}>
-          <span style={{ color:"var(--red)", display:"flex", flexShrink:0 }}><WifiOff size={18} /></span>
-          <div style={{ flex:1 }}>
-            <div style={{ color: "var(--red)", fontWeight:700, fontSize:13 }}>Offline</div>
-            <div style={{ color: "var(--muted)", fontSize:11 }}>Änderungen werden gespeichert und synchronisiert sobald du wieder online bist.</div>
-          </div>
-        </div>
-      )}
-
-      {/* Update-Banner */}
-      {pwa.updateVerfügbar && (
-        <div style={{ background:"#1A2A1A", borderRadius:12, padding:"7px 14px",
-          display:"flex", alignItems:"center", gap:10,
-          border:`1px solid ${'var(--green)'}`, boxShadow:"0 4px 20px rgba(0,0,0,0.5)" }}>
-          <span style={{ color:"var(--green)", display:"flex", flexShrink:0 }}><RefreshCw size={18} /></span>
-          <div style={{ flex:1 }}>
-            <div style={{ color: "var(--green)", fontWeight:700, fontSize:13 }}>Update verfügbar</div>
-            <div style={{ color: "var(--muted)", fontSize:11 }}>Neue Version von Polaris bereit.</div>
-          </div>
-          <button onClick={pwa.updateAnwenden}
-            style={{ background: "var(--green)", color:"#fff", border:"none",
-              borderRadius:8, padding:"6px 12px", cursor:"pointer", fontWeight:700, fontSize:12 }}>
-            Jetzt
-          </button>
-        </div>
-      )}
-
-      {/* Install-Banner */}
-      {pwa.installierbar && !pwa.installiert && (
-        <div style={{ background: "var(--surface)", borderRadius:12, padding:"9px 14px",
-          display:"flex", alignItems:"center", gap:10,
-          border:`1px solid ${'var(--yellow)'}`, boxShadow:"0 4px 20px rgba(0,0,0,0.5)" }}>
-          <span style={{ color:"var(--yellow)", display:"flex", flexShrink:0 }}><Download size={20} /></span>
-          <div style={{ flex:1 }}>
-            <div style={{ color: "var(--text)", fontWeight:700, fontSize:13 }}>Polaris installieren</div>
-            <div style={{ color: "var(--muted)", fontSize:11 }}>Zum Homescreen hinzufügen – funktioniert auch offline.</div>
-          </div>
-          <button onClick={pwa.installieren}
-            style={{ background: "var(--yellow)", color:"#1C2027", border:"none",
-              borderRadius:8, padding:"7px 12px", cursor:"pointer", fontWeight:700, fontSize:12 }}>
-            Installieren
-          </button>
-        </div>
-      )}
+    <div style={{ position:"fixed", bottom:"calc(88px + env(safe-area-inset-bottom, 0px))", left:16, right:16, zIndex:999,
+      display:"flex", flexDirection:"column", gap:8 }}>
+      {pwa.offline && <Hinweis Icon={WifiOff} farbe="var(--red)" titel="Offline"
+        text="Was du jetzt erfasst, wird gespeichert und übertragen, sobald wieder Netz da ist." />}
+      {update && <Hinweis Icon={RefreshCw} farbe="var(--text2)" titel="Neue Version bereit"
+        text="Einmal neu laden, dann ist sie aktiv." knopf="Neu laden" onKnopf={pwa.updateAnwenden} />}
+      {installieren && <Hinweis Icon={Download} farbe="var(--text2)" titel="Polaris installieren"
+        text="Auf den Startbildschirm, funktioniert auch offline." knopf="Installieren" onKnopf={pwa.installieren} />}
     </div>
   );
 }

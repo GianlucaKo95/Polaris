@@ -1,4 +1,5 @@
-// Planmanagement (2.28): Planliste mit Index und Revision, Freigabe,
+
+import { linkBasis } from "../plattform.js";// Planmanagement (2.28): Planliste mit Index und Revision, Freigabe,
 // Verteilung an Nachunternehmer mit Empfangsnachweis.
 //
 // Plan:      { id, nummer, titel, art, geschoss, massstab, verfasser, notiz }
@@ -254,7 +255,7 @@ export function versandText({ empfaenger, staende: ids, nachricht = "", gueltig_
 export const mailtoLink = (email, { betreff, text }) =>
   `mailto:${encodeURIComponent(email || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}`;
 
-export function planLink(token, basis = (typeof location !== "undefined" ? `${location.origin}${location.pathname}` : "")) {
+export function planLink(token, basis = linkBasis(true)) {
   return `${basis}?${PLAN_PARAM}=${encodeURIComponent(token)}`;
 }
 

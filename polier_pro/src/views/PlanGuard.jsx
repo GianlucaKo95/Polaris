@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { istIosApp } from "../lib/plattform.js";
 import { Lock, Zap, TriangleAlert } from "lucide-react";
 import { PLAN_CONFIG } from "../config/konstanten.js";
 import { sbStripeCheckoutStarten, sbPlanConfigListe, planConfigAnzeige } from "../lib/supabase.js";
@@ -47,7 +48,10 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
 
   if (!trial_abgelaufen && !abo_inaktiv) return children;
 
-  const kannHandeln = rolle === "administrator" || rolle === "geschaeftsfuehrer";
+  // In der iOS-App gibt es keinen Abo-Kauf (Apples Regeln zu digitalen Käufen):
+  // dort für alle nur der Hinweis, nie Preise oder ein Kauf-Knopf
+  const iosApp = istIosApp();
+  const kannHandeln = !iosApp && (rolle === "administrator" || rolle === "geschaeftsfuehrer");
 
   if (!kannHandeln) {
     return (
@@ -63,7 +67,9 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
         </div>
         <div style={{ color:"var(--text2)", fontSize:14, textAlign:"center",
           maxWidth:320, lineHeight:1.6 }}>
-          Bitte wende dich an deinen Administrator oder Geschäftsführer, um das zu klären.
+          {iosApp && (rolle === "administrator" || rolle === "geschaeftsfuehrer")
+            ? "Der Polaris-Zugang deiner Firma ist derzeit nicht aktiv."
+            : "Bitte wende dich an deinen Administrator oder Geschäftsführer, um das zu klären."}
         </div>
       </div>
     );

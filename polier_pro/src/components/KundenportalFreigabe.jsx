@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link2, Copy, Check, Ban } from "lucide-react";
 import { sbKundenportalLaden, sbKundenportalErstellen, sbKundenportalDeaktivieren } from "../lib/supabase.js";
 
+import { linkBasis } from "../lib/plattform.js";
 // Verwaltung des Bauherren-Freigabe-Links — nur für Rollen, die laut RLS
 // (kundenportal_freigaben_schreiben) überhaupt einen Link anlegen dürfen.
 export function KundenportalFreigabe({ projektId, firmaId, session, profil }) {
@@ -40,7 +41,7 @@ export function KundenportalFreigabe({ projektId, firmaId, session, profil }) {
 
   if (laden) return null;
 
-  const url = freigabe ? `${window.location.origin}${window.location.pathname}?kunde=${freigabe.token}` : null;
+  const url = freigabe ? `${linkBasis(true)}?kunde=${freigabe.token}` : null;
 
   return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12,

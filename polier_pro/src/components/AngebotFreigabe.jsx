@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link2, Copy, Check, Ban } from "lucide-react";
 import { sbAngebotFreigabeLaden, sbAngebotFreigabeErstellen, sbAngebotFreigabeDeaktivieren } from "../lib/supabase.js";
 
+import { linkBasis } from "../lib/plattform.js";
 // Verwaltung des Kunden-Annahme-Links für ein Angebot — nur für Rollen,
 // die laut RLS (angebot_freigaben_schreiben) überhaupt einen Link anlegen
 // dürfen (administrator/geschaeftsfuehrer, deckt sich mit dem Zugriff auf
@@ -42,7 +43,7 @@ export function AngebotFreigabe({ angebotId, firmaId, session, profil }) {
 
   if (laden) return null;
 
-  const url = freigabe ? `${window.location.origin}${window.location.pathname}?angebot=${freigabe.token}` : null;
+  const url = freigabe ? `${linkBasis(true)}?angebot=${freigabe.token}` : null;
 
   return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12,

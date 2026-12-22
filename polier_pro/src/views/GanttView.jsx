@@ -207,8 +207,8 @@ export function GanttView({ felder, onAufgabeKlick }) {
 
   return (
     <div>
-      <div style={{ color: "var(--text)", fontWeight:700, marginBottom:9,
-        display:"flex", alignItems:"center", gap:7 }}><Calendar size={16} /> Betonfeld-Terminplan</div>
+      <h2 style={{ color: "var(--text)", fontWeight:500, fontSize:16, lineHeight:"24px", margin:"0 0 8px",
+        display:"flex", alignItems:"center", gap:8 }}><Calendar size={18} strokeWidth={1.5} color="var(--text2)" /> Terminplan</h2>
 
       {/* Berechneter Fertigstellungstermin — aus Dauer + Abhängigkeiten,
           keine Schätzung. Nur sichtbar, wenn wenigstens eine Aufgabe ein
@@ -366,12 +366,12 @@ export function GanttView({ felder, onAufgabeKlick }) {
 
       {/* Verzögerungen */}
       {felder.filter(f => f.faellig_am && f.status !== "abgeschlossen" && new Date(f.faellig_am) < heuteStart).length > 0 && (
-        <div style={{ background:"#2E1A1A", borderRadius:10, padding:10, marginTop:12 }}>
-          <div style={{ color: "var(--red)", fontWeight:700, marginBottom:6,
-            display:"flex", alignItems:"center", gap:6 }}><TriangleAlert size={14} /> Verzögerungen</div>
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16, marginTop:16 }}>
+          <div style={{ color: "var(--text)", fontWeight:500, marginBottom:8,
+            display:"flex", alignItems:"center", gap:8 }}><TriangleAlert size={18} strokeWidth={1.5} color="var(--red)" /> Verzögerungen</div>
           {felder.filter(f => f.faellig_am && f.status !== "abgeschlossen" && new Date(f.faellig_am) < heuteStart).map(f => (
-            <div key={f.id} style={{ color:"#FF9999", fontSize:13, marginBottom:4 }}>
-              {f.titel} – {daysBetween(f.faellig_am, heute.toISOString().slice(0,10))} Tage Verzug
+            <div key={f.id} style={{ color:"var(--text2)", fontSize:14, lineHeight:"20px", marginBottom:4 }}>
+              {f.titel} · <span style={{ color:"var(--red)" }}>{daysBetween(f.faellig_am, heute.toLocaleDateString("sv-SE"))} Tage Verzug</span>
             </div>
           ))}
         </div>
@@ -382,13 +382,13 @@ export function GanttView({ felder, onAufgabeKlick }) {
           erreicht. Frühwarnung, bevor der Termin tatsächlich reißt. */}
       {felder.filter(f => f.faellig_am && f.status !== "abgeschlossen" && new Date(f.faellig_am) >= heuteStart
         && terminketten.get(f.id)?.terminkonflikt).length > 0 && (
-        <div style={{ background:"var(--ybg)", borderRadius:10, padding:10, marginTop:12 }}>
-          <div style={{ color:"var(--ydark)", fontWeight:700, marginBottom:6,
-            display:"flex", alignItems:"center", gap:6 }}><Zap size={14} /> Terminrisiko durch Vorgänger</div>
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16, marginTop:16 }}>
+          <div style={{ color:"var(--text)", fontWeight:500, marginBottom:8,
+            display:"flex", alignItems:"center", gap:8 }}><Zap size={18} strokeWidth={1.5} color="var(--akzent)" /> Terminrisiko durch Vorgänger</div>
           {felder.filter(f => f.faellig_am && f.status !== "abgeschlossen" && new Date(f.faellig_am) >= heuteStart
             && terminketten.get(f.id)?.terminkonflikt).map(f => (
-            <div key={f.id} style={{ color:"var(--ydark)", fontSize:13, marginBottom:4 }}>
-              {f.titel} – Vorgänger verzögern den Start, Fälligkeitstermin voraussichtlich nicht mehr erreichbar
+            <div key={f.id} style={{ color:"var(--text2)", fontSize:14, lineHeight:"20px", marginBottom:4 }}>
+              {f.titel}: Vorgänger verzögern den Start, der Termin ist voraussichtlich nicht mehr zu halten
             </div>
           ))}
         </div>

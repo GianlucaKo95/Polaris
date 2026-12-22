@@ -17,6 +17,9 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
   const [loading, setLoading] = useState(true);
   const [loc, setLoc] = useState({ lat: 48.137, lon: 11.576, name: "München" });
   const [standortAufgeloest, setStandortAufgeloest] = useState(false);
+  // Ohne gefundenen Ort kein Wetter zeigen – früher erschien still das Wetter
+  // des Startwerts München, als wäre es das der Baustelle
+  const [ortUnbekannt, setOrtUnbekannt] = useState(false);
   const [ausgewaehlterTag, setAusgewaehlterTag] = useState(null); // date-string des aufgeklappten Tages
   const [stundenDaten,      setStundenDaten]      = useState(null);
   const [stundenLaden,      setStundenLaden]       = useState(false);
@@ -29,8 +32,9 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
     let abgebrochen = false;
     setStandortAufgeloest(false);
 
+    setOrtUnbekannt(false);
     if (!plz?.trim() && !ort?.trim()) {
-      setStandortAufgeloest(true);
+      setOrtUnbekannt(true);
       return;
     }
 
@@ -42,9 +46,15 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
       if (abgebrochen) return;
       if (result) {
         setLoc({ lat: result.lat, lon: result.lon, name: ort || result.name });
+        setStandortAufgeloest(true);
+      } else {
+        // Notfalls noch nach dem Ortsnamen allein suchen
+        (ort?.trim() && plz?.trim() ? geocodeAdresse(ort) : Promise.resolve(null)).then(r => {
+          if (abgebrochen) return;
+          if (r) { setLoc({ lat: r.lat, lon: r.lon, name: ort }); setStandortAufgeloest(true); }
+          else setOrtUnbekannt(true);
+        });
       }
-      // Bei fehlgeschlagenem Geocoding bleibt der bisherige/Default-Standort bestehen
-      setStandortAufgeloest(true);
     });
 
     return () => { abgebrochen = true; };
@@ -134,6 +144,13 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
   const risikoHeute = heuteStunden ? naechstesRisiko(heuteStunden) : null;
   const empfehlung = stundenDaten ? besteZeitfenster(stundenDaten) : null;
 
+  if (ortUnbekannt) return (
+    <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 16px", marginBottom:16,
+      color:"var(--text2)", fontSize:14, lineHeight:"20px", display:"flex", alignItems:"center", gap:8 }}>
+      <CircleX size={16} strokeWidth={1.5} style={{ flexShrink:0 }} />
+      {plz || ort ? `Wetter: Ort „${[plz, ort].filter(Boolean).join(" ")}“ nicht gefunden. PLZ in den Baustellendaten prüfen.` : "Wetter: Für diese Baustelle ist noch kein Ort hinterlegt."}
+    </div>
+  );
   if (loading && document.documentElement.dataset.layout === "desktop") return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px", marginBottom:16, color:"var(--text2)", minHeight:96, boxSizing:"border-box" }}>
       Wetter · lädt
@@ -160,9 +177,10 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
 
   // Desktop: eine ruhige Tafel – links Ort, jetzt und Betonage-Lage, rechts
   // die Woche als Spalten; Risikotage tragen einen roten Punkt statt Rahmen.
-  if (compact && document.documentElement.dataset.layout === "desktop") return (
-    <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px", marginBottom:16,
-      display:"grid", gridTemplateColumns:"minmax(240px, 1fr) auto", gap:24, alignItems:"start" }}>
+  const amDesktop = document.documentElement.dataset.layout === "desktop";
+  if (compact) return (
+    <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding: amDesktop ? "16px 20px" : 16, marginBottom:16,
+      display:"grid", gridTemplateColumns: amDesktop ? "minmax(240px, 1fr) auto" : "minmax(0, 1fr)", gap: amDesktop ? 24 : 16, alignItems:"start" }}>
       <div>
         <div style={{ fontSize:13, color:"var(--text2)" }}>Wetter · {loc.name}</div>
         <div style={{ display:"flex", alignItems:"baseline", gap:12, marginTop:4 }}>
@@ -170,7 +188,7 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
           <span style={{ fontSize:13, color:"var(--text2)", display:"flex", alignItems:"center", gap:8 }}>
             <span style={{ display:"inline-flex", alignItems:"center", gap:4 }}><Wind size={14} strokeWidth={1.5} /> {weather.wind} km/h</span>
             <span style={{ display:"inline-flex", alignItems:"center", gap:4 }}><Droplet size={14} strokeWidth={1.5} /> {weather.humidity} %</span>
-            <span style={{ display:"inline-flex", alignItems:"center", gap:4 }}><CloudRain size={14} strokeWidth={1.5} /> {weather.rain} mm</span>
+            <span style={{ display:"inline-flex", alignItems:"center", gap:4 }}><CloudRain size={14} strokeWidth={1.5} /> {Number(weather.rain).toLocaleString("de-DE")} mm</span>
           </span>
         </div>
         {hatOffeneBetonage && (
@@ -186,18 +204,18 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
           </div>
         )}
       </div>
-      <div role="list" aria-label="Vorhersage" style={{ display:"flex", gap:4 }}>
+      <div role="list" aria-label="Vorhersage" style={amDesktop ? { display:"flex", gap:4 } : { display:"grid", gridTemplateColumns:`repeat(${weather.forecast.length}, minmax(0, 1fr))`, gap:2 }}>
         {weather.forecast.map((f,i) => {
           const risiko = tagesRisiko(f).length > 0;
           return (
             <div role="listitem" key={i} title={risiko ? tagesRisiko(f).join(", ") : undefined}
-              style={{ width:56, padding:"8px 0", borderRadius:8, textAlign:"center", background: i === 0 ? "var(--surface2)" : "transparent" }}>
+              style={{ width: amDesktop ? 56 : "auto", padding:"8px 0", borderRadius:8, textAlign:"center", background: i === 0 ? "var(--surface2)" : "transparent" }}>
               <div style={{ fontSize:12, color:"var(--text2)", display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 {f.day}{risiko && <span aria-label="Risiko" style={{ width:6, height:6, borderRadius:3, background:"var(--red)" }} />}
               </div>
               <div style={{ fontFamily:"var(--font-zahl)", fontSize:14, marginTop:4 }}>{f.max}°</div>
               <div style={{ fontFamily:"var(--font-zahl)", fontSize:12, color:"var(--muted)" }}>{f.min}°</div>
-              <div style={{ fontFamily:"var(--font-zahl)", fontSize:12, color: f.rain > 0 ? "var(--blue)" : "var(--muted)", marginTop:4 }}>{f.rain > 0 ? `${f.rain} mm` : "–"}</div>
+              <div style={{ fontFamily:"var(--font-zahl)", fontSize:12, color: f.rain > 0 ? "var(--blue)" : "var(--muted)", marginTop:4 }}>{f.rain > 0 ? `${Number(f.rain).toLocaleString("de-DE", { maximumFractionDigits: 1 })}${amDesktop ? " mm" : ""}` : "–"}</div>
             </div>
           );
         })}

@@ -217,6 +217,12 @@ export async function geocodePLZ(plz, ort = "") {
         name: ort?.trim() || data[0].display_name?.split(",")[0] || plz,
       };
     }
+    // PLZ und Ortsname passen bei Nominatim oft nicht zusammen, z. B. bei
+    // Ortsteilen („47228 Duisburg-Rheinhausen“): dann nur nach der PLZ suchen
+    if (ort?.trim()) {
+      const nurPlz = await geocodePLZ(plz, "");
+      if (nurPlz) return { ...nurPlz, name: ort.trim() };
+    }
     return null;
   } catch { return null; }
 }

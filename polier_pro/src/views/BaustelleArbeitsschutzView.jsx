@@ -42,7 +42,7 @@ export function BaustelleArbeitsschutzView({ projekt, kolonnen = [], api, rolle,
     <div style={{ padding: "16px 14px 100px", maxWidth: 900 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <ShieldCheck size={20} strokeWidth={1.5} aria-hidden="true" />
-        <div style={{ fontSize: 18, fontWeight: 500, flex: 1 }}>Arbeitsschutz</div>
+        <div className="seiten-titel" style={{ fontSize: 18, fontWeight: 500, flex: 1 }}>Arbeitsschutz</div>
         <button style={knopf(true)} onClick={() => { setMeldung(null); setDurchfuehren({}); }}><PenLine size={16} aria-hidden="true" /> Unterweisung durchführen</button>
       </div>
       {meldung && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{meldung}</div>}

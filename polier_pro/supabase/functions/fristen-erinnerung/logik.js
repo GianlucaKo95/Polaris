@@ -178,6 +178,9 @@ function pruefStand(geraet, heute, vorlaufTage = 30) {
   }).sort((a, b) => (a.faellig || "0000") < (b.faellig || "0000") ? -1 : 1);
 }
 
+// src/lib/plattform.js
+var OEFFENTLICHE_URL = (import.meta.env?.VITE_PUBLIC_URL || "https://polier.heimdns.de").replace(/\/+$/, "");
+
 // src/lib/regie.js
 var tagMs3 = 864e5;
 var datum3 = (s) => /* @__PURE__ */ new Date(`${String(s).slice(0, 10)}T12:00:00Z`);

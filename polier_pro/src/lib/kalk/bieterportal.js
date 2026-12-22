@@ -13,6 +13,7 @@ import { rundeCent, neueId } from "./lvBaum.js";
 import { gaebX84Schreiben } from "../gaebX84.js";
 import { preiseZuordnen, d84ZuPositionen, preisspiegel, bieterSumme, SPEKULATION } from "./vergabe.js";
 
+import { linkBasis } from "../plattform.js";
 export const PORTAL_PARAM = "bieter";
 
 export function neuesPortalToken() {
@@ -21,7 +22,7 @@ export function neuesPortalToken() {
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function portalLink(token, basis = (typeof location !== "undefined" ? `${location.origin}${location.pathname}` : "")) {
+export function portalLink(token, basis = linkBasis(true)) {
   return `${basis}?${PORTAL_PARAM}=${encodeURIComponent(token)}`;
 }
 

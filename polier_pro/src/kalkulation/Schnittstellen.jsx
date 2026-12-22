@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Copy, Trash2, Send, RefreshCw, ExternalLink } from "lucide-react";
 import { Knopf, Feld, Dialog, Meldung } from "./ui.jsx";
 
+import { linkBasis } from "../lib/plattform.js";
 export const EREIGNISSE = [
   ["projekt.angelegt", "Projekt angelegt"], ["projekt.status", "Projektstatus geändert"], ["angebot.freigegeben", "Angebot freigegeben"],
   ["vergabe.vergeben", "NU-Auftrag vergeben"], ["rechnung.gestellt", "Rechnung gestellt"], ["nu_rechnung.eingegangen", "NU-Rechnung eingegangen"],
@@ -17,7 +18,7 @@ export function Schnittstellen({ speicher, gesellschaften }) {
   const [fehler, setFehler] = useState(null);
   const [info, setInfo] = useState(null);
   const fehlerText = e => setFehler(e.nutzerText || e.message);
-  const apiBasis = typeof location !== "undefined" ? `${location.origin}/api/v1` : "/api/v1";
+  const apiBasis = `${linkBasis()}/api/v1`;
 
   return (
     <div style={{ padding: "24px 32px", overflowY: "auto", height: "100%", boxSizing: "border-box" }}>

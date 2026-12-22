@@ -8,6 +8,7 @@ import { EinladungGenerieren } from "./EinladungGenerieren.jsx";
 import { useBackButton } from "../hooks/useBackButton.js";
 import { useIstDesktop } from "../hooks/useIstDesktop.js";
 
+import { linkBasis } from "../lib/plattform.js";
 const AENDERUNGS_FELD_LABEL = {
   strasse: "Straße", plz: "PLZ", ort: "Ort", iban: "IBAN", kontoinhaber: "Kontoinhaber",
 };
@@ -599,7 +600,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           )}
           {offeneEinl.map(e => {
             const rolle = ROLLEN[e.rolle] || ROLLEN.facharbeiter;
-            const link = `${window.location.origin}?einladung=${e.token}`;
+            const link = `${linkBasis()}?einladung=${e.token}`;
             const abgelaufen = new Date(e.läuft_ab_at).toLocaleDateString("de-DE");
             return (
               <div key={e.id} style={{ background:"var(--surface)", borderRadius:12,

@@ -110,30 +110,25 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
           </div>
         )}
 
-        {/* MA-Vorschau Avatare */}
-        <div style={{ display:"flex", alignItems:"center", marginTop:10, gap:6 }}>
-          <div style={{ display:"flex" }}>
-            {mas.slice(0,5).map((ma, i) => (
-              <div key={ma.id} title={ma.name} style={{ width: desk ? 28 : 26, height: desk ? 28 : 26, borderRadius:14,
-                background: desk ? "var(--surface2)" : "var(--border)", border: desk ? "none" : `2px solid ${'var(--surface)'}`,
-                marginLeft: i > 0 ? (desk ? 4 : -8) : 0,
-                display:"flex", alignItems:"center", justifyContent:"center",
-                color: "var(--muted)", fontSize:10, fontWeight:700, zIndex:5-i }}>
-                {ma.name.split(" ").map(n=>n[0]).join("").slice(0,2)}
+        {/* MA-Vorschau: Kürzel nebeneinander (nicht überlappend, sonst unlesbar) */}
+        <div style={{ display:"flex", alignItems:"center", marginTop:12, gap:8 }}>
+          <div style={{ display:"flex", gap:4 }}>
+            {mas.slice(0,5).map(ma => (
+              <div key={ma.id} title={ma.name} style={{ width:28, height:28, borderRadius:14, background:"var(--surface2)",
+                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:11, fontWeight:500 }}>
+                {ma.name.split(" ").map(n=>n[0]).join("").slice(0,2).toUpperCase()}
               </div>
             ))}
             {mas.length > 5 && (
-              <div style={{ width:26, height:26, borderRadius:13,
-                background: "var(--border)", border:`2px solid ${'var(--surface)'}`,
-                marginLeft: desk ? 4 : -8, display:"flex", alignItems:"center", justifyContent:"center",
-                color: "var(--muted)", fontSize:9 }}>+{mas.length-5}</div>
+              <div style={{ width:28, height:28, borderRadius:14, background:"var(--surface2)",
+                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:11 }}>+{mas.length-5}</div>
             )}
           </div>
-          <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded}
-            style={{ marginLeft:"auto", background: desk ? "none" : "var(--border)", border: desk ? "1px solid var(--border2)" : "none", color: "var(--text)",
-              borderRadius:8, padding: desk ? "0 12px" : "5px 12px", height: desk ? 32 : undefined, cursor:"pointer", fontSize: desk ? 13 : 12,
+          <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded} className="tipp"
+            style={{ marginLeft:"auto", background:"var(--surface)", border:"1px solid var(--border2)", color:"var(--text)",
+              borderRadius:8, padding:"0 12px", height: desk ? 32 : 40, cursor:"pointer", fontSize: desk ? 13 : 14, fontFamily:"inherit",
               display:"flex", alignItems:"center", gap:6 }}>
-            {desk ? <>{expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}{expanded ? "Zuklappen" : `${mas.length} Mitarbeiter`}</> : expanded ? "▲ Zuklappen" : "▼ Mitarbeiter"}
+            {expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}{expanded ? "Zuklappen" : `${mas.length} Mitarbeiter`}
           </button>
         </div>
       </div>

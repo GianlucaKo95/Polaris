@@ -162,7 +162,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
   const listenAnsicht = (
     <div style={{ minWidth: 0, flex: 1 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
-        <div style={{ color: "var(--text2)", flex: 1, minWidth: 200 }}>
+        <div style={{ color: "var(--text2)", flex: istDesktop ? 1 : "1 1 100%", minWidth: 200, fontSize: istDesktop ? undefined : 14, lineHeight: istDesktop ? undefined : "20px" }}>
           Stundenlohnarbeiten nach § 15 VOB/B. Der Auftraggeber gibt unterschriebene Zettel innerhalb von {einst.fristWerktage} Werktagen zurück, sonst gelten sie als anerkannt
         </div>
         {darfAbrechnen && <button onClick={() => { setSaetze(einst); setSaetzeGeltung(einst.quelle); setSaetzeOffen(o => !o); setAuswahlId(null); }} style={knopf()}>Verrechnungssätze</button>}

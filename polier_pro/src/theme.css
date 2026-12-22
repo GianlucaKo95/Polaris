@@ -537,3 +537,11 @@ textarea.kb-eingabe { height: auto; padding: 8px 10px; line-height: 20px; resize
 /* Eckige Karten der älteren Ansichten: gleicher Radius wie die neuen */
 :root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) [style*="background: var(--surface)"][style*="border: 1px solid var(--border)"]:not([style*="border-radius"]):not(button):not(input):not(.app-liste *) { border-radius: 12px; }
 :root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) button:not([style*="border-radius"]):not(.unter-reiter > button) { border-radius: 8px; }
+/* Handy-App: Der Kopf über der Unterseite nennt sie schon – eigene Seitentitel
+   der älteren Ansichten entfallen (wie in der Office-Version) */
+:root:not([data-layout="desktop"]) .app-inhalt :is(.seiten-kopf, .seiten-titel) { display: none !important; }
+:root:not([data-layout="desktop"]) .app-inhalt .seiten-titel + * { margin-left: auto; }
+:root:not([data-layout="desktop"]) .app-inhalt :has(> .seiten-titel) > svg { display: none; }
+/* Ältere Ansichten mit eigenem Rand für die frühere Handy-Hülle: in der App
+   gibt <main class="app-inhalt"> den Rand vor, sonst wäre er doppelt */
+:root:not([data-layout="desktop"]) .app-inhalt [style*="padding: 16px 14px 100px"] { padding: 0 !important; }

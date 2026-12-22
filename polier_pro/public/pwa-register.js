@@ -2,7 +2,10 @@
 // sw.js ist handgeschrieben (kein Build-Tool generiert ihn) und liegt als
 // statische Datei in public/, wird also unverändert mit ausgeliefert.
 
-if ("serviceWorker" in navigator) {
+// In der installierten App (Capacitor) liegen alle Dateien schon im Paket:
+// kein Service Worker, sonst könnte er nach einem App-Update alte Dateien liefern
+const istApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if ("serviceWorker" in navigator && !istApp) {
   // Sobald ein neuer Service Worker die Kontrolle übernimmt (nach
   // skipWaiting()/clients.claim() in sw.js), läuft in der schon offenen
   // Seite trotzdem weiter der ALTE JS-Bundle im Speicher — erst ein

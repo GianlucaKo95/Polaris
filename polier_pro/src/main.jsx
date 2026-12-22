@@ -4,8 +4,11 @@ import "./theme.css";
 import App, { ErrorBoundary } from "./App.jsx";
 import { VerlassenDialog } from "./components/VerlassenDialog.jsx";
 import { HilfeHost } from "./components/Hilfe.jsx";
+import { nativEinrichten } from "./lib/nativ.js";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+// In der installierten App erst die native Schicht (Diktat, Teilen, Zurück)
+// einrichten, damit Diktierfelder beim ersten Zeichnen die Erkennung finden
+nativEinrichten().catch(() => {}).finally(() => ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
       <App />
@@ -13,4 +16,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <HilfeHost />
     </ErrorBoundary>
   </React.StrictMode>
-);
+));

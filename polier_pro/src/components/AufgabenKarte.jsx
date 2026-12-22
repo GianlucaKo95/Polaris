@@ -20,7 +20,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
     : abweichungProzent > 0  ? { farbe:"var(--akzent)", label:`${abweichungProzent}% über Plan` }
     : { farbe:"var(--green)", label:"im Plan" };
   const ueberfaellig = aufgabe.faellig_am &&
-    new Date(aufgabe.faellig_am) < new Date() &&
+    String(aufgabe.faellig_am).slice(0, 10) < new Date().toLocaleDateString("sv-SE") &&
     !erledigt && !wartetAufBestaetigung;
 
   // Facharbeiter dürfen eine offene Aufgabe nur zur Bestätigung vorschlagen

@@ -123,7 +123,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
   }
 
   const zurPruefungListe  = gefiltert.filter(a => a.status === "zur_pruefung");
-  const ueberfaelligListe = gefiltert.filter(a => a.status !== "abgeschlossen" && a.status !== "zur_pruefung" && a.faellig_am && new Date(a.faellig_am) < new Date());
+  const ueberfaelligListe = gefiltert.filter(a => a.status !== "abgeschlossen" && a.status !== "zur_pruefung" && a.faellig_am && String(a.faellig_am).slice(0, 10) < new Date().toLocaleDateString("sv-SE"));
   const offenListe        = gefiltert.filter(a => a.status !== "abgeschlossen" && a.status !== "zur_pruefung" && !ueberfaelligListe.includes(a));
   const erledigtListe     = gefiltert.filter(a => a.status === "abgeschlossen");
 

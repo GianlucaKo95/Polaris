@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { neuesToken, hookUrl, idsAufruf, ociAufruf, idsWarenkorbXml, shopOeffnen, rueckgabeAbholen, rueckgabeLesen, zugaengeLaden, zugaengeSpeichern } from "../lib/grosshandel.js";
 
+import { linkBasis } from "../lib/plattform.js";
 // Großhandels-Shop über IDS-Connect oder OCI öffnen.
 // modus "preise":    Warenkorb im Shop zusammenstellen, Nettopreise in die Kalkulationspreise übernehmen
 // modus "bestellen": Positionen mit Artikelnummer an den Shop senden; der Händler zeigt Preise
@@ -41,7 +42,7 @@ export function GrosshandelDialog({ modus = "preise", positionen = [], onPreiseU
     if (!zugang) return;
     setFehler(""); setKorb(null);
     const token = neuesToken();
-    const hook = hookUrl(window.location.origin, token);
+    const hook = hookUrl(linkBasis(), token);
     const aufruf = zugang.art === "oci" ? ociAufruf(zugang, { hook })
       : idsAufruf(zugang, modus === "bestellen" ? { aktion: "WKS", hook, warenkorb: idsWarenkorbXml(mitNummer) } : { aktion: "WKE", hook });
     shopOeffnen(aufruf);

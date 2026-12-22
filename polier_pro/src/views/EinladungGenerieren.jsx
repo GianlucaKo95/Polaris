@@ -4,6 +4,7 @@ import { sbClientMitToken, sbBenutzernameVerfuegbar } from "../lib/supabase.js";
 import { Label, inputStyle } from "../components/Label.jsx";
 import { ROLLEN } from "../config/konstanten.js";
 
+import { linkBasis } from "../lib/plattform.js";
 const BENUTZERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
 
 export function EinladungGenerieren({ session, firmaId, kolonnen }) {
@@ -70,7 +71,7 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
         return;
       }
       if (data?.[0]?.token) {
-        const baseUrl = window.location.origin;
+        const baseUrl = linkBasis();
         setLink(`${baseUrl}?einladung=${data[0].token}`);
       } else {
         setFehler("Einladung wurde nicht erstellt — keine Rückmeldung vom Server.");

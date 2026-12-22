@@ -117,7 +117,7 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
 
   return (
     <div style={{ padding: "16px 14px 100px", maxWidth: 720 }}>
-      <div style={{ fontSize: 18, fontWeight: 500 }}>Wareneingang</div>
+      <div className="seiten-titel" style={{ fontSize: 18, fontWeight: 500 }}>Wareneingang</div>
       <div style={{ fontSize: 13.5, color: "var(--text2)", marginTop: 4, lineHeight: 1.5 }}>Lieferungen zu den Bestellungen dieser Baustelle bestätigen. Bitte nur zählen, was wirklich angekommen ist, und den Lieferschein fotografieren.</div>
       {fehler && <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
       {info && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{info}</div>}

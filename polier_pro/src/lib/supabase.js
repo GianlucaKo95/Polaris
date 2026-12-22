@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { linkBasis } from "./plattform.js";
 export const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || "https://DEIN-PROJEKT.supabase.co";
 
 export const SUPABASE_ANON_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || "DEIN-ANON-KEY";
@@ -661,7 +662,7 @@ export async function sbSupervisorNutzerEinladen(email, session) {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify({ email, redirectTo: window.location.origin }),
+      body: JSON.stringify({ email, redirectTo: linkBasis() }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, fehler: data?.error || `Einladung fehlgeschlagen (${res.status})` };
