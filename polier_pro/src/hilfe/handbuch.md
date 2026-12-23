@@ -212,6 +212,14 @@ Lieferungen zu Bestellungen bestätigt, wer sie auf der Baustelle annimmt. Preis
 - **Unterweisung durchführen:** Thema aus der Vorlage wählen, eigene Punkte ergänzen, Teilnehmer aus den Kolonnen übernehmen, jeder unterschreibt auf dem Handy, dann abschließen. Danach ist die Unterweisung unveränderlich und als PDF verfügbar.
 - Die **Gefährdungsbeurteilung** der Baustelle ist einsehbar; Polier und Vorarbeiter haken umgesetzte Maßnahmen ab.
 
+### Checklisten und Formulare
+
+Eigene Prüflisten, etwa Dachabnahme, Betonage, Gerüstfreigabe oder Übergabe an den Kunden, füllt ihr am Handy aus, auch ohne Netz.
+
+**Vorlagen (Büro):** Unter **Checklisten** legen Geschäftsführung, Bauleitung oder Admin Vorlagen an. Feldtypen: Zwischenüberschrift, Ja/Nein, Auswahl, Zahl mit Einheit, Text, Foto, Unterschrift und Datum. Bei Ja/Nein lässt sich einstellen, dass ein „Nein“ einen Mangel anlegt. Pro Vorlage legt ihr fest, welche Rollen sie ausfüllen dürfen. Vier Vorlagen von Polaris lassen sich übernehmen und anpassen. **Papier-Checkliste einlesen** liest ein Foto, eine PDF oder ein Word-Dokument per KI ein; jeden Punkt danach prüfen.
+
+**Ausfüllen (Baustelle):** **Baustelle → Checklisten → Neue Checkliste**, optional mit Abschnitt oder Bauteil. Die App speichert jede Eingabe laufend. Bei „Nein“ eine Bemerkung und Fotos ergänzen. **Abschließen** prüft die Pflichtfelder, legt für jedes „Nein“ mit Mangel-Kennzeichen einen Mangel an und sperrt die Checkliste. Danach gibt es sie **als PDF** mit eurem Logo oder **in der Projektakte**.
+
 ### Chat der Baustelle
 
 Jede Baustelle hat einen eigenen Chat, zu finden unter **Baustelle → Chat**. Darin sind alle, die die Baustelle sehen dürfen. Er ersetzt die WhatsApp-Gruppe und bleibt mit der Baustelle in der Akte.

@@ -418,6 +418,17 @@ export async function druckePDF(htmlContent, dateiname) {
   }
 }
 
+// PDF als Daten-URL, z. B. zum Ablegen in der Projektakte (Checklisten)
+export async function pdfDatenUrl(htmlContent) {
+  const [{ default: jsPDF }, seiten] = await Promise.all([import("jspdf"), seitenBilder(htmlContent)]);
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  seiten.forEach((s, i) => {
+    if (i > 0) doc.addPage();
+    doc.addImage(s.url, "JPEG", 0, 0, s.breiteMm, s.hoeheMm);
+  });
+  return doc.output("datauristring");
+}
+
 // Rechnung als ZUGFeRD-PDF (PDF/A-3b mit eingebetteter XML) herunterladen
 export async function zugferdHerunterladen(htmlContent, xml, dateiname, meta = {}) {
   const [{ zugferdPdf }, seiten, schrift] = await Promise.all([import("./kalk/zugferd.js"), seitenBilder(htmlContent, { mitText: true }),

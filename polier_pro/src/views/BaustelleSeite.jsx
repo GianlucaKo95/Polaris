@@ -5,7 +5,7 @@ import { KARTE, SeitenKopf, Zeile } from "../components/app/AppHuelle.jsx";
 
 const GRUPPEN = [
   ["Ansehen", ["chat", "plaene", "dashboard", "gantt", "kolonnen", "stunden", "leistung", "wetter"]],
-  ["Melden", ["regie", "abschnitte", "wareneingang", "sicherheit", "stempeln"]],
+  ["Melden", ["checklisten", "regie", "abschnitte", "wareneingang", "sicherheit", "stempeln"]],
   ["Weiteres", ["angebot", "planung", "geraete", "ki_frage", "simulation", "abschluss"]],
 ];
 // Erledigt links, offen in der Mitte, Mängel rechts

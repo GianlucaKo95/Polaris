@@ -21,7 +21,7 @@ export const istTempId = v => typeof v === "number" && v >= TEMP_AB && Number.is
 // andere (Angebote, Kalkulation, Freigaben, Verwaltung) bleibt online.
 export const OFFLINE_TABELLEN = new Set([
   "aufgaben", "aufgaben_kommentare", "zeitbuchungen", "tagesberichte", "regieberichte", "as_unterweisungen",
-  "baustellen_nachrichten",
+  "baustellen_nachrichten", "checklisten",
 ]);
 export const SCHREIB_RPCS = new Set(["aufgabe_vorschlagen_erledigt", "wareneingang_melden", "abschnitt_melden"]);
 export const LESE_RPCS = new Set(["wareneingang_offen", "abschnitt_achsen", "baustelle_plaene"]);
@@ -30,7 +30,7 @@ export const BUCKETS = new Set(["bautagebuch", "kalk-belege", "baustellen-chat"]
 const TITEL = {
   aufgaben: "Aufgabe oder Mangel", aufgaben_kommentare: "Kommentar", zeitbuchungen: "Zeitbuchung",
   tagesberichte: "Tagesbericht", regieberichte: "Regiebericht", as_unterweisungen: "Unterweisung",
-  baustellen_nachrichten: "Chat-Nachricht",
+  baustellen_nachrichten: "Chat-Nachricht", checklisten: "Checkliste",
   aufgabe_vorschlagen_erledigt: "Fertigmeldung", wareneingang_melden: "Wareneingang", abschnitt_melden: "Abschnittsmeldung",
 };
 
@@ -182,7 +182,7 @@ function meldungAus(text, status) {
 
 function beschreibung(op) {
   const titel = TITEL[op.tabelle || op.rpc] || (op.typ === "upload" ? "Foto" : "Eintrag");
-  const name = op.koerper && typeof op.koerper === "object" && !Array.isArray(op.koerper) ? op.koerper.titel || op.koerper.taetigkeit || op.koerper.text : null;
+  const name = op.koerper && typeof op.koerper === "object" && !Array.isArray(op.koerper) ? op.koerper.titel || op.koerper.taetigkeit || op.koerper.text || op.koerper.vorlage_name : null;
   const was = op.methode === "DELETE" ? "Löschen" : op.methode === "PATCH" ? "Änderung" : null;
   return [titel, was].filter(Boolean).join(", ") + (name ? ` „${String(name).slice(0, 60)}“` : "");
 }

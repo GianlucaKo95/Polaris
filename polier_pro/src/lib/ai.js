@@ -645,3 +645,33 @@ export async function kiFirmenRecherche(name, ort, session) {
   }
   return res.json(); // { firma, quellen, hinweis }
 }
+
+// ── Checklisten-Vorlage aus einer Papier-Checkliste (Foto, PDF-Seite oder Text)
+// Die KI liest die Prüfpunkte aus und ordnet Feldtypen zu. Erfunden wird
+// nichts: was nicht auf der Vorlage steht, kommt nicht hinein.
+export async function kiChecklisteAusVorlage({ bilder = [], text = "" }, session) {
+  const prompt = `Du bekommst eine Checkliste oder ein Formular einer Baufirma (als Bild oder Text). Übertrage sie in Felder für eine digitale Checkliste.
+
+Regeln:
+- Übernimm NUR Punkte, die tatsächlich in der Vorlage stehen, in ihrer Reihenfolge und mit ihrem Wortlaut (Rechtschreibung darfst du korrigieren).
+- Feldtypen: "ueberschrift" (Abschnittsüberschrift), "janein" (Prüfpunkt mit Ja/Nein/Kästchen), "auswahl" (feste Auswahlmöglichkeiten, mit "optionen"), "zahl" (Messwert, mit "einheit"), "text" (freies Textfeld, Bemerkungen), "foto" (Fotos), "unterschrift" (Unterschriftenfeld), "datum" (Datum).
+- "mangel_bei_nein": true bei Prüfpunkten, deren Nein einen Mangel bedeutet; false bei reinen Feststellungen.
+- "pflicht": false nur bei Feldern, die erkennbar freiwillig sind (z. B. Bemerkungen).
+- Kopfdaten wie Bauvorhaben, Auftraggeber oder Firma weglassen, die füllt die App selbst.
+
+Antworte NUR mit JSON ohne Markdown:
+{ "name": "Name der Checkliste", "gewerk": "Gewerk oder leer", "felder": [ { "typ": "...", "label": "...", "pflicht": true, "mangel_bei_nein": true, "optionen": [], "einheit": "" } ] }`;
+  const inhalt = [];
+  for (const b of bilder.slice(0, 4)) {
+    const t = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(b || "");
+    if (t) inhalt.push({ type: "image", source: { type: "base64", media_type: t[1], data: t[2] } });
+  }
+  if (text) inhalt.push({ type: "text", text: `Text der Vorlage:\n"""\n${String(text).slice(0, 12000)}\n"""` });
+  if (!inhalt.length) throw new Error("Bitte ein Foto, eine PDF oder einen Text der Checkliste angeben.");
+  inhalt.push({ type: "text", text: prompt });
+  const data = await rufeKiProxyAuf({ messages: [{ role: "user", content: inhalt }], maxTokens: 4000 }, session,
+    "Bitte ein schärferes Foto verwenden oder die Felder von Hand anlegen.");
+  const antwort = data.content?.find(b => b.type === "text")?.text || "{}";
+  try { return JSON.parse(antwort.replace(/```json|```/g, "").trim()); }
+  catch { throw new Error("Die Checkliste konnte nicht gelesen werden. Bitte ein schärferes Foto verwenden oder die Felder von Hand anlegen."); }
+}

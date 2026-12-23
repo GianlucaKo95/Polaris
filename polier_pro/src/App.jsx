@@ -24,7 +24,7 @@ import { useOfflineSync } from "./hooks/useOfflineSync.js";
 import { nachrichtMitAufgabe, gelesenBis as chatGelesenBis } from "./lib/chat.js";
 import { useFirmaSpalte } from "./hooks/useFirmaSpalte.js";
 import { kalkulationspreiseAbleiten, LEERE_GRUNDLAGEN } from "./lib/kalkulationsgrundlagen.js";
-import { sbClientMitToken, SUPABASE_URL, sbAufgabeSpeichern, sbAufgabeLoeschen, sbAufgabeVorschlagen, sbAufgabeVorschlagEntscheiden, sbBerichtSpeichern, sbKolonneSpeichern, sbKolonneLoeschen, sbFirmaParameterSpeichern, sbFirmaStammpositionenSpeichern, sbFirmaAngebotRegelnSpeichern, sbAngebotSpeichern, sbBaufortschrittSpeichern, sbRechnungSpeichern, sbRechnungLoeschen } from "./lib/supabase.js";
+import { sbClientMitToken, SUPABASE_URL, sbProjektDokumentHochladen, sbAufgabeSpeichern, sbAufgabeLoeschen, sbAufgabeVorschlagen, sbAufgabeVorschlagEntscheiden, sbBerichtSpeichern, sbKolonneSpeichern, sbKolonneLoeschen, sbFirmaParameterSpeichern, sbFirmaStammpositionenSpeichern, sbFirmaAngebotRegelnSpeichern, sbAngebotSpeichern, sbBaufortschrittSpeichern, sbRechnungSpeichern, sbRechnungLoeschen } from "./lib/supabase.js";
 import { PasswortSetzenScreen } from "./views/PasswortSetzenScreen.jsx";
 import { ErstePinAbfrageScreen } from "./views/ErstePinAbfrageScreen.jsx";
 import { EinladungScreen } from "./views/EinladungScreen.jsx";
@@ -91,6 +91,8 @@ const StundenExportView      = React.lazy(() => import("./views/StundenExportVie
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
 const NuPortalScreen         = React.lazy(() => import("./views/NuPortalScreen.jsx").then(m => ({ default: m.NuPortalScreen })));
+const ChecklistenView        = React.lazy(() => import("./views/ChecklistenView.jsx").then(m => ({ default: m.ChecklistenView })));
+const ChecklistenVorlagenView = React.lazy(() => import("./views/ChecklistenVorlagenView.jsx").then(m => ({ default: m.ChecklistenVorlagenView })));
 const ChatView               = React.lazy(() => import("./views/ChatView.jsx").then(m => ({ default: m.ChatView })));
 const PlaeneView             = React.lazy(() => import("./views/PlaeneView.jsx").then(m => ({ default: m.PlaeneView })));
 const WareneingangView       = React.lazy(() => import("./views/WareneingangView.jsx").then(m => ({ default: m.WareneingangView })));
@@ -1118,6 +1120,20 @@ export default function PolierApp() {
     await nachrichtMitAufgabe(n.id, daten.id, auth.session).catch(() => {});
     return daten;
   }
+  // Checkliste abgeschlossen: jedes „Nein“ mit Mangel-Kennzeichen wird ein Mangel
+  async function maengelAusCheckliste(maengel, c) {
+    const ids = [];
+    const neu = [];
+    for (const m of maengel) {
+      const a = { titel: m.titel.slice(0, 80), typ: "allgemein", status: "offen", prioritaet: "mittel", ist_mangel: true, fotos: m.fotos || [],
+        beschreibung: [m.bemerkung, `Aus der Checkliste „${c.vorlage_name}“${c.abschnitt ? `, ${c.abschnitt}` : ""}`].filter(Boolean).join("\n\n") };
+      const { daten, fehler } = await sbAufgabeSpeichern(a, c.projekt_id || aktivId, auth.session, true);
+      if (!daten) throw new Error(fehler || "Mangel konnte nicht angelegt werden.");
+      ids.push(daten.id); neu.push(daten);
+    }
+    if (neu.length && String(c.projekt_id || aktivId) === String(aktivId)) setAktProjektAufgaben(prev => [...neu, ...prev]);
+    return ids;
+  }
   function aufgabeAusChatOeffnen(id) {
     setAufgabenEditId(id); setAufgabenFilter("alle");
     if (desktopAnsicht) { setTab("aufgaben"); return; }
@@ -1306,6 +1322,9 @@ export default function PolierApp() {
     // Chat je Baustelle (views/ChatView.jsx) und freigegebene Pläne (views/PlaeneView.jsx)
     { id:"chat",          icon:"💬",  label:"Chat",        rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"plaene",        icon:"🗺️",  label:"Pläne",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    // Checklisten ausfüllen (je Baustelle) und Vorlagen pflegen (Büro)
+    { id:"checklisten",   icon:"☑️",  label:"Checklisten", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"checklisten_vorlagen", icon:"☑️", label:"Checklisten-Vorlagen", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     { id:"gantt",         icon:"📅",  label:"Zeitplan",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"kosten",        icon:"💰",  label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
     { id:"wetter",        icon:"🌤️", label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
@@ -1383,7 +1402,7 @@ export default function PolierApp() {
     mehrTabs = [];
   }
   const aktivInMehr = mehrTabs.some(t => t.id === tab);
-  const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
+  const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, checklisten:ClipboardCheck, checklisten_vorlagen:ClipboardCheck, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
     leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
@@ -1488,6 +1507,13 @@ export default function PolierApp() {
         {tab === "chat" && projekt && <ChatView key={projekt.id} projekt={projekt} session={auth.session} profil={aktiveProfil} rolle={aktiveRolle} firmaId={firma?.id}
             office={desktopAnsicht} darfMangel={rolleConfig?.kannAufgabenBearbeiten !== false && !projekt.archiviert}
             onMangelAnlegen={mangelAusChat} onAufgabeOeffnen={aufgabeAusChatOeffnen} />}
+        {tab === "checklisten" && projekt && <ChecklistenView key={projekt.id} projekt={projekt} session={auth.session} profil={aktiveProfil}
+            rolle={aktiveRolle} firma={firma} onMaengelAnlegen={maengelAusCheckliste}
+            onProjektakte={async (name, daten) => {
+              const r = await sbProjektDokumentHochladen(projekt.id, firma?.id, aktiveProfil?.id, name, daten, auth.session);
+              if (!r.ok) throw new Error(r.fehler || "Ablegen fehlgeschlagen.");
+            }} />}
+        {tab === "checklisten_vorlagen" && <ChecklistenVorlagenView session={auth.session} firmaId={firma?.id} />}
         {tab === "plaene" && projekt && <PlaeneView key={projekt.id} projekt={projekt} session={auth.session} />}
         {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
         {tab === "sicherheit"    && <BaustelleArbeitsschutzView key={projekt?.id} projekt={projekt} kolonnen={kolonnen} api={asApi} rolle={aktiveRolle}
@@ -1518,7 +1544,7 @@ export default function PolierApp() {
     const erlaubt = id => TABS.some(t => t.id === id);
     const istBuero = !nurVerwaltung && ["administrator", "geschaeftsfuehrer", "bauleiter"].includes(aktiveRolle);
     const UNTERSEITEN = {
-      finanzen: ["finanzen"], lohn: ["lohn", "stunden"], planung: ["planung"], arbeitsschutz: ["arbeitsschutz"], fristen: ["fristen"], geraete: ["geraete"], stammdaten: ["admin_params"],
+      finanzen: ["finanzen"], lohn: ["lohn", "stunden"], planung: ["planung"], arbeitsschutz: ["arbeitsschutz"], fristen: ["fristen"], geraete: ["geraete"], stammdaten: ["admin_params"], checklisten: ["checklisten_vorlagen"],
       einstellungen: ["firmen", "nutzer"], profil: ["profil"], abwesenheiten: ["abwesenheiten"],
     };
     const LABEL = { lohn: "Lohnvorerfassung", stunden: "Stunden-Export", firmen: "Unternehmen", nutzer: "Nutzer", dashboard: "Übersicht",
@@ -1539,6 +1565,7 @@ export default function PolierApp() {
       erlaubt("arbeitsschutz") && { id: "arbeitsschutz", label: "Arbeitsschutz", Icon: HardHat },
       (erlaubt("lohn") || erlaubt("stunden")) && { id: "lohn", label: "Lohn & Zeiten", Icon: Wallet },
       erlaubt("geraete") && { id: "geraete", label: "Geräte", Icon: Forklift },
+      erlaubt("checklisten_vorlagen") && !nurVerwaltung && { id: "checklisten", label: "Checklisten", Icon: ClipboardCheck },
       erlaubt("admin_params") && { id: "stammdaten", label: "Stammdaten", Icon: Database },
       (erlaubt("firmen") || erlaubt("nutzer")) && { id: "einstellungen", label: "Einstellungen", Icon: Settings },
     ].filter(Boolean);
@@ -1573,7 +1600,7 @@ export default function PolierApp() {
     const ersteSchritte = <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
       kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "chat", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "chat", "checklisten", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (
@@ -1635,6 +1662,7 @@ export default function PolierApp() {
       if (seite === "planung") untertitel = "Kolonnen und Geräte je Kalenderwoche über alle Baustellen";
       if (seite === "arbeitsschutz") untertitel = "Qualifikationen, Unterweisungen und Gefährdungsbeurteilungen aller Baustellen";
       if (seite === "geraete") untertitel = "Standort, Prüffristen und interne Miete";
+      if (seite === "checklisten") untertitel = "Vorlagen für Prüflisten und Formulare, die auf der Baustelle ausgefüllt werden";
       if (seite === "stammdaten") untertitel = "Stammpositionen, Preise, Vorlagen und Regeln für die Kalkulation";
       // Ohne passenden Reiter (z. B. Startseite des Administrators) den ersten wählen
       if (!unter.includes(tab) && unter.length) setTab(unter[0]);
@@ -1699,7 +1727,7 @@ export default function PolierApp() {
     ["wareneingang", "Lieferung bestätigen", Truck], ["sicherheit", "Unterweisung oder Gefährdung", HardHat],
     ["stempeln", "Stempeluhr", Clock],
   ].filter(([id]) => tabErlaubt(id.split(":")[0]));
-  const OHNE_BAUSTELLE = ["profil", "abwesenheiten", "nutzer", "firmen", "admin_params", "archiv"];
+  const OHNE_BAUSTELLE = ["profil", "abwesenheiten", "nutzer", "firmen", "admin_params", "archiv", "checklisten_vorlagen"];
   const UNTER_TITEL = { dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz", archiv: "Archiv",
     profil: "Mein Profil", abwesenheiten: "Abwesenheit", firmen: "Unternehmen", admin_params: "Stammdaten", nutzer: "Nutzer" };
   const unterTitel = id => UNTER_TITEL[id] || TABS.find(x => x.id === id)?.label || "";
@@ -1721,7 +1749,7 @@ export default function PolierApp() {
 
   // Sprungziele aus Schnellstart und Checkliste in der App-Ansicht
   zielOeffnenRef.current = ziel => {
-    const SEITE_ZU_TAB = { stammdaten: "admin_params", planung: "planung", fristen: "fristen", finanzen: "finanzen", lohn: "lohn",
+    const SEITE_ZU_TAB = { checklisten: "checklisten_vorlagen", stammdaten: "admin_params", planung: "planung", fristen: "fristen", finanzen: "finanzen", lohn: "lohn",
       arbeitsschutz: "arbeitsschutz", geraete: "geraete", profil: "profil", abwesenheiten: "abwesenheiten", einstellungen: "firmen" };
     const tabId = ziel.tab || SEITE_ZU_TAB[ziel.seite];
     if (ziel.seite === "baustellen" && !ziel.tab) { setUnterseite(null); setAppSeite(navIds.includes("baustelle") ? "baustelle" : "heute"); return; }
