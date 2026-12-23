@@ -15,11 +15,11 @@ on:
       runner:
         description: "Mac-Runner"
         type: choice
-        # xcode-27 gibt es nur in Meeterz/Hausgeist; macos-latest ist für öffentliche Repos kostenlos
-        # Findet GitHub 15 Minuten keinen freien Mac, bricht der Lauf ab („not acquired by Runner“):
-        # dann einen anderen Pool wählen – macos-15-intel ist ein eigener (Intel-)Pool
-        options: [macos-latest, macos-15, macos-15-intel, xcode-27]
-        default: macos-latest
+        # xcode-27 hat Xcode 27 – ab April 2027 Pflicht für Uploads (ITMS-90725). Die anderen haben nur
+        # Xcode 26 (Upload geht bis dahin, mit Warnung). Findet GitHub 15 Minuten keinen freien Mac, bricht
+        # der Lauf ab („not acquired by Runner“): dann einen anderen Pool wählen.
+        options: [xcode-27, macos-latest, macos-15, macos-15-intel]
+        default: xcode-27
 
 concurrency:
   group: testflight
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
