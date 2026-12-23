@@ -284,3 +284,33 @@ export function checklisteHtml(c, projekt, firma) {
   <div class="fuss">${esc(firma?.name || "")} · erstellt mit Polaris</div>
   </body></html>`;
 }
+
+// ── Bautagebuch ────────────────────────────────────────────────────────────
+// Abgeschlossene Checklisten stehen am Tag ihres Abschlusses im Bautagebuch
+// (Ansicht und alle Exporte). Schlüssel: Datum JJJJ-MM-TT in Ortszeit.
+export const tagDerCheckliste = c => new Date(c.abgeschlossen_am || c.updated_at || c.created_at).toLocaleDateString("sv-SE");
+
+export function checklistenJeTag(liste) {
+  const m = new Map();
+  for (const c of liste || []) {
+    if (c.status !== "abgeschlossen") continue;
+    const t = tagDerCheckliste(c);
+    m.set(t, [...(m.get(t) || []), c]);
+  }
+  return m;
+}
+
+// Eine Zeile je Checkliste für Tagesbericht, PDF und Word
+export function checklisteZeile(c) {
+  const a = c.antworten || {};
+  const pruef = (c.felder || []).filter(f => f.typ === "janein");
+  const nein = pruef.filter(f => a[f.id]?.wert === "nein").length;
+  const uhr = c.abgeschlossen_am ? new Date(c.abgeschlossen_am).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+  const teile = [
+    pruef.length ? `${pruef.length} Prüfpunkte` : null,
+    pruef.length ? (nein ? `${nein} × Nein` : "alle in Ordnung") : null,
+    c.maengel?.length ? `${c.maengel.length} ${c.maengel.length === 1 ? "Mangel" : "Mängel"} angelegt` : null,
+  ].filter(Boolean);
+  const kopf = `${c.vorlage_name}${c.abschnitt ? ` (${c.abschnitt})` : ""}${c.ausgefuellt_name || uhr ? `, ${[c.ausgefuellt_name, uhr && `${uhr} Uhr`].filter(Boolean).join(", ")}` : ""}`;
+  return teile.length ? `${kopf}: ${teile.join(", ")}` : kopf;
+}

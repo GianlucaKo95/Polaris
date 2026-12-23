@@ -202,7 +202,9 @@ function Ausfuellen({ c: start, projekt, firma, session, rolle, profil, onMaenge
           </div>
         </div>
       </div>
-      {zu && c.maengel?.length > 0 && <div style={{ fontSize: 14, color: "var(--text2)" }}>{c.maengel.length} {c.maengel.length === 1 ? "Mangel" : "Mängel"} daraus angelegt.</div>}
+      {zu && <div style={{ fontSize: 14, color: "var(--text2)" }}>
+        Steht im Bautagebuch vom {datumDe(c.abgeschlossen_am || c.updated_at)}.{c.maengel?.length > 0 ? ` ${c.maengel.length} ${c.maengel.length === 1 ? "Mangel" : "Mängel"} daraus angelegt.` : ""}
+      </div>}
 
       {c.felder.map(f => <Feld key={f.id} f={f} wert={antworten[f.id]} setze={w => setze(f.id, w)} nurLesen={nurLesen} fehlt={fehlend.includes(f.id)} />)}
 

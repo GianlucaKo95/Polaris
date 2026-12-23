@@ -153,6 +153,11 @@ ${wetter ? `<div class="section">
   <div class="text-block">${escapeHtml(bericht?.taetigkeit)||"—"}</div>
 </div>
 
+${bericht?.checklisten?.length ? `<div class="section">
+  <div class="section-title">Checklisten</div>
+  <div class="text-block">${bericht.checklisten.map(c => escapeHtml(c)).join("<br/>")}</div>
+</div>` : ""}
+
 ${bericht?.material ? `<div class="section">
   <div class="section-title">Materiallieferungen</div>
   <div class="text-block">${escapeHtml(bericht.material)}</div>

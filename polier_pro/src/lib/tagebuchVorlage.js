@@ -79,6 +79,11 @@ export async function erzeugeBerichtDocx({ bericht: b, projekt, eigeneFirma, wet
     kinder.push(zeile(b.besonderheiten));
   }
 
+  if (b.checklisten?.length) {
+    kinder.push(abschnittsTitel("Checklisten"));
+    b.checklisten.forEach(c => kinder.push(zeile(c)));
+  }
+
   if (b.material) {
     kinder.push(abschnittsTitel(labels.material));
     kinder.push(zeile(b.material));

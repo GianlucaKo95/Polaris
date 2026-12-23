@@ -13,9 +13,28 @@ import { useIstDesktop } from "../hooks/useIstDesktop.js";
 import { AUFGABEN_STATUS, AUFGABEN_PRIO } from "../config/konstanten.js";
 import { useUngespeichert } from "../hooks/useUngespeichert.js";
 import { verlassenBestaetigen } from "../lib/ungespeichert.js";
+import { ClipboardCheck } from "lucide-react";
+import { checklistenLaden, checklistenJeTag, checklisteZeile, checklisteHtml } from "../lib/checklisten.js";
 
 export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eigeneFirma, kolonnen, zeitbuchungen, tagebuchVorlage, aufgaben, setAufgaben, session, onNavigate, startModus = null, onStartEnde }) {
   const istDesktop = useIstDesktop();
+
+  // Abgeschlossene Checklisten gehören an ihrem Tag ins Bautagebuch
+  const [checklisten, setChecklisten] = useState([]);
+  useEffect(() => {
+    if (!projekt?.id || !session?.access_token) return;
+    let ab = false;
+    checklistenLaden(projekt.id, session).then(l => { if (!ab) setChecklisten(l.filter(c => c.status === "abgeschlossen")); }).catch(() => {});
+    return () => { ab = true; };
+  }, [projekt?.id, session?.access_token]);
+  const clJeTag = checklistenJeTag(checklisten);
+  const tagVon = b => String(b?.datumRaw || b?.datum || "").slice(0, 10);
+  const mitCl = b => { const l = clJeTag.get(tagVon(b)); return l?.length ? { ...b, checklisten: l.map(checklisteZeile), _checklisten: l } : b; };
+  const ohneBericht = [...clJeTag.entries()].filter(([t]) => !berichte.some(b => tagVon(b) === t)).sort(([a], [b]) => b.localeCompare(a));
+  async function checklistePdf(c) {
+    const { druckePDF } = await import("../lib/pdf.jsx");
+    await druckePDF(checklisteHtml(c, projekt, eigeneFirma), `${c.vorlage_name} ${projekt?.name || ""}.pdf`.replace(/[\\/:*?"<>|]/g, "-"));
+  }
   const [open,       setOpen]       = useState(startModus === "neu");
   const [detail,     setDetail]     = useState(null);
   const [form,       setForm]       = useState({ taetigkeit:"", besonderheiten:"", material:"", arbeiter:0, maengel:0 });
@@ -246,13 +265,14 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
           <div aria-hidden="true" style={{ display:"grid", gridTemplateColumns: TAGEBUCH_SPALTEN, gap:16, fontSize:13, color:"var(--text2)" }}>
             <span>Datum</span><span>Tätigkeit</span><span>Wetter</span><span style={{ textAlign:"right" }}>Personen</span><span /><span />
           </div>
-          {berichte.map((b, i) => (
+          {berichte.map(mitCl).map((b, i) => (
             <div key={i} onClick={() => setDetail(b)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setDetail(b); }}
               style={{ display:"grid", gridTemplateColumns: TAGEBUCH_SPALTEN, gap:16, alignItems:"center", cursor:"pointer" }}>
               <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13 }}>{datumDe(b.datumRaw || b.datum)}</span>
               <span style={{ minWidth:0 }}>
                 <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{b.taetigkeit || "–"}</span>
                 {b.maengel > 0 && <span style={{ fontSize:12, color:"var(--red)" }}>{b.maengel} Mängel</span>}
+                {b._checklisten?.length > 0 && <span style={{ fontSize:12, color:"var(--text2)", marginLeft: b.maengel > 0 ? 8 : 0 }}>{b._checklisten.length} {b._checklisten.length === 1 ? "Checkliste" : "Checklisten"}</span>}
               </span>
               <span style={{ color:"var(--text2)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{b.wetter || "–"}</span>
               <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color:"var(--text2)", textAlign:"right" }}>{b.arbeiter || "–"}</span>
@@ -274,7 +294,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
       )}
       {!istDesktop && berichte.length > 0 && (
         <div className="app-liste" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden" }}>
-          {berichte.map((b, i) => (
+          {berichte.map(mitCl).map((b, i) => (
             <div key={i} className="tipp" onClick={() => setDetail(b)} role="button" tabIndex={0}
               onKeyDown={e => { if (e.key === "Enter") setDetail(b); }}
               style={{ padding:"12px 8px 12px 16px", cursor:"pointer", display:"flex", gap:8 }}>
@@ -287,6 +307,8 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
                 {b.taetigkeit && <div style={{ fontSize:14, lineHeight:"20px", color:"var(--text)", marginTop:4, overflow:"hidden",
                   display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>{b.taetigkeit}</div>}
                 {b.maengel > 0 && <div style={{ fontSize:14, lineHeight:"20px", color:"var(--red)", marginTop:2 }}>{b.maengel} {b.maengel === 1 ? "Mangel" : "Mängel"}</div>}
+                {b._checklisten?.length > 0 && <div style={{ fontSize:14, lineHeight:"20px", color:"var(--text2)", marginTop:2, display:"flex", alignItems:"center", gap:6 }}>
+                  <ClipboardCheck size={14} strokeWidth={1.5} /> {b._checklisten.map(c => c.vorlage_name).join(", ")}</div>}
               </div>
               <div onClick={e => e.stopPropagation()} style={{ flexShrink:0 }}>
                 <WordExportButton kompakt bericht={b} projekt={projekt} eigeneFirma={eigeneFirma} wetter={b.wetterData || wetter}
@@ -294,6 +316,20 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Abgeschlossene Checklisten an Tagen ohne Tagesbericht */}
+      {ohneBericht.length > 0 && (
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16, display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={{ fontSize:14, fontWeight:500 }}>Checklisten an Tagen ohne Tagesbericht</div>
+          {ohneBericht.map(([t, l]) => l.map(c => (
+            <div key={c.id} style={{ display:"flex", alignItems:"center", gap:8, fontSize:14, lineHeight:"20px" }}>
+              <ClipboardCheck size={16} strokeWidth={1.5} color="var(--text2)" style={{ flexShrink:0 }} />
+              <span style={{ flex:1, minWidth:0 }}><span className="num">{datumDe(t)}</span> · {checklisteZeile(c)}</span>
+              <button onClick={() => checklistePdf(c)} style={{ minHeight:44, padding:"0 12px", border:"1px solid var(--border2)", borderRadius:8, background:"var(--surface)", color:"var(--text)", cursor:"pointer", fontFamily:"inherit", fontSize:14, flexShrink:0 }}>PDF</button>
+            </div>
+          )))}
         </div>
       )}
 
@@ -402,6 +438,18 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
             )}
 
             {/* Bilder Galerie */}
+            {detail._checklisten?.length > 0 && (
+              <div style={{ marginBottom:12 }}>
+                <div style={{ color:"var(--text2)", fontSize:13, fontWeight:500, marginBottom:6 }}>Checklisten ({detail._checklisten.length})</div>
+                {detail._checklisten.map(c => (
+                  <div key={c.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px", borderRadius:8, background:"var(--surface2)", marginBottom:6, fontSize:14, lineHeight:"20px" }}>
+                    <ClipboardCheck size={16} strokeWidth={1.5} color="var(--text2)" style={{ flexShrink:0 }} />
+                    <span style={{ flex:1, minWidth:0 }}>{checklisteZeile(c)}</span>
+                    <button onClick={() => checklistePdf(c)} style={{ minHeight:44, padding:"0 12px", border:"1px solid var(--border2)", borderRadius:8, background:"var(--surface)", color:"var(--text)", cursor:"pointer", fontFamily:"inherit", fontSize:14, flexShrink:0 }}>PDF</button>
+                  </div>
+                ))}
+              </div>
+            )}
             {detail.bilder?.length > 0 && (
               <div>
                 <div style={{ color: "var(--muted)", fontSize:11, marginBottom:6 }}>

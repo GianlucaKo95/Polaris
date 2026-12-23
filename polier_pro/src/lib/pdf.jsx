@@ -112,6 +112,12 @@ export function buildBerichtHTML(bericht, projekt, eigeneFirma, wetter) {
     <div class="text-block">${escapeHtml(bericht.besonderheiten)}</div>
   </div>` : ""}
 
+  ${bericht.checklisten?.length ? `
+  <div class="section">
+    <div class="section-title">Checklisten</div>
+    <div class="text-block">${bericht.checklisten.map(c => escapeHtml(c)).join("<br/>")}</div>
+  </div>` : ""}
+
   ${bericht.material ? `
   <div class="section">
     <div class="section-title">Materiallieferungen</div>

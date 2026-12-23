@@ -47,3 +47,14 @@ test("Rollen und PDF", () => {
   assert.match(html, /Test &lt;b&gt;/);
   assert.match(html, /class="nein">Nein/);
 });
+
+test("Checklisten im Bautagebuch", async () => {
+  const { checklistenJeTag, checklisteZeile } = await import("./checklisten.js");
+  const felder = [{ id: "a", typ: "janein", label: "A" }, { id: "b", typ: "janein", label: "B" }];
+  const c = { id: 1, status: "abgeschlossen", abgeschlossen_am: "2026-12-23T10:15:00", vorlage_name: "Dachabnahme", abschnitt: "Achse A", ausgefuellt_name: "Luca",
+    felder, antworten: { a: { wert: "ja" }, b: { wert: "nein" } }, maengel: [9] };
+  const m = checklistenJeTag([c, { ...c, id: 2, status: "entwurf" }]);
+  assert.deepEqual([...m.keys()], ["2026-12-23"]);
+  assert.equal(m.get("2026-12-23").length, 1);
+  assert.equal(checklisteZeile(c), "Dachabnahme (Achse A), Luca, 10:15 Uhr: 2 Prüfpunkte, 1 × Nein, 1 Mangel angelegt");
+});

@@ -218,7 +218,7 @@ Eigene Prüflisten, etwa Dachabnahme, Betonage, Gerüstfreigabe oder Übergabe a
 
 **Vorlagen (Büro):** Unter **Checklisten** legen Geschäftsführung, Bauleitung oder Admin Vorlagen an. Feldtypen: Zwischenüberschrift, Ja/Nein, Auswahl, Zahl mit Einheit, Text, Foto, Unterschrift und Datum. Bei Ja/Nein lässt sich einstellen, dass ein „Nein“ einen Mangel anlegt. Pro Vorlage legt ihr fest, welche Rollen sie ausfüllen dürfen. Vier Vorlagen von Polaris lassen sich übernehmen und anpassen. **Papier-Checkliste einlesen** liest ein Foto, eine PDF oder ein Word-Dokument per KI ein; jeden Punkt danach prüfen.
 
-**Ausfüllen (Baustelle):** **Baustelle → Checklisten → Neue Checkliste**, optional mit Abschnitt oder Bauteil. Die App speichert jede Eingabe laufend. Bei „Nein“ eine Bemerkung und Fotos ergänzen. **Abschließen** prüft die Pflichtfelder, legt für jedes „Nein“ mit Mangel-Kennzeichen einen Mangel an und sperrt die Checkliste. Danach gibt es sie **als PDF** mit eurem Logo oder **in der Projektakte**.
+**Ausfüllen (Baustelle):** **Baustelle → Checklisten → Neue Checkliste**, optional mit Abschnitt oder Bauteil. Die App speichert jede Eingabe laufend. Bei „Nein“ eine Bemerkung und Fotos ergänzen. **Abschließen** prüft die Pflichtfelder, legt für jedes „Nein“ mit Mangel-Kennzeichen einen Mangel an und sperrt die Checkliste. Danach steht sie automatisch im **Bautagebuch** am Tag des Abschlusses (in der Liste, im Bericht und in allen Exporten) und es gibt sie **als PDF** mit eurem Logo oder **in der Projektakte**.
 
 ### Chat der Baustelle
 
