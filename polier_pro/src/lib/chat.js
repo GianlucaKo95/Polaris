@@ -15,18 +15,25 @@ export function chatFehlerText(error) {
   return m || "Unbekannter Fehler";
 }
 
-export async function nachrichtenLaden(projektId, session) {
-  const { data, error } = await sbClientMitToken(session).from(TABELLE).select("*")
-    .eq("projekt_id", projektId).order("created_at", { ascending: false }).limit(MAX_NACHRICHTEN);
-  if (error) throw new Error(chatFehlerText(error));
+// kanal: null = interner Chat, sonst die ID eines Nachunternehmer-Zugangs
+export async function nachrichtenLaden(projektId, session, kanal = null) {
+  const basis = () => sbClientMitToken(session).from(TABELLE).select("*").eq("projekt_id", projektId);
+  let { data, error } = await (kanal ? basis().eq("nu_zugang_id", kanal) : basis().is("nu_zugang_id", null))
+    .order("created_at", { ascending: false }).limit(MAX_NACHRICHTEN);
+  // Ohne supabase-nu-chat.sql gibt es die Spalte noch nicht: dann nur der interne Chat
+  if (error && !kanal && /nu_zugang_id/.test(error.message || "")) {
+    ({ data, error } = await basis().order("created_at", { ascending: false }).limit(MAX_NACHRICHTEN));
+  }
+  if (error) throw new Error(kanal && /nu_zugang_id/.test(error.message || "") ? "Der Kanal für Nachunternehmer ist noch nicht eingerichtet: supabase-nu-chat.sql im SQL-Editor ausführen." : chatFehlerText(error));
   return sortieren(data || []);
 }
+export const imKanal = (n, kanal) => (n.nu_zugang_id || null) === (kanal || null);
 
 export const sortieren = liste => [...liste].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || Number(a.id) - Number(b.id));
 
-export async function nachrichtSenden({ projektId, text, fotos = [], audio = null, antwortAuf = null, autorName = "" }, session) {
+export async function nachrichtSenden({ projektId, text, fotos = [], audio = null, antwortAuf = null, autorName = "", kanal = null }, session) {
   const zeile = {
-    projekt_id: projektId, text: String(text || "").trim(), fotos, ...(audio ? { audio } : {}),
+    projekt_id: projektId, text: String(text || "").trim(), fotos, ...(audio ? { audio } : {}), ...(kanal ? { nu_zugang_id: kanal } : {}),
     antwort_auf: antwortAuf ?? null, autor_name: autorName, autor_id: session?.user?.id,
   };
   const { data, error } = await sbClientMitToken(session).from(TABELLE).insert(zeile).select();
@@ -82,6 +89,23 @@ export function alsGelesen(projektId, nachrichten) {
   try { localStorage.setItem(gelesenKey(projektId), letzte); } catch { /* privat */ }
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("polaris-chat-gelesen", { detail: projektId }));
 }
+// ── Nachunternehmer-Portal (ohne Konto) ────────────────────────────────────
+export async function nuPortalNachrichten(token) {
+  const { supabase } = await import("./supabase.js");
+  const { data, error } = await supabase.rpc("nu_portal_nachrichten", { p_token: token });
+  if (error) throw new Error(/nu_portal_nachrichten|schema cache/i.test(error.message || "") ? "Nachrichten sind noch nicht eingerichtet." : "Nachrichten konnten nicht geladen werden.");
+  return data || [];
+}
+export async function nuPortalNachrichtSenden(token, { text, fotos = [], name }) {
+  const { supabase, SUPABASE_ANON_KEY } = await import("./supabase.js");
+  const { error } = await supabase.rpc("nu_portal_nachricht_senden", { p_token: token, p_text: text, p_fotos: fotos, p_name: name });
+  if (error) throw new Error(/Namen|Leere|Fotos|Zu viele|ungültig/.test(error.message || "") ? error.message : "Nachricht konnte nicht gesendet werden.");
+  fetch(`${SUPABASE_URL}/functions/v1/nu-portal-push`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${SUPABASE_ANON_KEY}`, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ token, art: "chat" }),
+  }).catch(() => {});
+}
+
 export function ungelesen(nachrichten, projektId, eigeneId) {
   const bis = gelesenBis(projektId);
   return nachrichten.filter(n => !n.geloescht_am && n.autor_id !== eigeneId && String(n.created_at) > bis).length;

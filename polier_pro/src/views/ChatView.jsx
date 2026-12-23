@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Send, ImagePlus, Mic, X, Reply, TriangleAlert, EyeOff, Bell, BellOff, CloudUpload, CircleCheckBig, Play, Pause, Trash2 } from "lucide-react";
 import { nachrichtenLaden, nachrichtSenden, nachrichtAusblenden, chatAbonnieren, chatGruppieren, tagText, sortieren,
-  alsGelesen, chatFoto, stummLaden, stummSetzen, pushAnstossen, audioFormat, sprachnachrichtHochladen, sprachnachrichtHolen, dauerText } from "../lib/chat.js";
+  alsGelesen, chatFoto, stummLaden, stummSetzen, pushAnstossen, audioFormat, sprachnachrichtHochladen, sprachnachrichtHolen, dauerText, imKanal } from "../lib/chat.js";
+import { nuZugaengeLaden } from "../lib/nachunternehmer.js";
 import { istWartend } from "../lib/offline.js";
 import { istNativ } from "../lib/plattform.js";
 
@@ -134,13 +135,17 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
   const [gross, setGross] = useState(null);
   const [sendet, setSendet] = useState(false);
   const [stumm, setStumm] = useState(false);
+  const [kanal, setKanal] = useState(null);        // null = intern, sonst Nachunternehmer-Zugang
+  const [kanaele, setKanaele] = useState([]);
+  const kanalRef = useRef(null);
+  kanalRef.current = kanal;
   const listeRef = useRef(null);
   const amEnde = useRef(true);
   const aufnahme = useAufnahme();
 
   const einfuegen = zeilen => setListe(l => {
     const m = new Map((l || []).map(n => [n.id, n]));
-    for (const z of zeilen) m.set(z.id, { ...m.get(z.id), ...z });
+    for (const z of zeilen) if (imKanal({ ...m.get(z.id), ...z }, kanalRef.current)) m.set(z.id, { ...m.get(z.id), ...z });
     return sortieren([...m.values()]);
   });
 
@@ -148,7 +153,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     if (!projekt?.id || !session?.access_token) return;
     let ab = false;
     setListe(null); setFehler("");
-    const laden = () => nachrichtenLaden(projekt.id, session).then(l => { if (!ab) { setListe(l); setFehler(""); } })
+    const laden = () => nachrichtenLaden(projekt.id, session, kanal).then(l => { if (!ab) { setListe(l); setFehler(""); } })
       .catch(e => { if (!ab) { setFehler(e.message); setListe(x => x || []); } });
     laden();
     stummLaden(projekt.id, session).then(s => { if (!ab) setStumm(s); }).catch(() => {});
@@ -159,11 +164,17 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     const sichtbar = () => { if (document.visibilityState === "visible") laden(); };
     document.addEventListener("visibilitychange", sichtbar);
     return () => { ab = true; weg(); window.removeEventListener("polaris-offline-uebertragen", nachAbgleich); document.removeEventListener("visibilitychange", sichtbar); };
+  }, [projekt?.id, session?.access_token, kanal]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kanäle der Nachunternehmer dieser Baustelle
+  useEffect(() => {
+    if (!projekt?.id || !session?.access_token) return;
+    nuZugaengeLaden(projekt.id, session).then(l => setKanaele(l.filter(z => z.aktiv))).catch(() => setKanaele([]));
   }, [projekt?.id, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!liste) return;
-    alsGelesen(projekt.id, liste);
+    if (!kanal) alsGelesen(projekt.id, liste);
     const el = listeRef.current;
     if (el && amEnde.current) el.scrollTop = el.scrollHeight;
   }, [liste, projekt?.id]);
@@ -182,7 +193,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     try {
       const { pfad, typ } = await sprachnachrichtHochladen(a.blob, { firmaId: firmaId ?? profil?.firma_id, projektId: projekt.id }, session);
       const n = await nachrichtSenden({ projektId: projekt.id, text: "", audio: { pfad, typ, dauer: a.dauer, abschrift: a.abschrift || "" },
-        antwortAuf: antwort?.id, autorName: [profil?.vorname, profil?.nachname].filter(Boolean).join(" ") }, session);
+        antwortAuf: antwort?.id, autorName: [profil?.vorname, profil?.nachname].filter(Boolean).join(" "), kanal }, session);
       if (n) einfuegen([n]);
       setAntwort(null);
       amEnde.current = true;
@@ -195,7 +206,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     if ((!t && !fotos.length) || sendet) return;
     setSendet(true); setFehler("");
     try {
-      const n = await nachrichtSenden({ projektId: projekt.id, text: t, fotos, antwortAuf: antwort?.id,
+      const n = await nachrichtSenden({ projektId: projekt.id, text: t, fotos, antwortAuf: antwort?.id, kanal,
         autorName: [profil?.vorname, profil?.nachname].filter(Boolean).join(" ") }, session);
       if (n) einfuegen([n]);
       setText(""); setFotos([]); setAntwort(null);
@@ -238,7 +249,9 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: office ? 560 : 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 8px 16px", borderBottom: "1px solid var(--border)", flexShrink: 0 }}>
         <div style={{ flexGrow: 1, minWidth: 0, fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
-          Alle, die {projekt?.name || "diese Baustelle"} sehen. Bleibt mit der Baustelle in der Akte.
+          {kanal
+            ? `Nur mit ${kanaele.find(z => z.id === kanal)?.name || "dem Nachunternehmer"}. Er liest und schreibt über seinen Link, interne Nachrichten sieht er nicht.`
+            : `Intern: alle eigenen Leute, die ${projekt?.name || "diese Baustelle"} sehen. Nachunternehmer lesen hier nicht mit.`}
         </div>
         <button onClick={stummUmschalten} style={knopfRund} aria-pressed={stumm}
           aria-label={stumm ? "Mitteilungen für diesen Chat einschalten" : "Mitteilungen für diesen Chat stummschalten"}
@@ -247,13 +260,23 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
         </button>
       </div>
 
+      {kanaele.length > 0 && (
+        <div role="tablist" aria-label="Kanal" style={{ display: "flex", gap: 8, padding: "8px 16px", overflowX: "auto", borderBottom: "1px solid var(--border)", flexShrink: 0 }}>
+          {[{ id: null, name: "Intern" }, ...kanaele].map(k => (
+            <button key={k.id || "intern"} role="tab" aria-selected={kanal === k.id} onClick={() => { setKanal(k.id); setAntwort(null); setAuswahl(null); }}
+              style={{ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 18, fontFamily: "inherit", fontSize: 14, cursor: "pointer", whiteSpace: "nowrap",
+                border: kanal === k.id ? "none" : "1px solid var(--border2)", background: kanal === k.id ? "var(--text)" : "var(--surface)", color: kanal === k.id ? "var(--surface)" : "var(--text)" }}>{k.name}</button>
+          ))}
+        </div>
+      )}
+
       <div ref={listeRef} onScroll={e => { const el = e.currentTarget; amEnde.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}
         role="log" aria-live="polite" aria-label="Nachrichten"
         style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", padding: "8px 16px 16px", display: "flex", flexDirection: "column", gap: 4 }}>
         {liste === null && !fehler && <div style={{ color: "var(--text2)", fontSize: 14, padding: "16px 0" }}>Nachrichten werden geladen …</div>}
         {liste?.length === 0 && !fehler && (
           <div style={{ margin: "auto 0", textAlign: "center", color: "var(--text2)", fontSize: 14, lineHeight: "20px", padding: 24 }}>
-            Noch keine Nachrichten. Fotos, Absprachen und Fragen zur Baustelle gehören hierher statt in WhatsApp.
+            {kanal ? "Noch keine Nachrichten mit diesem Nachunternehmer. Was du hier schreibst, sieht er über seinen Link." : "Noch keine Nachrichten. Fotos, Absprachen und Fragen zur Baustelle gehören hierher statt in WhatsApp."}
           </div>
         )}
         {tage.map(tag => (
@@ -358,7 +381,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
             style={{ flex: "1 1 auto", minWidth: 0, resize: "none", maxHeight: 120, minHeight: 44, boxSizing: "border-box", padding: "11px 14px",
               borderRadius: 22, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, lineHeight: "20px" }}
             onInput={e => { e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${Math.min(120, e.currentTarget.scrollHeight)}px`; }} />
-          {aufnahme.moeglich && !text.trim() && !fotos.length ? (
+          {aufnahme.moeglich && !kanal && !text.trim() && !fotos.length ? (
             <button onClick={aufnahmeStarten} disabled={sendet} aria-label="Sprachnachricht aufnehmen" title="Sprachnachricht aufnehmen"
               style={{ ...knopfRund, color: "var(--text2)" }}>
               <Mic size={22} strokeWidth={1.5} />

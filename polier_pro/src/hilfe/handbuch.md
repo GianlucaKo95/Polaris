@@ -227,6 +227,7 @@ Jede Baustelle hat einen eigenen Chat, zu finden unter **Baustelle → Chat**. D
 - Text, Fotos (bis zu sechs auf einmal) und Sprachnachrichten: Mikrofon antippen, sprechen, mit dem Pfeil senden oder mit dem Papierkorb verwerfen (höchstens 5 Minuten). Im Browser steht unter der Sprachnachricht eine Abschrift, in der App nicht. Ohne Netz aufgenommene und geschriebene Nachrichten gehen später raus.
 - Auf eine Nachricht tippen: **Antworten**, **Als Mangel** (legt einen Mangel mit Text und Fotos an) oder **Ausblenden**.
 - Ausblenden darf jeder seine eigenen Nachrichten; Geschäftsführung, Bauleitung und Polier alle Nachrichten der Baustelle. Ausgeblendete Nachrichten bleiben in der Datenbank erhalten.
+- Sind Nachunternehmer eingebunden, stehen oben Reiter: **Intern** für die eigenen Leute und ein eigener Kanal je Nachunternehmer. Was im Kanal eines Nachunternehmers steht, sieht er über seinen Link und kann dort antworten; den internen Chat sieht er nie. Sprachnachrichten gibt es nur intern. Schreibt ihr ihm, bekommt er höchstens alle 30 Minuten eine E-Mail mit Link.
 - Neue Nachrichten zeigt die Zahl an **Baustelle**. Mit der Glocke oben im Chat schaltest du die Mitteilungen für diese Baustelle stumm.
 
 ### Besprechungsprotokolle
@@ -252,6 +253,7 @@ Nachunternehmer bearbeiten ihre Mängel und Aufgaben selbst, über einen Link oh
 3. Der Nachunternehmer sieht nur seine Einträge mit Beschreibung, Fotos, Lage im Plan, Frist und euren Kommentaren. Er meldet **Erledigt** mit mindestens einem Foto oder stellt eine **Rückfrage**.
 4. Eine Fertigmeldung landet bei Bauleitung und Geschäftsführung unter **Freigaben** („von …“), der Polier sieht sie in den Aufgaben. Bestätigen schließt den Eintrag ab, Ablehnen setzt ihn zurück auf offen. Schreibt dazu einen Kommentar, der Nachunternehmer sieht ihn auf seiner Seite.
 5. Am Mangel stehen alle Meldungen des Nachunternehmers mit Zeitpunkt, als Nachweis.
+6. Unter **Nachrichten** auf seiner Seite schreibt der Nachunternehmer direkt mit Polier und Bauleitung, im Chat der Baustelle erscheint das im Reiter mit seinem Namen.
 
 Ist eine Frist morgen fällig oder überschritten, bekommt der Nachunternehmer werktags eine Erinnerung per E-Mail; ab 3 Tagen Verzug zusätzlich die Bauleitung.
 

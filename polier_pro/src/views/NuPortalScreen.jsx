@@ -1,10 +1,10 @@
 // Öffentliche Seite für Nachunternehmer (?nu=<token>): die zugewiesenen
 // Mängel und Aufgaben einer Baustelle, ohne Konto. Erledigt melden mit
 // Pflichtfoto oder Rückfrage stellen. Daten: supabase-nachunternehmer.sql.
-import { useEffect, useState } from "react";
-import { Camera, X, Check, MessageCircleQuestion, ChevronDown, ChevronUp, CalendarClock, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, X, Check, MessageCircleQuestion, ChevronDown, ChevronUp, CalendarClock, MapPin, Send, ImagePlus } from "lucide-react";
 import { nuPortalDaten, nuPortalMelden, nuStatus } from "../lib/nachunternehmer.js";
-import { chatFoto } from "../lib/chat.js";
+import { chatFoto, nuPortalNachrichten, nuPortalNachrichtSenden } from "../lib/chat.js";
 
 const datum = d => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" }) : "");
 const zeit = iso => new Date(iso).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -119,6 +119,8 @@ export function NuPortalScreen({ token }) {
       );
     })}
 
+    <Nachrichten token={token} firmaName={daten.firma?.name} />
+
     <footer style={{ fontSize: 13, color: "var(--muted)", lineHeight: "18px" }}>
       Fragen zur Baustelle: {[daten.firma?.name, daten.firma?.telefon, daten.firma?.email].filter(Boolean).join(" · ")}
     </footer>
@@ -206,5 +208,97 @@ function MeldenBlatt({ token, aufgabe, art, onFertig, onAbbrechen }) {
         <button onClick={senden} disabled={sendet} style={{ ...knopf(true), justifyContent: "center", opacity: sendet ? 0.6 : 1 }}>{sendet ? "Wird gesendet …" : "Senden"}</button>
       </div>
     </div>
+  );
+}
+
+// Nachrichten mit der Baustelle: eigener Kanal je Nachunternehmer, die
+// internen Absprachen der Firma sind hier nicht sichtbar
+function Nachrichten({ token, firmaName }) {
+  const [liste, setListe] = useState(null);
+  const [text, setText] = useState("");
+  const [fotos, setFotos] = useState([]);
+  const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } });
+  const [fehler, setFehler] = useState("");
+  const [sendet, setSendet] = useState(false);
+  const box = useRef(null);
+
+  const laden = () => nuPortalNachrichten(token).then(l => setListe(l || [])).catch(e => { setFehler(e.message); setListe(x => x || []); });
+  useEffect(() => {
+    laden();
+    const t = setInterval(() => { if (document.visibilityState === "visible") laden(); }, 30000);
+    return () => clearInterval(t);
+  }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [liste]);
+
+  async function senden() {
+    setFehler("");
+    if (!name.trim()) { setFehler("Bitte zuerst Ihren Namen angeben."); return; }
+    if (!text.trim() && !fotos.length) return;
+    setSendet(true);
+    try {
+      try { localStorage.setItem(NAME_KEY, name.trim()); } catch { /* privat */ }
+      await nuPortalNachrichtSenden(token, { text: text.trim(), fotos, name: name.trim() });
+      setText(""); setFotos([]);
+      await laden();
+    } catch (e) { setFehler(e.message); }
+    finally { setSendet(false); }
+  }
+
+  const zeit = iso => new Date(iso).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return (
+    <section aria-label="Nachrichten" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+      <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
+        <div style={{ fontSize: 16, fontWeight: 500 }}>Nachrichten</div>
+        <div style={{ fontSize: 13, color: "var(--text2)" }}>Direkt an Polier und Bauleitung von {firmaName || "Ihrem Auftraggeber"}.</div>
+      </div>
+      <div ref={box} role="log" aria-live="polite" style={{ maxHeight: 360, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        {liste === null && <div style={{ fontSize: 14, color: "var(--text2)" }}>Wird geladen …</div>}
+        {liste?.length === 0 && <div style={{ fontSize: 14, color: "var(--text2)" }}>Noch keine Nachrichten.</div>}
+        {(liste || []).map(n => (
+          <div key={n.id} style={{ alignSelf: n.von_nu ? "flex-end" : "flex-start", maxWidth: "85%" }}>
+            <div style={{ fontSize: 12, color: "var(--text2)", margin: "0 8px 2px", textAlign: n.von_nu ? "right" : "left" }}>{n.autor_name}, {zeit(n.created_at)}</div>
+            {n.ausgeblendet ? (
+              <div style={{ fontSize: 14, color: "var(--muted)", padding: "6px 12px", border: "1px dashed var(--border2)", borderRadius: 12 }}>Nachricht ausgeblendet</div>
+            ) : (
+              <div style={{ padding: "8px 12px", borderRadius: 16, background: n.von_nu ? "var(--text)" : "var(--surface2)", color: n.von_nu ? "var(--surface)" : "var(--text)", overflowWrap: "anywhere" }}>
+                {(n.fotos || []).map((f, i) => <img key={i} src={f} alt={`Foto ${i + 1}`} style={{ width: "100%", maxWidth: 240, borderRadius: 10, display: "block", marginBottom: n.text ? 6 : 0 }} />)}
+                {n.text && <div style={{ fontSize: 16, lineHeight: "22px", whiteSpace: "pre-wrap" }}>{n.text}</div>}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div style={{ borderTop: "1px solid var(--border)", padding: 12, display: "grid", gap: 8 }}>
+        {!name && <input value={name} onChange={e => setName(e.target.value)} placeholder="Ihr Name" aria-label="Ihr Name" autoComplete="name"
+          style={{ minHeight: 44, padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16 }} />}
+        {fotos.length > 0 && (
+          <div style={{ display: "flex", gap: 8 }}>
+            {fotos.map((f, i) => (
+              <div key={i} style={{ position: "relative" }}>
+                <img src={f} alt={`Foto ${i + 1}`} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, display: "block" }} />
+                <button onClick={() => setFotos(l => l.filter((_, j) => j !== i))} aria-label={`Foto ${i + 1} entfernen`}
+                  style={{ position: "absolute", top: -12, right: -12, width: 44, height: 44, border: "none", background: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <span style={{ width: 22, height: 22, borderRadius: 11, background: "var(--text)", color: "var(--surface)", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={14} strokeWidth={2} /></span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: "flex", gap: 4, alignItems: "flex-end" }}>
+          <label aria-label="Foto hinzufügen" style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--text2)", flexShrink: 0 }}>
+            <ImagePlus size={22} strokeWidth={1.5} />
+            <input type="file" accept="image/*" hidden onChange={async e => { const d = e.target.files?.[0]; e.target.value = ""; if (d) { const f = await chatFoto(d); setFotos(l => [...l, f].slice(0, 6)); } }} />
+          </label>
+          <textarea value={text} onChange={e => setText(e.target.value)} rows={1} placeholder="Nachricht" aria-label="Nachricht schreiben"
+            style={{ flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, resize: "none", padding: "11px 14px", borderRadius: 22, border: "1px solid var(--border2)",
+              background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, lineHeight: "20px", boxSizing: "border-box" }} />
+          <button onClick={senden} disabled={sendet || (!text.trim() && !fotos.length)} aria-label="Senden"
+            style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: "var(--text)", color: "var(--surface)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, opacity: sendet ? 0.6 : 1 }}>
+            <Send size={20} strokeWidth={1.5} />
+          </button>
+        </div>
+        {fehler && <div role="alert" style={{ fontSize: 14, color: "var(--red)" }}>{fehler}</div>}
+      </div>
+    </section>
   );
 }
