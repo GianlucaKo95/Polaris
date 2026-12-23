@@ -212,6 +212,18 @@ Lieferungen zu Bestellungen bestätigt, wer sie auf der Baustelle annimmt. Preis
 - **Unterweisung durchführen:** Thema aus der Vorlage wählen, eigene Punkte ergänzen, Teilnehmer aus den Kolonnen übernehmen, jeder unterschreibt auf dem Handy, dann abschließen. Danach ist die Unterweisung unveränderlich und als PDF verfügbar.
 - Die **Gefährdungsbeurteilung** der Baustelle ist einsehbar; Polier und Vorarbeiter haken umgesetzte Maßnahmen ab.
 
+### Ohne Netz arbeiten
+
+Die App funktioniert auch im Keller, im Rohbau oder im Funkloch. Was du ohne Netz erfasst, speichert das Handy und überträgt es von selbst, sobald wieder Netz da ist.
+
+- **Geht ohne Netz:** Aufgaben und Mängel anlegen, ändern und als fertig melden, Fotos, Kommentare, Stempeln (auch für die Kolonne), Tagesbericht, Regieberichte, Unterweisungen, Wareneingang und Abschnitt-Fertigmeldungen.
+- **Ansehen ohne Netz:** alles, was du auf diesem Handy schon einmal mit Netz geöffnet hast, im Stand von damals plus deine eigenen Änderungen. Öffne die Baustelle deshalb morgens einmal mit Netz.
+- **Braucht Netz:** Freigaben, Angebote und Kalkulation, KI-Funktionen und das Kundenportal.
+- Unten steht, wie viele Einträge noch warten. Noch nicht übertragene Aufgaben tragen den Vermerk „Noch nicht übertragen“. Mit **Jetzt senden** stößt du die Übertragung von Hand an.
+- Hat das Büro eine Aufgabe inzwischen als erledigt bestätigt, bleibt sie erledigt. Deine übrigen Änderungen daran werden übernommen, und die App sagt dir Bescheid.
+- Lehnt der Server einen Eintrag ab, zum Beispiel weil dir die Berechtigung fehlt, erscheint er unter **Ansehen** mit dem Grund. Dann bitte neu erfassen oder im Büro nachtragen lassen.
+- Meldest du dich ab, bevor alles übertragen ist, bleiben die Einträge auf dem Handy und gehen bei deiner nächsten Anmeldung raus.
+
 ### Weitere Funktionen
 
 - **Kolonnen:** wer zu welcher Kolonne gehört und wo sie heute arbeitet.

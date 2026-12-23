@@ -302,7 +302,15 @@ export default function PolierApp() {
   const [zuschlaegeGeladen, setZuschlaegeGeladen] = useState(false);
   const pwa  = usePWA();
   const push = usePushNotifications(projekte, eigeneFirma, auth.session);
-  const offline = useOfflineSync(pwa.online === false ? false : true, sbConnected);
+  const offline = useOfflineSync();
+  // Nach dem Übertragen offline erfasster Einträge neu laden, damit überall die
+  // echten IDs stehen
+  const [datenStand, setDatenStand] = useState(0);
+  useEffect(() => {
+    const neu = () => setDatenStand(n => n + 1);
+    window.addEventListener("polaris-offline-uebertragen", neu);
+    return () => window.removeEventListener("polaris-offline-uebertragen", neu);
+  }, []);
 
   // Onboarding: gilt als abgeschlossen wenn entweder localStorage es sagt
   // ODER der eingeloggte Nutzer in Supabase bereits einer Firma zugeordnet ist.
@@ -541,7 +549,7 @@ export default function PolierApp() {
         setProjekteLadeFehler("Netzwerkfehler beim Laden der Baustellen: " + e.message);
         setProjekteLaden(false);
       });
-  }, [firma?.id, auth.session?.access_token]);
+  }, [firma?.id, auth.session?.access_token, datenStand]);
 
   // Supabase-Verbindungsstatus — MUSS vor allen early returns stehen (Rules of Hooks)
   useEffect(() => {
@@ -643,7 +651,7 @@ export default function PolierApp() {
     });
 
     return () => { abgebrochen = true; };
-  }, [aktivId, auth.session?.access_token]);
+  }, [aktivId, auth.session?.access_token, datenStand]);
 
   // ── Demo-Rolle (ohne Supabase) ──
   const demoRolle = localStorage.getItem("polaris-demo-rolle");
@@ -1019,8 +1027,14 @@ export default function PolierApp() {
     setSpeicherFehler("");
     let fehlermeldung = "";
     const gespeichert = [];
+    const alteNachId = new Map(felder.map(a => [a.id, a]));
     for (const a of neu) {
-      const istNeu = !alteIds.has(a.id) || typeof a.id !== "number" || a.id > 1e12;
+      // Ab 1e15: vorläufige ID der Offline-Schicht, die Zeile gibt es schon
+      const istNeu = !alteIds.has(a.id) || typeof a.id !== "number" || (a.id > 1e12 && a.id < 1e15);
+      // Unveränderte Zeilen nicht erneut senden (ohne Netz landete sonst jede
+      // Aufgabe der Baustelle bei jeder Änderung im Ausgangskorb)
+      const alt = alteNachId.get(a.id);
+      if (!istNeu && (alt === a || JSON.stringify(alt) === JSON.stringify(a))) { gespeichert.push(a); continue; }
       const { daten, fehler } = await sbAufgabeSpeichern(a, aktivId, auth.session, istNeu);
       if (!daten) { fehlermeldung = fehlermeldung || fehler; gespeichert.push(a); continue; }
       // Nach einem Insert die client-seitige Date.now()-ID durch die echte
@@ -1340,7 +1354,6 @@ export default function PolierApp() {
             projekt={projekt} eigeneFirma={eigeneFirma} kolonnen={kolonnen}
             zeitbuchungen={zeitbuchungen}
             tagebuchVorlage={tagebuchVorlage}
-            offlineSpeichern={offline.speichereOffline}
             aufgaben={felder} setAufgaben={setFelder}
             session={auth.session}
             startModus={startModus?.tab === "tagebuch" ? startModus.modus : null} onStartEnde={startEnde}
@@ -1786,7 +1799,7 @@ export default function PolierApp() {
           )}
         </Blatt>
       )}
-      <PWABanner pwa={pwa} />
+      <PWABanner pwa={pwa} offline={offline} />
     </div>
   );
 

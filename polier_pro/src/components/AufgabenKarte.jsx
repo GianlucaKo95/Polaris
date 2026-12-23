@@ -3,6 +3,7 @@ import { Camera, Check, X } from "lucide-react";
 import { AUFGABEN_STATUS } from "../config/konstanten.js";
 import { SwipeToDelete } from "./SwipeToDelete.jsx";
 import { MangelBehebenDialog } from "./MangelBehebenDialog.jsx";
+import { istWartend } from "../lib/offline.js";
 
 export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleErledigt, onVorschlagen, onEntscheiden, istStunden = 0 }) {
   const [zeigeMangelDialog, setZeigeMangelDialog] = useState(false);
@@ -70,6 +71,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
             {aufgabe.prioritaet === "kritisch" && !erledigt && marke("Kritisch", "var(--red)")}
             {aufgabe.ist_mangel && marke("Mangel", "var(--red)")}
             {aufgabe.gemeldet_von_kunde && marke("vom Kunden", "var(--blue)")}
+            {istWartend(aufgabe.id) && marke("Noch nicht übertragen", "var(--muted)")}
             {aufgabe.fotos?.length > 0 && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontSize:12, color:"var(--muted)" }}><Camera size={12} strokeWidth={1.5} />{aufgabe.fotos.length}</span>}
           </span>
           {aufgabe.beschreibung && !erledigt && (
@@ -112,6 +114,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
     aufgabe.gemeldet_von_kunde && { text:"vom Kunden" },
     wartetAufBestaetigung && { text:"Fertig gemeldet, wartet auf Bestätigung" },
     erledigt && { text:"Erledigt" },
+    istWartend(aufgabe.id) && { text:"Noch nicht übertragen" },
   ].filter(Boolean);
   const rund = haupt => ({ width:44, height:44, borderRadius:22, flexShrink:0, cursor:"pointer",
     display:"flex", alignItems:"center", justifyContent:"center",

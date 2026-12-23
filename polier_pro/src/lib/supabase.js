@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { linkBasis } from "./plattform.js";
+import { offlineFetch } from "./offline.js";
 export const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL || "https://DEIN-PROJEKT.supabase.co";
 
 export const SUPABASE_ANON_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY || "DEIN-ANON-KEY";
@@ -11,6 +12,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
                             // (Format "polaris-session"), siehe useAuth
     autoRefreshToken: false,
   },
+  global: { fetch: offlineFetch },
 });
 
 export function parsePath(path) {
@@ -37,7 +39,7 @@ export async function sbFetch(path, opts = {}) {
     const client = nutzeEchtenToken
       ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           auth: { persistSession: false, autoRefreshToken: false },
-          global: { headers: { Authorization: `Bearer ${authToken}` } },
+          global: { headers: { Authorization: `Bearer ${authToken}` }, fetch: offlineFetch },
         })
       : supabase;
 
@@ -126,7 +128,7 @@ export function sbClientMitToken(session) {
   if (!session?.access_token) return supabase;
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${session.access_token}` } },
+    global: { headers: { Authorization: `Bearer ${session.access_token}` }, fetch: offlineFetch },
   });
 }
 
@@ -167,7 +169,7 @@ export async function sbAufgabeSpeichern(a, projektId, session, istNeu) {
     dauer_tage:          a.dauer_tage ?? null,
     mindest_mitarbeiter: a.mindest_mitarbeiter ?? null,
     maximal_mitarbeiter: a.maximal_mitarbeiter ?? null,
-    abhaengig_von:       Array.isArray(a.abhaengig_von) ? a.abhaengig_von.filter(id => typeof id === "number" && id < 1e12) : [],
+    abhaengig_von:       Array.isArray(a.abhaengig_von) ? a.abhaengig_von.filter(id => typeof id === "number" && (id < 1e12 || id >= 1e15)) : [],
     beschreibung:        a.beschreibung || "",
     fotos:               a.fotos || [],
     behebung_fotos:      a.behebung_fotos || [],

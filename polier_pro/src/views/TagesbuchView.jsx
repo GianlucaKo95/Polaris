@@ -14,7 +14,7 @@ import { AUFGABEN_STATUS, AUFGABEN_PRIO } from "../config/konstanten.js";
 import { useUngespeichert } from "../hooks/useUngespeichert.js";
 import { verlassenBestaetigen } from "../lib/ungespeichert.js";
 
-export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eigeneFirma, kolonnen, zeitbuchungen, tagebuchVorlage, offlineSpeichern, aufgaben, setAufgaben, session, onNavigate, startModus = null, onStartEnde }) {
+export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eigeneFirma, kolonnen, zeitbuchungen, tagebuchVorlage, aufgaben, setAufgaben, session, onNavigate, startModus = null, onStartEnde }) {
   const istDesktop = useIstDesktop();
   const [open,       setOpen]       = useState(startModus === "neu");
   const [detail,     setDetail]     = useState(null);
@@ -132,18 +132,9 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
     };
     setBerichte(prev => [nb, ...prev]);
 
-    // Die eigentliche Persistierung übernimmt bereits setBerichte() (App.jsx),
-    // das sbBerichtSpeichern() mit korrekter projekt_id und Auth-Session
-    // aufruft — ein zweiter direkter sbFetch-Call hier war redundant und lief
-    // ohnehin immer ins Leere (fehlende projekt_id, kein Auth-Header).
-    if (!sbConnected && offlineSpeichern) {
-      const berichtData = {
-        ...form, projekt_id: projekt?.id,
-        datum: new Date().toLocaleDateString("sv-SE"),
-        bilder: JSON.stringify(bildUrls), wetter: wetterStr,
-      };
-      await offlineSpeichern("save-bericht", berichtData, session?.access_token);
-    }
+    // Die eigentliche Persistierung übernimmt setBerichte() (App.jsx) über
+    // sbBerichtSpeichern(). Ohne Netz landet der Bericht dort im Ausgangskorb
+    // der Offline-Schicht (lib/offline.js) und wird später übertragen.
     setUploading(false);
     setOpen(false);
     setForm({ taetigkeit:"", besonderheiten:"", material:"", arbeiter:0, maengel:0 });

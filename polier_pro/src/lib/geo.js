@@ -185,7 +185,8 @@ export async function reverseGeocode(lat, lng) {
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
-      { headers: { "Accept-Language": "de" } }
+      // Bei schwachem Netz auf der Baustelle nicht ewig warten: dann eben Koordinaten
+      { headers: { "Accept-Language": "de" }, signal: AbortSignal.timeout?.(5000) }
     );
     const data = await res.json();
     const a = data.address || {};

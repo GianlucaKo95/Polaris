@@ -1,62 +1,58 @@
-import { sbFetch } from "./supabase.js";
+// Verdrahtung der Offline-Schicht: ein Kern für die ganze App, IndexedDB als
+// Speicher, Abgleich bei Netzrückkehr, beim Zurückkehren in die App und alle
+// 30 Sekunden, solange etwas wartet. Ohne Browser (Tests, Server) reicht
+// offlineFetch einfach an fetch durch.
+import { offlineKern, speicherImSpeicher } from "./offlineKern.js";
+import { idbSpeicher } from "./offlineSpeicher.js";
 
-export const IDB_NAME    = "polier-pro-offline";
+const BASIS_URL = import.meta.env?.VITE_SUPABASE_URL || "";
 
-export const IDB_STORE   = "sync-queue";
+let kern = null;
 
-export const IDB_VERSION = 1;
+function sitzungsToken() {
+  try { return JSON.parse(localStorage.getItem("polaris-session") || "null")?.access_token || null; } catch { return null; }
+}
 
-export function idbOpen() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-    req.onupgradeneeded = e => e.target.result.createObjectStore(IDB_STORE, { autoIncrement: true });
-    req.onsuccess = e => resolve(e.target.result);
-    req.onerror   = e => reject(e.target.error);
+export function offlineAktiv() {
+  return typeof window !== "undefined" && typeof Response !== "undefined" && !!BASIS_URL;
+}
+
+export function offline() {
+  if (kern) return kern;
+  const speicher = typeof indexedDB !== "undefined" ? idbSpeicher() : speicherImSpeicher();
+  kern = offlineKern({
+    speicher,
+    basisFetch: (...a) => globalThis.fetch(...a),
+    basisUrl: BASIS_URL,
+    istOnline: () => typeof navigator === "undefined" || navigator.onLine !== false,
+    token: sitzungsToken,
+  });
+  const anstossen = () => kern.abgleichen().then(n => {
+    if (n > 0) window.dispatchEvent(new CustomEvent("polaris-offline-uebertragen", { detail: n }));
+  }).catch(() => {});
+  window.addEventListener("online", () => { kern.melden(); anstossen(); });
+  window.addEventListener("offline", () => kern.melden());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") anstossen(); });
+  setInterval(() => { if (kern.status().wartend > 0) anstossen(); }, 30000);
+  setTimeout(() => { kern.melden(); anstossen(); }, 1500);
+  // Alter Speicher vor 2.46 (wurde nie befüllt, siehe Git-Historie)
+  try { indexedDB.deleteDatabase("polier-pro-offline"); } catch { /* egal */ }
+  return kern;
+}
+
+export function offlineFetch(input, init) {
+  return offlineAktiv() ? offline().fetch(input, init) : globalThis.fetch(input, init);
+}
+
+export function offlineAbgleichen() {
+  if (!offlineAktiv()) return Promise.resolve(0);
+  return offline().abgleichen().then(n => {
+    if (n > 0) window.dispatchEvent(new CustomEvent("polaris-offline-uebertragen", { detail: n }));
+    return n;
   });
 }
 
-export async function idbQueue(action, data, token) {
-  const db    = await idbOpen();
-  const tx    = db.transaction(IDB_STORE, "readwrite");
-  const store = tx.objectStore(IDB_STORE);
-  store.add({ action, data, token, ts: Date.now() });
-  return new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-}
-
-export async function idbDrainQueue() {
-  const db    = await idbOpen();
-  const tx    = db.transaction(IDB_STORE, "readwrite");
-  const store = tx.objectStore(IDB_STORE);
-  const all   = await new Promise((res, rej) => {
-    const req = store.getAll(); req.onsuccess = () => res(req.result); req.onerror = rej;
-  });
-  const keys = await new Promise((res, rej) => {
-    const req = store.getAllKeys(); req.onsuccess = () => res(req.result); req.onerror = rej;
-  });
-
-  let synced = 0;
-  for (let i = 0; i < all.length; i++) {
-    const item = all[i];
-    // Ohne Token wurde bisher unauthentifiziert gesendet — die RLS-Policies
-    // lehnen das immer ab, der Fehler wurde verschluckt und der Eintrag blieb
-    // für immer in der Queue hängen. Ein Item ohne Token kann grundsätzlich
-    // nicht mehr sicher nachgereicht werden, also verwerfen statt endlos zu
-    // wiederholen.
-    if (!item.token) { store.delete(keys[i]); continue; }
-    try {
-      let result = null;
-      if (item.action === "save-bericht") {
-        result = await sbFetch("tagesberichte", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${item.token}` },
-          body: JSON.stringify(item.data),
-        });
-      }
-      if (result === null) continue; // Fehlgeschlagen: in der Queue belassen, später erneut versuchen
-      store.delete(keys[i]);
-      synced++;
-    } catch (e) {
-    }
-  }
-  return synced;
+// Zeile mit Änderungen, die noch nicht beim Server sind
+export function istWartend(id) {
+  return offlineAktiv() && !!kern && kern.istWartend(id);
 }
