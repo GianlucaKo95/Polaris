@@ -41,7 +41,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Polaris braucht die Kamera, um Baustellenfotos für Tagesberichte und Mängel aufzunehmen.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Polaris braucht das Mikrofon für die Diktierfunktion bei Tagesberichten.</string>
+	<string>Polaris braucht das Mikrofon für Diktat und Sprachnachrichten im Baustellen-Chat.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Polaris wandelt dein Diktat für Tagesberichte, Mängel und Regieberichte in Text um.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

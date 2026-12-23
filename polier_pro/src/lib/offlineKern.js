@@ -25,7 +25,7 @@ export const OFFLINE_TABELLEN = new Set([
 ]);
 export const SCHREIB_RPCS = new Set(["aufgabe_vorschlagen_erledigt", "wareneingang_melden", "abschnitt_melden"]);
 export const LESE_RPCS = new Set(["wareneingang_offen", "abschnitt_achsen", "baustelle_plaene"]);
-export const BUCKETS = new Set(["bautagebuch", "kalk-belege"]);
+export const BUCKETS = new Set(["bautagebuch", "kalk-belege", "baustellen-chat"]);
 
 const TITEL = {
   aufgaben: "Aufgabe oder Mangel", aufgaben_kommentare: "Kommentar", zeitbuchungen: "Zeitbuchung",

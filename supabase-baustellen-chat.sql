@@ -6,7 +6,8 @@
 -- bleibt. Ausblenden darf der Verfasser; Geschäftsführung, Bauleitung und
 -- Polier dürfen jede Nachricht ihrer Baustelle ausblenden.
 --
--- Setzt supabase-rollen-rechte.sql voraus (baustellen_rolle()). Mehrfach ausführbar.
+-- Setzt supabase-rollen-rechte.sql voraus (baustellen_rolle()). Mehrfach ausführbar;
+-- nach einem Update der App einfach erneut ausführen.
 
 create table if not exists baustellen_nachrichten (
   id           bigint generated always as identity primary key,
@@ -16,6 +17,7 @@ create table if not exists baustellen_nachrichten (
   autor_name   text not null default '',
   text         text not null default '',
   fotos        jsonb not null default '[]'::jsonb,
+  audio        jsonb,
   antwort_auf  bigint references baustellen_nachrichten(id) on delete set null,
   aufgabe_id   bigint references aufgaben(id) on delete set null,
   client_id    uuid,
@@ -60,6 +62,7 @@ create or replace function baustellen_nachricht_schuetzen()
 returns trigger language plpgsql as $$
 begin
   if new.text is distinct from old.text or new.fotos is distinct from old.fotos
+     or new.audio is distinct from old.audio
      or new.autor_id is distinct from old.autor_id or new.projekt_id is distinct from old.projekt_id
      or new.created_at is distinct from old.created_at then
     raise exception 'Nachrichten lassen sich nicht bearbeiten, nur ausblenden';
@@ -77,6 +80,33 @@ create policy baustellen_chat_stumm_eigen on baustellen_chat_stumm for all to au
 
 grant select, insert, update on baustellen_nachrichten to authenticated;
 grant select, insert, delete on baustellen_chat_stumm to authenticated;
+
+-- ── Sprachnachrichten (2.48) ──────────────────────────────────────────────
+-- audio: { pfad, dauer (Sekunden), typ, abschrift }. Die Datei liegt im
+-- privaten Bucket „baustellen-chat“ unter <firma>/<baustelle>/<datei>.
+alter table baustellen_nachrichten add column if not exists audio jsonb;
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('baustellen-chat', 'baustellen-chat', false, 20971520)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit;
+
+-- Lesen und Hochladen darf, wer die Baustelle im Pfad sehen darf
+create or replace function baustellen_chat_pfad_recht(p_name text)
+returns boolean language plpgsql stable security invoker set search_path = public as $$
+declare teile text[] := string_to_array(p_name, '/'); pid bigint;
+begin
+  if array_length(teile, 1) < 3 or teile[1] <> eigene_firma_id()::text then return false; end if;
+  begin pid := teile[2]::bigint; exception when others then return false; end;
+  return exists (select 1 from projekte p where p.id = pid);
+end $$;
+grant execute on function baustellen_chat_pfad_recht(text) to authenticated;
+
+drop policy if exists baustellen_chat_dateien_lesen on storage.objects;
+create policy baustellen_chat_dateien_lesen on storage.objects for select to authenticated
+  using (bucket_id = 'baustellen-chat' and baustellen_chat_pfad_recht(name));
+drop policy if exists baustellen_chat_dateien_hochladen on storage.objects;
+create policy baustellen_chat_dateien_hochladen on storage.objects for insert to authenticated
+  with check (bucket_id = 'baustellen-chat' and baustellen_chat_pfad_recht(name));
 
 -- Live-Anzeige neuer Nachrichten
 do $$ begin

@@ -76,7 +76,7 @@ export function FreigabenView({ freigaben, fehler, session, projekte, ich, onNeu
         <Gruppe Icon={CircleCheckBig} titel="Fertig gemeldet" anzahl={freigaben.aufgaben.length}>
           {freigaben.aufgaben.map((a, i) => (
             <EntscheidZeile key={a.id} erste={i === 0} laeuft={laeuft === `a${a.id}`}
-              titel={a.titel || "Aufgabe"} unter={[projektName(a.projekt_id), a.ist_mangel && "Mangel", a.vorschlag_am && `gemeldet ${tag(a.vorschlag_am)}`].filter(Boolean).join(" · ")}
+              titel={a.titel || "Aufgabe"} unter={[projektName(a.projekt_id), a.ist_mangel && "Mangel", a.nu?.name && `von ${a.nu.name}`, a.vorschlag_am && `gemeldet ${tag(a.vorschlag_am)}`].filter(Boolean).join(" · ")}
               jaText="Als erledigt bestätigen" neinText="Zurück auf offen"
               onJa={() => entscheiden(`a${a.id}`, async () => { const r = await sbAufgabeVorschlagEntscheiden(a.id, true, session); if (r.ok) onAufgabeEntschieden?.(a, true); return r; })}
               onNein={() => entscheiden(`a${a.id}`, async () => { const r = await sbAufgabeVorschlagEntscheiden(a.id, false, session); if (r.ok) onAufgabeEntschieden?.(a, false); return r; })} />

@@ -6,12 +6,15 @@ import { Spinner } from "../components/Spinner.jsx";
 import { AUFGABEN_TYPEN, AUFGABEN_STATUS, AUFGABEN_PRIO, extraFeldLabelFuer,
   PROJEKTTYPEN_MIT_IMMER_SICHTBAREN_EXTRAFELDERN, BEWEHRUNG_EXTRA_FELD_LABEL } from "../config/konstanten.js";
 import { AufgabenKommentare } from "../components/AufgabenKommentare.jsx";
+import { NuZuweisung } from "../components/NuZuweisung.jsx";
 import { sbAufgabeSpeichern } from "../lib/supabase.js";
 import { kiMangelAusFoto } from "../lib/ai.js";
 import { useFormularSchutz } from "../hooks/useUngespeichert.js";
 
+const zugangName = a => a?._nu_name || "";
+
 export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave, onClose, projektTyp,
-  session, firmaId, profil, darfEntscheiden = true, onEntscheiden, nurLesen = false }) {
+  session, firmaId, profil, darfEntscheiden = true, onEntscheiden, nurLesen = false, projektId = null, projektName = "" }) {
   const [a,       setA]       = useState(initial || leereAufgabe());
   // Bewehrung ist immer eine Masse (t), unabhängig vom Projekttyp — deshalb
   // hier vom Aufgabentyp statt vom Projekttyp abgeleitet, anders als die
@@ -219,6 +222,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
             <select value={a.zustaendig} onChange={e=>setA(p=>({...p,zustaendig:e.target.value}))}
               style={{ ...inputStyle(), padding:"11px 12px" }}>
               <option value="">— auswählen —</option>
+              {a.zustaendig && !kolonnen.some(k => k.name === a.zustaendig) && <option value={a.zustaendig}>{a.zustaendig}</option>}
               {kolonnen.map(k => (
                 <option key={k.id} value={k.name}>{k.name}</option>
               ))}
@@ -231,6 +235,16 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
               style={{ ...inputStyle(), padding:"11px 12px" }} />
           </div>
         </div>
+
+        {/* Nachunternehmer (Phase 3): bekommt die Aufgabe per Link ohne Konto */}
+        {(projektId || a.projekt_id) && session && (
+          <NuZuweisung wert={a.nu_zugang_id || null} projektId={projektId || a.projekt_id} projektName={projektName}
+            firmaId={firmaId} session={session} nurLesen={nurLesen}
+            aufgabeId={alleAufgaben.some(x => x.id === initial?.id) ? initial.id : null}
+            onWahl={z => setA(p => ({ ...p, nu_zugang_id: z?.id || null,
+              zustaendig: z ? (p.zustaendig && p.zustaendig !== (zugangName(p) || "") ? p.zustaendig : z.name) : p.zustaendig,
+              _nu_name: z?.name || "" }))} />
+        )}
 
         {/* Soll-Stunden — Grundlage für den Produktivitätsvergleich gegen
             die über die Stempeluhr erfassten Ist-Stunden dieser Aufgabe.

@@ -2,6 +2,7 @@
 // alle, die die Baustelle sehen dürfen. Ohne Netz geht eine Nachricht über den
 // Ausgangskorb der Offline-Schicht (lib/offline.js) später raus.
 import { sbClientMitToken, SUPABASE_URL } from "./supabase.js";
+import { dateiSpeicher } from "./offlineSpeicher.js";
 
 export const TABELLE = "baustellen_nachrichten";
 const MAX_NACHRICHTEN = 300;
@@ -23,9 +24,9 @@ export async function nachrichtenLaden(projektId, session) {
 
 export const sortieren = liste => [...liste].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || Number(a.id) - Number(b.id));
 
-export async function nachrichtSenden({ projektId, text, fotos = [], antwortAuf = null, autorName = "" }, session) {
+export async function nachrichtSenden({ projektId, text, fotos = [], audio = null, antwortAuf = null, autorName = "" }, session) {
   const zeile = {
-    projekt_id: projektId, text: String(text || "").trim(), fotos,
+    projekt_id: projektId, text: String(text || "").trim(), fotos, ...(audio ? { audio } : {}),
     antwort_auf: antwortAuf ?? null, autor_name: autorName, autor_id: session?.user?.id,
   };
   const { data, error } = await sbClientMitToken(session).from(TABELLE).insert(zeile).select();
@@ -137,3 +138,42 @@ export async function chatFoto(datei) {
     return c.toDataURL("image/jpeg", 0.75);
   } catch { return alsUrl(datei); }
 }
+
+// ── Sprachnachrichten ──────────────────────────────────────────────────────
+const AUDIO_BUCKET = "baustellen-chat";
+const audioKey = pfad => `chat|${pfad}`;
+const idbDa = () => typeof indexedDB !== "undefined";
+
+// Bestes Format, das das Gerät aufnehmen kann (iPhone: MP4/AAC)
+export function audioFormat() {
+  if (typeof MediaRecorder === "undefined") return null;
+  for (const t of ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]) {
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch { /* weiter */ }
+  }
+  return "";
+}
+
+// Datei hochladen (ohne Netz: über den Ausgangskorb) und auf dem Handy
+// behalten, damit sie sofort und offline abspielbar ist
+export async function sprachnachrichtHochladen(blob, { firmaId, projektId }, session) {
+  const typ = blob.type || "audio/mp4";
+  const endung = /webm/.test(typ) ? "webm" : /ogg/.test(typ) ? "ogg" : "m4a";
+  const pfad = `${firmaId}/${projektId}/${globalThis.crypto.randomUUID()}.${endung}`;
+  if (idbDa()) await dateiSpeicher.setzen({ key: audioKey(pfad), nutzer: session?.user?.id || "", blob, ts: Date.now() }).catch(() => {});
+  const { error } = await sbClientMitToken(session).storage.from(AUDIO_BUCKET).upload(pfad, blob, { contentType: typ });
+  if (error) throw new Error(/bucket|not found/i.test(error.message || "") ? "Sprachnachrichten sind noch nicht eingerichtet: supabase-baustellen-chat.sql erneut ausführen." : "Sprachnachricht konnte nicht hochgeladen werden.");
+  return { pfad, typ };
+}
+
+export async function sprachnachrichtHolen(pfad, session) {
+  if (idbDa()) {
+    const da = await dateiSpeicher.holen(audioKey(pfad)).catch(() => null);
+    if (da?.blob) return da.blob;
+  }
+  const { data, error } = await sbClientMitToken(session).storage.from(AUDIO_BUCKET).download(pfad);
+  if (error || !data) throw new Error("Sprachnachricht ist noch nicht auf diesem Handy und gerade nicht ladbar.");
+  if (idbDa()) await dateiSpeicher.setzen({ key: audioKey(pfad), nutzer: session?.user?.id || "", blob: data, ts: Date.now() }).catch(() => {});
+  return data;
+}
+
+export const dauerText = s => { const t = Math.round(s || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };

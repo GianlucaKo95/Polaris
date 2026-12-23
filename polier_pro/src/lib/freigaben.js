@@ -13,8 +13,11 @@ export async function freigabenLaden(session) {
   const [urlaub, aufgaben, abschnitte] = await Promise.all([
     db.from("abwesenheiten").select("id, von_datum, bis_datum, notiz, mitarbeiter:profile!abwesenheiten_profile_id_fkey(vorname, nachname)")
       .eq("typ", "urlaub").eq("status", "beantragt").order("von_datum", { ascending: true }),
-    db.from("aufgaben").select("id, titel, projekt_id, vorschlag_am, ist_mangel")
-      .eq("status", "zur_pruefung").order("vorschlag_am", { ascending: true }),
+    // Mit Nachunternehmer (supabase-nachunternehmer.sql); ohne die Tabelle wie bisher
+    db.from("aufgaben").select("id, titel, projekt_id, vorschlag_am, ist_mangel, nu:nu_zugaenge(name)")
+      .eq("status", "zur_pruefung").order("vorschlag_am", { ascending: true })
+      .then(r => (r.error ? db.from("aufgaben").select("id, titel, projekt_id, vorschlag_am, ist_mangel")
+        .eq("status", "zur_pruefung").order("vorschlag_am", { ascending: true }) : r)),
     db.from("kalk_abschnittsmeldungen").select("id, satz, gemeldet_name, gemeldet_am, kalk_projekt_id, kalk_projekte(projekt_id, name)")
       .eq("status", "offen").order("gemeldet_am", { ascending: true }),
   ]);

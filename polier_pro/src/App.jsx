@@ -90,6 +90,7 @@ const LohnView               = React.lazy(() => import("./views/LohnView.jsx").t
 const StundenExportView      = React.lazy(() => import("./views/StundenExportView.jsx").then(m => ({ default: m.StundenExportView })));
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
+const NuPortalScreen         = React.lazy(() => import("./views/NuPortalScreen.jsx").then(m => ({ default: m.NuPortalScreen })));
 const ChatView               = React.lazy(() => import("./views/ChatView.jsx").then(m => ({ default: m.ChatView })));
 const PlaeneView             = React.lazy(() => import("./views/PlaeneView.jsx").then(m => ({ default: m.PlaeneView })));
 const WareneingangView       = React.lazy(() => import("./views/WareneingangView.jsx").then(m => ({ default: m.WareneingangView })));
@@ -354,6 +355,11 @@ export default function PolierApp() {
   // Bieterportal (2.18): Nachunternehmer gibt ein Angebot ohne Konto ab
   const bieterToken = typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("bieter")
+    : null;
+
+  // Nachunternehmer-Portal (2.48): zugewiesene Mängel ohne Konto bearbeiten
+  const nuToken = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("nu")
     : null;
 
   // Planportal (2.28): Empfänger öffnet Pläne und bestätigt den Empfang ohne Konto
@@ -790,6 +796,10 @@ export default function PolierApp() {
     return <Suspense fallback={null}><BieterPortalScreen token={bieterToken} /></Suspense>;
   }
 
+  if (nuToken) {
+    return <Suspense fallback={null}><NuPortalScreen token={nuToken} /></Suspense>;
+  }
+
   // ── Kundenportal (öffentlich, ohne Login) ──
   if (regieToken) {
     return <RegieFreigabeScreen token={regieToken} />;
@@ -1097,10 +1107,11 @@ export default function PolierApp() {
   // Baustellen-Chat: aus einer Nachricht einen Mangel machen (Text und Fotos
   // übernehmen), die Nachricht damit verknüpfen
   async function mangelAusChat(n) {
-    const erste = String(n.text || "").split("\n")[0].trim();
+    const inhalt = n.text || n.audio?.abschrift || "";
+    const erste = String(inhalt).split("\n")[0].trim();
     const herkunft = `Aus dem Chat: ${n.autor_name || "unbekannt"}, ${new Date(n.created_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}`;
     const a = { titel: (erste || "Mangel aus dem Chat").slice(0, 80), typ: "allgemein", status: "offen", prioritaet: "mittel",
-      beschreibung: [n.text, herkunft].filter(Boolean).join("\n\n"), fotos: n.fotos || [], ist_mangel: true };
+      beschreibung: [inhalt, n.audio && !n.audio.abschrift ? "(Sprachnachricht im Chat)" : null, herkunft].filter(Boolean).join("\n\n"), fotos: n.fotos || [], ist_mangel: true };
     const { daten, fehler } = await sbAufgabeSpeichern(a, aktivId, auth.session, true);
     if (!daten) throw new Error(fehler || "Mangel konnte nicht angelegt werden.");
     setAktProjektAufgaben(prev => [daten, ...prev]);
@@ -1474,7 +1485,7 @@ export default function PolierApp() {
             setEinstellungen={setLohnEinstellungen} status={lohnEinstellungenStatus} darfEinstellen={aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer"} />}
         {tab === "ki_frage"      && <KiFrageView key={kiStartFrage} startFrage={kiStartFrage} projekt={projekt} aufgaben={felder} kolonnen={kolonnen} tagesberichte={aktProjektBerichte} kommentare={aktProjektKommentare} session={auth.session} />}
         {tab === "abschnitte"    && <AbschnitteView key={projekt?.id} projekt={projekt} rolle={aktiveRolle} session={auth.session} firmaId={firma?.id} />}
-        {tab === "chat" && projekt && <ChatView key={projekt.id} projekt={projekt} session={auth.session} profil={aktiveProfil} rolle={aktiveRolle}
+        {tab === "chat" && projekt && <ChatView key={projekt.id} projekt={projekt} session={auth.session} profil={aktiveProfil} rolle={aktiveRolle} firmaId={firma?.id}
             office={desktopAnsicht} darfMangel={rolleConfig?.kannAufgabenBearbeiten !== false && !projekt.archiviert}
             onMangelAnlegen={mangelAusChat} onAufgabeOeffnen={aufgabeAusChatOeffnen} />}
         {tab === "plaene" && projekt && <PlaeneView key={projekt.id} projekt={projekt} session={auth.session} />}

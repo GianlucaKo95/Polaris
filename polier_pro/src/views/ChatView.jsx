@@ -4,37 +4,126 @@
 // über den Ausgangskorb später raus (lib/offline.js).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Send, ImagePlus, Mic, X, Reply, TriangleAlert, EyeOff, Bell, BellOff, CloudUpload, CircleCheckBig } from "lucide-react";
+import { Send, ImagePlus, Mic, X, Reply, TriangleAlert, EyeOff, Bell, BellOff, CloudUpload, CircleCheckBig, Play, Pause, Trash2 } from "lucide-react";
 import { nachrichtenLaden, nachrichtSenden, nachrichtAusblenden, chatAbonnieren, chatGruppieren, tagText, sortieren,
-  alsGelesen, chatFoto, stummLaden, stummSetzen, pushAnstossen } from "../lib/chat.js";
+  alsGelesen, chatFoto, stummLaden, stummSetzen, pushAnstossen, audioFormat, sprachnachrichtHochladen, sprachnachrichtHolen, dauerText } from "../lib/chat.js";
 import { istWartend } from "../lib/offline.js";
+import { istNativ } from "../lib/plattform.js";
 
 const LEITUNG = ["geschaeftsfuehrer", "bauleiter", "polier"];
 const uhr = iso => (iso ? new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "");
 const name = (n, ich) => (n.autor_id === ich ? "Du" : n.autor_name || "Unbekannt");
 
-function useDiktat(onText) {
-  const [aktiv, setAktiv] = useState(false);
-  const er = useRef(null);
-  const cb = useRef(onText); cb.current = onText;
-  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-  useEffect(() => () => { try { er.current?.stop(); } catch { /* egal */ } }, []);
-  function umschalten() {
-    if (!SR) return;
-    if (aktiv) { try { er.current?.stop(); } catch { /* egal */ } setAktiv(false); return; }
-    const e = new SR();
-    e.lang = "de-DE"; e.interimResults = false; e.continuous = false;
-    e.onresult = ev => { const t = [...ev.results].map(r => r[0].transcript).join(" "); if (t) cb.current(t); };
-    e.onend = () => setAktiv(false);
-    e.onerror = () => setAktiv(false);
-    er.current = e;
-    setAktiv(true);
-    try { e.start(); } catch { setAktiv(false); }
+// Sprachnachricht aufnehmen (MediaRecorder). Im Browser läuft, wo möglich,
+// die Spracherkennung mit und liefert eine Abschrift. In der installierten App
+// teilen sich beide das Mikrofon nicht zuverlässig, dort ohne Abschrift.
+const MAX_SEKUNDEN = 300;
+function useAufnahme() {
+  const [laeuft, setLaeuft] = useState(false);
+  const [sekunden, setSekunden] = useState(0);
+  const r = useRef({});
+  const format = audioFormat();
+  useEffect(() => () => stoppen(true), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function starten() {
+    if (format === null || !navigator.mediaDevices?.getUserMedia) throw new Error("Dieses Gerät kann keine Sprachnachrichten aufnehmen.");
+    const strom = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
+      throw new Error("Kein Zugriff aufs Mikrofon. Bitte in den Einstellungen für Polaris erlauben.");
+    });
+    const rec = new MediaRecorder(strom, format ? { mimeType: format } : undefined);
+    const teile = [];
+    rec.ondataavailable = e => { if (e.data?.size) teile.push(e.data); };
+    const start = Date.now();
+    const takt = setInterval(() => {
+      const s = (Date.now() - start) / 1000;
+      setSekunden(s);
+      if (s >= MAX_SEKUNDEN) fertig();
+    }, 250);
+    let abschrift = "";
+    let er = null;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR && !istNativ()) {
+      try {
+        er = new SR(); er.lang = "de-DE"; er.continuous = true; er.interimResults = false;
+        er.onresult = ev => { abschrift = [...ev.results].filter(x => x.isFinal).map(x => x[0].transcript).join(" ").trim(); };
+        er.start();
+      } catch { er = null; }
+    }
+    r.current = { strom, rec, teile, start, takt, er, getAbschrift: () => abschrift };
+    rec.start(1000);
+    setSekunden(0); setLaeuft(true);
   }
-  return { moeglich: !!SR, aktiv, umschalten };
+
+  function stoppen(verwerfen) {
+    const { strom, rec, takt, er } = r.current;
+    clearInterval(takt);
+    try { er?.stop(); } catch { /* egal */ }
+    if (verwerfen && rec && rec.state !== "inactive") { rec.ondataavailable = null; rec.onstop = null; try { rec.stop(); } catch { /* egal */ } }
+    strom?.getTracks().forEach(t => t.stop());
+    setLaeuft(false);
+  }
+
+  // Liefert { blob, dauer, abschrift } oder null bei weniger als einer Sekunde
+  function fertig() {
+    const { rec, teile, start, getAbschrift } = r.current;
+    if (!rec) return Promise.resolve(null);
+    return new Promise(ok => {
+      rec.onstop = () => {
+        const dauer = (Date.now() - start) / 1000;
+        const blob = new Blob(teile, { type: rec.mimeType || format || "audio/mp4" });
+        setTimeout(() => ok(dauer < 1 || !blob.size ? null : { blob, dauer: Math.round(dauer), abschrift: getAbschrift?.() || "" }), 300);
+      };
+      try { rec.stop(); } catch { ok(null); }
+      stoppen(false);
+    });
+  }
+
+  return { moeglich: format !== null && typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia, laeuft, sekunden, starten, fertig, abbrechen: () => stoppen(true) };
 }
 
-export function ChatView({ projekt, session, profil, rolle, darfMangel = false, onMangelAnlegen, onAufgabeOeffnen, office = false }) {
+function AudioNachricht({ audio, session, eigen }) {
+  const [url, setUrl] = useState(null);
+  const [spielt, setSpielt] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [fehler, setFehler] = useState("");
+  const el = useRef(null);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  async function umschalten(e) {
+    e.stopPropagation();
+    setFehler("");
+    try {
+      let u = url;
+      if (!u) { u = URL.createObjectURL(await sprachnachrichtHolen(audio.pfad, session)); setUrl(u); }
+      const a = el.current;
+      if (a.src !== u) a.src = u;
+      if (spielt) { a.pause(); return; }
+      await a.play();
+    } catch (err) { setFehler(err.message || "Abspielen nicht möglich"); }
+  }
+  const dauer = audio.dauer || 0;
+  return (
+    <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 200 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span role="button" tabIndex={0} onClick={umschalten} onKeyDown={e => { if (e.key === "Enter") umschalten(e); }}
+          aria-label={spielt ? "Sprachnachricht anhalten" : "Sprachnachricht abspielen"}
+          style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+            background: eigen ? "var(--surface)" : "var(--text)", color: eigen ? "var(--text)" : "var(--surface)" }}>
+          {spielt ? <Pause size={18} strokeWidth={2} /> : <Play size={18} strokeWidth={2} style={{ marginLeft: 2 }} />}
+        </span>
+        <span style={{ flexGrow: 1, height: 4, borderRadius: 2, background: eigen ? "rgba(255,255,255,0.3)" : "var(--surface2)", position: "relative", overflow: "hidden" }}>
+          <span style={{ position: "absolute", inset: 0, width: `${dauer ? Math.min(100, pos / dauer * 100) : 0}%`, background: eigen ? "var(--surface)" : "var(--text)" }} />
+        </span>
+        <span className="num" style={{ fontSize: 13, opacity: 0.8, flexShrink: 0 }}>{dauerText(spielt || pos ? pos : dauer)}</span>
+      </span>
+      {audio.abschrift && <span style={{ fontSize: 14, lineHeight: "20px", opacity: 0.85, fontStyle: "normal" }}>„{audio.abschrift}“</span>}
+      {fehler && <span style={{ fontSize: 13, color: eigen ? "inherit" : "var(--red)" }}>{fehler}</span>}
+      <audio ref={el} preload="none" onPlay={() => setSpielt(true)} onPause={() => setSpielt(false)}
+        onEnded={() => { setSpielt(false); setPos(0); }} onTimeUpdate={e => setPos(e.currentTarget.currentTime)} style={{ display: "none" }} />
+    </span>
+  );
+}
+
+export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel = false, onMangelAnlegen, onAufgabeOeffnen, office = false }) {
   const ich = session?.user?.id;
   const [liste, setListe] = useState(null);
   const [fehler, setFehler] = useState("");
@@ -47,7 +136,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
   const [stumm, setStumm] = useState(false);
   const listeRef = useRef(null);
   const amEnde = useRef(true);
-  const diktat = useDiktat(t => setText(x => (x ? `${x.trimEnd()} ${t}` : t)));
+  const aufnahme = useAufnahme();
 
   const einfuegen = zeilen => setListe(l => {
     const m = new Map((l || []).map(n => [n.id, n]));
@@ -81,6 +170,25 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
 
   const tage = useMemo(() => chatGruppieren(liste || []), [liste]);
   const nachId = useMemo(() => new Map((liste || []).map(n => [n.id, n])), [liste]);
+
+  async function aufnahmeStarten() {
+    setFehler("");
+    try { await aufnahme.starten(); } catch (e) { setFehler(e.message); }
+  }
+  async function aufnahmeSenden() {
+    const a = await aufnahme.fertig();
+    if (!a) return;
+    setSendet(true); setFehler("");
+    try {
+      const { pfad, typ } = await sprachnachrichtHochladen(a.blob, { firmaId: firmaId ?? profil?.firma_id, projektId: projekt.id }, session);
+      const n = await nachrichtSenden({ projektId: projekt.id, text: "", audio: { pfad, typ, dauer: a.dauer, abschrift: a.abschrift || "" },
+        antwortAuf: antwort?.id, autorName: [profil?.vorname, profil?.nachname].filter(Boolean).join(" ") }, session);
+      if (n) einfuegen([n]);
+      setAntwort(null);
+      amEnde.current = true;
+    } catch (e) { setFehler(e.message); }
+    finally { setSendet(false); }
+  }
 
   async function senden() {
     const t = text.trim();
@@ -164,7 +272,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
                 <div key={n.id} style={{ display: "flex", flexDirection: "column", alignItems: eigen ? "flex-end" : "flex-start", marginTop: n.folge ? 0 : 6 }}>
                   {!eigen && !n.folge && <div style={{ fontSize: 12, lineHeight: "16px", color: "var(--text2)", margin: "0 0 2px 12px" }}>{name(n, ich)}</div>}
                   <button onClick={() => setAuswahl(offen ? null : n.id)} aria-expanded={offen}
-                    aria-label={`${name(n, ich)}, ${uhr(n.created_at)}: ${n.text || (n.fotos?.length ? `${n.fotos.length} Foto` : "")}`}
+                    aria-label={`${name(n, ich)}, ${uhr(n.created_at)}: ${n.text || (n.audio ? `Sprachnachricht ${dauerText(n.audio.dauer)}` : n.fotos?.length ? `${n.fotos.length} Foto` : "")}`}
                     style={{ all: "unset", boxSizing: "border-box", maxWidth: "82%", cursor: "pointer", borderRadius: 16,
                       padding: n.fotos?.length && !n.text ? 4 : "8px 12px",
                       background: eigen ? "var(--text)" : "var(--surface)", color: eigen ? "var(--surface)" : "var(--text)",
@@ -172,7 +280,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
                     {bezug && (
                       <span style={{ display: "block", fontSize: 13, lineHeight: "18px", padding: "4px 8px", marginBottom: 6, borderRadius: 8,
                         borderLeft: `3px solid ${eigen ? "var(--surface)" : "var(--border2)"}`, opacity: 0.8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {name(bezug, ich)}: {bezug.geloescht_am ? "ausgeblendet" : bezug.text || "Foto"}
+                        {name(bezug, ich)}: {bezug.geloescht_am ? "ausgeblendet" : bezug.text || (bezug.audio ? "Sprachnachricht" : "Foto")}
                       </span>
                     )}
                     {n.fotos?.length > 0 && (
@@ -183,6 +291,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
                         ))}
                       </span>
                     )}
+                    {n.audio?.pfad && <AudioNachricht audio={n.audio} session={session} eigen={eigen} />}
                     {n.text && <span style={{ display: "block", fontSize: 16, lineHeight: "22px", whiteSpace: "pre-wrap" }}>{n.text}</span>}
                   </button>
                   <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, lineHeight: "16px", color: "var(--muted)", margin: "2px 8px 0" }}>
@@ -212,7 +321,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
       <div style={{ borderTop: "1px solid var(--border)", background: "var(--bg)", padding: "8px 8px", paddingBottom: office ? 8 : "max(8px, env(safe-area-inset-bottom))", flexShrink: 0 }}>
         {antwort && (
           <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 8px 8px", padding: "6px 8px 6px 12px", borderLeft: "3px solid var(--border2)", fontSize: 14, color: "var(--text2)" }}>
-            <span style={{ flexGrow: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Antwort an {name(antwort, ich)}: {antwort.text || "Foto"}</span>
+            <span style={{ flexGrow: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Antwort an {name(antwort, ich)}: {antwort.text || (antwort.audio ? "Sprachnachricht" : "Foto")}</span>
             <button onClick={() => setAntwort(null)} style={knopfRund} aria-label="Antwort verwerfen"><X size={18} strokeWidth={1.5} /></button>
           </div>
         )}
@@ -229,6 +338,15 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
             ))}
           </div>
         )}
+        {aufnahme.laeuft ? (
+          <div role="status" aria-live="polite" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+            <button onClick={aufnahme.abbrechen} style={knopfRund} aria-label="Aufnahme verwerfen"><Trash2 size={20} strokeWidth={1.5} /></button>
+            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: "var(--red)", flexShrink: 0 }} />
+            <span className="num" style={{ fontSize: 16, flexGrow: 1 }}>{dauerText(aufnahme.sekunden)} <span style={{ color: "var(--text2)", fontSize: 14 }}>Aufnahme läuft</span></span>
+            <button onClick={aufnahmeSenden} aria-label="Sprachnachricht senden"
+              style={{ ...knopfRund, background: "var(--text)", color: "var(--surface)" }}><Send size={20} strokeWidth={1.5} /></button>
+          </div>
+        ) : (
         <div style={{ display: "flex", alignItems: "flex-end", gap: 4 }}>
           <label style={{ ...knopfRund }} aria-label="Foto hinzufügen" title="Foto hinzufügen">
             <ImagePlus size={22} strokeWidth={1.5} />
@@ -240,9 +358,9 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
             style={{ flex: "1 1 auto", minWidth: 0, resize: "none", maxHeight: 120, minHeight: 44, boxSizing: "border-box", padding: "11px 14px",
               borderRadius: 22, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, lineHeight: "20px" }}
             onInput={e => { e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${Math.min(120, e.currentTarget.scrollHeight)}px`; }} />
-          {diktat.moeglich && !text.trim() && !fotos.length ? (
-            <button onClick={diktat.umschalten} aria-pressed={diktat.aktiv} aria-label={diktat.aktiv ? "Diktat stoppen" : "Diktieren"}
-              style={{ ...knopfRund, background: diktat.aktiv ? "var(--red)" : "none", color: diktat.aktiv ? "#fff" : "var(--text2)" }}>
+          {aufnahme.moeglich && !text.trim() && !fotos.length ? (
+            <button onClick={aufnahmeStarten} disabled={sendet} aria-label="Sprachnachricht aufnehmen" title="Sprachnachricht aufnehmen"
+              style={{ ...knopfRund, color: "var(--text2)" }}>
               <Mic size={22} strokeWidth={1.5} />
             </button>
           ) : (
@@ -252,6 +370,7 @@ export function ChatView({ projekt, session, profil, rolle, darfMangel = false, 
             </button>
           )}
         </div>
+        )}
       </div>
 
       {gross && createPortal(

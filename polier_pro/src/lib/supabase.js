@@ -183,6 +183,8 @@ export async function sbAufgabeSpeichern(a, projektId, session, istNeu) {
     festigkeit:          a.festigkeit ?? null,
     budget_pos:          a.budget_pos || "",
     kolonne_id:          typeof a.kolonne_id === "number" && a.kolonne_id < 1e12 ? a.kolonne_id : null,
+    // Nur senden, wenn bekannt (Spalte aus supabase-nachunternehmer.sql)
+    ...(a.nu_zugang_id !== undefined ? { nu_zugang_id: a.nu_zugang_id || null } : {}),
   };
   try {
     const client = sbClientMitToken(session);

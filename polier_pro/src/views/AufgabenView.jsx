@@ -82,6 +82,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         onSave={handleSave}
         onClose={() => { setNeuMangel(false); startEnde(); }}
         projektTyp={projektTyp}
+        projektId={projekt?.id} projektName={projekt?.name}
       />
     );
   }
@@ -101,6 +102,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         darfEntscheiden={darfEntscheiden}
         onEntscheiden={onEntscheiden}
         nurLesen={!darfBearbeiten}
+        projektId={projekt?.id} projektName={projekt?.name}
       />
     );
   }

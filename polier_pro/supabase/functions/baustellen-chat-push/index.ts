@@ -35,11 +35,11 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-type Nachricht = { id: number; projekt_id: number; firma_id: number; autor_name: string; text: string; fotos: unknown[] };
+type Nachricht = { id: number; projekt_id: number; firma_id: number; autor_name: string; text: string; fotos: unknown[]; audio?: { dauer?: number } | null };
 
 function vorschau(liste: Nachricht[]) {
   const n = liste[liste.length - 1];
-  const t = (n.text || "").trim() || (Array.isArray(n.fotos) && n.fotos.length ? "Foto" : "Neue Nachricht");
+  const t = (n.text || "").trim() || (n.audio ? "Sprachnachricht" : Array.isArray(n.fotos) && n.fotos.length ? "Foto" : "Neue Nachricht");
   const kurz = t.length > 140 ? `${t.slice(0, 137)}…` : t;
   return liste.length > 1 ? `${n.autor_name || "Jemand"}: ${kurz} (+${liste.length - 1} weitere)` : `${n.autor_name || "Jemand"}: ${kurz}`;
 }
@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const seit = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { data: offen, error } = await admin.from("baustellen_nachrichten")
-    .select("id, projekt_id, firma_id, autor_name, text, fotos")
+    .select("id, projekt_id, firma_id, autor_name, text, fotos, audio")
     .eq("autor_id", ich).is("gepusht_am", null).is("geloescht_am", null).gte("created_at", seit)
     .order("created_at", { ascending: true }).limit(50);
   if (error) return json({ error: error.message }, 500);
