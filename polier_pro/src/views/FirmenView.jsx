@@ -628,7 +628,7 @@ export function FirmenView({ owneFirma, setEigeneFirma, subs, setSubs, onOnboard
           <div style={{ display:"flex", gap:10 }}>
             {editSub.id && (
               <button onClick={() => { subLoeschen(editSub.id); setScreen("home"); }}
-                style={{ background:"#2E1A1A", color: "var(--red)", border:`1px solid ${'var(--red)'}`,
+                style={{ background:"var(--rbg)", color: "var(--red)", border:`1px solid ${'var(--red)'}`,
                   borderRadius:10, padding:"12px 16px", cursor:"pointer", display:"flex" }}><Trash2 size={16} /></button>
             )}
             <button onClick={zurueck}

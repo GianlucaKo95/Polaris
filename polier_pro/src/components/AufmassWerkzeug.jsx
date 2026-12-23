@@ -181,7 +181,7 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
 
   return createPortal(
     <div role="dialog" aria-label="Aufmaß" style={{ position: "fixed", inset: 0, background: "var(--bg)", zIndex: 760, display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 24px", background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 24px", paddingTop: "calc(12px + env(safe-area-inset-top))", background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 18, fontWeight: 500 }}>Aufmaß</div>
           {ziel.bez && <div style={{ fontSize: 13, color: "var(--text2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ziel.bez}</div>}

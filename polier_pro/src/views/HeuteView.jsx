@@ -112,7 +112,7 @@ function AufgabenKarte({ aufgaben, profil, rolle, onAlle }) {
     <div style={{ ...KARTE, overflow: "hidden" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 16px 8px" }}>
         <span style={{ fontSize: 16, fontWeight: 500 }}>Heute dran</span>
-        {meine.length > 0 && <button onClick={onAlle} style={{ border: "none", background: "none", padding: 0, minHeight: 44,
+        {meine.length > 0 && <button onClick={onAlle} style={{ border: "none", background: "none", padding: "0 4px 0 12px", minHeight: 44, minWidth: 44,
           margin: "-12px 0", cursor: "pointer", fontFamily: "inherit", fontSize: 14, color: "var(--text2)" }}>Alle {meine.length}</button>}
       </div>
       {liste.length === 0 && <div style={{ padding: "4px 16px 16px", fontSize: 14, color: "var(--text2)" }}>Keine offenen Aufgaben</div>}

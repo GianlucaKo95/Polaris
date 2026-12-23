@@ -79,7 +79,7 @@ export function KiVorkalkulation({ positionen, projekt, eigeneFirma, stammpositi
   return createPortal(
     <div className="voll-overlay breit" role="dialog" aria-label="LV vorkalkulieren" style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
       background: "var(--bg)", zIndex: 700, display: "flex", flexDirection: "column" }}>
-      <div style={{ position: "sticky", top: 0, display: "flex", alignItems: "center", gap: 12, padding: "16px 24px", background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ position: "sticky", top: 0, display: "flex", alignItems: "center", gap: 12, padding: "16px 24px", paddingTop: "calc(16px + env(safe-area-inset-top))", background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
         <div style={{ flex: 1, fontSize: 18, fontWeight: 500 }}>LV vorkalkulieren</div>
         <button onClick={() => { abbruch.current = true; onClose(); }} aria-label="Schließen" style={{ ...knopf(), width: 36, padding: 0, justifyContent: "center" }}><X size={16} strokeWidth={1.5} /></button>
       </div>

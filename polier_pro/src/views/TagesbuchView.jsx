@@ -436,7 +436,8 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
       {open && createPortal(
         <div className="voll-overlay" style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"var(--bg)", zIndex:200, overflowY:"auto", WebkitOverflowScrolling:"touch" }}>
           <div style={{ background: "var(--surface)", borderRadius:"16px 16px 0 0", padding:16,
-            width:"100%", maxWidth:520 }}>
+            paddingTop:"calc(16px + env(safe-area-inset-top))", minHeight:"100%", boxSizing:"border-box",
+            width:"100%", maxWidth:520, margin:"0 auto" }}>
 
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
               marginBottom:12, paddingTop:"calc(6px + env(safe-area-inset-top))",

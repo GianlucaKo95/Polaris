@@ -214,10 +214,10 @@ export function GanttView({ felder, onAufgabeKlick }) {
           keine Schätzung. Nur sichtbar, wenn wenigstens eine Aufgabe ein
           Fälligkeitsdatum als Vergleichsziel hat. */}
       {zielTermin && (
-        <div style={{ background: deltaTage > 0 ? "#2E1A1A" : "var(--gbg)", borderRadius:10,
-          padding:"10px 14px", marginBottom:10, display:"flex", alignItems:"center", gap:8 }}>
-          <Calendar size={15} color={deltaTage > 0 ? "var(--red)" : "var(--green)"} />
-          <div style={{ fontSize:12.5, color: deltaTage > 0 ? "#FF9999" : "var(--green)" }}>
+        <div style={{ background: deltaTage > 0 ? "var(--rbg)" : "var(--gbg)", borderRadius:12,
+          padding:"12px 16px", marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
+          <Calendar size={16} strokeWidth={1.5} color={deltaTage > 0 ? "var(--red)" : "var(--green)"} style={{ flexShrink:0 }} />
+          <div style={{ fontSize:14, lineHeight:"20px", color: deltaTage > 0 ? "var(--red)" : "var(--green)" }}>
             <strong>Berechneter Fertigstellungstermin: {projektEnde.toLocaleDateString("de-DE")}</strong>
             {deltaTage > 0
               ? ` — ${deltaTage} Tag${deltaTage===1?"":"e"} später als geplant (Ziel: ${zielTermin.toLocaleDateString("de-DE")})`

@@ -567,3 +567,18 @@ textarea.kb-eingabe { height: auto; padding: 8px 10px; line-height: 20px; resize
 :root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) input::-webkit-date-and-time-value { text-align: left; min-height: 22px; }
 /* Schließen-Knöpfe in Kopfzeilen von Vollbild-Formularen: volle Tippfläche */
 :root:not([data-layout="desktop"]) .voll-overlay > [style*="position: sticky"]:first-child button { min-width: 44px; min-height: 44px; }
+/* Installierte App: Vollbild-Ebenen enden mit Platz für die Home-Leiste,
+   damit der letzte Knopf nicht unter ihr liegt (Kopfzeilen tragen den
+   Abstand zur Statusleiste selbst, sticky würde Padding hier ignorieren) */
+:root[data-nativ] .voll-overlay::after { content: ""; display: block; flex-shrink: 0; height: env(safe-area-inset-bottom); }
+/* Handy: jede Schaltfläche mindestens 44 Punkte hoch (Apple, WCAG 2.5.5);
+   absolut platzierte Mini-Knöpfe in Feldern ausgenommen */
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) button:not([style*="position: absolute"]) { min-height: 44px; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) .zeilen-knopf { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text2); border-radius: 8px; }
+/* Auswahlfelder: eigenes Aussehen, sonst malt WebKit sie im Dunkelmodus
+   weiß mit heller Schrift (unlesbar) */
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) select:not([style*="border: none"]) {
+  -webkit-appearance: none; appearance: none; background-color: var(--surface) !important; color: var(--text) !important;
+  padding-right: 40px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238C8F96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 16px !important; }

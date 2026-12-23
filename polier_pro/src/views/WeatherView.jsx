@@ -242,9 +242,9 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
       </div>
       {hatOffeneBetonage && warn.length > 0 && (
         <div style={{ background:"#3A1A1A", borderRadius:8, padding:"6px 12px", marginTop:10 }}>
-          {warn.map((w,i) => <div key={i} style={{ color:"#FF9999", fontSize:12 }}>{w}</div>)}
+          {warn.map((w,i) => <div key={i} style={{ color:"var(--red)", fontSize:14 }}>{w}</div>)}
           {risikoHeute && (
-            <div style={{ color:"#FF9999", fontSize:12, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
+            <div style={{ color:"var(--red)", fontSize:14, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
               <Clock3 size={11} /> Ab {risikoHeute.stunde}:00 Uhr{risikoHeute.inStunden > 0 ? ` (in ${risikoHeute.inStunden} Std.)` : ""}: {risikoHeute.gruende.join(", ")}
             </div>
           )}
@@ -285,9 +285,9 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
             display:"flex", alignItems:"center", gap:7 }}>
             {ok ? <><CircleCheckBig size={15} /> Betonage heute möglich</> : <><Ban size={15} /> Betonage eingeschränkt</>}
           </div>
-          {warn.map((w,i) => <div key={i} style={{ color:"#FF9999", fontSize:13, marginTop:4 }}>{w}</div>)}
+          {warn.map((w,i) => <div key={i} style={{ color:"var(--red)", fontSize:14, marginTop:4 }}>{w}</div>)}
           {risikoHeute && (
-            <div style={{ color:"#FF9999", fontSize:13, marginTop:4, display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ color:"var(--red)", fontSize:14, marginTop:4, display:"flex", alignItems:"center", gap:5 }}>
               <Clock3 size={12} /> Ab {risikoHeute.stunde}:00 Uhr{risikoHeute.inStunden > 0 ? ` (in ${risikoHeute.inStunden} Std.)` : ""}: {risikoHeute.gruende.join(", ")}
             </div>
           )}
@@ -330,7 +330,7 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
               <div onClick={() => tagAufklappen(f.date)}
                 style={{ display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer",
                 padding:"7px 12px", borderRadius: aufgeklappt ? "8px 8px 0 0" : 8,
-                background: dayOk ? "#1A2E1E" : "#2E1A1A",
+                background: dayOk ? "var(--gbg)" : "var(--rbg)",
                 border: `1px solid ${dayOk ? "var(--green)" : "var(--red)"}`, borderBottom: aufgeklappt ? "none" : undefined }}>
                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                   <span style={{ fontSize:20 }}>{f.icon}</span>

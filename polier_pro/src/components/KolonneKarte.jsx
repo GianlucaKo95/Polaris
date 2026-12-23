@@ -112,7 +112,8 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
 
         {/* MA-Vorschau: Kürzel nebeneinander (nicht überlappend, sonst unlesbar) */}
         <div style={{ display:"flex", alignItems:"center", marginTop:12, gap:8 }}>
-          <div style={{ display:"flex", gap:4 }}>
+          {/* Kürzel dürfen verdeckt werden, der Knopf rechts nie (kleine iPhones) */}
+          <div style={{ display:"flex", gap:4, minWidth:0, overflow:"hidden" }}>
             {mas.slice(0,5).map(ma => (
               <div key={ma.id} title={ma.name} style={{ width:28, height:28, borderRadius:14, background:"var(--surface2)",
                 display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:11, fontWeight:500 }}>
@@ -125,7 +126,7 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
             )}
           </div>
           <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded} className="tipp"
-            style={{ marginLeft:"auto", background:"var(--surface)", border:"1px solid var(--border2)", color:"var(--text)",
+            style={{ marginLeft:"auto", flexShrink:0, whiteSpace:"nowrap", background:"var(--surface)", border:"1px solid var(--border2)", color:"var(--text)",
               borderRadius:8, padding:"0 12px", height: desk ? 32 : 40, cursor:"pointer", fontSize: desk ? 13 : 14, fontFamily:"inherit",
               display:"flex", alignItems:"center", gap:6 }}>
             {expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}{expanded ? "Zuklappen" : `${mas.length} Mitarbeiter`}

@@ -168,7 +168,7 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
         </div>
       )}
       {ladeStatus === "error" && (
-        <div style={{ background:"#2E1A1A", borderRadius:8, padding:"6px 12px", marginBottom:9, color: "var(--red)", fontSize:12,
+        <div style={{ background:"var(--rbg)", borderRadius:8, padding:"6px 12px", marginBottom:9, color: "var(--red)", fontSize:12,
           display:"flex", alignItems:"center", gap:6 }}>
           <CircleX size={13} /> Zeitdaten konnten nicht geladen werden.
         </div>

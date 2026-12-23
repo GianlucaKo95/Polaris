@@ -403,12 +403,12 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {eigeneKolonne && kannSammelStempeln && status === "aus" && (
         <button onClick={() => setZeigeSammel(true)} className={istDesktop ? "desk-knopf-auto" : undefined}
           style={istDesktop ? { background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)", marginBottom:24,
-            fontFamily:"inherit", alignItems:"center", gap:8, cursor:"pointer" } : { width:"100%", background:"var(--bbg)", color:"var(--blue)",
-            border:"2px solid var(--blue)", padding:14,
-            fontWeight:700, fontSize:14, cursor:"pointer", marginBottom:14,
+            fontFamily:"inherit", alignItems:"center", gap:8, cursor:"pointer" } : { width:"100%", background:"var(--surface)", color:"var(--text)",
+            border:"1px solid var(--border2)", borderRadius:8, minHeight:48,
+            fontWeight:400, fontSize:16, cursor:"pointer", marginBottom:16,
             fontFamily:"inherit", display:"flex", alignItems:"center",
             justifyContent:"center", gap:8 }}>
-          <Users size={istDesktop ? 16 : 18} strokeWidth={istDesktop ? 1.5 : 2} />Für Kolonne „{eigeneKolonne.name}" sammelbuchen
+          <Users size={istDesktop ? 16 : 20} strokeWidth={1.5} />Für Kolonne „{eigeneKolonne.name}" sammelbuchen
         </button>
       )}
 
@@ -580,7 +580,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           <div style={{ marginTop:8, fontSize:14, color:"var(--ydark)" }}>{geoWarnung}</div>
         )}
         {aktionsFehler && (
-          <div style={{ marginTop:8, fontSize:11, color:"#FCA5A5" }}>{aktionsFehler}</div>
+          <div role="alert" style={{ marginTop:8, fontSize:14, color:"var(--red)" }}>{aktionsFehler}</div>
         )}
       </div>
 
@@ -588,12 +588,12 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {eigeneKolonne && kannSammelStempeln && status === "aus" && (
         <button onClick={() => setZeigeSammel(true)} className={istDesktop ? "desk-knopf-auto" : undefined}
           style={istDesktop ? { background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)", marginBottom:24,
-            fontFamily:"inherit", alignItems:"center", gap:8, cursor:"pointer" } : { width:"100%", background:"var(--bbg)", color:"var(--blue)",
-            border:"2px solid var(--blue)", padding:14,
-            fontWeight:700, fontSize:14, cursor:"pointer", marginBottom:14,
+            fontFamily:"inherit", alignItems:"center", gap:8, cursor:"pointer" } : { width:"100%", background:"var(--surface)", color:"var(--text)",
+            border:"1px solid var(--border2)", borderRadius:8, minHeight:48,
+            fontWeight:400, fontSize:16, cursor:"pointer", marginBottom:16,
             fontFamily:"inherit", display:"flex", alignItems:"center",
             justifyContent:"center", gap:8 }}>
-          <Users size={istDesktop ? 16 : 18} strokeWidth={istDesktop ? 1.5 : 2} />Für Kolonne „{eigeneKolonne.name}" sammelbuchen
+          <Users size={istDesktop ? 16 : 20} strokeWidth={1.5} />Für Kolonne „{eigeneKolonne.name}" sammelbuchen
         </button>
       )}
 

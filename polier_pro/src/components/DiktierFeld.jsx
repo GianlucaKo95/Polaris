@@ -83,40 +83,39 @@ export function DiktierFeld({ label, value, rows = 3, onChange }) {
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
         <Label>{label}</Label>
         {unterstuetzt && (
-          <button onClick={toggleDiktat}
-            style={{ background: aktiv ? "var(--red)" : "var(--border)",
-              color: aktiv ? "#fff" : "var(--muted)",
-              border: aktiv ? `1px solid ${'var(--red)'}` : `1px solid ${'var(--surface2)'}`,
-              borderRadius:20, padding:"3px 10px", cursor:"pointer",
-              fontSize:11, fontWeight: aktiv ? 700 : 400,
-              display:"flex", alignItems:"center", gap:5,
-              transition:"all 0.2s" }}>
+          <button onClick={toggleDiktat} className="tipp" aria-pressed={aktiv}
+            style={{ background: aktiv ? "var(--red)" : "var(--surface)",
+              color: aktiv ? "#fff" : "var(--text)",
+              border: `1px solid ${aktiv ? "var(--red)" : "var(--border2)"}`,
+              borderRadius:22, minHeight:40, padding:"0 14px", cursor:"pointer", fontFamily:"inherit",
+              fontSize:14, fontWeight: aktiv ? 500 : 400,
+              display:"flex", alignItems:"center", gap:6,
+              transition:"background-color 0.15s, border-color 0.15s" }}>
             {aktiv ? (
               <>
-                <span style={{ width:7, height:7, borderRadius:4,
+                <span style={{ width:8, height:8, borderRadius:4,
                   background:"#fff", display:"inline-block",
                   animation:"blink 1s infinite" }} />
-                Diktat stoppen
+                Stoppen
               </>
-            ) : <><Mic size={12} /> Diktieren</>}
+            ) : <><Mic size={16} strokeWidth={1.5} /> Diktieren</>}
           </button>
         )}
       </div>
 
       {/* Pulsierende Aufnahme-Anzeige */}
       {aktiv && (
-        <div style={{ background:"#2E1A1A", borderRadius:8, padding:"6px 12px",
-          marginBottom:6, display:"flex", alignItems:"center", gap:8,
-          border:`1px solid ${'var(--red)'}44` }}>
+        <div role="status" style={{ background:"var(--rbg)", borderRadius:8, padding:"8px 12px",
+          marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
           <div style={{ width:8, height:8, borderRadius:4, background: "var(--red)",
             flexShrink:0, animation:"blink 1s infinite" }} />
           <div style={{ flex:1 }}>
             {interim ? (
-              <span style={{ color:"#FF9999", fontSize:12, fontStyle:"italic" }}>
+              <span style={{ color:"var(--text)", fontSize:14 }}>
                 {interim}
               </span>
             ) : (
-              <span style={{ color: "var(--muted)", fontSize:12 }}>Sprechen Sie jetzt…</span>
+              <span style={{ color: "var(--text2)", fontSize:14 }}>Jetzt sprechen</span>
             )}
           </div>
         </div>
@@ -126,10 +125,10 @@ export function DiktierFeld({ label, value, rows = 3, onChange }) {
       <textarea rows={rows} value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={aktiv ? "Diktat läuft…" : "Tippen oder diktieren"}
-        style={{ width:"100%", background: aktiv ? "#1A1A2E" : "var(--surface2)",
+        style={{ width:"100%", background:"var(--surface)",
           color: "var(--text)",
-          border:`1px solid ${aktiv ? "var(--red)"+"66" : "var(--border)"}`,
-          borderRadius:8, padding:10, fontSize:13, resize:"none",
+          border:`1px solid ${aktiv ? "var(--red)" : "var(--border2)"}`,
+          borderRadius:8, padding:12, fontSize:16, resize:"none",
           boxSizing:"border-box", transition:"border-color 0.2s, background 0.2s" }} />
 
       <style>{`
