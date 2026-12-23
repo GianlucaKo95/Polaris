@@ -212,6 +212,23 @@ Lieferungen zu Bestellungen bestätigt, wer sie auf der Baustelle annimmt. Preis
 - **Unterweisung durchführen:** Thema aus der Vorlage wählen, eigene Punkte ergänzen, Teilnehmer aus den Kolonnen übernehmen, jeder unterschreibt auf dem Handy, dann abschließen. Danach ist die Unterweisung unveränderlich und als PDF verfügbar.
 - Die **Gefährdungsbeurteilung** der Baustelle ist einsehbar; Polier und Vorarbeiter haken umgesetzte Maßnahmen ab.
 
+### Chat der Baustelle
+
+Jede Baustelle hat einen eigenen Chat, zu finden unter **Baustelle → Chat**. Darin sind alle, die die Baustelle sehen dürfen. Er ersetzt die WhatsApp-Gruppe und bleibt mit der Baustelle in der Akte.
+
+- Text, Fotos (bis zu sechs auf einmal) und Diktat über das Mikrofon. Ohne Netz geschriebene Nachrichten gehen später raus.
+- Auf eine Nachricht tippen: **Antworten**, **Als Mangel** (legt einen Mangel mit Text und Fotos an) oder **Ausblenden**.
+- Ausblenden darf jeder seine eigenen Nachrichten; Geschäftsführung, Bauleitung und Polier alle Nachrichten der Baustelle. Ausgeblendete Nachrichten bleiben in der Datenbank erhalten.
+- Neue Nachrichten zeigt die Zahl an **Baustelle**. Mit der Glocke oben im Chat schaltest du die Mitteilungen für diese Baustelle stumm.
+
+### Pläne auf der Baustelle
+
+Unter **Baustelle → Pläne** stehen die Pläne, die das Büro im Planregister der Kalkulation freigegeben hat, jeweils der neueste freigegebene Stand. Vorabzüge und überholte Stände erscheinen hier nicht.
+
+- Beim Öffnen speichert die App alle Pläne auf dem Handy. Ein Haken zeigt, dass ein Plan auch ohne Netz lesbar ist.
+- Ein Tipp öffnet den Plan, mit den Knöpfen unten vergrößerst du und blätterst bei mehrseitigen PDFs.
+- Gibt das Büro einen neuen Stand frei, ersetzt er den alten beim nächsten Öffnen mit Netz.
+
 ### Ohne Netz arbeiten
 
 Die App funktioniert auch im Keller, im Rohbau oder im Funkloch. Was du ohne Netz erfasst, speichert das Handy und überträgt es von selbst, sobald wieder Netz da ist.

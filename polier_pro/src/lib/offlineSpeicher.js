@@ -1,7 +1,7 @@
 // IndexedDB-Speicher für die Offline-Schicht (siehe offlineKern.js):
 // Ausgangskorb, Lesestand je Nutzer, Zuordnung vorläufiger IDs, Fehler.
 const NAME = "polaris-offline";
-const VERSION = 1;
+const VERSION = 2;
 const CACHE_MAX = 600;
 
 let dbVersprechen = null;
@@ -9,15 +9,19 @@ function db() {
   if (!dbVersprechen) {
     dbVersprechen = new Promise((resolve, reject) => {
       const req = indexedDB.open(NAME, VERSION);
-      req.onupgradeneeded = () => {
+      req.onupgradeneeded = ev => {
         const d = req.result;
-        d.createObjectStore("korb", { keyPath: "seq", autoIncrement: true });
-        const c = d.createObjectStore("cache", { keyPath: "key" });
-        c.createIndex("nutzer", "nutzer");
-        c.createIndex("ts", "ts");
-        d.createObjectStore("ids", { keyPath: "temp" });
-        d.createObjectStore("fehler", { keyPath: "nr", autoIncrement: true });
-        d.createObjectStore("meta", { keyPath: "k" });
+        if (ev.oldVersion < 1) {
+          d.createObjectStore("korb", { keyPath: "seq", autoIncrement: true });
+          const c = d.createObjectStore("cache", { keyPath: "key" });
+          c.createIndex("nutzer", "nutzer");
+          c.createIndex("ts", "ts");
+          d.createObjectStore("ids", { keyPath: "temp" });
+          d.createObjectStore("fehler", { keyPath: "nr", autoIncrement: true });
+          d.createObjectStore("meta", { keyPath: "k" });
+        }
+        // 2.47: Plandateien für die Baustelle
+        if (ev.oldVersion < 2) d.createObjectStore("dateien", { keyPath: "key" }).createIndex("nutzer", "nutzer");
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => { dbVersprechen = null; reject(req.error); };
@@ -88,4 +92,12 @@ export function idbSpeicher() {
     metaHolen: k => anfrage("meta", "readonly", s => s.get(k)).then(e => e?.v),
     metaSetzen: (k, v) => anfrage("meta", "readwrite", s => s.put({ k, v })),
   };
+}
+
+// Dateien (Pläne) je Nutzer: { key, nutzer, blob, ts }
+export const dateiSpeicher = {
+  holen: key => anfrage("dateien", "readonly", s => s.get(key)).then(e => e || null),
+  setzen: e => anfrage("dateien", "readwrite", s => s.put(e)),
+  entfernen: key => anfrage("dateien", "readwrite", s => s.delete(key)),
+  schluessel: nutzer => anfrage("dateien", "readonly", s => s.index("nutzer").getAllKeys(nutzer)).then(l => l || []),
 }

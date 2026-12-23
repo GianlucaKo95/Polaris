@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -21,6 +21,7 @@ import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PR
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
 import { useOfflineSync } from "./hooks/useOfflineSync.js";
+import { nachrichtMitAufgabe, gelesenBis as chatGelesenBis } from "./lib/chat.js";
 import { useFirmaSpalte } from "./hooks/useFirmaSpalte.js";
 import { kalkulationspreiseAbleiten, LEERE_GRUNDLAGEN } from "./lib/kalkulationsgrundlagen.js";
 import { sbClientMitToken, SUPABASE_URL, sbAufgabeSpeichern, sbAufgabeLoeschen, sbAufgabeVorschlagen, sbAufgabeVorschlagEntscheiden, sbBerichtSpeichern, sbKolonneSpeichern, sbKolonneLoeschen, sbFirmaParameterSpeichern, sbFirmaStammpositionenSpeichern, sbFirmaAngebotRegelnSpeichern, sbAngebotSpeichern, sbBaufortschrittSpeichern, sbRechnungSpeichern, sbRechnungLoeschen } from "./lib/supabase.js";
@@ -55,7 +56,7 @@ import { FreigabenView } from "./views/FreigabenView.jsx";
 import { FREIGABE_ROLLEN, freigabenLaden, freigabenAnzahl } from "./lib/freigaben.js";
 import { HeuteView } from "./views/HeuteView.jsx";
 import { BaustelleSeite } from "./views/BaustelleSeite.jsx";
-import { KARTE, IchKnopf, SeitenKopf, UnterKopf, AppNav, Blatt, Zeile } from "./components/app/AppHuelle.jsx";
+import { KARTE, IchKnopf, SeitenKopf, UnterKopf, AppNav, Blatt, Zeile, Knopf } from "./components/app/AppHuelle.jsx";
 import { Spinner } from "./components/Spinner.jsx";
 import { PWABanner } from "./components/PWABanner.jsx";
 import { PushBanner } from "./components/PushBanner.jsx";
@@ -89,6 +90,8 @@ const LohnView               = React.lazy(() => import("./views/LohnView.jsx").t
 const StundenExportView      = React.lazy(() => import("./views/StundenExportView.jsx").then(m => ({ default: m.StundenExportView })));
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
+const ChatView               = React.lazy(() => import("./views/ChatView.jsx").then(m => ({ default: m.ChatView })));
+const PlaeneView             = React.lazy(() => import("./views/PlaeneView.jsx").then(m => ({ default: m.PlaeneView })));
 const WareneingangView       = React.lazy(() => import("./views/WareneingangView.jsx").then(m => ({ default: m.WareneingangView })));
 const ArbeitsschutzView      = React.lazy(() => import("./views/ArbeitsschutzView.jsx").then(m => ({ default: m.ArbeitsschutzView })));
 const BaustelleArbeitsschutzView = React.lazy(() => import("./views/BaustelleArbeitsschutzView.jsx").then(m => ({ default: m.BaustelleArbeitsschutzView })));
@@ -688,6 +691,30 @@ export default function PolierApp() {
     try { localStorage.setItem("polaris-app-baustelle", String(aktivId)); } catch { /* privat */ }
   }, [aktivId, desktopAnsicht]);
 
+  // Neue Chat-Nachrichten der offenen Baustelle (Zahl an „Baustelle“)
+  const [abmeldenFrage, setAbmeldenFrage] = useState(false);
+  const [chatNeu, setChatNeu] = useState(0);
+  useEffect(() => {
+    if (!aktivId || !auth.session?.access_token || demoRolle) { setChatNeu(0); return; }
+    let ab = false;
+    const zaehlen = async () => {
+      try {
+        let q = sbClientMitToken(auth.session).from("baustellen_nachrichten").select("id", { count: "exact", head: true })
+          .eq("projekt_id", aktivId).is("geloescht_am", null).neq("autor_id", auth.session.user?.id);
+        const bis = chatGelesenBis(aktivId);
+        if (bis) q = q.gt("created_at", bis);
+        const { count, error } = await q;
+        if (!ab && !error) setChatNeu(count || 0);
+      } catch { /* ohne Netz: Stand behalten */ }
+    };
+    zaehlen();
+    const t = setInterval(zaehlen, 60000);
+    const neu = () => zaehlen();
+    window.addEventListener("polaris-chat-gelesen", neu);
+    document.addEventListener("visibilitychange", neu);
+    return () => { ab = true; clearInterval(t); window.removeEventListener("polaris-chat-gelesen", neu); document.removeEventListener("visibilitychange", neu); };
+  }, [aktivId, auth.session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Freigaben (Handy-App, Bauleitung und Geschäftsführung): beim Start, bei
   // Rückkehr in die App und alle zwei Minuten neu, damit die Zahl unten stimmt
   const [freigaben, setFreigaben] = useState(null);
@@ -716,7 +743,12 @@ export default function PolierApp() {
   }, [aktiveRolle, istVerwalter]);
   // Tipp auf eine native Mitteilung (lib/nativPush.js): Ziel wie „aufgaben“ öffnen
   useEffect(() => {
-    const oeffnen = e => zielOeffnenRef.current?.({ tab: e.detail });
+    const oeffnen = e => {
+      // „chat:<Baustelle>“ aus einer Chat-Mitteilung: erst die Baustelle wählen
+      const m = /^chat:(\d+)$/.exec(String(e.detail || ""));
+      if (m) { setAktivId(Number(m[1])); setTimeout(() => zielOeffnenRef.current?.({ tab: "chat" }), 0); return; }
+      zielOeffnenRef.current?.({ tab: e.detail });
+    };
     window.addEventListener("polaris-ziel", oeffnen);
     return () => window.removeEventListener("polaris-ziel", oeffnen);
   }, []);
@@ -814,7 +846,13 @@ export default function PolierApp() {
     />;
   }
 
-  async function abmelden() {
+  async function abmelden(erzwingen = false) {
+    // Noch nicht übertragene Erfassungen: erst nachfragen (sie bleiben auf dem
+    // Handy und gehen bei der nächsten Anmeldung derselben Person raus)
+    if (erzwingen !== true && offline.wartend > 0) {
+      if (desktopAnsicht) { if (!window.confirm(`${offline.wartend} Einträge sind noch nicht übertragen. Trotzdem abmelden?`)) return; }
+      else { setAbmeldenFrage(true); return; }
+    }
     localStorage.removeItem("polaris-demo-rolle");
     // WICHTIG: auth.abmelden() ist async (wartet auf sbSignOut + löscht
     // localStorage danach). Ohne await läuft window.location.reload()
@@ -1056,6 +1094,26 @@ export default function PolierApp() {
     if (fehlermeldung) setSpeicherFehler(`Eine Aufgabe konnte nicht gespeichert werden: ${fehlermeldung}`);
   }
 
+  // Baustellen-Chat: aus einer Nachricht einen Mangel machen (Text und Fotos
+  // übernehmen), die Nachricht damit verknüpfen
+  async function mangelAusChat(n) {
+    const erste = String(n.text || "").split("\n")[0].trim();
+    const herkunft = `Aus dem Chat: ${n.autor_name || "unbekannt"}, ${new Date(n.created_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}`;
+    const a = { titel: (erste || "Mangel aus dem Chat").slice(0, 80), typ: "allgemein", status: "offen", prioritaet: "mittel",
+      beschreibung: [n.text, herkunft].filter(Boolean).join("\n\n"), fotos: n.fotos || [], ist_mangel: true };
+    const { daten, fehler } = await sbAufgabeSpeichern(a, aktivId, auth.session, true);
+    if (!daten) throw new Error(fehler || "Mangel konnte nicht angelegt werden.");
+    setAktProjektAufgaben(prev => [daten, ...prev]);
+    await nachrichtMitAufgabe(n.id, daten.id, auth.session).catch(() => {});
+    return daten;
+  }
+  function aufgabeAusChatOeffnen(id) {
+    setAufgabenEditId(id); setAufgabenFilter("alle");
+    if (desktopAnsicht) { setTab("aufgaben"); return; }
+    setUnterseite(null);
+    if (navIds.includes("aufgaben")) waehleNav("aufgaben"); else { setTab("aufgaben"); setUnterseite("aufgaben"); }
+  }
+
   // Facharbeiter schlagen eine Aufgabe nur als erledigt vor (Status
   // "zur_pruefung"); Vorarbeiter/Polier/Administrator bestätigen oder lehnen
   // ab. Läuft über eigene RPCs statt sbAufgabeSpeichern — ein Facharbeiter
@@ -1234,6 +1292,9 @@ export default function PolierApp() {
   const ALLE_TABS = [
     { id:"dashboard",     icon:"📊",  label:"Übersicht",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"aufgaben",      icon:"✅",  label:"Aufgaben",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    // Chat je Baustelle (views/ChatView.jsx) und freigegebene Pläne (views/PlaeneView.jsx)
+    { id:"chat",          icon:"💬",  label:"Chat",        rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"plaene",        icon:"🗺️",  label:"Pläne",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"gantt",         icon:"📅",  label:"Zeitplan",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"kosten",        icon:"💰",  label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
     { id:"wetter",        icon:"🌤️", label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
@@ -1311,7 +1372,7 @@ export default function PolierApp() {
     mehrTabs = [];
   }
   const aktivInMehr = mehrTabs.some(t => t.id === tab);
-  const TAB_ICONS = { dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
+  const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
     leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
@@ -1413,6 +1474,10 @@ export default function PolierApp() {
             setEinstellungen={setLohnEinstellungen} status={lohnEinstellungenStatus} darfEinstellen={aktiveRolle === "administrator" || aktiveRolle === "geschaeftsfuehrer"} />}
         {tab === "ki_frage"      && <KiFrageView key={kiStartFrage} startFrage={kiStartFrage} projekt={projekt} aufgaben={felder} kolonnen={kolonnen} tagesberichte={aktProjektBerichte} kommentare={aktProjektKommentare} session={auth.session} />}
         {tab === "abschnitte"    && <AbschnitteView key={projekt?.id} projekt={projekt} rolle={aktiveRolle} session={auth.session} firmaId={firma?.id} />}
+        {tab === "chat" && projekt && <ChatView key={projekt.id} projekt={projekt} session={auth.session} profil={aktiveProfil} rolle={aktiveRolle}
+            office={desktopAnsicht} darfMangel={rolleConfig?.kannAufgabenBearbeiten !== false && !projekt.archiviert}
+            onMangelAnlegen={mangelAusChat} onAufgabeOeffnen={aufgabeAusChatOeffnen} />}
+        {tab === "plaene" && projekt && <PlaeneView key={projekt.id} projekt={projekt} session={auth.session} />}
         {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
         {tab === "sicherheit"    && <BaustelleArbeitsschutzView key={projekt?.id} projekt={projekt} kolonnen={kolonnen} api={asApi} rolle={aktiveRolle}
             nutzerName={[aktiveProfil?.vorname, aktiveProfil?.nachname].filter(Boolean).join(" ")} firmaName={eigeneFirma?.name || firma?.name || ""} />}
@@ -1497,7 +1562,7 @@ export default function PolierApp() {
     const ersteSchritte = <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
       kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "chat", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (
@@ -1712,7 +1777,7 @@ export default function PolierApp() {
     inhalt = (
       <BaustelleSeite projekt={projekt} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} ich={ichKnopf}
         onBaustelleWaehlen={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined}
-        onOeffnen={oeffneUnterseite}
+        onOeffnen={oeffneUnterseite} zahlen={{ chat: chatNeu }}
         onBearbeiten={rolleConfig?.kannBearbeiten !== false && projekt && !projekt.archiviert ? () => setEditProjekt(true) : undefined} />
     );
   } else if (appSeite === "freigaben") {
@@ -1753,14 +1818,14 @@ export default function PolierApp() {
       background: "var(--bg)", color: "var(--text)" }}>
       {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => setUnterseite(null)} />}
       <PlanGuard firma={firma} ressource="app" rolle={aktiveRolle} session={auth.session}>
-        <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch",
-          overscrollBehaviorY: "contain", padding: unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
+        <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: unterseite === "chat" ? "hidden" : "auto", WebkitOverflowScrolling: "touch",
+          overscrollBehaviorY: "contain", padding: unterseite === "chat" ? 0 : unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
           <React.Suspense fallback={<TabLadeFallback />}>{inhalt}</React.Suspense>
         </main>
       </PlanGuard>
       {!unterseite && navIds.length > 1 && (
         <AppNav aktiv={appSeite} onWahl={waehleNav}
-          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id], zahl: id === "freigaben" ? freigabenAnzahl(freigaben) : 0 }))} />
+          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id], zahl: id === "freigaben" ? freigabenAnzahl(freigaben) : id === "baustelle" ? chatNeu : 0 }))} />
       )}
 
       {appBlatt === "ich" && (
@@ -1800,6 +1865,18 @@ export default function PolierApp() {
         </Blatt>
       )}
       <PWABanner pwa={pwa} offline={offline} />
+      {abmeldenFrage && (
+        <Blatt titel="Noch nicht übertragen" onSchliessen={() => setAbmeldenFrage(false)}>
+          <div style={{ padding: "0 16px", display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
+              {offline.wartend === 1 ? "1 Eintrag ist" : `${offline.wartend} Einträge sind`} noch auf diesem Handy und nicht beim Server.
+              {offline.online ? " Am besten erst senden." : " Ohne Netz geht das gerade nicht."} Meldest du dich trotzdem ab, bleiben sie hier und gehen bei deiner nächsten Anmeldung raus.
+            </div>
+            {offline.online && <Knopf haupt onClick={async () => { await offline.abgleichen(); setAbmeldenFrage(false); }}>Jetzt senden</Knopf>}
+            <Knopf onClick={() => { setAbmeldenFrage(false); abmelden(true); }}>Trotzdem abmelden</Knopf>
+          </div>
+        </Blatt>
+      )}
     </div>
   );
 

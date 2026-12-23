@@ -1,0 +1,139 @@
+// Baustellen-Chat (supabase-baustellen-chat.sql): ein Chat je Baustelle für
+// alle, die die Baustelle sehen dürfen. Ohne Netz geht eine Nachricht über den
+// Ausgangskorb der Offline-Schicht (lib/offline.js) später raus.
+import { sbClientMitToken, SUPABASE_URL } from "./supabase.js";
+
+export const TABELLE = "baustellen_nachrichten";
+const MAX_NACHRICHTEN = 300;
+
+export function chatFehlerText(error) {
+  const m = error?.message || "";
+  if (/baustellen_nachrichten|schema cache|does not exist/i.test(m)) return "Der Chat ist noch nicht eingerichtet: supabase-baustellen-chat.sql im SQL-Editor ausführen.";
+  if (/fetch|Netz|offline/i.test(m)) return "Ohne Netz und noch nicht auf diesem Handy gespeichert.";
+  if (/row-level security|42501/i.test(m) || error?.code === "42501") return "Keine Berechtigung für diesen Chat.";
+  return m || "Unbekannter Fehler";
+}
+
+export async function nachrichtenLaden(projektId, session) {
+  const { data, error } = await sbClientMitToken(session).from(TABELLE).select("*")
+    .eq("projekt_id", projektId).order("created_at", { ascending: false }).limit(MAX_NACHRICHTEN);
+  if (error) throw new Error(chatFehlerText(error));
+  return sortieren(data || []);
+}
+
+export const sortieren = liste => [...liste].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || Number(a.id) - Number(b.id));
+
+export async function nachrichtSenden({ projektId, text, fotos = [], antwortAuf = null, autorName = "" }, session) {
+  const zeile = {
+    projekt_id: projektId, text: String(text || "").trim(), fotos,
+    antwort_auf: antwortAuf ?? null, autor_name: autorName, autor_id: session?.user?.id,
+  };
+  const { data, error } = await sbClientMitToken(session).from(TABELLE).insert(zeile).select();
+  if (error) throw new Error(chatFehlerText(error));
+  const n = data?.[0] || null;
+  if (n && n.id < 1e15) pushAnstossen(session);   // vorläufige ID: kommt nach dem Abgleich
+  return n;
+}
+
+export async function nachrichtAusblenden(id, session) {
+  const { data, error } = await sbClientMitToken(session).from(TABELLE)
+    .update({ geloescht_am: new Date().toISOString() }).eq("id", id).select();
+  if (error) throw new Error(chatFehlerText(error));
+  if (Array.isArray(data) && !data.length) throw new Error("Keine Berechtigung, diese Nachricht auszublenden.");
+  return data?.[0] || null;
+}
+
+export async function nachrichtMitAufgabe(id, aufgabeId, session) {
+  if (!id || !aufgabeId) return;
+  await sbClientMitToken(session).from(TABELLE).update({ aufgabe_id: aufgabeId }).eq("id", id).select();
+}
+
+// Neue und geänderte Nachrichten live (Supabase Realtime, RLS gilt)
+export function chatAbonnieren(projektId, session, onZeile) {
+  if (!session?.access_token || !projektId) return () => {};
+  const client = sbClientMitToken(session);
+  try { client.realtime.setAuth(session.access_token); } catch { /* ältere Clients */ }
+  const kanal = client.channel(`chat-${projektId}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: TABELLE, filter: `projekt_id=eq.${projektId}` },
+      p => { if (p.new && p.new.id) onZeile(p.new); })
+    .subscribe();
+  return () => { try { client.removeChannel(kanal); } catch { /* egal */ } };
+}
+
+// Mitteilungen an die anderen der Baustelle (Edge Function baustellen-chat-push).
+// Die Funktion sucht selbst alle eigenen, noch nicht gemeldeten Nachrichten,
+// darum reicht ein Anstoß nach dem Senden und nach jedem Abgleich.
+export function pushAnstossen(session) {
+  if (!session?.access_token || !SUPABASE_URL || SUPABASE_URL.includes("DEIN")) return;
+  fetch(`${SUPABASE_URL}/functions/v1/baustellen-chat-push`, {
+    method: "POST", headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" }, body: "{}",
+  }).catch(() => {});
+}
+
+// Gelesen-Stand je Gerät und Baustelle
+const gelesenKey = projektId => `polaris-chat-gelesen-${projektId}`;
+export function gelesenBis(projektId) {
+  try { return localStorage.getItem(gelesenKey(projektId)) || ""; } catch { return ""; }
+}
+export function alsGelesen(projektId, nachrichten) {
+  const letzte = nachrichten.at(-1)?.created_at;
+  if (!letzte) return;
+  try { localStorage.setItem(gelesenKey(projektId), letzte); } catch { /* privat */ }
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("polaris-chat-gelesen", { detail: projektId }));
+}
+export function ungelesen(nachrichten, projektId, eigeneId) {
+  const bis = gelesenBis(projektId);
+  return nachrichten.filter(n => !n.geloescht_am && n.autor_id !== eigeneId && String(n.created_at) > bis).length;
+}
+
+export async function stummLaden(projektId, session) {
+  const { data } = await sbClientMitToken(session).from("baustellen_chat_stumm").select("projekt_id").eq("projekt_id", projektId);
+  return !!data?.length;
+}
+export async function stummSetzen(projektId, stumm, session) {
+  const c = sbClientMitToken(session).from("baustellen_chat_stumm");
+  const { error } = stumm
+    ? await c.insert({ projekt_id: projektId, profil_id: session?.user?.id })
+    : await c.delete().eq("projekt_id", projektId).eq("profil_id", session?.user?.id);
+  if (error && !/duplicate/i.test(error.message || "")) throw new Error(chatFehlerText(error));
+}
+
+// Für die Anzeige: Nachrichten nach Tag gruppieren, aufeinanderfolgende
+// Nachrichten derselben Person innerhalb von 5 Minuten zusammenfassen
+export function chatGruppieren(nachrichten) {
+  const tage = [];
+  let tag = null, vorige = null;
+  for (const n of nachrichten) {
+    const d = String(n.created_at || "").slice(0, 10) || "heute";
+    const lokal = n.created_at ? new Date(n.created_at).toLocaleDateString("sv-SE") : d;
+    if (!tag || tag.datum !== lokal) { tag = { datum: lokal, nachrichten: [] }; tage.push(tag); vorige = null; }
+    const folge = vorige && vorige.autor_id === n.autor_id && !vorige.geloescht_am
+      && Math.abs(new Date(n.created_at) - new Date(vorige.created_at)) < 5 * 60000;
+    tag.nachrichten.push({ ...n, folge: !!folge });
+    vorige = n;
+  }
+  return tage;
+}
+
+export function tagText(datum, heute = new Date()) {
+  const h = heute.toLocaleDateString("sv-SE");
+  const g = new Date(heute.getTime() - 864e5).toLocaleDateString("sv-SE");
+  if (datum === h) return "Heute";
+  if (datum === g) return "Gestern";
+  return new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+}
+
+// Handyfoto für den Chat: lange Kante 1600 px, JPEG, als Daten-URL in der Zeile
+// (wie Fotos an Aufgaben), damit es ohne Netz mitgeschickt werden kann
+export async function chatFoto(datei) {
+  const alsUrl = b => new Promise((ok, nein) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = nein; r.readAsDataURL(b); });
+  if (!datei?.type?.startsWith("image/") || typeof createImageBitmap === "undefined") return alsUrl(datei);
+  try {
+    const bild = await createImageBitmap(datei);
+    const f = Math.min(1, 1600 / Math.max(bild.width, bild.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bild.width * f); c.height = Math.round(bild.height * f);
+    c.getContext("2d").drawImage(bild, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.75);
+  } catch { return alsUrl(datei); }
+}

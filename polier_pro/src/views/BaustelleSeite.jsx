@@ -1,10 +1,10 @@
 // Seite „Baustelle“ der Handy-App: Fortschritt als Planbalken und alle
 // weiteren Funktionen der Baustelle, je Rolle gefiltert, in drei Gruppen.
-import { Pencil } from "lucide-react";
+import { Pencil, ChevronRight } from "lucide-react";
 import { KARTE, SeitenKopf, Zeile } from "../components/app/AppHuelle.jsx";
 
 const GRUPPEN = [
-  ["Ansehen", ["dashboard", "gantt", "kolonnen", "stunden", "leistung", "wetter"]],
+  ["Ansehen", ["chat", "plaene", "dashboard", "gantt", "kolonnen", "stunden", "leistung", "wetter"]],
   ["Melden", ["regie", "abschnitte", "wareneingang", "sicherheit", "stempeln"]],
   ["Weiteres", ["angebot", "planung", "geraete", "ki_frage", "simulation", "abschluss"]],
 ];
@@ -12,7 +12,7 @@ const GRUPPEN = [
 const RANG = a => a.status === "abgeschlossen" ? 0 : a.ist_mangel ? 2 : 1;
 const NAMEN = { dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz" };
 
-export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], ich, onBaustelleWaehlen, onOeffnen, onBearbeiten }) {
+export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], ich, onBaustelleWaehlen, onOeffnen, onBearbeiten, zahlen = {} }) {
   const erlaubt = new Map(tabs.map(t => [t.id, t]));
   const offen = aufgaben.filter(a => a.status !== "abgeschlossen");
   const fertig = aufgaben.length - offen.length;
@@ -55,7 +55,13 @@ export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], ich,
             <h2 style={{ margin: 0, fontSize: 14, fontWeight: 500, color: "var(--muted)" }}>{titel}</h2>
             <div style={{ ...KARTE, overflow: "hidden" }}>
               {zeilen.map((id, i) => <Zeile key={id} erste={i === 0} Icon={icons[id]} titel={NAMEN[id] || erlaubt.get(id).label}
-                onClick={() => onOeffnen(id)} />)}
+                unter={zahlen[id] ? `${zahlen[id]} ${zahlen[id] === 1 ? "neue Nachricht" : "neue Nachrichten"}` : undefined}
+                onClick={() => onOeffnen(id)} ende={zahlen[id] ? (
+                  <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                    <span className="num" style={{ minWidth: 20, height: 20, padding: "0 6px", boxSizing: "border-box", borderRadius: 10,
+                      background: "var(--red)", color: "#fff", fontSize: 12, fontWeight: 500, lineHeight: "20px", textAlign: "center" }}>{zahlen[id]}</span>
+                    <ChevronRight size={20} strokeWidth={1.5} color="var(--muted)" />
+                  </span>) : undefined} />)}
             </div>
           </section>
         );

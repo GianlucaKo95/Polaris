@@ -10,6 +10,7 @@ import { Browser } from "@capacitor/browser";
 import { nativPushAbmelden } from "../lib/nativPush.js";
 import { istNativ } from "../lib/plattform.js";
 import { offline, offlineAktiv } from "../lib/offline.js";
+import { planDateienLeeren } from "../lib/baustellePlaene.js";
 
 // Rücksprung vom Firmen-Login in die installierte App (URL-Schema in
 // Info.plist und AndroidManifest; in Supabase unter Auth › URL Configuration
@@ -355,7 +356,10 @@ export function useAuth() {
     if (session?.access_token) await sbSignOut(session.access_token);
     // Gespeicherten Lesestand dieses Nutzers vom Gerät löschen. Noch nicht
     // übertragene Einträge bleiben und gehen bei der nächsten Anmeldung raus.
-    if (offlineAktiv() && session?.user?.id) await offline().cacheLeeren(session.user.id).catch(() => {});
+    if (offlineAktiv() && session?.user?.id) {
+      await offline().cacheLeeren(session.user.id).catch(() => {});
+      await planDateienLeeren(session.user.id).catch(() => {});
+    }
     localStorage.removeItem("polaris-session");
     setSession(null); setProfil(null);
   }
