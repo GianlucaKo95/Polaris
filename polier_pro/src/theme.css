@@ -545,3 +545,25 @@ textarea.kb-eingabe { height: auto; padding: 8px 10px; line-height: 20px; resize
 /* Ältere Ansichten mit eigenem Rand für die frühere Handy-Hülle: in der App
    gibt <main class="app-inhalt"> den Rand vor, sonst wäre er doppelt */
 :root:not([data-layout="desktop"]) .app-inhalt [style*="padding: 16px 14px 100px"] { padding: 0 !important; }
+
+/* ── Installierte App (Capacitor, data-nativ von src/lib/nativ.js) ─────────
+   Das Dokument selbst darf sich nicht verschieben: sonst lassen sich Seiten
+   seitlich wischen, die Leiste unten wegschieben und Kopfzeilen rutschen
+   unter die Statusleiste. Gescrollt wird nur in <main> bzw. im Vollbild-
+   Formular. (Im Browser bleibt es beim bisherigen Verhalten, siehe body{}.) */
+:root[data-nativ] { height: 100%; overflow: hidden; overscroll-behavior: none; }
+:root[data-nativ] body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+:root[data-nativ] #root { height: 100%; overflow: hidden; }
+:root[data-nativ] body::before, :root[data-nativ] body::after { display: none; }
+
+/* Handy: nichts breiter als der Bildschirm. Felder in Zweierspalten dürfen
+   schrumpfen (WebKit gibt Eingabefeldern sonst ~20 Zeichen Mindestbreite),
+   und iOS-Datumsfelder halten sich ohne eigenes Aussehen nicht an width. */
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) { overflow-x: hidden; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) [style*="display: grid"] > * { min-width: 0; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; }
+:root:not([data-layout="desktop"]) :is(.app-inhalt, .voll-overlay) input::-webkit-date-and-time-value { text-align: left; min-height: 22px; }
+/* Schließen-Knöpfe in Kopfzeilen von Vollbild-Formularen: volle Tippfläche */
+:root:not([data-layout="desktop"]) .voll-overlay > [style*="position: sticky"]:first-child button { min-width: 44px; min-height: 44px; }
