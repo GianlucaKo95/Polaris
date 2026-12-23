@@ -675,3 +675,33 @@ Antworte NUR mit JSON ohne Markdown:
   try { return JSON.parse(antwort.replace(/```json|```/g, "").trim()); }
   catch { throw new Error("Die Checkliste konnte nicht gelesen werden. Bitte ein schärferes Foto verwenden oder die Felder von Hand anlegen."); }
 }
+
+// ── Besprechungsprotokoll: Diktat oder Notizen in Punkte gliedern ───────────
+export async function kiProtokollPunkte(text, namen = [], session) {
+  const heute = new Date().toLocaleDateString("sv-SE");
+  const prompt = `Du gliederst das Diktat oder die Notizen einer Baubesprechung in Protokollpunkte. Heute ist ${heute}.
+
+Regeln:
+- Ein Punkt pro Thema, sachlich und knapp formuliert, ohne etwas hinzuzufügen, was nicht gesagt wurde.
+- "art": "aufgabe" (jemand soll etwas tun), "entscheidung" (etwas wurde festgelegt) oder "info" (Feststellung).
+- "verantwortlich": nur wenn genannt; bekannte Namen und Firmen: ${namen.slice(0, 40).join(", ") || "keine"}. Sonst leer.
+- "frist": nur wenn ein Termin genannt wurde, als JJJJ-MM-TT (relative Angaben wie "bis Freitag" ab heute umrechnen), sonst leer.
+
+Diktat:
+"""
+${String(text || "").slice(0, 10000)}
+"""
+
+Antworte NUR mit JSON ohne Markdown: { "punkte": [ { "art": "...", "text": "...", "verantwortlich": "", "frist": "" } ] }`;
+  const data = await rufeKiProxyAuf({ messages: [{ role: "user", content: prompt }], maxTokens: 3000 }, session,
+    "Bitte das Diktat umformulieren oder die Punkte von Hand eintragen.");
+  const t = data.content?.find(b => b.type === "text")?.text || "{}";
+  try {
+    const r = JSON.parse(t.replace(/```json|```/g, "").trim());
+    return (Array.isArray(r.punkte) ? r.punkte : []).map(p => ({
+      art: ["info", "aufgabe", "entscheidung"].includes(p.art) ? p.art : "info",
+      text: String(p.text || "").slice(0, 2000), verantwortlich: String(p.verantwortlich || "").slice(0, 120),
+      frist: /^\d{4}-\d{2}-\d{2}$/.test(p.frist || "") ? p.frist : "",
+    })).filter(p => p.text);
+  } catch { throw new Error("Das Diktat konnte nicht gegliedert werden. Bitte die Punkte von Hand eintragen."); }
+}

@@ -21,16 +21,16 @@ export const istTempId = v => typeof v === "number" && v >= TEMP_AB && Number.is
 // andere (Angebote, Kalkulation, Freigaben, Verwaltung) bleibt online.
 export const OFFLINE_TABELLEN = new Set([
   "aufgaben", "aufgaben_kommentare", "zeitbuchungen", "tagesberichte", "regieberichte", "as_unterweisungen",
-  "baustellen_nachrichten", "checklisten",
+  "baustellen_nachrichten", "checklisten", "besprechungen",
 ]);
 export const SCHREIB_RPCS = new Set(["aufgabe_vorschlagen_erledigt", "wareneingang_melden", "abschnitt_melden"]);
-export const LESE_RPCS = new Set(["wareneingang_offen", "abschnitt_achsen", "baustelle_plaene"]);
+export const LESE_RPCS = new Set(["wareneingang_offen", "abschnitt_achsen", "baustelle_plaene", "baustelle_plan_staende"]);
 export const BUCKETS = new Set(["bautagebuch", "kalk-belege", "baustellen-chat"]);
 
 const TITEL = {
   aufgaben: "Aufgabe oder Mangel", aufgaben_kommentare: "Kommentar", zeitbuchungen: "Zeitbuchung",
   tagesberichte: "Tagesbericht", regieberichte: "Regiebericht", as_unterweisungen: "Unterweisung",
-  baustellen_nachrichten: "Chat-Nachricht", checklisten: "Checkliste",
+  baustellen_nachrichten: "Chat-Nachricht", checklisten: "Checkliste", besprechungen: "Besprechungsprotokoll",
   aufgabe_vorschlagen_erledigt: "Fertigmeldung", wareneingang_melden: "Wareneingang", abschnitt_melden: "Abschnittsmeldung",
 };
 

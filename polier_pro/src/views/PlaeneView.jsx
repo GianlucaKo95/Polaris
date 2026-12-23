@@ -2,9 +2,10 @@
 // des Büros, auf dem Handy gespeichert und ohne Netz lesbar.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileText, CircleCheck, CloudDownload, CloudAlert, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X } from "lucide-react";
+import { FileText, CircleCheck, CloudDownload, CloudAlert, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, Layers } from "lucide-react";
+import { PlanVergleich } from "../components/PlanVergleich.jsx";
 import { KARTE, Zeile } from "../components/app/AppHuelle.jsx";
-import { baustellePlaeneLaden, plaeneVorhalten, planDateiHolen, planDateiGespeichert, istPdf } from "../lib/baustellePlaene.js";
+import { baustellePlaeneLaden, plaeneVorhalten, planDateiHolen, planDateiGespeichert, istPdf, planStaendeLaden } from "../lib/baustellePlaene.js";
 
 const datumDe = d => (d ? new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" }) : "");
 
@@ -75,7 +76,19 @@ function PlanAnsicht({ projekt, session, stand, onSchliessen, onGeladen }) {
   const [seiten, setSeiten] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [fehler, setFehler] = useState("");
+  const [frueher, setFrueher] = useState(null);
+  const [vergleich, setVergleich] = useState(false);
   const blobRef = useRef(null);
+
+  // Gab es einen früheren Stand? Dann lässt er sich überlagern
+  useEffect(() => {
+    if (!stand.plan_id) return;
+    planStaendeLaden(projekt.id, stand.plan_id, session).then(l => {
+      const i = l.findIndex(x => x.stand_id === stand.stand_id);
+      const vor = (i > 0 ? l.slice(0, i) : l.filter(x => x.stand_id !== stand.stand_id)).filter(x => /pdf|image/i.test(x.datei_typ || "") || /\.(pdf|png|jpe?g)$/i.test(x.datei_name || "")).at(-1);
+      setFrueher(vor || null);
+    });
+  }, [stand.stand_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let ab = false, url = null;
@@ -123,7 +136,12 @@ function PlanAnsicht({ projekt, session, stand, onSchliessen, onGeladen }) {
         <span className="num" style={{ fontSize: 14, color: "var(--text2)", minWidth: 48, textAlign: "center" }}>{Math.round(zoom * 100)} %</span>
         <button style={runder} disabled={zoom >= 8} onClick={() => setZoom(z => Math.min(8, z * 1.5))} aria-label="Vergrößern"><ZoomIn size={20} strokeWidth={1.5} /></button>
         {seiten > 1 && <button style={runder} disabled={seite >= seiten} onClick={() => setSeite(s => s + 1)} aria-label="Nächste Seite"><ChevronRight size={20} strokeWidth={1.5} /></button>}
+        {frueher && <button style={runder} onClick={() => setVergleich(true)} aria-label={`Mit Index ${frueher.index || "früher"} vergleichen`} title="Mit früherem Stand vergleichen"><Layers size={20} strokeWidth={1.5} /></button>}
       </div>
+      {vergleich && frueher && <PlanVergleich titel={`${stand.nummer} ${stand.titel || ""}`.trim()}
+        altText={`Index ${frueher.index || "früher"}`} neuText={`Index ${stand.index || "aktuell"}`} altName={frueher.datei_name} neuName={stand.datei_name}
+        altLaden={() => planDateiHolen(projekt.id, frueher, session)} neuLaden={() => planDateiHolen(projekt.id, stand, session)}
+        onSchliessen={() => setVergleich(false)} />}
     </div>,
     document.body,
   );

@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon, FileChartColumn } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -91,6 +91,8 @@ const StundenExportView      = React.lazy(() => import("./views/StundenExportVie
 const AngebotView            = React.lazy(() => import("./views/AngebotView.jsx").then(m => ({ default: m.AngebotView })));
 const AbschnitteView         = React.lazy(() => import("./views/AbschnitteView.jsx").then(m => ({ default: m.AbschnitteView })));
 const NuPortalScreen         = React.lazy(() => import("./views/NuPortalScreen.jsx").then(m => ({ default: m.NuPortalScreen })));
+const BesprechungenView      = React.lazy(() => import("./views/BesprechungenView.jsx").then(m => ({ default: m.BesprechungenView })));
+const BerichteView           = React.lazy(() => import("./views/BerichteView.jsx").then(m => ({ default: m.BerichteView })));
 const ChecklistenView        = React.lazy(() => import("./views/ChecklistenView.jsx").then(m => ({ default: m.ChecklistenView })));
 const ChecklistenVorlagenView = React.lazy(() => import("./views/ChecklistenVorlagenView.jsx").then(m => ({ default: m.ChecklistenVorlagenView })));
 const ChatView               = React.lazy(() => import("./views/ChatView.jsx").then(m => ({ default: m.ChatView })));
@@ -1134,6 +1136,20 @@ export default function PolierApp() {
     if (neu.length && String(c.projekt_id || aktivId) === String(aktivId)) setAktProjektAufgaben(prev => [...neu, ...prev]);
     return ids;
   }
+  // Protokoll abgeschlossen: Aufgaben-Punkte werden Aufgaben (Frist, Verantwortlicher, ggf. Nachunternehmer)
+  async function aufgabenAusProtokoll(punkte, b) {
+    const ids = {}, neu = [];
+    for (const p of punkte) {
+      const a = { titel: String(p.text).split("\n")[0].slice(0, 80), typ: "allgemein", status: "offen", prioritaet: "mittel", ist_mangel: false,
+        beschreibung: `${p.text}\n\nAus ${b.titel} Nr. ${b.nummer} vom ${new Date(`${b.datum}T12:00:00`).toLocaleDateString("de-DE")}`,
+        zustaendig: p.verantwortlich || "", faellig_am: p.frist || "", ...(p.nu_zugang_id ? { nu_zugang_id: p.nu_zugang_id } : {}) };
+      const { daten, fehler } = await sbAufgabeSpeichern(a, b.projekt_id || aktivId, auth.session, true);
+      if (!daten) throw new Error(fehler || "Aufgabe konnte nicht angelegt werden.");
+      ids[p.id] = daten.id; neu.push(daten);
+    }
+    if (neu.length && String(b.projekt_id || aktivId) === String(aktivId)) setAktProjektAufgaben(prev => [...neu, ...prev]);
+    return ids;
+  }
   function aufgabeAusChatOeffnen(id) {
     setAufgabenEditId(id); setAufgabenFilter("alle");
     if (desktopAnsicht) { setTab("aufgaben"); return; }
@@ -1325,6 +1341,9 @@ export default function PolierApp() {
     // Checklisten ausfüllen (je Baustelle) und Vorlagen pflegen (Büro)
     { id:"checklisten",   icon:"☑️",  label:"Checklisten", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     { id:"checklisten_vorlagen", icon:"☑️", label:"Checklisten-Vorlagen", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
+    // Besprechungsprotokolle und Berichtsbaukasten (Phase 5)
+    { id:"besprechungen", icon:"📝",  label:"Besprechungen", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"berichte",      icon:"📄",  label:"Berichte",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"gantt",         icon:"📅",  label:"Zeitplan",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     { id:"kosten",        icon:"💰",  label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
     { id:"wetter",        icon:"🌤️", label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
@@ -1402,7 +1421,7 @@ export default function PolierApp() {
     mehrTabs = [];
   }
   const aktivInMehr = mehrTabs.some(t => t.id === tab);
-  const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, checklisten:ClipboardCheck, checklisten_vorlagen:ClipboardCheck, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
+  const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, checklisten:ClipboardCheck, checklisten_vorlagen:ClipboardCheck, besprechungen:NotebookPen, berichte:FileChartColumn, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
     leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
@@ -1513,6 +1532,9 @@ export default function PolierApp() {
               const r = await sbProjektDokumentHochladen(projekt.id, firma?.id, aktiveProfil?.id, name, daten, auth.session);
               if (!r.ok) throw new Error(r.fehler || "Ablegen fehlgeschlagen.");
             }} />}
+        {tab === "besprechungen" && projekt && <BesprechungenView key={projekt.id} projekt={projekt} session={auth.session} rolle={aktiveRolle}
+            firma={firma} aufgaben={felder} kolonnen={kolonnen} onAufgabenAnlegen={aufgabenAusProtokoll} />}
+        {tab === "berichte" && projekt && <BerichteView key={projekt.id} projekt={projekt} aufgaben={felder} berichte={aktProjektBerichte} firma={firma} />}
         {tab === "checklisten_vorlagen" && <ChecklistenVorlagenView session={auth.session} firmaId={firma?.id} />}
         {tab === "plaene" && projekt && <PlaeneView key={projekt.id} projekt={projekt} session={auth.session} />}
         {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
@@ -1600,7 +1622,7 @@ export default function PolierApp() {
     const ersteSchritte = <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
       kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "chat", "checklisten", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
+      : ["dashboard", "aufgaben", "chat", "checklisten", "besprechungen", "berichte", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
       .filter(erlaubt).map(id => ({ id, label: label(id) }));
 
     const knopf = (text, onClick, haupt = false) => (

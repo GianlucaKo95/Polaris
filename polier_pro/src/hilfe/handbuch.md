@@ -229,6 +229,20 @@ Jede Baustelle hat einen eigenen Chat, zu finden unter **Baustelle → Chat**. D
 - Ausblenden darf jeder seine eigenen Nachrichten; Geschäftsführung, Bauleitung und Polier alle Nachrichten der Baustelle. Ausgeblendete Nachrichten bleiben in der Datenbank erhalten.
 - Neue Nachrichten zeigt die Zahl an **Baustelle**. Mit der Glocke oben im Chat schaltest du die Mitteilungen für diese Baustelle stumm.
 
+### Besprechungsprotokolle
+
+Unter **Baustelle → Besprechungen** protokollieren Geschäftsführung, Bauleitung und Polier die Baubesprechungen.
+
+- **Neue Besprechung** übernimmt Teilnehmer und alle noch offenen Aufgaben-Punkte aus dem letzten Protokoll.
+- Punkte sind **Information**, **Entscheidung** oder **Aufgabe**. Aufgaben brauchen einen Verantwortlichen (eigene Leute oder ein Nachunternehmer) und bekommen eine Frist.
+- Unter **Diktat oder Notizen** einfach erzählen, was besprochen wurde; **In Punkte gliedern** macht per KI Punkte mit Verantwortlichen und Fristen daraus. Bitte prüfen.
+- **Abschließen** legt für jeden Aufgaben-Punkt eine Aufgabe an (bei Nachunternehmern erscheint sie in deren Portal) und sperrt das Protokoll.
+- **Als PDF** oder **An Teilnehmer senden**: Alle Teilnehmer mit E-Mail-Adresse bekommen die PDF.
+
+### Berichte
+
+Unter **Baustelle → Berichte** stellst du Berichte zusammen: **Mängelliste** (filterbar nach Zeitraum, Status und Verantwortlichem, mit Fotos und Lage im Plan), **Fotobericht**, **Abnahmeprotokoll** mit Restmängeln und Unterschriftsfeldern sowie **Baustellenstatus**. Die Vorschau zeigt den Bericht, wie er gedruckt wird; Ausgabe **als PDF** oder **als Word** mit Logo und Firmendaten.
+
 ### Nachunternehmer einbinden
 
 Nachunternehmer bearbeiten ihre Mängel und Aufgaben selbst, über einen Link ohne Konto und ohne eigene Lizenz.
@@ -248,6 +262,8 @@ Unter **Baustelle → Pläne** stehen die Pläne, die das Büro im Planregister 
 - Beim Öffnen speichert die App alle Pläne auf dem Handy. Ein Haken zeigt, dass ein Plan auch ohne Netz lesbar ist.
 - Ein Tipp öffnet den Plan, mit den Knöpfen unten vergrößerst du und blätterst bei mehrseitigen PDFs.
 - Gibt das Büro einen neuen Stand frei, ersetzt er den alten beim nächsten Öffnen mit Netz.
+- Gab es einen früheren Stand, vergleicht das Ebenen-Symbol unten beide: entfallene Linien rot, neue grün. Im Büro geht das im Planregister unter **Vergleichen** bei jedem Stand.
+- Mängel lassen sich auf einem Plan aus dem Planregister verorten (**Plan aus dem Planregister** im Mangel). Kommt ein neuer Stand, bietet der Mangel an, die Markierung auf den neuen Index zu übertragen; danach die Lage kurz prüfen.
 
 ### Ohne Netz arbeiten
 

@@ -6,7 +6,7 @@ import { KARTE, SeitenKopf, Zeile } from "../components/app/AppHuelle.jsx";
 const GRUPPEN = [
   ["Ansehen", ["chat", "plaene", "dashboard", "gantt", "kolonnen", "stunden", "leistung", "wetter"]],
   ["Melden", ["checklisten", "regie", "abschnitte", "wareneingang", "sicherheit", "stempeln"]],
-  ["Weiteres", ["angebot", "planung", "geraete", "ki_frage", "simulation", "abschluss"]],
+  ["Weiteres", ["besprechungen", "berichte", "angebot", "planung", "geraete", "ki_frage", "simulation", "abschluss"]],
 ];
 // Erledigt links, offen in der Mitte, Mängel rechts
 const RANG = a => a.status === "abgeschlossen" ? 0 : a.ist_mangel ? 2 : 1;

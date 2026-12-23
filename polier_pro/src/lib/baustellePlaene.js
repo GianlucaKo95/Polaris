@@ -62,3 +62,10 @@ export async function planDateienLeeren(nutzer) {
 }
 
 export const istPdf = stand => /pdf/i.test(stand?.datei_typ || "") || /\.pdf$/i.test(stand?.datei_name || "");
+
+// Alle freigegebenen und überholten Stände eines Plans (älteste zuerst), für den Vergleich
+export async function planStaendeLaden(projektId, planId, session) {
+  const { data, error } = await sbClientMitToken(session).rpc("baustelle_plan_staende", { p_baustelle: Number(projektId), p_plan: planId });
+  if (error) return [];
+  return Array.isArray(data) ? data : [];
+}

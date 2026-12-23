@@ -185,6 +185,8 @@ export async function sbAufgabeSpeichern(a, projektId, session, istNeu) {
     kolonne_id:          typeof a.kolonne_id === "number" && a.kolonne_id < 1e12 ? a.kolonne_id : null,
     // Nur senden, wenn bekannt (Spalte aus supabase-nachunternehmer.sql)
     ...(a.nu_zugang_id !== undefined ? { nu_zugang_id: a.nu_zugang_id || null } : {}),
+    // Plan aus dem Planregister (supabase-plaene-protokolle.sql)
+    ...(a.plan_id !== undefined ? { plan_id: a.plan_id || null, plan_stand_id: a.plan_stand_id || null, plan_index: a.plan_index || null } : {}),
   };
   try {
     const client = sbClientMitToken(session);

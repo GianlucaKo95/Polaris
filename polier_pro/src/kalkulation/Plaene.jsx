@@ -1,7 +1,8 @@
 // Planmanagement (2.28): Planliste mit Index und Revision, Freigabe,
 // Verteilung an Nachunternehmer mit Empfangsnachweis. Logik in lib/kalk/plaene.js.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Upload, Send, Printer, Search, FileText, Copy, Mail, AlertTriangle, Check, Trash2, GitCompare, Plus } from "lucide-react";
+import { Upload, Send, Printer, Search, FileText, Copy, Mail, AlertTriangle, Check, Trash2, GitCompare, Plus, Layers } from "lucide-react";
+import { PlanVergleich } from "../components/PlanVergleich.jsx";
 import { Knopf, Feld, Dialog, Meldung, Leer, datum, zeitpunkt } from "./ui.jsx";
 import { useStammdaten } from "./stammdaten.js";
 import {
@@ -11,6 +12,8 @@ import {
 } from "../lib/kalk/plaene.js";
 
 const VERGLEICHBAR = /\.(pdf|dxf|dwg|ifc)$/i;
+// Stände, die sich als Bild übereinanderlegen lassen (components/PlanVergleich.jsx)
+const UEBERLAGERBAR = /\.(pdf|png|jpe?g)$/i;
 const STATUS_FARBE = { freigegeben: "var(--green)", vorabzug: "var(--muted)", ueberholt: "var(--red)" };
 
 function StatusText({ status }) {
@@ -32,6 +35,7 @@ export function PlaeneBereich({ speicher, projekt, staende: lvStaende = [], darf
   const [art, setArt] = useState("");
   const [auswahl, setAuswahl] = useState(() => new Set());
   const [detailId, setDetailId] = useState(null);
+  const [standVergleich, setStandVergleich] = useState(null);
   const [upload, setUpload] = useState(null);          // { zeilen, status, zielPlanId }
   const [versand, setVersand] = useState(null);        // { pakete: [{ empfaenger, staende }], nachricht, tage }
   const [ergebnis, setErgebnis] = useState(null);      // [{ versand, link, mail }]
@@ -185,6 +189,7 @@ export function PlaeneBereich({ speicher, projekt, staende: lvStaende = [], darf
           onNeuerIndex={() => { const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.dwg,.dxf,.ifc,.png,.jpg,.jpeg,.tif,.tiff,.zip";
             input.onchange = () => dateienGewaehlt(input.files, detailId); input.click(); }}
           onVersenden={() => { setDetailId(null); versandStarten([detailId]); }}
+          onStaendeVergleichen={(alt, neu) => setStandVergleich({ alt, neu, plan: plaene.find(p => p.id === detailId) })}
           onVergleich={async s => {
             try {
               const url = await speicher.planDateiUrl(s);
@@ -200,6 +205,12 @@ export function PlaeneBereich({ speicher, projekt, staende: lvStaende = [], darf
         speicher={speicher} projekt={projekt} firma={firma} onFehler={fehler}
         onFertig={async erg => { setVersand(null); setAuswahl(new Set()); await laden(); setErgebnis(erg); }} />}
       {ergebnis && <VersandErgebnis ergebnis={ergebnis} onSchliessen={() => setErgebnis(null)} />}
+      {standVergleich && <PlanVergleich titel={`${standVergleich.plan?.nummer || ""} ${standVergleich.plan?.titel || ""}`.trim()}
+        altText={`Index ${indexText(standVergleich.alt.plan_index)}`} neuText={`Index ${indexText(standVergleich.neu.plan_index)}`}
+        altName={standVergleich.alt.datei_name} neuName={standVergleich.neu.datei_name}
+        altLaden={async () => (await fetch(await speicher.planDateiUrl(standVergleich.alt))).blob()}
+        neuLaden={async () => (await fetch(await speicher.planDateiUrl(standVergleich.neu))).blob()}
+        onSchliessen={() => setStandVergleich(null)} />}
     </div>
   );
 }
@@ -236,7 +247,7 @@ function Verteiler({ plaene, matrix }) {
 }
 
 // ── Plan mit Revisionen ───────────────────────────────────────────────────
-function PlanDetail({ plan, staende, matrix, darf, hatAuftrag, speicher, projekt, onFehler, onLaden, onSchliessen, onOeffnen, onFreigeben, onNeuerIndex, onVersenden, onVergleich }) {
+function PlanDetail({ plan, staende, matrix, darf, hatAuftrag, speicher, projekt, onFehler, onLaden, onSchliessen, onOeffnen, onFreigeben, onNeuerIndex, onVersenden, onVergleich, onStaendeVergleichen }) {
   const [f, setF] = useState(plan);
   const [laeuft, setLaeuft] = useState(false);
   const geaendert = ["nummer", "titel", "art", "geschoss", "massstab", "verfasser", "notiz"].some(k => (f[k] || "") !== (plan[k] || ""));
@@ -292,6 +303,13 @@ function PlanDetail({ plan, staende, matrix, darf, hatAuftrag, speicher, projekt
                 {darf && s.status !== "freigegeben" && s.status !== "ueberholt" && <Knopf klein Icon={Check} onClick={() => onFreigeben(s.id)}>Freigeben</Knopf>}
                 {hatAuftrag && s.id === juengste?.id && staende.length > 1 && VERGLEICHBAR.test(s.datei_name || "") && darf &&
                   <Knopf klein leise Icon={GitCompare} onClick={() => onVergleich(s)} title="Mengen dieses Stands mit dem Auftrags-LV vergleichen und Nachtrag vorbereiten">Mit LV vergleichen</Knopf>}
+                {(() => {
+                  // Mit dem vorigen Stand vergleichen (überlagert, Änderungen farbig)
+                  const i = staende.findIndex(x => x.id === s.id);
+                  const vor = staende.slice(0, i).reverse().find(x => x.datei_pfad && UEBERLAGERBAR.test(x.datei_name || ""));
+                  return vor && s.datei_pfad && UEBERLAGERBAR.test(s.datei_name || "") && onStaendeVergleichen
+                    ? <Knopf klein leise Icon={Layers} onClick={() => onStaendeVergleichen(vor, s)} title={`Mit Index ${indexText(vor.plan_index)} überlagern`}>Vergleichen</Knopf> : null;
+                })()}
                 {darf && !gesendeteIds.has(s.id) && <button className="kb-symbol" aria-label={`Index ${indexText(s.plan_index)} löschen`} onClick={() => loeschenStand(s)}><Trash2 size={14} /></button>}
               </td>
             </tr>

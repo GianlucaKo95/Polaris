@@ -7,6 +7,7 @@ import { AUFGABEN_TYPEN, AUFGABEN_STATUS, AUFGABEN_PRIO, extraFeldLabelFuer,
   PROJEKTTYPEN_MIT_IMMER_SICHTBAREN_EXTRAFELDERN, BEWEHRUNG_EXTRA_FELD_LABEL } from "../config/konstanten.js";
 import { AufgabenKommentare } from "../components/AufgabenKommentare.jsx";
 import { NuZuweisung } from "../components/NuZuweisung.jsx";
+import { MangelPlanRegister } from "../components/MangelPlanRegister.jsx";
 import { sbAufgabeSpeichern } from "../lib/supabase.js";
 import { kiMangelAusFoto } from "../lib/ai.js";
 import { useFormularSchutz } from "../hooks/useUngespeichert.js";
@@ -441,9 +442,24 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                     cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
                   📍 {a.plan_x ? "Neu verorten" : "Auf Plan verorten"}
                 </button>
+                {!nurLesen && (
+                  <button onClick={() => setA(p => ({ ...p, plan_bild_url: null, plan_x: null, plan_y: null, ...(p.plan_id !== undefined ? { plan_id: null, plan_stand_id: null, plan_index: null } : {}) }))}
+                    style={{ marginTop:8, marginLeft:8, background:"none", color:"var(--text2)", border:"1px solid var(--border2)", borderRadius:8,
+                      padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+                    Anderen Plan
+                  </button>
+                )}
+                {session && (projektId || a.projekt_id) && (
+                  <MangelPlanRegister a={a} setA={setA} projektId={projektId || a.projekt_id} session={session} nurLesen={nurLesen}
+                    onPruefen={() => setPlanMode(true)} />
+                )}
               </div>
             ) : (
               <div>
+                {session && (projektId || a.projekt_id) && (
+                  <MangelPlanRegister a={a} setA={setA} projektId={projektId || a.projekt_id} session={session} nurLesen={nurLesen}
+                    onPruefen={() => setPlanMode(true)} />
+                )}
                 <Label>Grundriss hochladen (optional)</Label>
                 <input type="file" accept="image/*"
                   onChange={e => {
