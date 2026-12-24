@@ -35,6 +35,7 @@ const PlanPortalScreen = lazy(() => import("./views/PlanPortalScreen.jsx").then(
 import { AngebotAkzeptierenScreen } from "./views/AngebotAkzeptierenScreen.jsx";
 import { RegistrierungScreen } from "./views/RegistrierungScreen.jsx";
 import { LoginScreen } from "./views/LoginScreen.jsx";
+import { AppStart } from "./components/AppStart.jsx";
 import { PinSperreScreen } from "./views/PinSperreScreen.jsx";
 import { RollenBadge } from "./components/RollenBadge.jsx";
 import { ThemeToggle } from "./components/ThemeToggle.jsx";
@@ -846,6 +847,11 @@ export default function PolierApp() {
       auth={auth}
       onZurueck={() => setZeigeRegistrierung(false)}
     />;
+  }
+
+  // ── Start mit gespeicherter Sitzung: kein Anmeldebildschirm aufblitzen lassen ──
+  if (!aktiveProfil && auth.profilLaedt) {
+    return <AppStart onNeuAnmelden={async () => { await auth.abmelden?.(); window.location.reload(); }} />;
   }
 
   // ── Login Screen ──

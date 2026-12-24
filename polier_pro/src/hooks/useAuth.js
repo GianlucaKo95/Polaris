@@ -17,16 +17,35 @@ import { planDateienLeeren } from "../lib/baustellePlaene.js";
 // als Redirect URL eintragen)
 export const SSO_APP_RUECKSPRUNG = "de.koeven.polaris://login";
 
+const PROFIL_KEY = "polaris-profil";
+function gemerktesProfil(uid) {
+  if (!uid) return null;
+  try {
+    const g = JSON.parse(localStorage.getItem(PROFIL_KEY) || "null");
+    return g?.uid === uid && g.profil ? g.profil : null;
+  } catch { return null; }
+}
+
 export function useAuth() {
   const [session, setSession]   = useState(() => {
     try { return JSON.parse(localStorage.getItem("polaris-session") || "null"); } catch { return null; }
   });
-  const [profil,      setProfil]      = useState(null);
+  // Zuletzt geladenes Profil dieses Kontos sofort benutzen, damit beim Start
+  // mit gespeicherter Sitzung nicht erst der Anmeldebildschirm erscheint.
+  // Der Server-Stand kommt im Hintergrund und ersetzt es (ladeProfil unten).
+  const [profil,      setProfil]      = useState(() => gemerktesProfil(session?.user?.id));
   const [loading,     setLoading]     = useState(false);
   const [fehler,      setFehler]      = useState("");
   const [inviteToken,        setInviteToken]        = useState(null);
   const [inviteRefreshToken, setInviteRefreshToken] = useState(null);
   const [inviteType,         setInviteType]         = useState(null);
+
+  useEffect(() => {
+    try {
+      if (profil && session?.user?.id) localStorage.setItem(PROFIL_KEY, JSON.stringify({ uid: session.user.id, profil }));
+      else if (!session) localStorage.removeItem(PROFIL_KEY);
+    } catch { /* privater Modus */ }
+  }, [profil, session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Supabase Invite/Recovery Token aus URL Hash lesen
   useEffect(() => {
@@ -378,7 +397,10 @@ export function useAuth() {
   // Fallback: wenn Supabase nicht konfiguriert → Demo-Modus
   const supabaseKonfiguriert = !SUPABASE_URL.includes("DEIN");
 
-  return { session, profil, rolle, rolleConfig, loading, fehler,
+  // Sitzung vorhanden, Profil noch unterwegs (erster Start auf diesem Gerät)
+  const profilLaedt = !!session?.access_token && !profil && !fehler;
+
+  return { session, profil, profilLaedt, rolle, rolleConfig, loading, fehler,
     anmelden, abmelden, profilAktualisieren, supabaseKonfiguriert,
     inviteToken, inviteType, passwortSetzen, passwortVergessen, ssoAnmelden };
 }
