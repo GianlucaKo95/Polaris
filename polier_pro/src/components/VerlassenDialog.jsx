@@ -51,7 +51,7 @@ export function VerlassenDialog() {
   }
   function verwerfen() { for (const e of offen.eintraege) e.verwerfen(); schliessen(true); }
 
-  const knopf = haupt => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", fontWeight: haupt ? 500 : 400,
+  const knopf = haupt => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", fontWeight: haupt ? 500 : 400,
     border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
   return (
     <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) schliessen(false); }}

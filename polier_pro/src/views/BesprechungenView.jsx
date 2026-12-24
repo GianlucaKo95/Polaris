@@ -13,7 +13,7 @@ import { nuZugaengeLaden } from "../lib/nachunternehmer.js";
 const LEITUNG = ["geschaeftsfuehrer", "bauleiter", "polier", "administrator"];
 const datumDe = iso => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" }) : "");
 const knopf = (haupt = false) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, padding: "0 16px",
-  borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)",
+  borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)",
   background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const klein = { width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", border: "none", background: "none", color: "var(--text2)", cursor: "pointer", flexShrink: 0 };
 
@@ -181,7 +181,7 @@ function Protokoll({ start, projekt, session, firma, darf, nu, kolonnen, onAufga
             <input value={t.firma} readOnly={nurLesen} onChange={e => tn(i, { firma: e.target.value })} placeholder="Firma" aria-label={`Teilnehmer ${i + 1}: Firma`} style={feld} />
             <input type="email" value={t.email} readOnly={nurLesen} onChange={e => tn(i, { email: e.target.value })} placeholder="E-Mail für den Versand" aria-label={`Teilnehmer ${i + 1}: E-Mail`} style={feld} />
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, flexGrow: 1 }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, flexGrow: 1 }}>
                 <input type="checkbox" checked={!!t.anwesend} disabled={nurLesen} onChange={e => tn(i, { anwesend: e.target.checked })} /> anwesend
               </label>
               {!nurLesen && <button style={klein} onClick={() => setB({ ...b, teilnehmer: b.teilnehmer.filter((_, j) => j !== i) })} aria-label={`Teilnehmer ${i + 1} entfernen`}><Trash2 size={18} strokeWidth={1.5} /></button>}
@@ -215,7 +215,7 @@ function Protokoll({ start, projekt, session, firma, darf, nu, kolonnen, onAufga
           <div key={p.id} style={{ ...KARTE, padding: 12, display: "grid", gap: 8 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <span className="num" style={{ fontSize: 14, color: "var(--muted)", width: 20 }}>{i + 1}</span>
-              <select value={p.art} disabled={nurLesen} onChange={e => pk(i, { art: e.target.value })} aria-label={`Punkt ${i + 1}: Art`} style={{ ...feld, flex: "1 1 auto", minWidth: 0, maxWidth: 220, padding: "10px 12px" }}>
+              <select value={p.art} disabled={nurLesen} onChange={e => pk(i, { art: e.target.value })} aria-label={`Punkt ${i + 1}: Art`} style={{ ...feld, flex: "1 1 auto", minWidth: 0, maxWidth: 220, padding: "12px 12px" }}>
                 {Object.entries(PUNKT_ARTEN).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
               </select>
               <span style={{ flexGrow: 1 }} />
@@ -230,7 +230,7 @@ function Protokoll({ start, projekt, session, firma, darf, nu, kolonnen, onAufga
             {p.art === "aufgabe" && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 8 }}>
                 <select value={p.nu_zugang_id || ""} disabled={nurLesen} onChange={e => pk(i, { nu_zugang_id: e.target.value || null, verantwortlich: e.target.value ? nu.find(z => z.id === e.target.value)?.name || "" : p.verantwortlich })}
-                  aria-label={`Punkt ${i + 1}: Nachunternehmer`} style={{ ...feld, padding: "10px 12px" }}>
+                  aria-label={`Punkt ${i + 1}: Nachunternehmer`} style={{ ...feld, padding: "12px 12px" }}>
                   <option value="">Eigene Leute</option>
                   {nu.map(z => <option key={z.id} value={z.id}>{z.name}</option>)}
                 </select>

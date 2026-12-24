@@ -54,7 +54,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
   };
 
   const zeile = (label, wert, stark, farbe) => (
-    <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--border)", fontWeight: stark ? 500 : 400 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border)", fontWeight: stark ? 500 : 400 }}>
       <span style={{ color: stark ? "var(--text)" : "var(--text2)" }}>{label}</span><span className="kb-zahl" style={{ color: farbe }}>{wert}</span>
     </div>
   );
@@ -69,7 +69,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
             <span style={{ color: "var(--text2)" }}>€/h (Kalkulationslohn für Lohnansätze „Mittellohn“)</span>
           </div>
           {mlStamm?.kalkulationslohn > 0 && !gesperrt && Math.abs(mlStamm.kalkulationslohn - z.mittellohn) > 0.004 && (
-            <button className="kb-knopf leise klein" style={{ marginTop: 6 }} onClick={() => setze({ mittellohn: mlStamm.kalkulationslohn })}>
+            <button className="kb-knopf leise klein" style={{ marginTop: 8 }} onClick={() => setze({ mittellohn: mlStamm.kalkulationslohn })}>
               Aus Stammdaten übernehmen: {euro(mlStamm.kalkulationslohn)} €/h
             </button>
           )}
@@ -88,7 +88,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
             <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "8px 12px", alignItems: "center" }}>
               {KOSTENARTEN.map(ka => (
                 <FragmentZeile key={ka} label={KOSTENART_LABEL[ka]}>
-                  <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <ZahlEingabe label={`Zuschlag ${KOSTENART_LABEL[ka]}`} wert={z.saetze[ka]} disabled={gesperrt} onWert={n => setze({ saetze: { ...z.saetze, [ka]: n } })} />%
                   </span>
                 </FragmentZeile>
@@ -117,8 +117,8 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
               </div>
               {z.endsumme.umlageAuf === "gewichtet" && (
                 <div>
-                  <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 6 }}>Gewicht je Kostenart: 1 trägt den vollen Umlagesatz, 0,5 den halben, 0 keinen. Üblich: Lohn 1, Stoffe und Geräte 0,5, Nachunternehmer 0,25.</div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "6px 12px", alignItems: "center" }}>
+                  <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Gewicht je Kostenart: 1 trägt den vollen Umlagesatz, 0,5 den halben, 0 keinen. Üblich: Lohn 1, Stoffe und Geräte 0,5, Nachunternehmer 0,25.</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "8px 12px", alignItems: "center" }}>
                     {KOSTENARTEN.map(ka => (
                       <FragmentZeile3 key={ka} label={KOSTENART_LABEL[ka]}
                         b={<ZahlEingabe label={`Gewicht ${KOSTENART_LABEL[ka]}`} wert={z.endsumme.gewichte?.[ka] ?? UMLAGE_GEWICHTE[ka]} disabled={gesperrt} breite={72}
@@ -144,7 +144,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
               <Knopf klein Icon={Target} onClick={zielRechnen}>Zuschläge berechnen</Knopf>
             </div>
             {vorschlag && (
-              <div style={{ marginTop: 10, padding: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", fontSize: 13 }}>
+              <div style={{ marginTop: 12, padding: 12, border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", fontSize: 13 }}>
                 {vorschlag.zuschlaege.modell === "endsumme"
                   ? <>Wagnis und Gewinn {pz(z.endsumme.wgProzent)} % → <strong className="kb-zahl">{pz(vorschlag.zuschlaege.endsumme.wgProzent)} %</strong></>
                   : <>Sätze: {KOSTENARTEN.map(ka => `${KOSTENART_LABEL[ka]} ${pz(vorschlag.zuschlaege.saetze[ka])} %`).join(" · ")}</>}
@@ -180,7 +180,7 @@ export function Schlussblatt({ stand, projekt, knoten, ansaetze, gesperrt, onZus
           <Knopf klein Icon={Printer} onClick={() => formblaetter().catch(e => onFehler(e.message))}>Formblätter {z.modell === "endsumme" ? "222" : "221"} und 223</Knopf>
         </div>
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "8px 16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", gap: "6px 16px", fontSize: 13, padding: "6px 0 10px", borderBottom: "1px solid var(--border2)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", gap: "8px 16px", fontSize: 13, padding: "8px 0 12px", borderBottom: "1px solid var(--border2)" }}>
             <span style={{ color: "var(--muted)" }}>Kostenart</span><span style={{ color: "var(--muted)", textAlign: "right" }}>Einzelkosten</span><span style={{ color: "var(--muted)", textAlign: "right" }}>Zuschlag</span><span style={{ color: "var(--muted)", textAlign: "right" }}>mit Zuschlag</span>
             {KOSTENARTEN.map(ka => (
               <FragmentZeile4 key={ka} label={KOSTENART_LABEL[ka]} a={euro(r.ekt[ka])} b={`${pz(r.saetze[ka])} %`} c={euro(r.ekt[ka] * (1 + (Number(r.saetze[ka]) || 0) / 100))} />
@@ -238,13 +238,13 @@ function StandVariablen({ z, gesperrt, onSetzen }) {
       <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Gelten in allen Formeln dieses Stands, z. B. Geschosshöhe <span className="kb-zahl">h</span> oder Leistungsfaktor <span className="kb-zahl">lf</span> in „0,35 * lf“. Titel und Positionen können sie überschreiben.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         {Object.entries(v).map(([n, w]) => (
-          <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "0 6px", border: "1px solid var(--border2)", borderRadius: 6 }}>
+          <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 6 }}>
             {n} =
             <ZahlEingabe label={`Variable ${n}`} wert={w} disabled={gesperrt} breite={80} onWert={x => onSetzen({ ...v, [n]: x ?? 0 })} />
             {!gesperrt && <button className="kb-symbol" aria-label={`Variable ${n} entfernen`} onClick={() => { const c = { ...v }; delete c[n]; onSetzen(c); }}><Trash2 size={14} /></button>}
           </span>
         ))}
-        {!gesperrt && <span style={{ display: "inline-flex", gap: 6 }}>
+        {!gesperrt && <span style={{ display: "inline-flex", gap: 8 }}>
           <input className="kb-eingabe kb-zahl" style={{ height: 32, width: 140 }} placeholder="lf = 1,1" value={neu} aria-label="Neue Variable"
             onChange={e => setNeu(e.target.value)} onKeyDown={e => { if (e.key === "Enter") anlegen(); }} />
           <Knopf klein leise Icon={Plus} onClick={anlegen}>Variable</Knopf></span>}

@@ -32,12 +32,12 @@ export function Menue({ label, icon: Icon, eintraege, primaer = false }) {
           background: "var(--surface)", border: "1px solid var(--border2)", borderRadius: 10, padding: 4,
           boxShadow: "0 8px 24px rgba(22,24,29,0.12)", animation: "desk-auf 120ms ease-out" }}>
           {eintraege.filter(Boolean).map((e, i) => e.gruppe ? (
-            <div key={i} style={{ padding: "8px 10px 4px", fontSize: 12, color: "var(--muted)" }}>{e.gruppe}</div>
+            <div key={i} style={{ padding: "8px 12px 4px", fontSize: 12, color: "var(--muted)" }}>{e.gruppe}</div>
           ) : (
             <button key={i} role="menuitem" disabled={e.disabled} className="desk-nav"
               onClick={() => { setOffen(false); e.aktion(); }}
               style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 16,
-                height: 32, padding: "0 10px", background: "none", border: "none", borderRadius: 6,
+                height: 32, padding: "0 12px", background: "none", border: "none", borderRadius: 6,
                 color: e.disabled ? "var(--muted)" : "var(--text)", cursor: e.disabled ? "default" : "pointer",
                 fontFamily: "inherit", fontSize: 14, textAlign: "left" }}>
               <span>{e.label}</span>

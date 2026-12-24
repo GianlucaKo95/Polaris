@@ -11,7 +11,7 @@ import { regelPruefung, kiPruefen, sortieren, zaehlen, posLabel } from "../lib/k
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const FARBE = { hoch: "var(--red)", mittel: "var(--akzent)", hinweis: "var(--muted)" };
 const SCHWERE_TEXT = { hoch: "Kritisch", mittel: "Prüfen", hinweis: "Hinweis" };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
   display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
@@ -57,10 +57,10 @@ export function KalkulationsPruefung({ positionen, kalkulationspreise, standardZ
         <div style={{ display: "flex", gap: 24, paddingBottom: 16, borderBottom: "1px solid var(--border)", marginBottom: 16 }}>
           {["hoch", "mittel", "hinweis"].map(s => (
             <div key={s}>
-              <div style={{ fontSize: 13, color: "var(--text2)", display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 13, color: "var(--text2)", display: "flex", alignItems: "center", gap: 8 }}>
                 <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: FARBE[s] }} />{SCHWERE_TEXT[s]}
               </div>
-              <div style={{ ...zahl, fontSize: 22 }}>{z[s]}</div>
+              <div style={{ ...zahl, fontSize: 24 }}>{z[s]}</div>
             </div>
           ))}
         </div>
@@ -87,9 +87,9 @@ export function KalkulationsPruefung({ positionen, kalkulationspreise, standardZ
 
         {kiErgebnis?.fehlend?.length > 0 && (
           <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 8px" }}>Möglicherweise fehlende Leistungen</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 8px" }}>Möglicherweise fehlende Leistungen</h2>
             {kiErgebnis.fehlend.map(f => (
-              <div key={f.text} style={{ padding: "10px 0", borderTop: "1px solid var(--border)" }}>
+              <div key={f.text} style={{ padding: "12px 0", borderTop: "1px solid var(--border)" }}>
                 <div>{f.text}</div>
                 {f.begruendung && <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 2 }}>{f.begruendung}</div>}
               </div>
@@ -98,7 +98,7 @@ export function KalkulationsPruefung({ positionen, kalkulationspreise, standardZ
         )}
 
         <div style={{ display: "flex", alignItems: "baseline", marginBottom: 8 }}>
-          <h2 style={{ flex: 1, fontSize: 15, fontWeight: 500, margin: 0 }}>Befunde</h2>
+          <h2 style={{ flex: 1, fontSize: 16, fontWeight: 500, margin: 0 }}>Befunde</h2>
           {alle.length > offen.length && (
             <button onClick={() => setZeigeErledigt(v => !v)} style={{ background: "none", border: "none", color: "var(--text2)", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}>
               {zeigeErledigt ? "Erledigte ausblenden" : `${alle.length - offen.length} erledigt anzeigen`}
@@ -124,7 +124,7 @@ export function KalkulationsPruefung({ positionen, kalkulationspreise, standardZ
                 <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{b.quelle === "ki" ? "KI" : "Regel"}</div>
               </div>
               <button onClick={() => umschalten(b.id)} aria-pressed={fertig} title={fertig ? "Wieder offen" : "Erledigt"}
-                style={{ ...knopf(), height: 32, padding: "0 10px", fontSize: 13, alignSelf: "flex-start" }}>
+                style={{ ...knopf(), height: 32, padding: "0 12px", fontSize: 13, alignSelf: "flex-start" }}>
                 <Check size={14} strokeWidth={1.5} /> {fertig ? "Offen" : "Erledigt"}
               </button>
             </div>

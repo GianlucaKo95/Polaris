@@ -140,7 +140,7 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich
           <optgroup label="Aus Plan">{PROFILE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
           <optgroup label="Aus IFC-Modell">{MODELL_PROFILE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
         </select>
-        {(istModellProfil(aktProfil) ? [] : profilNach(aktProfil).optionen).map(o => <label key={o.id} style={{ fontSize: 13, display: "flex", gap: 6, alignItems: "center", color: "var(--text2)" }}>{o.name}
+        {(istModellProfil(aktProfil) ? [] : profilNach(aktProfil).optionen).map(o => <label key={o.id} style={{ fontSize: 13, display: "flex", gap: 8, alignItems: "center", color: "var(--text2)" }}>{o.name}
           <input className="kb-eingabe" value={optWerte[`${aktProfil}.${o.id}`] ?? ""} onChange={e => setOptWerte(w => ({ ...w, [`${aktProfil}.${o.id}`]: e.target.value }))}
             placeholder={String((o.id === "neigung" ? erk?.neigung : erk?.randstreifen) ?? o.platzhalter).replace(".", ",")} aria-label={`${o.name} in ${o.einheit}`} style={{ width: 64, height: 30 }} /> {o.einheit}</label>)}
         {bild && <Knopf Icon={Wand2} disabled={!!laeuft} onClick={() => erkennen()}>Neu erkennen</Knopf>}
@@ -157,12 +157,12 @@ export function LvAusPlanDialog({ knoten, onUebernehmen, onSchliessen, vergleich
           {zuPx => <ErkennungOverlay e={erk} zuPx={zuPx} />}
         </PlanSvg>}
         <div style={{ overflowY: "auto", minHeight: 0, fontSize: 13 }}>
-          {mengen.map(m => <div key={m.id} style={{ display: "flex", gap: 8, padding: "3px 0", borderBottom: "1px solid var(--border)" }}>
+          {mengen.map(m => <div key={m.id} style={{ display: "flex", gap: 8, padding: "4px 0", borderBottom: "1px solid var(--border)" }}>
             <span style={{ flex: 1, minWidth: 0 }}>{m.name}{m.annahme && <span style={{ color: "var(--muted)" }}> · prüfen</span>}</span>
             <span className="kb-zahl" style={{ whiteSpace: "nowrap", fontWeight: 500 }}>{mengeText(m.menge)} {m.einheit}</span></div>)}
-          {erk?.hinweise?.map(h => <div key={h} style={{ fontSize: 12, color: "var(--text2)", marginTop: 6 }}>{h}</div>)}
-          {bild && !erk?.fehler && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Falsche Fläche? In die richtige Fläche klicken.</div>}
-          {modell && aktProfil === "fassade" && !erk?.fehler && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Gelb: als Außenwand erkannt.</div>}
+          {erk?.hinweise?.map(h => <div key={h} style={{ fontSize: 12, color: "var(--text2)", marginTop: 8 }}>{h}</div>)}
+          {bild && !erk?.fehler && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Falsche Fläche? In die richtige Fläche klicken.</div>}
+          {modell && aktProfil === "fassade" && !erk?.fehler && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Gelb: als Außenwand erkannt.</div>}
         </div>
       </div>}
 

@@ -138,7 +138,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         {[["alle","Alle",stats.gesamt],["offen","Offen",stats.offen],["maengel","Mängel",stats.maengel],["abgeschlossen","Fertig",stats.abgeschlossen]].map(([k,l,v]) => istDesktop ? (
           <button key={k} className="desk-nav" aria-pressed={filter===k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
             style={{ height:32, padding:"0 12px", background: filter===k ? "var(--surface2)" : "none", color: filter===k ? "var(--text)" : "var(--text2)",
-              border:"none", borderRadius:6, fontSize:14, fontWeight: filter===k ? 500 : 400, cursor:"pointer", fontFamily:"inherit", display:"flex", gap:6 }}>
+              border:"none", borderRadius:6, fontSize:14, fontWeight: filter===k ? 500 : 400, cursor:"pointer", fontFamily:"inherit", display:"flex", gap:8 }}>
             {l} <span style={{ fontFamily:"var(--font-zahl)", color:"var(--muted)" }}>{v}</span>
           </button>
         ) : (
@@ -153,12 +153,12 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
           <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
             <button onClick={() => setNeuMangel(true)} className="desk-nav"
               style={{ height:36, padding:"0 12px", background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)", borderRadius:8,
-                fontFamily:"inherit", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
+                fontFamily:"inherit", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:8 }}>
               <Plus size={16} strokeWidth={1.5} /> Mangel
             </button>
             <button onClick={() => setNeuAufgabe(true)}
-              style={{ height:36, padding:"0 14px", background:"var(--text)", color:"var(--surface)", border:"none", borderRadius:8,
-                fontFamily:"inherit", fontSize:14, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}>
+              style={{ height:36, padding:"0 16px", background:"var(--text)", color:"var(--surface)", border:"none", borderRadius:8,
+                fontFamily:"inherit", fontSize:14, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", gap:8 }}>
               <Plus size={16} strokeWidth={1.5} /> Aufgabe
             </button>
           </div>
@@ -263,31 +263,31 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
 
       {/* Kanban */}
       {istDesktop && ansicht === "kanban" && (
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:12 }}>
           {Object.entries(AUFGABEN_STATUS).map(([statusKey, statusCfg]) => {
             const spalte = gefiltert.filter(a => a.status === statusKey);
             return (
               <div key={statusKey} style={{ background:"var(--surface2)",
-                padding:7, border:"1px solid var(--border)" }}>
+                padding:8, border:"1px solid var(--border)" }}>
                 <div style={{ display:"flex", justifyContent:"space-between",
-                  alignItems:"center", marginBottom:6 }}>
-                  <div style={{ color:statusCfg.farbe, fontWeight:700, fontSize:12 }}>
+                  alignItems:"center", marginBottom:8 }}>
+                  <div style={{ color:statusCfg.farbe, fontWeight: 600, fontSize:12 }}>
                     {statusCfg.label}
                   </div>
                   <div style={{ background:statusCfg.bg, color:statusCfg.farbe,
-                    padding:"1px 7px", fontSize:11,
-                    fontWeight:700 }}>{spalte.length}</div>
+                    padding:"1px 8px", fontSize:12,
+                    fontWeight: 600 }}>{spalte.length}</div>
                 </div>
                 {spalte.map(a => (
                   <div key={a.id} onClick={() => (darfBearbeiten || kannVorschlagen) && setEditAufgabe(a)}
                     style={{ background:"var(--surface)",
-                      padding:"7px 12px", marginBottom:6, cursor:"pointer",
+                      padding:"8px 12px", marginBottom:8, cursor:"pointer",
                       borderLeft:`3px solid ${AUFGABEN_TYPEN[a.typ]?.farbe || "var(--muted)"}` }}>
                     <div style={{ color:"var(--text)", fontWeight:600, fontSize:12 }}>
                       {a.titel}
                     </div>
                     {a.zustaendig && (
-                      <div style={{ color:"var(--muted)", fontSize:10, marginTop:3 }}>
+                      <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                         {a.zustaendig}
                       </div>
                     )}

@@ -10,7 +10,7 @@ import { lvPruefen, bieterfragenText, RISIKO_ART } from "../lib/lvRisiken.js";
 
 const FARBE = { hoch: "var(--red)", mittel: "var(--akzent)", hinweis: "var(--muted)" };
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
   display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400, textDecoration: "none",
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
@@ -55,7 +55,7 @@ export function LvRisiken({ positionen, projekt, angebotTitel, eigeneFirma, sess
         <label htmlFor="lv-vorbemerkungen" style={{ display: "block", fontSize: 13, color: "var(--text2)", marginBottom: 4 }}>Vorbemerkungen und Vertragsbedingungen (optional)</label>
         <textarea id="lv-vorbemerkungen" value={vorbemerkungen} onChange={e => setze({ vorbemerkungen: e.target.value })} rows={ergebnis ? 3 : 7}
           placeholder="Text aus den Vorbemerkungen, ZVB oder BVB einfügen. Hier stehen oft Vertragsstrafen, Sicherheiten und abweichende Fristen"
-          style={{ boxSizing: "border-box", width: "100%", padding: "10px 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)",
+          style={{ boxSizing: "border-box", width: "100%", padding: "12px 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)",
             color: "var(--text)", fontFamily: "inherit", fontSize: 14, lineHeight: 1.45, resize: "vertical" }} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "12px 0 24px", flexWrap: "wrap" }}>
           {lauf ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "var(--text2)" }}><Spinner size={14} /> KI liest das LV{lauf.von > 1 ? ` (Teil ${lauf.teil} von ${lauf.von})` : ""}</span>

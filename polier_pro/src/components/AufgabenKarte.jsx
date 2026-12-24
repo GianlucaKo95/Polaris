@@ -48,7 +48,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
         onKeyDown={onClick ? e => { if (e.key === "Enter") onClick(); } : undefined}
         style={{ display:"grid", gridTemplateColumns: AUFGABEN_SPALTEN, gap:16, alignItems:"center", cursor: onClick ? "pointer" : "default", minHeight:24 }}>
         {wartetAufBestaetigung && onEntscheiden ? (
-          <span onClick={e => e.stopPropagation()} style={{ display:"flex", gap:2, marginLeft:-6 }}>
+          <span onClick={e => e.stopPropagation()} style={{ display:"flex", gap:2, marginLeft:-8 }}>
             <button className="zeilen-knopf" onClick={() => onEntscheiden(aufgabe, true)} title="Bestätigen" aria-label="Bestätigen"
               style={{ color:"var(--green)" }}><Check size={16} strokeWidth={1.5} /></button>
             <button className="zeilen-knopf loeschen" onClick={() => onEntscheiden(aufgabe, false)} title="Ablehnen, zurück auf Offen" aria-label="Ablehnen"><X size={16} strokeWidth={1.5} /></button>
@@ -87,7 +87,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
             color: produktivitaet && abweichungProzent > 15 ? "var(--red)" : produktivitaet && abweichungProzent > 0 ? "var(--akzent)" : "var(--text2)" }}>
           {sollStunden > 0 ? `${istStunden.toLocaleString("de-DE", { maximumFractionDigits:1 })} / ${sollStunden} h` : "–"}
         </span>
-        <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:13, color:"var(--text2)", whiteSpace:"nowrap" }}>
+        <span style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:13, color:"var(--text2)", whiteSpace:"nowrap" }}>
           <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: statusFarbe, flexShrink:0 }} />{status.label}
         </span>
       </div>

@@ -17,7 +17,7 @@ export { artFuerEinheit };
 
 const ART = { flaeche: "Fläche", strecke: "Linie", zaehlen: "Stückpunkte" };
 const pz = x => `${(x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`;
-const FARBE = { flaeche: "rgba(37, 99, 235, 0.18)", linie: "#2563eb", abzug: "rgba(220, 38, 38, 0.2)", feld: "rgba(234, 88, 12, 0.16)" };
+const FARBE = { flaeche: "rgba(37, 99, 235, 0.18)", linie: "var(--blue)", abzug: "rgba(220, 38, 38, 0.2)", feld: "rgba(234, 88, 12, 0.16)" };
 
 export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjektAendern, onUebernehmen, onSchliessen, meldungen = [], onMeldungAblehnen }) {
   // Positionen, die aus „LV aus Plan“ stammen, bringen ihre Plangeometrie schon mit
@@ -208,22 +208,22 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
         {(bild.achsen?.length ? raster.felder : []).flatMap(f => f.achsen.map(a => {
           const ach = plan.achsen.find(x => x.tag === a.tag);
           const [x1, y1] = zuPx(ach.p1), [x2, y2] = zuPx(ach.p2);
-          return <line key={a.tag} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ea580c" strokeWidth={3} strokeDasharray="18 10" opacity={0.55} />;
+          return <line key={a.tag} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--akzent)" strokeWidth={3} strokeDasharray="18 10" opacity={0.55} />;
         }))}
-        {reiter === "melden" && feldPolygon && <polygon points={feldPolygon.map(p => zuPx(p).join(",")).join(" ")} fill={FARBE.feld} stroke="#ea580c" strokeWidth={5} />}
+        {reiter === "melden" && feldPolygon && <polygon points={feldPolygon.map(p => zuPx(p).join(",")).join(" ")} fill={FARBE.feld} stroke="var(--akzent)" strokeWidth={5} />}
         {reiter === "assistent" && <ErkennungOverlay e={dach} zuPx={zuPx} />}
         {reiter === "einrichten" && Object.entries(plan.bezuege).map(([key, b]) => {
           const an = key === aktiv;
           return b.teile.map((t, i) => {
             const pts = t.punkte.map(p => zuPx(p).join(",")).join(" ");
-            if (b.art === "zaehlen") return t.punkte.map((p, j) => { const [x, y] = zuPx(p); return <circle key={`${key}${i}${j}`} cx={x} cy={y} r={an ? 14 : 8} fill={an ? "#2563eb" : "#93c5fd"} />; });
+            if (b.art === "zaehlen") return t.punkte.map((p, j) => { const [x, y] = zuPx(p); return <circle key={`${key}${i}${j}`} cx={x} cy={y} r={an ? 14 : 8} fill={an ? "var(--blue)" : "#93c5fd"} />; });
             return b.art === "flaeche"
               ? <polygon key={`${key}${i}`} points={pts} fill={t.abzug ? FARBE.abzug : an ? FARBE.flaeche : "rgba(37,99,235,0.05)"} stroke={an ? FARBE.linie : "#93c5fd"} strokeWidth={an ? 4 : 2} />
               : <polyline key={`${key}${i}`} points={pts} fill="none" stroke={an ? FARBE.linie : "#93c5fd"} strokeWidth={an ? 6 : 3} />;
           });
         })}
-        {teil.length > 0 && <polyline points={teil.map(p => zuPx(p).join(",")).join(" ")} fill="none" stroke={abzug ? "#dc2626" : "#16a34a"} strokeWidth={5} />}
-        {teil.map((p, i) => { const [x, y] = zuPx(p); return <circle key={i} cx={x} cy={y} r={9} fill={abzug ? "#dc2626" : "#16a34a"} />; })}
+        {teil.length > 0 && <polyline points={teil.map(p => zuPx(p).join(",")).join(" ")} fill="none" stroke={abzug ? "var(--red)" : "var(--green)"} strokeWidth={5} />}
+        {teil.map((p, i) => { const [x, y] = zuPx(p); return <circle key={i} cx={x} cy={y} r={9} fill={abzug ? "var(--red)" : "var(--green)"} />; })}
       </svg>
     </div>
   );
@@ -272,7 +272,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
           {meldungen.length > 0 && <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px" }}>
             <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Von der Baustelle gemeldet</div>
             {meldungen.map(m => (
-              <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "4px 0", borderTop: "1px solid var(--border)", fontSize: 13,
+              <div key={m.id} style={{ display: "flex", gap: 12, alignItems: "baseline", padding: "4px 0", borderTop: "1px solid var(--border)", fontSize: 13,
                 background: ausMeldung?.id === m.id ? "var(--surface2)" : "none" }}>
                 <span className="kb-zahl" style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{new Date(m.gemeldet_am).toLocaleDateString("de-DE")}</span>
                 <span style={{ color: "var(--text2)", whiteSpace: "nowrap" }}>{m.gemeldet_name || "Baustelle"}</span>
@@ -289,7 +289,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
           </div>}
           <div>
             <input className="kb-eingabe" value={satz} onChange={e => { setSatz(e.target.value); setAb(new Set()); setKorr({}); }} autoFocus
-              placeholder="z. B. S–T / 13–15 Abdichtung fertig · ohne Kies · zu 50 %" aria-label="Abschnitt melden" style={{ width: "100%", height: 40, fontSize: 15 }} />
+              placeholder="z. B. S–T / 13–15 Abdichtung fertig · ohne Kies · zu 50 %" aria-label="Abschnitt melden" style={{ width: "100%", height: 40, fontSize: 16 }} />
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>Achsen je Richtung von–bis. Ein Wort wie „Abdichtung“ wählt Positionen nach dem Kurztext, „ohne Kies“ schließt aus. Randachsen schließen den Überstand bis zur Außenkante ein.</div>
           </div>
           {planAnsicht}
@@ -311,7 +311,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
                       value={korr[z.key] ?? String(z.menge).replace(".", ",")} onChange={e => setKorr(k => ({ ...k, [z.key]: e.target.value }))}
                       style={{ width: 84, height: 28, textAlign: "right", fontWeight: 500, borderColor: z.key in korr && Number(String(korr[z.key]).replace(",", ".")) !== z.menge ? "var(--akzent, #b45309)" : undefined }} /> {z.einheit}
                     {z.key in korr && Number.isFinite(Number(String(korr[z.key]).replace(",", "."))) && Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge) >= 0.0005 &&
-                      <div style={{ fontSize: 11, color: "var(--akzent, #b45309)" }}>{Number(String(korr[z.key]).replace(",", ".")) > z.menge ? "+" : "−"}{mengeText(Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge))} gegenüber Plan</div>}
+                      <div style={{ fontSize: 12, color: "var(--akzent, #b45309)" }}>{Number(String(korr[z.key]).replace(",", ".")) > z.menge ? "+" : "−"}{mengeText(Math.abs(Number(String(korr[z.key]).replace(",", ".")) - z.menge))} gegenüber Plan</div>}
                   </td>
                   <td style={{ fontSize: 12, color: "var(--text2)" }}>{z.modus === "plan" ? "Planmenge" : `Anteil × LV ${mengeText(z.mengeLv)}`}</td>
                 </tr>))}</tbody>
@@ -394,7 +394,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
             {PROFILE.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           {darf && <Knopf haupt Icon={Wand2} disabled={!bild || !!laeuft} onClick={() => erkennen()}>Erkennen</Knopf>}
-          {profilNach(aktProfil).optionen.map(o => <label key={o.id} style={{ fontSize: 13, display: "flex", gap: 6, alignItems: "center", color: "var(--text2)" }}>{o.name}
+          {profilNach(aktProfil).optionen.map(o => <label key={o.id} style={{ fontSize: 13, display: "flex", gap: 8, alignItems: "center", color: "var(--text2)" }}>{o.name}
             <input className="kb-eingabe" value={optWerte[`${aktProfil}.${o.id}`] ?? ""} onChange={e => setOptWerte(w => ({ ...w, [`${aktProfil}.${o.id}`]: e.target.value }))}
               placeholder={o.platzhalter} aria-label={`${o.name} in ${o.einheit}`} style={{ width: 64, height: 30 }} /> {o.einheit}</label>)}
           <span style={{ fontSize: 12, color: "var(--muted)" }}>{profilNach(aktProfil).hinweis}{profilId ? "" : " · Vorschlag aus dem LV"}. Klappt die Erkennung nicht, einmal in die Fläche klicken.</span>
@@ -403,10 +403,10 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
         {dach?.fehler && <Meldung art="fehler">{dach.fehler}</Meldung>}
         {bild && (!dach || dach.fehler) && planAnsicht}
         {dach && !dach.fehler && <div style={{ display: "grid", gridTemplateColumns: "380px 1fr", gap: 16 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
             <table className="am-tabelle"><tbody>{dach.mengen.map(m => (
               <tr key={m.id} title={m.info || ""}><td>{m.name}{m.annahme && <span style={{ color: "var(--muted)" }}> · prüfen</span>}
-                {m.info && <div style={{ fontSize: 11, color: "var(--muted)" }}>{m.info}</div>}</td>
+                {m.info && <div style={{ fontSize: 12, color: "var(--muted)" }}>{m.info}</div>}</td>
                 <td className="r kb-zahl" style={{ whiteSpace: "nowrap", fontWeight: 500 }}>{mengeText(m.menge)} {m.einheit}</td></tr>))}</tbody></table>
             {dach.hinweise.map(h => <div key={h} style={{ fontSize: 12, color: "var(--text2)" }}>{h}</div>)}
           </div>

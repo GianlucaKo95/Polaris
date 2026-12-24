@@ -10,10 +10,10 @@ import {
 } from "../lib/arbeitsschutz.js";
 
 export const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
-export const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
-  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 15 };
-export const knopf = (haupt = false) => ({ height: 40, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+export const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
+  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
+export const knopf = (haupt = false) => ({ height: 40, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 export const karte = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 16 };
 export const heuteIso = () => new Date().toLocaleDateString("sv-SE");
@@ -54,12 +54,12 @@ export function GbEditor({ gb, darfBearbeiten, darfAbhaken, baustelle, firma, on
         {darfBearbeiten && frei && <button style={knopf()} onClick={() => onNeueFassung(g)}>Neue Fassung</button>}
         {edit && onLoeschen && <button style={knopf()} onClick={onLoeschen} aria-label="Entwurf löschen"><Trash2 size={16} aria-hidden="true" /></button>}
       </div>
-      {pruefung.hinweise.length > 0 && <div role="status" style={{ padding: "10px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 13.5, color: "var(--text2)" }}>{pruefung.hinweise.map(h => <div key={h}>{h}</div>)}</div>}
+      {pruefung.hinweise.length > 0 && <div role="status" style={{ padding: "12px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 14, color: "var(--text2)" }}>{pruefung.hinweise.map(h => <div key={h}>{h}</div>)}</div>}
       {t.map((x, i) => (
         <div key={x.id} style={karte}>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             {edit ? <input style={{ ...feld, fontWeight: 500 }} value={x.taetigkeit} onChange={e => setT(i, { taetigkeit: e.target.value })} aria-label="Tätigkeit" placeholder="Tätigkeit" />
-              : <div style={{ fontWeight: 500, fontSize: 15, flex: 1 }}>{x.taetigkeit}</div>}
+              : <div style={{ fontWeight: 500, fontSize: 16, flex: 1 }}>{x.taetigkeit}</div>}
             {edit && <button style={{ ...knopf(), width: 40, padding: 0 }} aria-label={`${x.taetigkeit} entfernen`} onClick={() => setze(t.filter((_, j) => j !== i))}><Trash2 size={16} /></button>}
           </div>
           {x.gefaehrdungen.map((y, k) => (
@@ -72,7 +72,7 @@ export function GbEditor({ gb, darfBearbeiten, darfAbhaken, baustelle, firma, on
                   : <span style={{ fontSize: 13, color: RISIKO_FARBE[y.risiko] }}>Risiko {RISIKO[y.risiko]}</span>}
                 {edit && <button style={{ ...knopf(), width: 40, padding: 0 }} aria-label="Gefährdung entfernen" onClick={() => setT(i, { gefaehrdungen: x.gefaehrdungen.filter((_, j) => j !== k) })}><Trash2 size={16} /></button>}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, paddingLeft: 12 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, paddingLeft: 12 }}>
                 {y.massnahmen.map((m, c) => (
                   <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                     {frei && (darfAbhaken || darfBearbeiten)
@@ -101,7 +101,7 @@ export function GbEditor({ gb, darfBearbeiten, darfAbhaken, baustelle, firma, on
         </select>
         <button style={knopf()} onClick={() => setze([...t, neueTaetigkeit("")])}><Plus size={16} /> Eigene Tätigkeit</button>
       </div>}
-      <div style={{ fontSize: 12.5, color: "var(--muted)" }}>Vorlagen sind Vorschläge. Maßnahmen nach STOP: Ersatz vor technischen vor organisatorischen vor persönlichen. Fachkraft für Arbeitssicherheit einbeziehen.</div>
+      <div style={{ fontSize: 13, color: "var(--muted)" }}>Vorlagen sind Vorschläge. Maßnahmen nach STOP: Ersatz vor technischen vor organisatorischen vor persönlichen. Fachkraft für Arbeitssicherheit einbeziehen.</div>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function UnterweisungDurchfuehren({ start = null, teilnehmerVorschlag = [
     return (
       <div style={karte}>
         <div style={{ fontWeight: 500, fontSize: 16 }}>{unterschreibt}</div>
-        <div style={{ fontSize: 13.5, color: "var(--text2)", margin: "4px 0 12px" }}>Ich habe an der Unterweisung „{u.thema}“ teilgenommen und den Inhalt verstanden.</div>
+        <div style={{ fontSize: 14, color: "var(--text2)", margin: "4px 0 12px" }}>Ich habe an der Unterweisung „{u.thema}“ teilgenommen und den Inhalt verstanden.</div>
         <UnterschriftPad label="Unterschrift" hoehe={160} onSave={bild => { setU(x => ({ ...x, teilnehmer: x.teilnehmer.map(t => (t.name === unterschreibt ? { ...t, unterschrift: bild, zeit: new Date().toISOString() } : t)) })); setUnterschreibt(null); }} />
         <button style={{ ...knopf(), width: "100%", marginTop: 8 }} onClick={() => setUnterschreibt(null)}>Zurück</button>
       </div>
@@ -139,8 +139,8 @@ export function UnterweisungDurchfuehren({ start = null, teilnehmerVorschlag = [
         </select>
       </label>
       <div>
-        <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 6 }}>Inhalt (vortragen und besprechen)</div>
-        <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 4, fontSize: 14.5, lineHeight: 1.45 }}>{u.punkte.map((p, i) => <li key={i}>{p}</li>)}</ol>
+        <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Inhalt (vortragen und besprechen)</div>
+        <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 4, fontSize: 14, lineHeight: 1.45 }}>{u.punkte.map((p, i) => <li key={i}>{p}</li>)}</ol>
         <input style={{ ...feld, marginTop: 8 }} placeholder="Weiteren Punkt ergänzen (Enter)" aria-label="Weiterer Punkt"
           onKeyDown={e => { if (e.key === "Enter" && e.currentTarget.value.trim()) { const v = e.currentTarget.value.trim(); setU(x => ({ ...x, punkte: [...x.punkte, v] })); e.currentTarget.value = ""; } }} />
       </div>
@@ -149,19 +149,19 @@ export function UnterweisungDurchfuehren({ start = null, teilnehmerVorschlag = [
         <label style={{ fontSize: 13, color: "var(--text2)" }}>Durchgeführt von<input style={{ ...feld, marginTop: 4 }} value={u.durchgefuehrt_von} onChange={e => setU(x => ({ ...x, durchgefuehrt_von: e.target.value }))} /></label>
       </div>
       <div>
-        <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 6 }}>Teilnehmer · {unterschrieben} von {u.teilnehmer.length} unterschrieben</div>
+        <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Teilnehmer · {unterschrieben} von {u.teilnehmer.length} unterschrieben</div>
         {u.teilnehmer.map(t => (
-          <div key={t.name} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderTop: "1px solid var(--border)" }}>
+          <div key={t.name} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", borderTop: "1px solid var(--border)" }}>
             <span style={{ flex: 1 }}>{t.name}</span>
-            {t.unterschrift ? <span style={{ color: "var(--green)", display: "inline-flex", gap: 4, alignItems: "center", fontSize: 13.5 }}><Check size={16} aria-hidden="true" /> unterschrieben</span>
+            {t.unterschrift ? <span style={{ color: "var(--green)", display: "inline-flex", gap: 4, alignItems: "center", fontSize: 14 }}><Check size={16} aria-hidden="true" /> unterschrieben</span>
               : <button style={{ ...knopf(true), height: 36 }} onClick={() => setUnterschreibt(t.name)}><PenLine size={16} aria-hidden="true" /> Unterschreiben</button>}
             <button style={{ ...knopf(), width: 36, height: 36, padding: 0 }} aria-label={`${t.name} entfernen`} onClick={() => setU(x => ({ ...x, teilnehmer: x.teilnehmer.filter(y => y.name !== t.name) }))}><Trash2 size={15} /></button>
           </div>
         ))}
         {teilnehmerVorschlag.filter(n => !namen.has(normName(n))).length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-            {teilnehmerVorschlag.filter(n => !namen.has(normName(n))).map(n => <button key={n} style={{ ...knopf(), height: 32, fontSize: 13.5 }} onClick={() => hinzu(n)}><Plus size={14} /> {n}</button>)}
-            <button style={{ ...knopf(), height: 32, fontSize: 13.5 }} onClick={() => teilnehmerVorschlag.forEach(hinzu)}>Alle aus den Kolonnen</button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+            {teilnehmerVorschlag.filter(n => !namen.has(normName(n))).map(n => <button key={n} style={{ ...knopf(), height: 32, fontSize: 14 }} onClick={() => hinzu(n)}><Plus size={14} /> {n}</button>)}
+            <button style={{ ...knopf(), height: 32, fontSize: 14 }} onClick={() => teilnehmerVorschlag.forEach(hinzu)}>Alle aus den Kolonnen</button>
           </div>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -174,17 +174,17 @@ export function UnterweisungDurchfuehren({ start = null, teilnehmerVorschlag = [
         <button style={{ ...knopf(), flex: 1 }} disabled={laeuft} onClick={() => speichern(false)}>Zwischenspeichern</button>
         <button style={{ ...knopf(true), flex: 2 }} disabled={laeuft || !unterschrieben || !u.datum} onClick={() => speichern(true)}>Abschließen ({unterschrieben})</button>
       </div>
-      {u.teilnehmer.length > unterschrieben && unterschrieben > 0 && <div style={{ fontSize: 12.5, color: "var(--muted)" }}>Beim Abschließen zählen nur Teilnehmer mit Unterschrift.</div>}
+      {u.teilnehmer.length > unterschrieben && unterschrieben > 0 && <div style={{ fontSize: 13, color: "var(--muted)" }}>Beim Abschließen zählen nur Teilnehmer mit Unterschrift.</div>}
     </div>
   );
 }
 
 export function UnterweisungZeile({ u, baustelle = "", firma = "", onWeiter }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
       <span style={{ ...zahl, color: "var(--text2)", minWidth: 84 }}>{datumDe(u.datum)}</span>
       <span style={{ flex: "1 1 200px", minWidth: 0 }}>{u.thema}{baustelle ? <span style={{ color: "var(--muted)" }}> · {baustelle}</span> : null}
-        <span style={{ display: "block", fontSize: 12.5, color: "var(--muted)" }}>{(u.teilnehmer || []).length} Teilnehmer{u.durchgefuehrt_von ? ` · ${u.durchgefuehrt_von}` : ""}{u.abgeschlossen ? "" : " · nicht abgeschlossen"}</span></span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--muted)" }}>{(u.teilnehmer || []).length} Teilnehmer{u.durchgefuehrt_von ? ` · ${u.durchgefuehrt_von}` : ""}{u.abgeschlossen ? "" : " · nicht abgeschlossen"}</span></span>
       {!u.abgeschlossen && onWeiter && <button style={{ ...knopf(), height: 34 }} onClick={onWeiter}>Fortsetzen</button>}
       <button style={{ ...knopf(), height: 34 }} onClick={() => drucken(unterweisungHtml(u, { baustelle, firma }), `Unterweisung_${u.datum || ""}_${String(u.thema).replace(/[^\wäöüÄÖÜß-]+/g, "_").slice(0, 30)}.pdf`)}><Printer size={15} aria-hidden="true" /> Nachweis</button>
     </div>

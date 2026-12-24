@@ -18,9 +18,9 @@ const ZEITRAEUME = [["12", "Letzte 12 Monate"], ["jahr", "Dieses Jahr"], ["alle"
 function Kachel({ label, wert, zusatz, farbe }) {
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: 12, padding: "12px 16px", background: "var(--surface)", minWidth: 180, flex: 1 }}>
-      <div style={{ fontSize: 12.5, color: "var(--text2)" }}>{label}</div>
-      <div className="kb-zahl" style={{ fontSize: 22, lineHeight: "30px", fontWeight: 500, color: farbe }}>{wert}</div>
-      {zusatz && <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{zusatz}</div>}
+      <div style={{ fontSize: 13, color: "var(--text2)" }}>{label}</div>
+      <div className="kb-zahl" style={{ fontSize: 24, lineHeight: "30px", fontWeight: 500, color: farbe }}>{wert}</div>
+      {zusatz && <div style={{ fontSize: 13, color: "var(--muted)" }}>{zusatz}</div>}
     </div>
   );
 }
@@ -105,7 +105,7 @@ function Balken({ anteil }) {
 function Auswertung({ aw, onOeffnen }) {
   const gruppenTabelle = (titel, liste) => (
     <section style={{ display: "grid", gap: 8 }}>
-      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>{titel}</h3>
+      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>{titel}</h3>
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
         <table className="kb-tabelle"><thead><tr><th>{titel.replace("Nach ", "")}</th><th className="r">Angebote</th><th className="r">Erhalten</th><th>Quote</th><th className="r">Volumen erhalten</th></tr></thead>
           <tbody>{liste.map(g => <tr key={g.name}><td>{g.name}</td><td className="r kb-zahl">{g.angebote}</td><td className="r kb-zahl">{g.gewonnen}</td>
@@ -114,8 +114,8 @@ function Auswertung({ aw, onOeffnen }) {
     </section>
   );
   const gruende = (titel, liste) => liste.length > 0 && (
-    <section style={{ display: "grid", gap: 6, border: "1px solid var(--border)", borderRadius: 12, padding: 16, background: "var(--surface)" }}>
-      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>{titel}</h3>
+    <section style={{ display: "grid", gap: 8, border: "1px solid var(--border)", borderRadius: 12, padding: 16, background: "var(--surface)" }}>
+      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>{titel}</h3>
       {liste.map(g => { const max = liste[0].anzahl; return <div key={g.grund} style={{ display: "flex", alignItems: "center", fontSize: 13 }}><Balken anteil={g.anzahl / max} /><span style={{ flex: 1 }}>{g.label}</span><span className="kb-zahl">{g.anzahl}</span></div>; })}
     </section>
   );
@@ -133,7 +133,7 @@ function Auswertung({ aw, onOeffnen }) {
       </div>
       {aw.preisabstand.liste.length > 0 && (
         <section style={{ display: "grid", gap: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Abstand zum Bestbieter</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Abstand zum Bestbieter</h3>
           <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
             <table className="kb-tabelle"><thead><tr><th>Projekt</th><th>Auftraggeber</th><th className="r">Unser Preis</th><th className="r">Bestpreis</th><th className="r">Abstand</th><th className="r">Rang</th></tr></thead>
               <tbody>{aw.preisabstand.liste.map(({ p, abstand, rang }) => (
@@ -194,11 +194,11 @@ function AkquiseDialog({ p, darf, onSchliessen, onSpeichern, onOeffnen }) {
 
         <section style={{ display: "grid", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Bieten oder nicht</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Bieten oder nicht</h3>
             {b && <span style={{ fontSize: 13, color: EMPF_FARBE[b.empfehlung] }}>{EMPFEHLUNG_LABEL[b.empfehlung]} · {b.punkte} von 100{!b.vollstaendig ? " (noch nicht alles bewertet)" : ""}</span>}
           </div>
           {KRITERIEN.map(([k, l]) => (
-            <div key={k} style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 13.5 }}>
+            <div key={k} style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 14 }}>
               <span style={{ flex: 1 }}>{l}</span>
               <div role="radiogroup" aria-label={l} style={{ display: "flex", gap: 2 }}>
                 {[1, 2, 3, 4, 5].map(v => <button key={v} role="radio" aria-checked={Number(a.bewertung?.[k]) === v} disabled={!darf}
@@ -207,12 +207,12 @@ function AkquiseDialog({ p, darf, onSchliessen, onSpeichern, onOeffnen }) {
               </div>
             </div>
           ))}
-          <span style={{ fontSize: 12.5, color: "var(--muted)" }}>1 = schlecht, 5 = gut. Eine 1 bei einem Kriterium heißt mindestens „Prüfen“.</span>
+          <span style={{ fontSize: 13, color: "var(--muted)" }}>1 = schlecht, 5 = gut. Eine 1 bei einem Kriterium heißt mindestens „Prüfen“.</span>
           {b?.kritisch.length > 0 && <Meldung>Kritisch: {b.kritisch.join(", ")}</Meldung>}
         </section>
 
         <section style={{ display: "grid", gap: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Ergebnis</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Ergebnis</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
             <Feld label="Ausgang"><select className="kb-eingabe" aria-label="Ausgang" disabled={!darf} value={aus} onChange={e => setE({ ausgang: e.target.value || null, grund: null })}>
               <option value="">noch offen</option>{AUSGAENGE.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Feld>
@@ -230,7 +230,7 @@ function AkquiseDialog({ p, darf, onSchliessen, onSpeichern, onOeffnen }) {
           )}
           {aus === "verloren" && preisabstand({ ...p, akquise: a }) != null && <span style={{ fontSize: 13, color: "var(--text2)" }}>Abstand zum Bestbieter: {prozent(preisabstand({ ...p, akquise: a }), 1)}</span>}
           {aus && <Feld label="Wettbewerber und Notiz"><textarea className="kb-eingabe" rows={2} disabled={!darf} value={a.ergebnis?.notiz || ""} onChange={e => setE({ notiz: e.target.value })} style={{ height: "auto", padding: 8, resize: "vertical" }} /></Feld>}
-          {aus && <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Beim Speichern wird das Projekt auf „{aus === "gewonnen" ? "Auftrag" : "Verloren"}“ gesetzt. {aus === "verloren" ? "Den Bestpreis gibt es bei öffentlichen Vergaben im Submissionsergebnis oder auf Nachfrage." : ""}</span>}
+          {aus && <span style={{ fontSize: 13, color: "var(--muted)" }}>Beim Speichern wird das Projekt auf „{aus === "gewonnen" ? "Auftrag" : "Verloren"}“ gesetzt. {aus === "verloren" ? "Den Bestpreis gibt es bei öffentlichen Vergaben im Submissionsergebnis oder auf Nachfrage." : ""}</span>}
         </section>
       </div>
     </Dialog>

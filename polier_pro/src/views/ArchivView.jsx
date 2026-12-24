@@ -28,15 +28,15 @@ export function ArchivView({ firmaId, session, onOeffnen }) {
   if (fehler) {
     return (
       <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-        padding:"9px 14px", fontSize:12 }}>{fehler}</div>
+        padding:"8px 16px", fontSize:12 }}>{fehler}</div>
     );
   }
 
   if (projekte.length === 0) {
     return (
-      <div style={{ textAlign:"center", padding:"29px 20px", color:"var(--muted)", fontSize:14 }}>
+      <div style={{ textAlign:"center", padding:"28px 20px", color:"var(--muted)", fontSize:14 }}>
         <Archive size={44} style={{ marginBottom:12, opacity:0.5 }} />
-        <div style={{ fontWeight:700, color:"var(--text)", marginBottom:6 }}>
+        <div style={{ fontWeight: 600, color:"var(--text)", marginBottom:8 }}>
           Noch keine abgeschlossenen Baustellen
         </div>
         <div>Abgeschlossene Baustellen samt Abschlussakte erscheinen hier.</div>
@@ -75,29 +75,29 @@ export function ArchivView({ firmaId, session, onOeffnen }) {
 
   return (
     <div>
-      <div style={{ color:"var(--text)", fontWeight:800, fontSize:13, marginBottom:9 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
         Abgeschlossene Baustellen
       </div>
       {projekte.map(p => (
         <div key={p.id} onClick={() => onOeffnen(p.id)}
           style={{ background:"var(--surface)", border:"1px solid var(--border)",
-            marginBottom:9, cursor:"pointer", padding:"12px 16px" }}>
+            marginBottom:8, cursor:"pointer", padding:"12px 16px" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
             <div style={{ minWidth:0 }}>
-              <div style={{ color:"var(--text)", fontWeight:700, fontSize:15.5 }}>{p.name}</div>
-              <div style={{ display:"flex", alignItems:"center", gap:5, color:"var(--muted)",
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>{p.name}</div>
+              <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--muted)",
                 fontSize:12, marginTop:4 }}>
                 <MapPin size={12} />
                 {[p.adresse, [p.plz, p.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
               </div>
             </div>
             <div style={{ textAlign:"right", flexShrink:0, maxWidth:120 }}>
-              <div style={{ color:"var(--muted)", fontSize:11 }}>
+              <div style={{ color:"var(--muted)", fontSize:12 }}>
                 {p.abschluss_datum ? new Date(p.abschluss_datum).toLocaleDateString("de-DE") : "—"}
               </div>
               {p.abschluss_dokument_id && (
-                <div style={{ color:"var(--muted)", fontSize:10, fontFamily:"monospace",
-                  display:"flex", alignItems:"center", gap:3, justifyContent:"flex-end", marginTop:2,
+                <div style={{ color:"var(--muted)", fontSize:12, fontFamily:"monospace",
+                  display:"flex", alignItems:"center", gap:4, justifyContent:"flex-end", marginTop:2,
                   wordBreak:"break-all" }}>
                   <Hash size={9} style={{ flexShrink:0 }} />{p.abschluss_dokument_id}
                 </div>

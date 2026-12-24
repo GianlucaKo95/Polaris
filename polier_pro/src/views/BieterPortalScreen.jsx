@@ -12,8 +12,8 @@ const datumDe = s => (s ? new Date(String(s).length <= 10 ? `${s}T12:00:00` : s)
 const zeitDe = s => (s ? new Date(s).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
-  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 15 };
-const knopf = (haupt = false) => ({ height: 40, padding: "0 18px", borderRadius: 8, fontFamily: "inherit", fontSize: 15, cursor: "pointer",
+  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
+const knopf = (haupt = false) => ({ height: 40, padding: "0 20px", borderRadius: 8, fontFamily: "inherit", fontSize: 16, cursor: "pointer",
   fontWeight: haupt ? 500 : 400, border: haupt ? "none" : "1px solid var(--border2)",
   background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const th = { textAlign: "left", fontWeight: 400, color: "var(--text2)", fontSize: 13, padding: "8px", borderBottom: "1px solid var(--border2)", position: "sticky", top: 0, background: "var(--bg)" };
@@ -56,7 +56,7 @@ export function BieterPortalScreen({ token }) {
   if (!daten && !fehler) return rahmen(<div style={{ color: "var(--text2)" }}>Anfrage wird geladen</div>);
   if (!daten) return rahmen(
     <div style={{ paddingTop: "15vh" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
       <p style={{ color: "var(--text2)", margin: 0, lineHeight: 1.5 }}>Der Link stimmt nicht oder wurde zurückgezogen. Bitte beim Auftraggeber einen neuen Link anfordern.</p>
     </div>
   );
@@ -98,7 +98,7 @@ export function BieterPortalScreen({ token }) {
 
   return rahmen(<>
     <div style={{ color: "var(--text2)", fontSize: 14 }}>{firma?.name}{demo ? " · Demo" : ""}</div>
-    <h1 style={{ fontSize: 26, fontWeight: 500, margin: "4px 0 0", letterSpacing: "-0.01em" }}>Angebotsanfrage {vergabe.titel}</h1>
+    <h1 style={{ fontSize: 28, fontWeight: 500, margin: "4px 0 0", letterSpacing: "-0.01em" }}>Angebotsanfrage {vergabe.titel}</h1>
     <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16, margin: "24px 0 0", padding: "16px 0", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
       {[["Bauvorhaben", [projekt?.name, projekt?.ort].filter(Boolean).join(", ") || "–"], ["Bieter", bieter?.name || "–"],
         ["Angebotsfrist", datumDe(vergabe.frist)], ["Ihr Angebot", gesendet ? `abgegeben ${zeitDe(gesendet)}` : "noch nicht abgegeben"]].map(([k, v]) => (
@@ -135,7 +135,7 @@ export function BieterPortalScreen({ token }) {
                 {offenLang === z.key && <div style={{ fontSize: 13, color: "var(--text2)", whiteSpace: "pre-wrap", lineHeight: 1.45, marginTop: 4 }}>{z.langtext}</div>}
                 {offen && (a.hinweise[z.key] != null || pruefen && p == null) && <input value={a.hinweise[z.key] || ""} aria-label={`Hinweis ${z.oz}`}
                   onChange={e => setA(x => ({ ...x, hinweise: { ...x.hinweise, [z.key]: e.target.value } }))} placeholder="Hinweis, z. B. enthalten in Pos. …"
-                  style={{ ...feld, height: 32, fontSize: 13, marginTop: 6 }} />}
+                  style={{ ...feld, height: 32, fontSize: 13, marginTop: 8 }} />}
               </td>
               <td style={{ ...td, ...zahl, textAlign: "right", whiteSpace: "nowrap" }}>{mng(z.menge)}</td>
               <td style={td}>{z.einheit}</td>
@@ -167,8 +167,8 @@ export function BieterPortalScreen({ token }) {
       </div>
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, alignSelf: "start" }}>
         <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}><tbody>
-          <tr><td style={{ padding: "3px 0", color: "var(--text2)" }}>Summe netto</td><td style={{ ...zahl, textAlign: "right" }}>{eur(pruefung.brutto)}</td></tr>
-          {pruefung.nachlass > 0 && <tr><td style={{ padding: "3px 0", color: "var(--text2)" }}>Nachlass {alsText(a.nachlass)} %</td><td style={{ ...zahl, textAlign: "right" }}>−{eur(pruefung.nachlass)}</td></tr>}
+          <tr><td style={{ padding: "4px 0", color: "var(--text2)" }}>Summe netto</td><td style={{ ...zahl, textAlign: "right" }}>{eur(pruefung.brutto)}</td></tr>
+          {pruefung.nachlass > 0 && <tr><td style={{ padding: "4px 0", color: "var(--text2)" }}>Nachlass {alsText(a.nachlass)} %</td><td style={{ ...zahl, textAlign: "right" }}>−{eur(pruefung.nachlass)}</td></tr>}
           <tr style={{ borderTop: "1px solid var(--border2)" }}><td style={{ padding: "8px 0 0", fontWeight: 500 }}>Angebotssumme netto</td><td style={{ ...zahl, textAlign: "right", fontWeight: 500, fontSize: 18, paddingTop: 8 }}>{eur(pruefung.netto)}</td></tr>
           <tr><td colSpan={2} style={{ fontSize: 12, color: "var(--text2)", paddingTop: 4 }}>{zeilen.filter(z => z.inSumme !== false && a.preise[z.key] != null).length} von {zeilen.filter(z => z.inSumme !== false).length} Positionen mit Preis · zzgl. USt.</td></tr>
         </tbody></table>

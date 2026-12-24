@@ -7,9 +7,9 @@ import { linkBasis } from "../lib/plattform.js";
 // Einstellungen und Vorschau der E-Mail-Erinnerung (lib/erinnerung.js,
 // Versand: supabase/functions/fristen-erinnerung).
 const ROLLEN = [["administrator", "Administration"], ["geschaeftsfuehrer", "Geschäftsführung"], ["bauleiter", "Bauleitung"]];
-const feld = { boxSizing: "border-box", height: 36, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
+const feld = { boxSizing: "border-box", height: 36, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
   border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 14 };
-const knopf = haupt => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", fontWeight: haupt ? 500 : 400,
+const knopf = haupt => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
 export function ErinnerungPanel({ einstellungen, setEinstellungen, darfAendern, session, firmaName, daten, land = "NW", fristWerktage = 6 }) {
@@ -24,8 +24,8 @@ export function ErinnerungPanel({ einstellungen, setEinstellungen, darfAendern, 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 360px) minmax(0, 1fr)", gap: 24, alignItems: "start" }}>
       <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
-        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: darfAendern ? "pointer" : "default" }}>
-          <input type="checkbox" checked={e.aktiv} disabled={!darfAendern} onChange={x => setze({ aktiv: x.target.checked })} style={{ marginTop: 3 }} />
+        <label style={{ display: "flex", gap: 12, alignItems: "flex-start", cursor: darfAendern ? "pointer" : "default" }}>
+          <input type="checkbox" checked={e.aktiv} disabled={!darfAendern} onChange={x => setze({ aktiv: x.target.checked })} style={{ marginTop: 4 }} />
           <span><span style={{ display: "block", fontWeight: 500 }}>Erinnerung per E-Mail</span>
             <span style={{ display: "block", fontSize: 13, color: "var(--text2)", marginTop: 2 }}>Jeden Morgen um 6:30 Uhr prüft Polaris Fristen, Bürgschaften, Geräteprüfungen und Regieberichte</span></span>
         </label>
@@ -73,7 +73,7 @@ export function ErinnerungPanel({ einstellungen, setEinstellungen, darfAendern, 
           </span>
         </div>
         <iframe title="Vorschau der Erinnerungsmail" srcDoc={html} sandbox=""
-          style={{ width: "100%", height: 560, border: "1px solid var(--border)", borderRadius: 12, background: "#F5F5F2" }} />
+          style={{ width: "100%", height: 560, border: "1px solid var(--border)", borderRadius: 12, background: "var(--bg)" }} />
       </div>
     </div>
   );

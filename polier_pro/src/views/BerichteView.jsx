@@ -7,7 +7,7 @@ import { inputStyle } from "../components/Label.jsx";
 import { BERICHTSARTEN, STANDARD_FILTER, berichtModell, berichtHtml } from "../lib/berichte.js";
 
 const knopf = (haupt = false) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, padding: "0 16px",
-  borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)",
+  borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)",
   background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
 export function BerichteView({ projekt, aufgaben = [], berichte = [], firma }) {
@@ -39,7 +39,7 @@ export function BerichteView({ projekt, aufgaben = [], berichte = [], firma }) {
 
   const feld = { ...inputStyle(), fontSize: 16 };
   const haken = (k, t) => (
-    <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, minHeight: 36, cursor: "pointer" }}>
+    <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, minHeight: 36, cursor: "pointer" }}>
       <input type="checkbox" checked={!!f[k]} onChange={e => setF({ ...f, [k]: e.target.checked })} /> {t}
     </label>
   );
@@ -63,11 +63,11 @@ export function BerichteView({ projekt, aufgaben = [], berichte = [], firma }) {
             <label style={{ fontSize: 13, color: "var(--text2)" }}>Bis<input type="date" value={f.bis} onChange={e => setF({ ...f, bis: e.target.value })} style={{ ...feld, marginTop: 4 }} /></label>
             {art === "maengel" && <>
               <label style={{ fontSize: 13, color: "var(--text2)" }}>Status
-                <select value={f.status} onChange={e => setF({ ...f, status: e.target.value })} style={{ ...feld, marginTop: 4, padding: "11px 12px" }}>
+                <select value={f.status} onChange={e => setF({ ...f, status: e.target.value })} style={{ ...feld, marginTop: 4, padding: "12px 12px" }}>
                   <option value="offen">Offen</option><option value="erledigt">Erledigt</option><option value="alle">Alle</option>
                 </select></label>
               <label style={{ fontSize: 13, color: "var(--text2)" }}>Verantwortlich
-                <select value={f.zustaendig} onChange={e => setF({ ...f, zustaendig: e.target.value })} style={{ ...feld, marginTop: 4, padding: "11px 12px" }}>
+                <select value={f.zustaendig} onChange={e => setF({ ...f, zustaendig: e.target.value })} style={{ ...feld, marginTop: 4, padding: "12px 12px" }}>
                   <option value="">Alle</option>{zustaendige.map(z => <option key={z} value={z}>{z}</option>)}
                 </select></label>
             </>}

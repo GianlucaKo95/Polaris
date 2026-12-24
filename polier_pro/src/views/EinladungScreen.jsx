@@ -157,13 +157,13 @@ export function EinladungScreen({ token, onErfolg }) {
   return (
     <div style={{ background:"var(--bg)", minHeight:"100dvh",
       display:"flex", flexDirection:"column", alignItems:"center",
-      justifyContent:"center", padding:"17px 20px",
-      paddingTop:"calc(17px + env(safe-area-inset-top))",
-      paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
+      justifyContent:"center", padding:"16px 20px",
+      paddingTop:"calc(16px + env(safe-area-inset-top))",
+      paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
 
-      <div style={{ fontWeight:900, fontSize:24, letterSpacing:-1,
-        color:"var(--text)", marginBottom:17, textAlign:"center" }}>
-        {document.documentElement.dataset.layout === "desktop" ? <PolarisMarke groesse={32} wortGroesse={24} /> : <><span style={{ color:"var(--yellow)" }}>★</span> POLARIS</>}
+      <div style={{ fontWeight: 600, fontSize:24, letterSpacing:-1,
+        color:"var(--text)", marginBottom:16, textAlign:"center" }}>
+        <PolarisMarke groesse={32} wortGroesse={24} />
       </div>
 
       <div style={{ background:"var(--surface)", borderRadius:20, padding:20,
@@ -171,21 +171,21 @@ export function EinladungScreen({ token, onErfolg }) {
 
         {fehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)",
-            borderRadius:10, padding:"7px 14px", marginBottom:12,
+            borderRadius:10, padding:"8px 16px", marginBottom:12,
             fontSize:13, border:"1px solid var(--red)",
-            display:"flex", alignItems:"center", gap:6 }}>
+            display:"flex", alignItems:"center", gap:8 }}>
             <CircleX size={14} /> {fehler}
           </div>
         )}
 
         {schritt === 1 && einladung && (
           <div>
-            <div style={{ textAlign:"center", marginBottom:14 }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:6, color:"var(--yellow)" }}><PartyPopper size={34} /></div>
-              <div style={{ fontWeight:800, fontSize:18, color:"var(--text)" }}>
+            <div style={{ textAlign:"center", marginBottom:16 }}>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--yellow)" }}><PartyPopper size={34} /></div>
+              <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)" }}>
                 Du wurdest eingeladen!
               </div>
-              <div style={{ color:"var(--text2)", fontSize:13, marginTop:6 }}>
+              <div style={{ color:"var(--text2)", fontSize:13, marginTop:8 }}>
                 Tritt <strong>{einladung.firmen?.name}</strong> als{" "}
                 <strong>{ROLLEN[einladung.rolle]?.label}</strong> bei.
               </div>
@@ -193,46 +193,46 @@ export function EinladungScreen({ token, onErfolg }) {
 
             {einladung.zugangsart === "benutzername" ? (
               <>
-                <div style={{ marginBottom:10 }}>
+                <div style={{ marginBottom:12 }}>
                   <Label>Dein Benutzername</Label>
-                  <div style={{ ...inputStyle(), display:"flex", alignItems:"center", gap:7,
+                  <div style={{ ...inputStyle(), display:"flex", alignItems:"center", gap:8,
                     color:"var(--text2)", background:"var(--surface2)" }}>
                     <AtSign size={14} /> {einladung.benutzername || "—"}
                   </div>
                 </div>
-                <div style={{ marginBottom:14 }}>
+                <div style={{ marginBottom:16 }}>
                   <Label>Passwort wählen</Label>
                   <input type="password" value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" style={inputStyle()} />
                 </div>
                 <button onClick={benutzernameRegistrierenUndEinloesen} disabled={laden}
-                  style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                    border:"none", borderRadius:12, padding:15, fontWeight:800,
-                    fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                  style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                    border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                    fontSize:16, cursor:"pointer", fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                   {laden ? "…" : <>Einladung annehmen <ArrowRight size={15} /></>}
                 </button>
               </>
             ) : (
               <>
-                <div style={{ marginBottom:10 }}>
+                <div style={{ marginBottom:12 }}>
                   <Label>E-Mail</Label>
                   <input type="email" value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="deine@email.de" style={inputStyle()} />
                 </div>
-                <div style={{ marginBottom:14 }}>
+                <div style={{ marginBottom:16 }}>
                   <Label>Passwort wählen</Label>
                   <input type="password" value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" style={inputStyle()} />
                 </div>
                 <button onClick={registrierenUndEinloesen} disabled={laden}
-                  style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                    border:"none", borderRadius:12, padding:15, fontWeight:800,
-                    fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                  style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                    border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                    fontSize:16, cursor:"pointer", fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                   {laden ? "…" : <>Einladung annehmen <ArrowRight size={15} /></>}
                 </button>
               </>
@@ -242,8 +242,8 @@ export function EinladungScreen({ token, onErfolg }) {
 
         {schritt === 2 && (
           <div style={{ textAlign:"center" }}>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--green)" }}><CircleCheckBig size={40} /></div>
-            <div style={{ fontWeight:800, fontSize:18, color:"var(--green)" }}>
+            <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--green)" }}><CircleCheckBig size={40} /></div>
+            <div style={{ fontWeight: 600, fontSize:18, color:"var(--green)" }}>
               Willkommen im Team!
             </div>
             <div style={{ color:"var(--muted)", fontSize:13, marginTop:8 }}>

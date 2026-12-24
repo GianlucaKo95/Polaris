@@ -73,7 +73,7 @@ export function KonzernBereich({ speicher, projekte, gesellschaften, onOeffnen }
     const offen = !zu.has(k.gesellschaft.id);
     return (<>
       <tr className="ko-ebene" onClick={() => umschalten(k.gesellschaft.id)}>
-        <td style={{ paddingLeft: 8 + tiefe * 20 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <td style={{ paddingLeft: 8 + tiefe * 20 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           {offen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}{k.gesellschaft.name}
           <span style={{ color: "var(--muted)", fontSize: 12, fontWeight: 400 }}>{k.alleProjekte.length} Projekte{k.rot ? ` · ${k.rot} gefährdet` : ""}</span></span></td>
         <Werte s={k.summen} />
@@ -86,9 +86,9 @@ export function KonzernBereich({ speicher, projekte, gesellschaften, onOeffnen }
   return (
     <div style={{ padding: "24px 32px", display: "flex", flexDirection: "column", gap: 20, overflow: "auto", height: "100%", boxSizing: "border-box" }}>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-        <div style={{ flex: 1 }}><h1 style={{ margin: 0, fontSize: 22, fontWeight: 500 }}>Konzern</h1>
+        <div style={{ flex: 1 }}><h1 style={{ margin: 0, fontSize: 24, fontWeight: 500 }}>Konzern</h1>
           <div style={{ color: "var(--text2)", fontSize: 13 }}>Stand der letzten gemeldeten Leistungsmeldungen je Projekt</div></div>
-        <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 6 }}><input type="checkbox" checked={anteil} onChange={e => setAnteil(e.target.checked)} /> Bei ARGE nur eigener Anteil</label>
+        <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 8 }}><input type="checkbox" checked={anteil} onChange={e => setAnteil(e.target.checked)} /> Bei ARGE nur eigener Anteil</label>
       </div>
       {meldung && <Meldung art={meldung.art} onSchliessen={() => setMeldung(null)}>{meldung.text}</Meldung>}
       <div className="co-kennzahlen">
@@ -109,7 +109,7 @@ export function KonzernBereich({ speicher, projekte, gesellschaften, onOeffnen }
             </tbody>
           </table>
         </section>)}
-      <div style={{ display: "flex", gap: 16, fontSize: 12, color: "var(--muted)" }}>{Object.entries(AMPEL).map(([k, [f, l]]) => <span key={k} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: f }} />{l}</span>)}
+      <div style={{ display: "flex", gap: 16, fontSize: 12, color: "var(--muted)" }}>{Object.entries(AMPEL).map(([k, [f, l]]) => <span key={k} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: f }} />{l}</span>)}
         <span>Gelb auch bei Meldungen älter als 45 Tage. Rot ab 5 % Ergebnisverlust.</span></div>
 
       <section className="co-karte">

@@ -12,7 +12,7 @@ const eur = n => n == null ? "–" : (Number(n) || 0).toLocaleString("de-DE", { 
 const pz = n => n == null ? "–" : `${n > 0 ? "+" : ""}${(Math.round(n * 1000) / 10).toLocaleString("de-DE")} %`;
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 
 export function SubmissionsAuswertung({ stammpositionen = [], projekte = [], session, demoAngebote = null }) {
   const [angebote, setAngebote] = useState(demoAngebote);
@@ -39,11 +39,11 @@ export function SubmissionsAuswertung({ stammpositionen = [], projekte = [], ses
         Grundlage sind die Submissionsergebnisse, die bei den Angeboten eingetragen sind (im Angebot unter KI-Kalkulation → Submissionsergebnis). Je mehr Ergebnisse mit Bestbieter-Preisen, desto belastbarer
       </p>
       <div style={{ display: "flex", gap: 32, paddingBottom: 16, borderBottom: "1px solid var(--border)", marginBottom: 16, flexWrap: "wrap", alignItems: "flex-end" }}>
-        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Trefferquote</div><div style={{ ...zahl, fontSize: 22 }}>{a.quote == null ? "–" : `${Math.round(a.quote * 100)} %`}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>{a.gewonnen} von {a.entschieden} entschieden</div></div>
-        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Ø Abstand zum besten Mitbieter</div><div style={{ ...zahl, fontSize: 22 }}>{pz(a.abstandMittel)}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>{a.angebote} Submissionen</div></div>
-        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Knapp verloren</div><div style={{ ...zahl, fontSize: 22 }}>{a.knappVerloren}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>höchstens 3 % über dem Besten</div></div>
+        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Trefferquote</div><div style={{ ...zahl, fontSize: 24 }}>{a.quote == null ? "–" : `${Math.round(a.quote * 100)} %`}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>{a.gewonnen} von {a.entschieden} entschieden</div></div>
+        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Ø Abstand zum besten Mitbieter</div><div style={{ ...zahl, fontSize: 24 }}>{pz(a.abstandMittel)}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>{a.angebote} Submissionen</div></div>
+        <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Knapp verloren</div><div style={{ ...zahl, fontSize: 24 }}>{a.knappVerloren}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>höchstens 3 % über dem Besten</div></div>
         <button onClick={async () => { setLauf(true); try { setKi(await musterErklaeren(a, (system, messages, tools, toolChoice) => kiToolAufruf({ system, messages, tools, toolChoice, maxTokens: 3000 }, session))); } catch (e) { setFehler(e.message); } setLauf(false); }}
-          disabled={lauf || !a.angebote || !session?.access_token} style={{ marginLeft: "auto", height: 34, padding: "0 12px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 13, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, opacity: a.angebote ? 1 : 0.5 }}>
+          disabled={lauf || !a.angebote || !session?.access_token} style={{ marginLeft: "auto", height: 34, padding: "0 12px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 13, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, opacity: a.angebote ? 1 : 0.5 }}>
           {lauf ? <Spinner size={13} /> : <Sparkles size={14} strokeWidth={1.5} />} Muster erklären
         </button>
       </div>
@@ -52,7 +52,7 @@ export function SubmissionsAuswertung({ stammpositionen = [], projekte = [], ses
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, marginBottom: 16 }}>
           <div style={{ lineHeight: 1.55 }}>{ki.zusammenfassung}</div>
           {ki.muster.map((m, i) => (
-            <div key={i} style={{ padding: "10px 0", borderTop: "1px solid var(--border)", marginTop: i ? 0 : 10 }}>
+            <div key={i} style={{ padding: "12px 0", borderTop: "1px solid var(--border)", marginTop: i ? 0 : 10 }}>
               <div style={{ fontWeight: 500 }}>{m.gewerk}</div>
               <div style={{ lineHeight: 1.5 }}>{m.befund}{m.ursache ? ` ${m.ursache}` : ""}</div>
               <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 2 }}>Ansatzpunkt: {m.empfehlung}</div>
@@ -62,7 +62,7 @@ export function SubmissionsAuswertung({ stammpositionen = [], projekte = [], ses
       )}
 
       {!a.angebote ? <div style={{ color: "var(--text2)" }}>Noch keine Submissionsergebnisse eingetragen</div> : (<>
-        <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 8px" }}>Je Gewerk</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 8px" }}>Je Gewerk</h2>
         {!a.jeGewerk.length && <div style={{ color: "var(--text2)", marginBottom: 16 }}>Für den Vergleich je Gewerk braucht es Bestbieter-Preise je Position (Preisspiegel einlesen)</div>}
         {a.jeGewerk.length > 0 && (
           <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflowX: "auto", marginBottom: 24 }}>
@@ -80,7 +80,7 @@ export function SubmissionsAuswertung({ stammpositionen = [], projekte = [], ses
             </table>
           </div>
         )}
-        <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 8px" }}>Submissionen</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 8px" }}>Submissionen</h2>
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead><tr><th style={th}>Angebot</th><th style={th}>Status</th><th style={{ ...th, textAlign: "right" }}>Eigen</th><th style={{ ...th, textAlign: "right" }}>Bester Mitbieter</th><th style={{ ...th, textAlign: "right" }}>Rang</th><th style={{ ...th, textAlign: "right" }}>Abstand</th></tr></thead>

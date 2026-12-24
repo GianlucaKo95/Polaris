@@ -38,7 +38,7 @@ function ZahlFeld({ wert, onAendern, nachkomma, disabled, label, title }) {
 // sichtbar: Set der anzuzeigenden IDs oder null (alle); die laufende Nummer zählt ausgeblendete mit
 export function LvTabelle({ positionen, pruefung, tSummen, gpOf, auswahlId, onAuswahl, updatePos, gesperrt, sichtbar = null }) {
   let lfd = 0;
-  const kopf = { padding: "10px 8px", fontWeight: 400, position: "sticky", top: 0, background: "var(--surface)", zIndex: 1, borderBottom: "1px solid var(--border2)" };
+  const kopf = { padding: "12px 8px", fontWeight: 400, position: "sticky", top: 0, background: "var(--surface)", zIndex: 1, borderBottom: "1px solid var(--border2)" };
 
   return (
     <table className="lv-tabelle" style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
@@ -85,36 +85,36 @@ export function LvTabelle({ positionen, pruefung, tSummen, gpOf, auswahlId, onAu
           const art = positionsart(pos);
           return (
             <tr key={pos.id} className="desk-zeile" onClick={() => onAuswahl(pos.id)} style={zeile}>
-              <td style={{ padding: "6px 8px 6px 16px", ...zahl, fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <td style={{ padding: "8px 8px 8px 16px", ...zahl, fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <span role={AMPEL[ampel?.ampel] ? "img" : undefined} aria-label={AMPEL[ampel?.ampel] ? ampel.text : undefined} title={AMPEL[ampel?.ampel] ? ampel.text : undefined}
                     style={{ width: 6, height: 6, borderRadius: 3, background: AMPEL[ampel?.ampel] || "transparent" }} />
                   {pos.oz || lfd}
                 </span>
               </td>
-              <td style={{ padding: "6px 8px" }}>
+              <td style={{ padding: "8px 8px" }}>
                 <textarea className="desk-feld" rows={1} value={pos.bez} disabled={gesperrt} placeholder="Kurztext" aria-label="Kurztext"
                   onChange={e => updatePos(pos.id, "bez", e.target.value)}
-                  style={{ width: "100%", height: "auto", minHeight: 32, padding: "5px 6px", lineHeight: "20px", resize: "none", fieldSizing: "content", display: "block" }} />
-                {art !== "normal" && <div style={{ fontSize: 12, color: "var(--muted)", padding: "0 6px" }}>{ART_LABEL[art] || art}</div>}
+                  style={{ width: "100%", height: "auto", minHeight: 32, padding: "4px 8px", lineHeight: "20px", resize: "none", fieldSizing: "content", display: "block" }} />
+                {art !== "normal" && <div style={{ fontSize: 12, color: "var(--muted)", padding: "0 8px" }}>{ART_LABEL[art] || art}</div>}
               </td>
-              <td style={{ padding: "6px 8px" }}>
+              <td style={{ padding: "8px 8px" }}>
                 <ZahlFeld wert={pos.menge} nachkomma={0} disabled={gesperrt} label="Menge" onAendern={n => updatePos(pos.id, "menge", n)} />
               </td>
-              <td style={{ padding: "6px 8px" }}>
+              <td style={{ padding: "8px 8px" }}>
                 <select className="desk-feld" value={pos.einheit} disabled={gesperrt} aria-label="Einheit"
                   onChange={e => updatePos(pos.id, "einheit", e.target.value)} style={{ width: "100%" }}>
                   {(EINHEITEN.includes(pos.einheit) ? EINHEITEN : [pos.einheit, ...EINHEITEN]).map(u => <option key={u}>{u}</option>)}
                 </select>
               </td>
-              <td style={{ padding: "6px 8px" }}>
+              <td style={{ padding: "8px 8px" }}>
                 <ZahlFeld wert={pos.ep} nachkomma={2} disabled={gesperrt || !!pos.kalk} label="Einheitspreis"
                   title={pos.kalk ? "Aus der Kalkulation" : undefined} onAendern={n => updatePos(pos.id, "ep", n)} />
               </td>
-              <td style={{ padding: "6px 8px", textAlign: "right", ...zahl, color: zaehlt ? "var(--text)" : "var(--muted)" }}>
+              <td style={{ padding: "8px 8px", textAlign: "right", ...zahl, color: zaehlt ? "var(--text)" : "var(--muted)" }}>
                 {eur(gpOf(pos))}
               </td>
-              <td style={{ padding: "6px 16px 6px 8px", fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>
+              <td style={{ padding: "8px 16px 8px 8px", fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>
                 {pos.kalk ? "Kalkuliert" : pos.preisquelle ? (QUELLEN_LABEL[pos.preisquelle.art] || pos.preisquelle.art) : "–"}
               </td>
             </tr>

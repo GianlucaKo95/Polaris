@@ -12,10 +12,10 @@ import { offeneMengen, lieferstand, bestellNr } from "../lib/kalk/bestellung.js"
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const feld = { boxSizing: "border-box", width: "100%", height: 44, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
   border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
-const knopf = (haupt = false) => ({ height: 44, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 15, cursor: "pointer",
+const knopf = (haupt = false) => ({ height: 44, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 16, cursor: "pointer",
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const karte = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 14, marginTop: 12 };
+const karte = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, marginTop: 12 };
 const heute = () => new Date().toLocaleDateString("sv-SE");
 const datumDe = s => (s ? new Date(`${String(s).slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE") : "");
 const mengeDe = n => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: 3 });
@@ -87,7 +87,7 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
     return (
       <div key={b.id} style={{ ...karte, opacity: fertig ? 0.75 : 1 }}>
         <button onClick={() => setOffenId(auf ? null : b.id)} aria-expanded={auf}
-          style={{ all: "unset", display: "flex", width: "100%", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
+          style={{ all: "unset", display: "flex", width: "100%", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
           <Truck size={20} strokeWidth={1.5} style={{ marginTop: 2, color: "var(--text2)", flexShrink: 0 }} aria-hidden="true" />
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontWeight: 500, fontSize: 16 }}>{b.lieferant || "Lieferant"}</span>
@@ -97,8 +97,8 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
           {auf ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
         </button>
         {auf && <>
-          {b.bemerkung && <div style={{ fontSize: 13.5, color: "var(--text2)", marginTop: 10, whiteSpace: "pre-wrap" }}>{b.bemerkung}</div>}
-          <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+          {b.bemerkung && <div style={{ fontSize: 14, color: "var(--text2)", marginTop: 12, whiteSpace: "pre-wrap" }}>{b.bemerkung}</div>}
+          <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
             {b.positionen.map(p => (
               <div key={p.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14 }}>
                 <span style={{ minWidth: 0 }}>{p.text}{p.artikelnummer ? <span style={{ color: "var(--muted)", ...zahl }}> {p.artikelnummer}</span> : null}</span>
@@ -106,7 +106,7 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
               </div>
             ))}
           </div>
-          {b.lieferungen.length > 0 && <div style={{ marginTop: 10, fontSize: 13, color: "var(--text2)" }}>
+          {b.lieferungen.length > 0 && <div style={{ marginTop: 12, fontSize: 13, color: "var(--text2)" }}>
             {b.lieferungen.map(l => <div key={l.id}>{datumDe(l.datum)}{l.lieferschein ? ` · Lieferschein ${l.lieferschein}` : ""}{l.erfasst_name ? ` · ${l.erfasst_name}` : l.quelle !== "baustelle" ? " · Büro" : ""}</div>)}
           </div>}
           {!fertig && <button onClick={() => starten(b)} style={{ ...knopf(true), width: "100%", marginTop: 12 }}><Check size={18} aria-hidden="true" /> Lieferung bestätigen</button>}
@@ -116,22 +116,22 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
   };
 
   return (
-    <div style={{ padding: "16px 14px 100px", maxWidth: 720 }}>
+    <div style={{ padding: "16px 16px 100px", maxWidth: 720 }}>
       <div className="seiten-titel" style={{ fontSize: 18, fontWeight: 500 }}>Wareneingang</div>
-      <div style={{ fontSize: 13.5, color: "var(--text2)", marginTop: 4, lineHeight: 1.5 }}>Lieferungen zu den Bestellungen dieser Baustelle bestätigen. Bitte nur zählen, was wirklich angekommen ist, und den Lieferschein fotografieren.</div>
-      {fehler && <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
-      {info && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{info}</div>}
+      <div style={{ fontSize: 14, color: "var(--text2)", marginTop: 4, lineHeight: 1.5 }}>Lieferungen zu den Bestellungen dieser Baustelle bestätigen. Bitte nur zählen, was wirklich angekommen ist, und den Lieferschein fotografieren.</div>
+      {fehler && <div role="alert" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
+      {info && <div role="status" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{info}</div>}
 
       {erfassen ? (
         <div style={karte}>
           <div style={{ fontWeight: 500, fontSize: 16 }}>{erfassen.b.lieferant} · {bestellNr(erfassen.b)}</div>
-          <label style={{ display: "block", fontSize: 13, color: "var(--text2)", margin: "14px 0 4px" }} htmlFor="we-ls">Lieferschein-Nr.</label>
+          <label style={{ display: "block", fontSize: 13, color: "var(--text2)", margin: "16px 0 4px" }} htmlFor="we-ls">Lieferschein-Nr.</label>
           <input id="we-ls" style={feld} value={erfassen.lieferschein} onChange={e => setErfassen({ ...erfassen, lieferschein: e.target.value })} autoComplete="off" />
-          <label style={{ ...knopf(false), width: "100%", marginTop: 10, boxSizing: "border-box" }}>
+          <label style={{ ...knopf(false), width: "100%", marginTop: 12, boxSizing: "border-box" }}>
             <Camera size={18} aria-hidden="true" /> {erfassen.foto ? `Foto: ${erfassen.foto.name}` : "Lieferschein fotografieren"}
             <input type="file" accept="image/*,.pdf" capture="environment" hidden onChange={e => setErfassen({ ...erfassen, foto: e.target.files?.[0] || null })} />
           </label>
-          <div style={{ fontSize: 13, color: "var(--text2)", margin: "16px 0 6px" }}>Gelieferte Mengen (vorausgefüllt mit dem, was noch offen ist)</div>
+          <div style={{ fontSize: 13, color: "var(--text2)", margin: "16px 0 8px" }}>Gelieferte Mengen (vorausgefüllt mit dem, was noch offen ist)</div>
           {erfassen.b.positionen.map(p => (
             <div key={p.key} style={{ display: "grid", gridTemplateColumns: "1fr 110px 48px", gap: 8, alignItems: "center", marginBottom: 8 }}>
               <label htmlFor={`we-${p.key}`} style={{ fontSize: 14, minWidth: 0 }}>{p.text}</label>
@@ -142,7 +142,7 @@ export function WareneingangView({ projekt, session, firmaId, speicherVorgabe = 
           ))}
           <label style={{ display: "block", fontSize: 13, color: "var(--text2)", margin: "8px 0 4px" }} htmlFor="we-notiz">Bemerkung (z. B. Schäden, Fehlmengen)</label>
           <input id="we-notiz" style={feld} value={erfassen.notiz} onChange={e => setErfassen({ ...erfassen, notiz: e.target.value })} />
-          <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
             <button onClick={() => setErfassen(null)} disabled={sendet} style={{ ...knopf(false), flex: 1 }}>Abbrechen</button>
             <button onClick={melden} disabled={sendet} style={{ ...knopf(true), flex: 2, opacity: sendet ? 0.6 : 1 }}>{sendet ? "Wird gespeichert …" : "Lieferung speichern"}</button>
           </div>

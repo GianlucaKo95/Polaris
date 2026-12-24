@@ -97,11 +97,11 @@ export function GanttView({ felder, onAufgabeKlick }) {
           </div>
           <div style={{ display:"flex", gap:16, flexWrap:"wrap", fontSize:13, color:"var(--text2)" }} aria-label="Legende">
             {Object.entries(AUFGABEN_STATUS).map(([k,v]) => (
-              <span key={k} style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
+              <span key={k} style={{ display:"inline-flex", alignItems:"center", gap:8 }}>
                 <span aria-hidden="true" style={{ width:12, height:8, borderRadius:2, background: balkenFarbe[k] || "var(--text2)" }} />{v.label}
               </span>
             ))}
-            <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><Zap size={14} strokeWidth={1.5} /> Kritischer Pfad</span>
+            <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><Zap size={14} strokeWidth={1.5} /> Kritischer Pfad</span>
           </div>
         </div>
 
@@ -112,7 +112,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                 <div style={{ ...name, fontSize:13, color:"var(--text2)" }}>Aufgabe</div>
                 <div style={{ position:"relative", width: breite }}>
                   {days.map((dt,i) => dt.getDay() === 1 && (
-                    <div key={i} style={{ position:"absolute", left: i * DAY_W, top:0, bottom:0, borderLeft:"1px solid var(--border)", padding:"4px 6px", whiteSpace:"nowrap", lineHeight:"16px" }}>
+                    <div key={i} style={{ position:"absolute", left: i * DAY_W, top:0, bottom:0, borderLeft:"1px solid var(--border)", padding:"4px 8px", whiteSpace:"nowrap", lineHeight:"16px" }}>
                       <div>KW {kw(dt)}</div>
                       <div className="num" style={{ fontFamily:"var(--font-zahl)" }}>{dt.getDate()}.{dt.getMonth()+1}.</div>
                     </div>
@@ -142,7 +142,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                     <div key={f.id} onClick={() => onAufgabeKlick?.(f.id)} className="desk-zeile"
                       style={{ display:"flex", alignItems:"center", height:40, borderBottom:"1px solid var(--border)", cursor: onAufgabeKlick ? "pointer" : "default", position:"relative" }}>
                       <div style={name}>
-                        <div style={{ display:"flex", alignItems:"center", gap:6, minWidth:0 }}>
+                        <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
                           {info?.kritisch && <Zap size={14} strokeWidth={1.5} style={{ flexShrink:0, color:"var(--akzent)" }} aria-label="Kritischer Pfad" />}
                           <span style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", color: f.status === "abgeschlossen" ? "var(--muted)" : "var(--text)" }}>{f.titel}</span>
                         </div>
@@ -229,25 +229,25 @@ export function GanttView({ felder, onAufgabeKlick }) {
       {/* Legende — eingeklappt, damit nicht dauerhaft alle Farben/Symbole
           gleichzeitig sichtbar sind, sondern nur bei Bedarf. */}
       <button onClick={() => setLegendeOffen(o => !o)}
-        style={{ display:"flex", alignItems:"center", gap:6, fontSize:11.5, color:"var(--muted)",
+        style={{ display:"flex", alignItems:"center", gap:8, fontSize:12, color:"var(--muted)",
           background:"var(--surface)", border:"1px solid var(--border)", borderRadius:20,
-          padding:"6px 12px", marginBottom:9, cursor:"pointer", fontFamily:"inherit" }}>
+          padding:"8px 12px", marginBottom:8, cursor:"pointer", fontFamily:"inherit" }}>
         <Info size={12} /> Legende &amp; Symbole
       </button>
       {legendeOffen && (
-        <div style={{ display:"flex", gap:12, marginBottom:9, flexWrap:"wrap",
-          background:"var(--surface2)", borderRadius:10, padding:"9px 12px" }}>
+        <div style={{ display:"flex", gap:12, marginBottom:8, flexWrap:"wrap",
+          background:"var(--surface2)", borderRadius:10, padding:"8px 12px" }}>
           {Object.entries(AUFGABEN_STATUS).map(([k,v]) => (
-            <div key={k} style={{ display:"flex", alignItems:"center", gap:5, fontSize:11 }}>
+            <div key={k} style={{ display:"flex", alignItems:"center", gap:4, fontSize:12 }}>
               <div style={{ width:10, height:10, borderRadius:2, background: v.farbe }} />
               <span style={{ color: "var(--muted)" }}>{v.label}</span>
             </div>
           ))}
-          <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:11 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:4, fontSize:12 }}>
             <Zap size={11} color="var(--yellow)" fill="var(--yellow)" />
             <span style={{ color: "var(--muted)" }}>Kritischer Pfad (kein Puffer)</span>
           </div>
-          <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:11 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:4, fontSize:12 }}>
             <span>⛓</span>
             <span style={{ color: "var(--muted)" }}>Wartet auf andere Aufgabe</span>
           </div>
@@ -261,19 +261,19 @@ export function GanttView({ felder, onAufgabeKlick }) {
 
             {/* Header row */}
             <div style={{ display:"flex", borderBottom:`2px solid ${'var(--border)'}`, background: "var(--surface2)" }}>
-              <div style={{ width:140, minWidth:140, padding:"7px 10px", color: "var(--muted)", fontSize:11, borderRight:`1px solid ${'var(--border)'}` }}>Feld</div>
+              <div style={{ width:140, minWidth:140, padding:"8px 12px", color: "var(--muted)", fontSize:12, borderRight:`1px solid ${'var(--border)'}` }}>Feld</div>
               {days.map((d,i) => {
                 const isToday = d.toDateString() === heute.toDateString();
                 const isMon = d.getDay() === 1;
                 const isWeekend = d.getDay() === 0 || d.getDay() === 6;
                 return (
                   <div key={i} style={{
-                    width: DAY_W, minWidth: DAY_W, textAlign:"center", padding:"5px 0",
+                    width: DAY_W, minWidth: DAY_W, textAlign:"center", padding:"4px 0",
                     background: isToday ? "var(--yellow)"+"33" : isWeekend ? "var(--surface2)" : "transparent",
                     borderRight: isMon ? `1px solid ${'var(--border)'}` : "none",
                   }}>
                     {(isMon || isToday) && (
-                      <div style={{ color: isToday ? "var(--yellow)" : "var(--muted)", fontSize:10, fontWeight: isToday ? 700 : 400 }}>
+                      <div style={{ color: isToday ? "var(--yellow)" : "var(--muted)", fontSize:12, fontWeight: isToday ? 700 : 400 }}>
                         {isToday ? "●" : `${d.getDate()}.${(d.getMonth()+1).toString().padStart(2,"0")}`}
                       </div>
                     )}
@@ -295,15 +295,15 @@ export function GanttView({ felder, onAufgabeKlick }) {
                 <div key={f.id} onClick={() => onAufgabeKlick?.(f.id)}
                   style={{ display:"flex", alignItems:"center", borderBottom:`1px solid ${'var(--border)'}`, minHeight:54,
                     cursor: onAufgabeKlick ? "pointer" : "default" }}>
-                  <div style={{ width:140, minWidth:140, padding:"7px 10px", borderRight:`1px solid ${'var(--border)'}` }}>
-                    <div style={{ color: "var(--text)", fontSize:12.5, fontWeight:600, lineHeight:1.25,
+                  <div style={{ width:140, minWidth:140, padding:"8px 12px", borderRight:`1px solid ${'var(--border)'}` }}>
+                    <div style={{ color: "var(--text)", fontSize:13, fontWeight:600, lineHeight:1.25,
                       display:"flex", alignItems:"center", gap:4 }}>
                       {info?.kritisch && <Zap size={11} color="var(--yellow)" fill="var(--yellow)" />}
                       {f.titel}
                     </div>
-                    <div style={{ color: "var(--muted)", fontSize:10.5 }}>{f.m2}m²</div>
+                    <div style={{ color: "var(--muted)", fontSize:12 }}>{f.m2}m²</div>
                     {wartetAuf.length > 0 && (
-                      <div style={{ color:"var(--muted)", fontSize:10, marginTop:1 }}
+                      <div style={{ color:"var(--muted)", fontSize:12, marginTop:1 }}
                         title={`Wartet auf: ${wartetAuf.map(x=>x.titel).join(", ")}`}>
                         ⛓ wartet auf {wartetAuf.length} Aufgabe{wartetAuf.length===1?"":"n"}
                       </div>
@@ -336,7 +336,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                       borderLeft: info?.kritisch && !isLate && !info?.terminkonflikt ? "4px solid var(--ydark)" : "none",
                       boxShadow: isLate || info?.terminkonflikt ? `0 0 0 2px ${'var(--red)'}` : "none",
                     }}>
-                      <span style={{ color:"#fff", fontSize:11.5, fontWeight:700, whiteSpace:"nowrap",
+                      <span style={{ color:"#fff", fontSize:12, fontWeight: 600, whiteSpace:"nowrap",
                         display:"flex", alignItems:"center", gap:4 }}>
                         {f.status === "in_arbeit" ? "▶ " : ""}{f.titel}
                         {(isLate || info?.terminkonflikt) ? <TriangleAlert size={11} /> : null}
@@ -353,7 +353,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                         background: f.festigkeit >= 95 ? "var(--green)"+"44" : "var(--yellow)"+"44",
                         borderRadius:3, display:"flex", alignItems:"center", justifyContent:"center"
                       }}>
-                        <span style={{ fontSize:10, color: "var(--text)" }}>{f.festigkeit}%</span>
+                        <span style={{ fontSize:12, color: "var(--text)" }}>{f.festigkeit}%</span>
                       </div>
                     )}
                   </div>

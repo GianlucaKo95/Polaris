@@ -1,3 +1,4 @@
+import { polarisMarkeHtml } from "../components/PolarisMarke.jsx";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { PenLine, X, Check, FileText, CircleCheckBig } from "lucide-react";
@@ -108,7 +109,7 @@ body { font-family:Arial,sans-serif; font-size:11pt; color:#1a1a1a; }
 
 <div class="header">
   <div>
-    <div class="logo"><span>★</span> POLARIS</div>
+    <div class="logo">${polarisMarkeHtml()}</div>
     <div class="firma">${escapeHtml(eigeneFirma?.name)}${firmaAdresszeile ? `  ·  ${escapeHtml(firmaAdresszeile)}` : ""}</div>
     ${firmaKontaktzeile ? `<div class="firma">${escapeHtml(firmaKontaktzeile)}</div>` : ""}
   </div>
@@ -232,9 +233,9 @@ ${fotos.length > 0 ? `<div class="section">
       <button onClick={() => setOffen(true)}
         style={{ background:"var(--surface2)", color:"var(--text)",
           border:"1.5px solid var(--border)", borderRadius:10,
-          padding:"8px 14px", fontWeight:700, cursor:"pointer",
+          padding:"8px 16px", fontWeight: 600, cursor:"pointer",
           fontSize:13, fontFamily:"inherit",
-          display:"flex", alignItems:"center", gap:6 }}>
+          display:"flex", alignItems:"center", gap:8 }}>
         <PenLine size={14} /> Unterschreiben & Export
       </button>
 
@@ -255,9 +256,9 @@ ${fotos.length > 0 ? `<div class="section">
                statt sich auf das einmalige Padding des Panels zu verlassen. */}
             <div style={{ display:"flex", justifyContent:"space-between",
               alignItems:"center", marginBottom:12,
-              paddingTop:"calc(6px + env(safe-area-inset-top))",
+              paddingTop:"calc(8px + env(safe-area-inset-top))",
               position:"sticky", top:0, background:"var(--surface)", zIndex:5 }}>
-              <div style={{ fontWeight:800, fontSize:17, color:"var(--text)",
+              <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)",
                 display:"flex", alignItems:"center", gap:8 }}>
                 <PenLine size={16} /> Digitale Unterschrift
               </div>
@@ -267,23 +268,23 @@ ${fotos.length > 0 ? `<div class="section">
             </div>
 
             {/* Revisions-Hash */}
-            <div style={{ background:"#1a1a1a", borderRadius:10, padding:"7px 14px",
+            <div style={{ background:"var(--text)", borderRadius:10, padding:"8px 16px",
               marginBottom:12, display:"flex", flexDirection:"column", gap:4 }}>
               <div>
-                <div style={{ color:"#F5C400", fontWeight:700, fontSize:12 }}>
+                <div style={{ color:"var(--akzent)", fontWeight: 600, fontSize:12 }}>
                   Revisionssicheres Dokument
                 </div>
-                <div style={{ color:"#888", fontSize:11, marginTop:2 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                   Eindeutige Dokument-ID
                 </div>
               </div>
-              <div style={{ color:"#F5C400", fontFamily:"monospace",
-                fontSize:14, fontWeight:800, wordBreak:"break-all" }}>{hash ? `DOC-${hash}` : "…berechne…"}</div>
+              <div style={{ color:"var(--akzent)", fontFamily:"monospace",
+                fontSize:14, fontWeight: 600, wordBreak:"break-all" }}>{hash ? `DOC-${hash}` : "…berechne…"}</div>
             </div>
 
             <UnterschriftPad label="Unterschrift Polier" onSave={setSigPolier} />
             {sigPolier && (
-              <div style={{ marginBottom:9 }}>
+              <div style={{ marginBottom:8 }}>
                 <div style={{ color:"var(--green)", fontSize:12, fontWeight:600,
                   marginBottom:4, display:"flex", alignItems:"center", gap:4 }}><Check size={12} /> Polier unterschrieben</div>
                 <img src={sigPolier} alt="Unterschrift Polier"
@@ -305,18 +306,18 @@ ${fotos.length > 0 ? `<div class="section">
 
             <button onClick={exportPDF} disabled={!hash}
               style={{ width:"100%", background: hash ? "var(--yellow)" : "var(--surface2)",
-                color: hash ? "#1a1200" : "var(--muted)",
-                border:"none", borderRadius:12, padding:15, fontWeight:800,
-                fontSize:15, cursor: hash ? "pointer" : "default", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                color: hash ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                fontSize:16, cursor: hash ? "pointer" : "default", fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <FileText size={15} /> Revisionssicheres PDF exportieren
             </button>
 
             {exportiert && (
-              <div style={{ background:"var(--gbg)", borderRadius:10, padding:7,
-                marginTop:10, color:"var(--green)", fontSize:12, fontWeight:600,
+              <div style={{ background:"var(--gbg)", borderRadius:10, padding:8,
+                marginTop:12, color:"var(--green)", fontSize:12, fontWeight:600,
                 textAlign:"center", display:"flex", alignItems:"center", justifyContent:"center",
-                gap:6, flexWrap:"wrap", wordBreak:"break-all" }}>
+                gap:8, flexWrap:"wrap", wordBreak:"break-all" }}>
                 <CircleCheckBig size={13} style={{ flexShrink:0 }} /> PDF erstellt · DOC-{hash} · {new Date().toLocaleString("de-DE")}
                 {!hashGespeichert && " · Prüfreferenz konnte nicht gespeichert werden"}
               </div>

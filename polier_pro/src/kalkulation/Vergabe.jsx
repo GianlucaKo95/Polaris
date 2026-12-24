@@ -157,8 +157,8 @@ function NeuDialog({ lv, stand, zuschlaege, sd, kiAktiv, onAnlegen, onSchliessen
         fuss={<><Knopf leise onClick={() => setKi(null)}>Zurück</Knopf><Knopf haupt disabled={!ki.some(p => p.an)} onClick={kiAnlegen}>{ki.filter(p => p.an).length === 1 ? "1 Paket" : `${ki.filter(p => p.an).length} Pakete`} anlegen</Knopf></>}>
         {!ki.length && <Meldung>Die KI hat keine sinnvollen Pakete gefunden.</Meldung>}
         {ki.map((p, i) => (
-          <label key={p.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14 }}>
-            <input type="checkbox" checked={p.an} onChange={() => setKi(l => l.map((x, j) => (j === i ? { ...x, an: !x.an } : x)))} style={{ marginTop: 3 }} />
+          <label key={p.id} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 14 }}>
+            <input type="checkbox" checked={p.an} onChange={() => setKi(l => l.map((x, j) => (j === i ? { ...x, an: !x.an } : x)))} style={{ marginTop: 4 }} />
             <span><b style={{ fontWeight: 500 }}>{p.name}</b> <span style={{ color: "var(--muted)" }}>{p.art === "nu" ? `NU · ${p.positionIds.length} Positionen` : `Lieferant · ${p.bausteinIds.length} Stoffe`}</span>
               <div style={{ color: "var(--text2)", fontSize: 13 }}>{p.begruendung}</div></span>
           </label>
@@ -444,14 +444,14 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
             const s = ps.bieter.find(x => x.id === b.id);
             return (
               <div key={b.id} className="vg-bieter" data-gewinner={b.id === v.vergeben_an || undefined}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <b style={{ fontWeight: 500, flex: 1 }}>{b.name || "Ohne Name"}</b>
                   {b.id === v.vergeben_an && <Check size={14} color="var(--green)" aria-label="Vergeben" />}
                   {darf && <button className="kb-symbol" aria-label={`${b.name} bearbeiten`} onClick={() => setBieterDialog(b)}><Pencil size={13} /></button>}
                 </div>
                 <div style={{ fontSize: 12, color: "var(--text2)" }}>{BIETER_STATUS_LABEL[b.status]}{b.eingang ? ` · ${datum(b.eingang)}` : ""}{b.quelle === "ki" ? " · von KI gelesen" : b.quelle === "gaeb" ? " · GAEB" : b.quelle === "portal" ? " · über Portal" : b.portal?.token && b.status === "angefragt" ? " · Link verschickt" : ""}</div>
                 {s?.gewertet && <div className="kb-zahl" style={{ fontSize: 13, marginTop: 2 }}>{euro(s.netto)} <span style={{ color: "var(--muted)" }}>Rang {s.rang}</span></div>}
-                {offen && <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+                {offen && <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
                   <Knopf klein leise Icon={Mail} onClick={() => anfrageMail(b)} title={b.email ? `Anfrage mit Link ins Bieterportal an ${b.email}` : "Anfrage-Mail mit Link ins Bieterportal (keine Adresse hinterlegt)"}>Anfragen</Knopf>
                   <Knopf klein leise Icon={Link2} onClick={() => linkKopieren(b)} aria-label={`Portal-Link für ${b.name} kopieren`} title="Link ins Bieterportal kopieren" />
                   <Knopf klein leise Icon={Upload} onClick={() => setImport({ bieterId: b.id })}>Angebot</Knopf>
@@ -467,7 +467,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
       <section>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Preisspiegel</h2>
-          {ps.zeilen.length > 20 && <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 6, alignItems: "center" }}>
+          {ps.zeilen.length > 20 && <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 8, alignItems: "center" }}>
             <input type="checkbox" checked={nurAuffaellig} onChange={e => { setNurAuffaellig(e.target.checked); setSpiegelScroll(0); }} />
             Nur Auffälligkeiten ({auffaellig.length} von {ps.zeilen.length})</label>}
         </div>
@@ -515,15 +515,15 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
             </tfoot>
           </table>
         </div>
-        {v.zeilen.some(z => z.budgetQuelle === "ep") && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>¹ Position ohne Ansätze: Budget ist ihr Einheitspreis, nicht die Einzelkosten.</div>}
+        {v.zeilen.some(z => z.budgetQuelle === "ep") && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>¹ Position ohne Ansätze: Budget ist ihr Einheitspreis, nicht die Einzelkosten.</div>}
       </section>
 
       {v.status !== "vergeben" && gewertet.length > 0 && (
         <section className="vg-vorschlag">
           <h2 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Vergabevorschlag: {v.bieter.find(b => b.id === vorschlag.bieterId)?.name}</h2>
-          <ul style={{ margin: "8px 0 0", paddingLeft: 18, display: "grid", gap: 4 }}>
+          <ul style={{ margin: "8px 0 0", paddingLeft: 20, display: "grid", gap: 4 }}>
             {vorschlag.gruende.map(g => <li key={g}>{g}</li>)}
-            {vorschlag.warnungen.map(w => <li key={w} style={{ color: "var(--red)", listStyle: "none", marginLeft: -18, display: "flex", gap: 6 }}><AlertTriangle size={14} style={{ flex: "none", marginTop: 3 }} />{w}</li>)}
+            {vorschlag.warnungen.map(w => <li key={w} style={{ color: "var(--red)", listStyle: "none", marginLeft: -20, display: "flex", gap: 8 }}><AlertTriangle size={14} style={{ flex: "none", marginTop: 4 }} />{w}</li>)}
           </ul>
           {darf && <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
             <Knopf haupt onClick={() => vergebenAnBieter(vorschlag.bieterId)}>An {v.bieter.find(b => b.id === vorschlag.bieterId)?.name} vergeben</Knopf>
@@ -547,7 +547,7 @@ function PaketDetail({ v, speicher, projekt, stand, lv, darf, kiAktiv, sd, onAen
               title={stand.gesperrt ? "Der gewählte Stand ist gesperrt. Oben einen offenen Stand wählen, z. B. die Arbeitskalkulation." : ""}>In Stand {stand.nummer} übernehmen</Knopf>
             {darf && <Knopf leise onClick={() => window.confirm("Vergabe zurücknehmen? Der Auftrag gilt dann als nicht erteilt.") && onAendern({ ...v, status: "ausgewertet", vergeben_an: null, vergeben_am: null, vergabe_summe: null }, { sofort: true })}>Vergabe zurücknehmen</Knopf>}
           </div>
-          {stand.gesperrt && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Übernahme nur in einen offenen Stand. Oben einen solchen wählen, z. B. die Arbeitskalkulation.</div>}
+          {stand.gesperrt && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>Übernahme nur in einen offenen Stand. Oben einen solchen wählen, z. B. die Arbeitskalkulation.</div>}
         </section>
       )}
 

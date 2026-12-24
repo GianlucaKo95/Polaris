@@ -58,8 +58,8 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
   return (
     <>
       <button onClick={() => setOffen(true)}
-        className="ki-zweitknopf" style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-          borderRadius:12, padding:"10px 18px", fontWeight:800, cursor:"pointer",
+        className="ki-zweitknopf" style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+          borderRadius:12, padding:"12px 20px", fontWeight: 600, cursor:"pointer",
           fontSize:14, fontFamily:"inherit", display:"flex",
           alignItems:"center", gap:8 }}>
         <Bot size={16} /> KI-Tagesabschluss
@@ -77,9 +77,9 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
 
             <div style={{ display:"flex", justifyContent:"space-between",
               alignItems:"center", marginBottom:12,
-              paddingTop:"calc(6px + env(safe-area-inset-top))",
+              paddingTop:"calc(8px + env(safe-area-inset-top))",
               position:"sticky", top:0, background:"var(--surface)", zIndex:5 }}>
-              <div style={{ fontWeight:800, fontSize:17, color:"var(--text)",
+              <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)",
                 display:"flex", alignItems:"center", gap:8 }}>
                 <Bot size={16} /> KI-Tagesabschluss
               </div>
@@ -90,7 +90,7 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
 
             {!ergebnis ? (
               <>
-                <div style={{ color:"var(--text2)", fontSize:13, marginBottom:10,
+                <div style={{ color:"var(--text2)", fontSize:13, marginBottom:12,
                   lineHeight:1.6 }}>
                   Beschreibe kurz was heute auf der Baustelle passiert ist.
                   Die KI erstellt automatisch den Tagesbericht, neue Aufgaben und Mängel.
@@ -98,14 +98,14 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
 
                 {fehler && (
                   <div style={{ background:"var(--rbg)", color:"var(--red)",
-                    borderRadius:10, padding:"7px 14px", marginBottom:10,
+                    borderRadius:10, padding:"8px 16px", marginBottom:12,
                     fontSize:13, border:"1px solid var(--red)",
-                    display:"flex", alignItems:"center", gap:6 }}>
+                    display:"flex", alignItems:"center", gap:8 }}>
                     <CircleX size={13} /> {fehler}
                   </div>
                 )}
 
-                <div style={{ position:"relative", marginBottom:10 }}>
+                <div style={{ position:"relative", marginBottom:12 }}>
                   <textarea rows={6} value={diktat}
                     onChange={e=>setDiktat(e.target.value)}
                     placeholder='z.B. "Heute Bodenplatte B1 fertig betoniert, 8 Mann, Kolonne Huber. Elektriker hat Schalung beschädigt, muss morgen repariert werden. Bewehrung C1 fange ich morgen an..."'
@@ -122,7 +122,7 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
                       border:`1px solid ${aufnahme ? "var(--red)" : "var(--border)"}`,
                       borderRadius:20, padding:"4px 12px", cursor:"pointer",
                       fontSize:12, fontFamily:"inherit",
-                      display:"flex", alignItems:"center", gap:5 }}>
+                      display:"flex", alignItems:"center", gap:4 }}>
                     {aufnahme ? <><Square size={11} /> Stopp</> : <><Mic size={12} /> Diktieren</>}
                   </button>
                 </div>
@@ -131,44 +131,44 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
                   disabled={!diktat.trim() || laden}
                   style={{ width:"100%",
                     background: diktat.trim() && !laden ? "var(--yellow)" : "var(--surface2)",
-                    color: diktat.trim() && !laden ? "#1a1200" : "var(--muted)",
-                    border:"none", borderRadius:12, padding:15, fontWeight:800,
-                    fontSize:15, cursor: diktat.trim() ? "pointer" : "default",
+                    color: diktat.trim() && !laden ? "var(--auf-haupt)" : "var(--muted)",
+                    border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                    fontSize:16, cursor: diktat.trim() ? "pointer" : "default",
                     fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                   {laden ? <><Spinner size={15} /> KI analysiert…</> : <><Sparkles size={15} /> Analysieren & Vorschlag erstellen</>}
                 </button>
               </>
             ) : (
               <>
                 {/* Bericht-Vorschau */}
-                <div style={{ background:"var(--gbg)", borderRadius:12, padding:10,
-                  marginBottom:9, border:"1px solid var(--green)" }}>
-                  <div style={{ color:"var(--green)", fontWeight:700, fontSize:12,
-                    marginBottom:6, display:"flex", alignItems:"center", gap:6 }}><ClipboardList size={13} /> Tagesbericht</div>
+                <div style={{ background:"var(--gbg)", borderRadius:12, padding:12,
+                  marginBottom:8, border:"1px solid var(--green)" }}>
+                  <div style={{ color:"var(--green)", fontWeight: 600, fontSize:12,
+                    marginBottom:8, display:"flex", alignItems:"center", gap:8 }}><ClipboardList size={13} /> Tagesbericht</div>
                   <div style={{ color:"var(--text)", fontSize:13,
                     lineHeight:1.6 }}>{ergebnis.bericht?.taetigkeit}</div>
                   {ergebnis.bericht?.besonderheiten && (
                     <div style={{ color:"var(--text2)", fontSize:12,
-                      marginTop:6, display:"flex", alignItems:"center", gap:5 }}><TriangleAlert size={11} /> {ergebnis.bericht.besonderheiten}</div>
+                      marginTop:8, display:"flex", alignItems:"center", gap:4 }}><TriangleAlert size={11} /> {ergebnis.bericht.besonderheiten}</div>
                   )}
                 </div>
 
                 {/* Neue Aufgaben */}
                 {ergebnis.neue_aufgaben?.length > 0 && (
-                  <div style={{ marginBottom:9 }}>
-                    <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:12,
-                      marginBottom:6, display:"flex", alignItems:"center", gap:6 }}>
+                  <div style={{ marginBottom:8 }}>
+                    <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:12,
+                      marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
                       <CircleCheckBig size={13} /> {ergebnis.neue_aufgaben.length} neue Aufgaben erkannt
                     </div>
                     {ergebnis.neue_aufgaben.map((a,i) => (
                       <div key={i} style={{ background:"var(--ybg)", borderRadius:10,
-                        padding:"6px 12px", marginBottom:6,
+                        padding:"8px 12px", marginBottom:8,
                         border:"1px solid var(--yellow)" }}>
                         <div style={{ color:"var(--text)", fontWeight:600, fontSize:12 }}>
                           {AUFGABEN_TYPEN[a.typ]?.icon} {a.titel}
                         </div>
-                        <div style={{ color:"var(--muted)", fontSize:11 }}>
+                        <div style={{ color:"var(--muted)", fontSize:12 }}>
                           {AUFGABEN_PRIO[a.prioritaet]?.icon} {AUFGABEN_PRIO[a.prioritaet]?.label}
                         </div>
                       </div>
@@ -178,20 +178,20 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
 
                 {/* Neue Mängel */}
                 {ergebnis.neue_maengel?.length > 0 && (
-                  <div style={{ marginBottom:9 }}>
-                    <div style={{ color:"var(--red)", fontWeight:700, fontSize:12,
-                      marginBottom:6, display:"flex", alignItems:"center", gap:6 }}>
+                  <div style={{ marginBottom:8 }}>
+                    <div style={{ color:"var(--red)", fontWeight: 600, fontSize:12,
+                      marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
                       <TriangleAlert size={13} /> {ergebnis.neue_maengel.length} Mängel erkannt
                     </div>
                     {ergebnis.neue_maengel.map((m,i) => (
                       <div key={i} style={{ background:"var(--rbg)", borderRadius:10,
-                        padding:"6px 12px", marginBottom:6,
+                        padding:"8px 12px", marginBottom:8,
                         border:"1px solid var(--red)" }}>
                         <div style={{ color:"var(--red)", fontWeight:600, fontSize:12 }}>
                           {m.titel}
                         </div>
                         {m.mangel_verursacher && (
-                          <div style={{ color:"var(--muted)", fontSize:11,
+                          <div style={{ color:"var(--muted)", fontSize:12,
                             display:"flex", alignItems:"center", gap:4 }}>
                             <Wrench size={10} /> {m.mangel_verursacher}
                           </div>
@@ -203,10 +203,10 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
 
                 {/* Wetter-Warnung */}
                 {ergebnis.wetter_warnung && (
-                  <div style={{ background:"var(--obg)", borderRadius:10, padding:9,
-                    marginBottom:9, border:"1px solid var(--orange)" }}>
-                    <div style={{ color:"var(--orange)", fontWeight:700, fontSize:12,
-                      display:"flex", alignItems:"center", gap:6 }}>
+                  <div style={{ background:"var(--obg)", borderRadius:10, padding:8,
+                    marginBottom:8, border:"1px solid var(--orange)" }}>
+                    <div style={{ color:"var(--orange)", fontWeight: 600, fontSize:12,
+                      display:"flex", alignItems:"center", gap:8 }}>
                       <CloudRain size={13} /> Wetter-Warnung
                     </div>
                     <div style={{ color:"var(--text)", fontSize:12, marginTop:4 }}>
@@ -215,19 +215,19 @@ export function KITagesabschlussButton({ projekt, kolonnen, wetter, aufgaben = [
                   </div>
                 )}
 
-                <div style={{ display:"flex", gap:10 }}>
+                <div style={{ display:"flex", gap:12 }}>
                   <button onClick={() => setErgebnis(null)}
                     style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                      border:"1.5px solid var(--border)", borderRadius:12, padding:13,
+                      border:"1.5px solid var(--border)", borderRadius:12, padding:12,
                       cursor:"pointer", fontFamily:"inherit",
-                      display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                      display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                     <ArrowLeft size={14} /> Zurück
                   </button>
                   <button onClick={uebernehmen}
                     style={{ flex:2, background:"var(--green)", color:"#fff",
-                      border:"none", borderRadius:12, padding:13, fontWeight:800,
-                      cursor:"pointer", fontSize:15, fontFamily:"inherit",
-                      display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                      border:"none", borderRadius:12, padding:12, fontWeight: 600,
+                      cursor:"pointer", fontSize:16, fontFamily:"inherit",
+                      display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                     <CircleCheckBig size={15} /> Alles übernehmen
                   </button>
                 </div>

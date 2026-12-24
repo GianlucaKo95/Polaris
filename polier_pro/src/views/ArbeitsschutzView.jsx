@@ -49,7 +49,7 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
       <div style={{ display: "flex", gap: 4, marginBottom: 16, flexWrap: "wrap" }}>
         {BEREICHE.map(([id, l]) => <button key={id} onClick={() => setBereich(id)} aria-pressed={bereich === id}
           style={{ ...knopf(false), height: 34, border: "none", background: bereich === id ? "var(--surface2)" : "none", fontWeight: bereich === id ? 500 : 400 }}>
-          {l}{id === "luecken" && liste.filter(x => x.schwer).length ? <span style={{ ...zahl, color: "var(--red)", marginLeft: 6 }}>{liste.filter(x => x.schwer).length}</span> : null}</button>)}
+          {l}{id === "luecken" && liste.filter(x => x.schwer).length ? <span style={{ ...zahl, color: "var(--red)", marginLeft: 8 }}>{liste.filter(x => x.schwer).length}</span> : null}</button>)}
       </div>
       {fehler && <div role="alert" style={{ color: "var(--red)", background: "var(--rbg)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>
         {/fehlt noch|does not exist|schema cache/i.test(fehler) ? `Supabase findet die Tabellen für den Arbeitsschutz nicht. Falls supabase-arbeitsschutz.sql schon ausgeführt ist, im SQL-Editor „notify pgrst, 'reload schema';“ ausführen und die Seite neu laden. ${fehler.split("Meldung von Supabase: ")[1] ? `Meldung: ${fehler.split("Meldung von Supabase: ")[1]}` : ""}` : fehler}</div>}
@@ -59,7 +59,7 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
           <div style={{ fontWeight: 500, marginBottom: 8 }}>Was fehlt oder bald abläuft</div>
           {!liste.length ? <div style={{ color: "var(--text2)" }}>Keine Lücken. Alle Personen in den Kolonnen sind unterwiesen, Nachweise gültig, jede besetzte Baustelle hat eine freigegebene Gefährdungsbeurteilung und einen Ersthelfer.</div>
             : liste.map((x, i) => (
-              <div key={i} style={{ display: "grid", gridTemplateColumns: "12px minmax(0,1fr) minmax(0,1.6fr) auto", gap: 12, alignItems: "center", padding: "10px 0", borderTop: i ? "1px solid var(--border)" : "none", fontSize: 14 }}>
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "12px minmax(0,1fr) minmax(0,1.6fr) auto", gap: 12, alignItems: "center", padding: "12px 0", borderTop: i ? "1px solid var(--border)" : "none", fontSize: 14 }}>
                 <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: x.schwer ? "var(--red)" : "var(--akzent)" }} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.wer}</span>
                 <span style={{ color: "var(--text2)" }}>{x.text}</span>
@@ -67,7 +67,7 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
                   : x.art === "quali" && darfBearbeiten ? <button style={{ ...knopf(), height: 32 }} onClick={() => setBereich("quali")}>Nachweise</button> : <span />}
               </div>
             ))}
-          <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 10 }}>Berücksichtigt werden Personen, die in einer Kolonne stehen. Unterweisungen führt der Polier auf der Baustelle im Reiter „Arbeitsschutz“ durch.</div>
+          <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 12 }}>Berücksichtigt werden Personen, die in einer Kolonne stehen. Unterweisungen führt der Polier auf der Baustelle im Reiter „Arbeitsschutz“ durch.</div>
         </div>
       )}
 
@@ -83,12 +83,12 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
               <tbody>{stand.map(p => {
                 const qs = quali.zeilen.filter(q => normName(q.person) === p.schluessel).sort((a, b) => String(a.gueltig_bis || "9").localeCompare(String(b.gueltig_bis || "9")));
                 return <tr key={p.schluessel} style={{ borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
-                  <td style={{ padding: 8 }}>{p.name}<div style={{ fontSize: 12.5, color: "var(--muted)" }}>{p.kolonnen.join(", ") || "in keiner Kolonne"}</div></td>
+                  <td style={{ padding: 8 }}>{p.name}<div style={{ fontSize: 13, color: "var(--muted)" }}>{p.kolonnen.join(", ") || "in keiner Kolonne"}</div></td>
                   <td style={{ padding: 8, color: FARBE[p.stand] }}>{p.stand === "fehlt" ? "fehlt" : `${datumDe(p.letzte)}, fällig ${datumDe(p.faellig)}`}</td>
                   <td style={{ padding: 8 }}>{qs.length ? qs.map(q => {
                     const st = qualiStand(q, heute);
-                    return <button key={q.id} onClick={() => darfBearbeiten && setQualiDialog(q)} style={{ all: "unset", cursor: darfBearbeiten ? "pointer" : "default", display: "block", fontSize: 13.5, padding: "2px 0" }}>
-                      <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: FARBE[st], marginRight: 6 }} aria-hidden="true" />
+                    return <button key={q.id} onClick={() => darfBearbeiten && setQualiDialog(q)} style={{ all: "unset", cursor: darfBearbeiten ? "pointer" : "default", display: "block", fontSize: 14, padding: "2px 0" }}>
+                      <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 4, background: FARBE[st], marginRight: 8 }} aria-hidden="true" />
                       {qualiLabel(q.art, q.bezeichnung)}<span style={{ color: st === "ok" ? "var(--muted)" : FARBE[st] }}>{q.gueltig_bis ? ` · bis ${datumDe(q.gueltig_bis)}` : ""}</span></button>;
                   }) : <span style={{ color: "var(--muted)" }}>–</span>}
                     {darfBearbeiten && <button style={{ all: "unset", cursor: "pointer", fontSize: 13, color: "var(--text2)", marginTop: 4 }}
@@ -115,9 +115,9 @@ export function ArbeitsschutzView({ session, projekte = [], api, firmaName = "",
           <div style={karte}>
             {aktive.map(p => {
               const g = gb.zeilen.filter(x => String(x.projekt_id) === String(p.id)).sort((a, b) => String(b.created_at || b.id).localeCompare(String(a.created_at || a.id)))[0];
-              return <button key={p.id} onClick={() => setGbBaustelle(p.id)} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", padding: "8px 10px", borderRadius: 8, boxSizing: "border-box",
+              return <button key={p.id} onClick={() => setGbBaustelle(p.id)} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", padding: "8px 12px", borderRadius: 8, boxSizing: "border-box",
                 background: String(gbBaustelle) === String(p.id) ? "var(--surface2)" : "none" }}>
-                <div>{p.name}</div><div style={{ fontSize: 12.5, color: g?.status === "freigegeben" ? "var(--green)" : g ? "var(--akzent)" : "var(--muted)" }}>{g ? (g.status === "freigegeben" ? `freigegeben ${datumDe(g.freigegeben_am)}` : "Entwurf") : "keine"}</div>
+                <div>{p.name}</div><div style={{ fontSize: 13, color: g?.status === "freigegeben" ? "var(--green)" : g ? "var(--akzent)" : "var(--muted)" }}>{g ? (g.status === "freigegeben" ? `freigegeben ${datumDe(g.freigegeben_am)}` : "Entwurf") : "keine"}</div>
               </button>;
             })}
             {!aktive.length && <div style={{ color: "var(--muted)" }}>Keine aktiven Baustellen.</div>}
@@ -183,7 +183,7 @@ function QualiDialog({ q, personenNamen, onSchliessen, onSpeichern, onLoeschen }
             onChange={e => setF({ ...f, erworben_am: e.target.value, gueltig_bis: gueltigBisVorschlag(f.art, e.target.value) ?? f.gueltig_bis })} /></label>
           <label style={{ fontSize: 13, color: "var(--text2)" }}>Gültig bis<input type="date" style={{ ...feld, marginTop: 4 }} value={f.gueltig_bis || ""} onChange={e => setF({ ...f, gueltig_bis: e.target.value || null })} /></label>
         </div>
-        <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{art?.monate ? `Vorschlag: ${art.monate} Monate gültig. Maßgeblich sind Bescheinigung und Vorgaben eurer Fachkraft für Arbeitssicherheit.` : "Ohne festen Ablauf; jährliche Unterweisung trotzdem nötig."}</div>
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>{art?.monate ? `Vorschlag: ${art.monate} Monate gültig. Maßgeblich sind Bescheinigung und Vorgaben eurer Fachkraft für Arbeitssicherheit.` : "Ohne festen Ablauf; jährliche Unterweisung trotzdem nötig."}</div>
         <label style={{ fontSize: 13, color: "var(--text2)" }}>Notiz<input style={{ ...feld, marginTop: 4 }} value={f.notiz || ""} onChange={e => setF({ ...f, notiz: e.target.value })} /></label>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           {onLoeschen && <button style={{ ...knopf(), marginRight: "auto" }} onClick={() => window.confirm("Nachweis löschen?") && onLoeschen()}><Trash2 size={16} /> Löschen</button>}

@@ -188,8 +188,8 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
 
       <section>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Positionen</h3>
-          {gesperrtPos && <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Nach der ersten Rechnung fest; Änderungen als Nachbestellung</span>}
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Positionen</h3>
+          {gesperrtPos && <span style={{ fontSize: 13, color: "var(--muted)" }}>Nach der ersten Rechnung fest; Änderungen als Nachbestellung</span>}
           {darf && !gesperrtPos && <Knopf klein leise Icon={Plus} onClick={() => setze({ positionen: [...b.positionen, neuePosition()] })}>Position</Knopf>}
         </div>
         <table className="kb-tabelle" style={{ width: "100%" }}>
@@ -218,10 +218,10 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
           })}</tbody>
         </table>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 24, fontSize: 13, marginTop: 8, alignItems: "center" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text2)" }}>Nachlass %
+          <label style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--text2)" }}>Nachlass %
             <input className="kb-eingabe kb-zahl" style={{ width: 64, height: 28, textAlign: "right" }} disabled={!darf || gesperrtPos} defaultValue={String(b.nachlass || 0).replace(".", ",")}
               onBlur={e => { const n = zahlLesen(e.target.value); if (n != null) setze({ nachlass: n }); }} /></label>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text2)" }}>Skonto %
+          <label style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--text2)" }}>Skonto %
             <input className="kb-eingabe kb-zahl" style={{ width: 64, height: 28, textAlign: "right" }} disabled={!darf} defaultValue={String(b.skonto || 0).replace(".", ",")}
               onBlur={e => { const n = zahlLesen(e.target.value); if (n != null) setze({ skonto: n }); }} /></label>
           <span>Bestellwert netto <b className="kb-zahl" style={{ fontWeight: 500 }}>{euro(s.netto)}</b></span>
@@ -231,7 +231,7 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
 
       {bestellt && <section>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Lieferungen</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Lieferungen</h3>
           {darf && !b.storniert && <Knopf klein Icon={Truck} onClick={() => setLieferung(neueLieferung(b))}>Lieferung erfassen</Knopf>}
         </div>
         {!(b.lieferungen || []).length ? <div style={{ fontSize: 13, color: "var(--muted)" }}>Noch nichts geliefert{b.liefertermin ? `; Liefertermin ${datum(b.liefertermin)}` : ""}.</div> : (
@@ -250,7 +250,7 @@ function BestellungDetail({ b, alle, darf, speicher, projekt, firma, onAendern, 
 
       {bestellt && <section>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Rechnungen</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Rechnungen</h3>
           {darf && <Knopf klein leise Icon={Upload} onClick={() => eRechnung.current?.click()} title="XRechnung oder ZUGFeRD-PDF: Positionen werden gelesen und zugeordnet">E-Rechnung einlesen</Knopf>}
           {darf && <Knopf klein Icon={FileText} onClick={() => setRechnung({ r: rechnungAusLieferungen(b), neu: true })}>Rechnung erfassen</Knopf>}
           <input ref={eRechnung} type="file" hidden accept=".xml,.pdf" onChange={e => e.target.files?.[0] && eRechnungLaden(e.target.files[0])} />
@@ -319,7 +319,7 @@ function LieferungDialog({ b, l, setL, speicher, projekt, onFehler, onSpeichern 
       <div style={{ display: "grid", gridTemplateColumns: "160px 1fr 1fr", gap: 12 }}>
         <Feld label="Datum"><input type="date" className="kb-eingabe" value={l.datum} onChange={e => setL({ ...l, datum: e.target.value })} /></Feld>
         <Feld label="Lieferschein-Nr."><input className="kb-eingabe" value={l.lieferschein} onChange={e => setL({ ...l, lieferschein: e.target.value })} /></Feld>
-        <Feld label="Lieferschein (Foto oder PDF)"><input type="file" accept="image/*,.pdf" capture="environment" className="kb-eingabe" style={{ paddingTop: 6 }} onChange={e => setDatei(e.target.files?.[0] || null)} /></Feld>
+        <Feld label="Lieferschein (Foto oder PDF)"><input type="file" accept="image/*,.pdf" capture="environment" className="kb-eingabe" style={{ paddingTop: 8 }} onChange={e => setDatei(e.target.files?.[0] || null)} /></Feld>
       </div>
       <table className="kb-tabelle" style={{ width: "100%" }}>
         <thead><tr><th>Position</th><th className="r" style={{ width: 110 }}>Noch offen</th><th className="r" style={{ width: 130 }}>Geliefert</th></tr></thead>
@@ -400,7 +400,7 @@ function RechnungDialog({ b, start, darf, speicher, projekt, firma, onFehler, on
               <td className="r kb-zahl" style={{ color: "var(--text2)" }}>{q ? euro(epNetto(b, q)) : "–"}</td>
               {offen && <td><button className="kb-symbol" aria-label="Rechnungsposition entfernen" onClick={() => setR(y => ({ ...y, positionen: y.positionen.filter((_, j) => j !== i) }))}><Trash2 size={14} /></button></td>}
             </tr>,
-            abw.length > 0 && <tr key={i + "a"}><td colSpan={offen ? 9 : 8} style={{ paddingTop: 0, color: "var(--red)", fontSize: 12.5, borderTop: "none" }}>{abw.join(" · ")}</td></tr>,
+            abw.length > 0 && <tr key={i + "a"}><td colSpan={offen ? 9 : 8} style={{ paddingTop: 0, color: "var(--red)", fontSize: 13, borderTop: "none" }}>{abw.join(" · ")}</td></tr>,
           ];
         })}</tbody>
       </table>

@@ -146,27 +146,27 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
   }
 
   const karte = { background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:12, padding:12, marginBottom:12 };
-  const knopf = (betont = false) => ({ background: betont ? "var(--yellow)" : "var(--surface2)", color: betont ? "#1a1200" : "var(--text)", border: betont ? "none" : "1px solid var(--border)",
-    borderRadius:9, padding:"7px 10px", fontWeight:700, fontSize:12, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:5 });
+  const knopf = (betont = false) => ({ background: betont ? "var(--yellow)" : "var(--surface2)", color: betont ? "var(--auf-haupt)" : "var(--text)", border: betont ? "none" : "1px solid var(--border)",
+    borderRadius:9, padding:"8px 12px", fontWeight: 600, fontSize:12, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:4 });
   const f = (label, k, props = {}) => (
-    <label style={{ fontSize:11, color:"var(--muted)" }}>{label}
+    <label style={{ fontSize:12, color:"var(--muted)" }}>{label}
       <input value={form[k] ?? ""} onChange={ev => setForm(x => ({ ...x, [k]: props.type === "checkbox" ? ev.target.checked : ev.target.value }))}
-        checked={props.type === "checkbox" ? !!form[k] : undefined} {...props} style={props.type === "checkbox" ? { marginLeft:6 } : { ...inputStyle(), marginTop:3, padding:"7px 9px", fontSize:13 }} />
+        checked={props.type === "checkbox" ? !!form[k] : undefined} {...props} style={props.type === "checkbox" ? { marginLeft:8 } : { ...inputStyle(), marginTop:4, padding:"8px 8px", fontSize:13 }} />
     </label>
   );
   const kosten = kostenJeBaustelle(eingang);
 
   return (
     <div>
-      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight:700, fontSize:15, marginBottom:8, display:"flex", alignItems:"center", gap:7 }}>
+      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
         <Landmark size={16} /> Finanzen
       </div>
       {status === "fehlt" && (
-        <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"9px 12px", fontSize:12, marginBottom:10, display:"flex", gap:7 }}>
+        <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"8px 12px", fontSize:12, marginBottom:12, display:"flex", gap:8 }}>
           <TriangleAlert size={14} style={{ flexShrink:0, marginTop:1 }} /> Tabelle eingangsrechnungen fehlt — bitte supabase-kalkulation.sql ausführen.
         </div>
       )}
-      <div className="unter-reiter" role="tablist" style={{ display:"flex", gap:6, marginBottom:12 }}>
+      <div className="unter-reiter" role="tablist" style={{ display:"flex", gap:8, marginBottom:12 }}>
         {[["op", "Offene Posten"], ["eingang", "Eingangsrechnungen"], ["datev", "DATEV"]].map(([k, l]) =>
           <button key={k} role="tab" aria-selected={reiter === k} onClick={() => setReiter(k)} style={knopf(reiter === k)}>{l}</button>)}
       </div>
@@ -175,23 +175,23 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
       {reiter === "op" && (
         <>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
-            <div style={karte}><div style={{ color:"var(--muted)", fontSize:11 }}>Forderungen offen</div><b style={{ fontSize:16 }}>{eur(u.forderungen)}</b>
-              <div style={{ color:"var(--muted)", fontSize:11 }}>davon fällig ≤ 14 Tage: {eur(u.faellig14.forderung)}</div></div>
-            <div style={karte}><div style={{ color:"var(--muted)", fontSize:11 }}>Verbindlichkeiten offen</div><b style={{ fontSize:16 }}>{eur(u.verbindlichkeiten)}</b>
-              <div style={{ color:"var(--muted)", fontSize:11 }}>davon fällig ≤ 14 Tage: {eur(u.faellig14.verbindlichkeit)}</div></div>
+            <div style={karte}><div style={{ color:"var(--muted)", fontSize:12 }}>Forderungen offen</div><b style={{ fontSize:16 }}>{eur(u.forderungen)}</b>
+              <div style={{ color:"var(--muted)", fontSize:12 }}>davon fällig ≤ 14 Tage: {eur(u.faellig14.forderung)}</div></div>
+            <div style={karte}><div style={{ color:"var(--muted)", fontSize:12 }}>Verbindlichkeiten offen</div><b style={{ fontSize:16 }}>{eur(u.verbindlichkeiten)}</b>
+              <div style={{ color:"var(--muted)", fontSize:12 }}>davon fällig ≤ 14 Tage: {eur(u.faellig14.verbindlichkeit)}</div></div>
           </div>
           <div style={karte}>
-            <div style={{ fontWeight:700, fontSize:13, marginBottom:6 }}>Altersstruktur</div>
+            <div style={{ fontWeight: 600, fontSize:13, marginBottom:8 }}>Altersstruktur</div>
             {ALTERSKLASSEN.map(k => (
-              <div key={k} style={{ display:"grid", gridTemplateColumns:"1.2fr 1fr 1fr", fontSize:12, padding:"3px 0", borderTop:"1px solid var(--border)" }}>
+              <div key={k} style={{ display:"grid", gridTemplateColumns:"1.2fr 1fr 1fr", fontSize:12, padding:"4px 0", borderTop:"1px solid var(--border)" }}>
                 <span>{k}</span><span style={{ textAlign:"right" }}>{eur(u.klassen[k].forderung)}</span><span style={{ textAlign:"right", color:"var(--muted)" }}>{eur(u.klassen[k].verbindlichkeit)}</span>
               </div>
             ))}
-            <div style={{ color:"var(--muted)", fontSize:10.5, marginTop:3 }}>Spalten: Forderungen · Verbindlichkeiten</div>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>Spalten: Forderungen · Verbindlichkeiten</div>
           </div>
           {u.skontoChancen.length > 0 && (
             <div style={{ ...karte, background:"var(--gbg)" }}>
-              <div style={{ fontWeight:700, fontSize:13, marginBottom:4 }}>Skonto nutzen</div>
+              <div style={{ fontWeight: 600, fontSize:13, marginBottom:4 }}>Skonto nutzen</div>
               {u.skontoChancen.map(p => <div key={p.id} style={{ fontSize:12 }}>{p.partner} {p.nummer}: {eur(p.skontoBetrag)} bis {de(p.skontoBis)}</div>)}
             </div>
           )}
@@ -199,17 +199,17 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
             const m = mahnVorschlag(p, tag);
             const ueber = altersklasse(p, tag) !== "nicht fällig";
             return (
-              <div key={`${p.art}${p.id}`} style={{ ...karte, padding:10 }}>
-                <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:12.5 }}>
+              <div key={`${p.art}${p.id}`} style={{ ...karte, padding:12 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:13 }}>
                   <b>{p.art === "forderung" ? "↗" : "↘"} {p.partner || "—"} · {p.nummer}</b>
                   <b style={{ color: ueber ? "var(--red)" : "var(--text)", whiteSpace:"nowrap" }}>{eur(p.offen)}</b>
                 </div>
-                <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:2 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                   vom {de(p.datum)} · fällig {de(p.faellig)}{p.kostenstelle ? ` · KST ${p.kostenstelle}` : ""}
                   {p.gezahlt ? ` · gezahlt ${eur(p.gezahlt)}` : ""}{p.mahnungen?.length ? ` · ${p.mahnungen.length} Mahnung(en)` : ""}
                 </div>
-                {p.bauabzug > 0 && <div style={{ color:"var(--ydark)", fontSize:11.5 }}>Ohne Freistellungsbescheinigung: {eur(p.bauabzug)} Bauabzugsteuer (§ 48 EStG) ans Finanzamt, nur {eur(p.betrag)} an den Subunternehmer.</div>}
-                <div style={{ display:"flex", gap:6, marginTop:6 }}>
+                {p.bauabzug > 0 && <div style={{ color:"var(--ydark)", fontSize:12 }}>Ohne Freistellungsbescheinigung: {eur(p.bauabzug)} Bauabzugsteuer (§ 48 EStG) ans Finanzamt, nur {eur(p.betrag)} an den Subunternehmer.</div>}
+                <div style={{ display:"flex", gap:8, marginTop:8 }}>
                   <button onClick={() => zahlungErfassen(p)} style={knopf()}><Banknote size={13} /> Zahlung</button>
                   {m && <button onClick={() => mahnen(p, m)} style={{ ...knopf(), color:"var(--red)" }}><BellRing size={13} /> {m.titel}</button>}
                 </div>
@@ -221,7 +221,7 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
 
       {reiter === "eingang" && (
         <>
-          <div style={{ display:"flex", gap:6, marginBottom:10 }}>
+          <div style={{ display:"flex", gap:8, marginBottom:12 }}>
             <button onClick={() => scanRef.current?.click()} disabled={scan.laeuft} style={knopf(true)}>
               {scan.laeuft ? <Loader2 size={13} style={{ animation:"polaris-spin 0.8s linear infinite" }} /> : <ScanLine size={13} />} E-Rechnung, PDF oder Foto
             </button>
@@ -230,7 +230,7 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
           </div>
           {form && (
             <div style={karte}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}><b style={{ fontSize:13 }}>Eingangsrechnung</b>
+              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}><b style={{ fontSize:13 }}>Eingangsrechnung</b>
                 <button onClick={() => setForm(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}><X size={15} /></button></div>
               {scan.hinweise.map(h => <div key={h} style={{ color:"var(--ydark)", fontSize:12, marginBottom:4 }}>⚠ {h}</div>)}
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
@@ -238,34 +238,34 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
                 {f("Rechnungsdatum", "datum", { type: "date" })}{f("Fällig am", "faellig_am", { type: "date" })}
                 {f("Netto €", "netto", { inputMode: "decimal" })}{f("USt %", "ust_satz", { inputMode: "decimal" })}
                 {f("Brutto €", "brutto", { inputMode: "decimal" })}
-                <label style={{ fontSize:11, color:"var(--muted)" }}>Baustelle (Kostenstelle)
-                  <select value={form.projekt_id || ""} onChange={ev => setForm(x => ({ ...x, projekt_id: ev.target.value }))} style={{ ...inputStyle(), marginTop:3, padding:"7px 9px", fontSize:13 }}>
+                <label style={{ fontSize:12, color:"var(--muted)" }}>Baustelle (Kostenstelle)
+                  <select value={form.projekt_id || ""} onChange={ev => setForm(x => ({ ...x, projekt_id: ev.target.value }))} style={{ ...inputStyle(), marginTop:4, padding:"8px 8px", fontSize:13 }}>
                     <option value="">— Gemeinkosten —</option>
                     {projekte.map(p => <option key={p.id} value={p.id}>{p.projektnummer ? `${p.projektnummer} ` : ""}{p.name}</option>)}
                   </select></label>
                 {f("Skonto %", "skonto_prozent", { inputMode: "decimal" })}{f("Skonto Tage", "skonto_tage", { inputMode: "numeric" })}
                 {f("Aufwandskonto (leer = Standard)", "konto", { inputMode: "numeric" })}{f("Notiz", "notiz")}
               </div>
-              <div style={{ display:"flex", gap:14, marginTop:8 }}>
+              <div style={{ display:"flex", gap:16, marginTop:8 }}>
                 {f("Bauleistung (Subunternehmer)", "bauleistung", { type: "checkbox" })}
                 {form.bauleistung && f("Freistellungsbescheinigung liegt vor", "freistellung", { type: "checkbox" })}
               </div>
-              {Number(form.ust_satz) === 0 && <div style={{ color:"var(--muted)", fontSize:11, marginTop:6 }}>§ 13b UStG: Steuer schuldet Ihr Betrieb — eigenes Aufwandskonto mit dem Steuerberater abstimmen.</div>}
-              <button onClick={speichern} style={{ ...knopf(true), marginTop:10, width:"100%", justifyContent:"center", padding:10 }}>Speichern</button>
+              {Number(form.ust_satz) === 0 && <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>§ 13b UStG: Steuer schuldet Ihr Betrieb — eigenes Aufwandskonto mit dem Steuerberater abstimmen.</div>}
+              <button onClick={speichern} style={{ ...knopf(true), marginTop:12, width:"100%", justifyContent:"center", padding:12 }}>Speichern</button>
             </div>
           )}
           {eingang.map(e => {
             const p = eingangsPosten(e, projekt(e.projekt_id));
             return (
-              <div key={e.id} onClick={() => setForm({ ...LEER, ...e, projekt_id: e.projekt_id || "" })} style={{ ...karte, padding:10, cursor:"pointer" }}>
-                <div style={{ display:"flex", justifyContent:"space-between", fontSize:12.5 }}><b>{e.lieferant} · {e.rechnungsnr}</b><b>{eur(p.brutto)}</b></div>
-                <div style={{ color:"var(--muted)", fontSize:11.5 }}>{de(e.datum)} · {projekt(e.projekt_id)?.name || "Gemeinkosten"} · {p.offen > 0.005 ? `offen ${eur(p.offen)}` : "bezahlt"}</div>
+              <div key={e.id} onClick={() => setForm({ ...LEER, ...e, projekt_id: e.projekt_id || "" })} style={{ ...karte, padding:12, cursor:"pointer" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", fontSize:13 }}><b>{e.lieferant} · {e.rechnungsnr}</b><b>{eur(p.brutto)}</b></div>
+                <div style={{ color:"var(--muted)", fontSize:12 }}>{de(e.datum)} · {projekt(e.projekt_id)?.name || "Gemeinkosten"} · {p.offen > 0.005 ? `offen ${eur(p.offen)}` : "bezahlt"}</div>
               </div>
             );
           })}
           {Object.keys(kosten).length > 0 && (
             <div style={karte}>
-              <div style={{ fontWeight:700, fontSize:13, marginBottom:4 }}>Fremdkosten je Baustelle (netto)</div>
+              <div style={{ fontWeight: 600, fontSize:13, marginBottom:4 }}>Fremdkosten je Baustelle (netto)</div>
               {Object.entries(kosten).map(([id, s]) => <div key={id} style={{ display:"flex", justifyContent:"space-between", fontSize:12 }}>
                 <span>{projekt(id)?.name || "Gemeinkosten"}</span><b>{eur(s)}</b></div>)}
             </div>
@@ -275,15 +275,15 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
 
       {reiter === "datev" && (
         <div style={karte}>
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
-            <label style={{ fontSize:11, color:"var(--muted)" }}>von<input type="date" value={zeitraum.von} onChange={ev => setZeitraum(z => ({ ...z, von: ev.target.value }))} style={{ ...inputStyle(), marginTop:3 }} /></label>
-            <label style={{ fontSize:11, color:"var(--muted)" }}>bis<input type="date" value={zeitraum.bis} onChange={ev => setZeitraum(z => ({ ...z, bis: ev.target.value }))} style={{ ...inputStyle(), marginTop:3 }} /></label>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
+            <label style={{ fontSize:12, color:"var(--muted)" }}>von<input type="date" value={zeitraum.von} onChange={ev => setZeitraum(z => ({ ...z, von: ev.target.value }))} style={{ ...inputStyle(), marginTop:4 }} /></label>
+            <label style={{ fontSize:12, color:"var(--muted)" }}>bis<input type="date" value={zeitraum.bis} onChange={ev => setZeitraum(z => ({ ...z, bis: ev.target.value }))} style={{ ...inputStyle(), marginTop:4 }} /></label>
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
             <button onClick={() => datevExport("ausgang")} style={knopf(true)}><Download size={13} /> Ausgangsrechnungen aller Baustellen</button>
             <button onClick={() => datevExport("eingang")} style={knopf(true)}><Download size={13} /> Eingangsrechnungen und Zahlungen</button>
           </div>
-          <div style={{ color:"var(--muted)", fontSize:11, marginTop:8, lineHeight:1.45 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, lineHeight:1.45 }}>
             DATEV-Buchungsstapel (EXTF) mit Baustelle als Kostenstelle (KOST1). Konten unter Parameter › Lohn & Geräte › DATEV. Die Finanzbuchhaltung selbst (Abschluss, UStVA) macht der Steuerberater.
           </div>
         </div>

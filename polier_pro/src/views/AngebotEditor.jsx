@@ -601,7 +601,7 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
   const schliessen = async () => { if (await verlassenBestaetigen()) onClose(); };
   const speicherStatus = speicherFehler ? <span role="alert" style={{ color:"var(--red)" }}>{speicherFehler}</span>
     : speichertLaedt ? "Speichert …"
-    : geaendert ? <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:"var(--akzent)" }} />Nicht gespeichert</span>
+    : geaendert ? <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:"var(--akzent)" }} />Nicht gespeichert</span>
     : gespeichertAm ? `Gespeichert ${gespeichertAm.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" })}` : null;
 
   function exportPDF() {
@@ -676,7 +676,7 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
   <div style="display:flex;gap:14px;align-items:center;">
     ${eigeneFirma?.logo
       ? `<img class="logo-img" src="${eigeneFirma.logo}" alt="Logo"/>`
-      : `<div class="logo-mark">★</div>`}
+      : ""}
     <div>
       <div class="firma-name">${escapeHtml(eigeneFirma?.name)||"Polaris"}</div>
       <div class="firma-info">
@@ -947,32 +947,32 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
       <div className="voll-overlay" style={{ position:"fixed", top:0, left:0, right:0, bottom:0,
         background:"var(--bg)", zIndex:700, overflowY:"auto",
         WebkitOverflowScrolling:"touch" }}>
-        <div style={{ background:"var(--surface)", padding:"10px 18px",
-          paddingTop:"calc(14px + env(safe-area-inset-top))",
+        <div style={{ background:"var(--surface)", padding:"12px 20px",
+          paddingTop:"calc(16px + env(safe-area-inset-top))",
           borderBottom:"3px solid var(--yellow)", position:"sticky", top:0,
           display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:16,
+          <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:16,
             display:"flex", alignItems:"center", gap:8 }}>
             <ClipboardList size={15} /> LV-Vorlage laden
           </div>
           <button onClick={() => setVonVorlage(false)}
             style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-              color:"var(--text)", borderRadius:8, padding:"6px 14px",
+              color:"var(--text)", borderRadius:8, padding:"8px 16px",
               cursor:"pointer", fontFamily:"inherit", display:"flex" }}><X size={15} /></button>
         </div>
-        <div style={{ padding:"14px 16px" }}>
+        <div style={{ padding:"16px 16px" }}>
           {lvVorlagen.length === 0 && (
-            <div style={{ color:"var(--muted)", textAlign:"center", padding:17 }}>
+            <div style={{ color:"var(--muted)", textAlign:"center", padding:16 }}>
               Keine Vorlagen vorhanden · Administrator anlegen lassen
             </div>
           )}
           {lvVorlagen.map(v => (
             <div key={v.id} onClick={() => vorlageLaden(v)}
               style={{ background:"var(--surface)", borderRadius:12,
-                padding:"9px 14px", marginBottom:6, cursor:"pointer",
+                padding:"8px 16px", marginBottom:8, cursor:"pointer",
                 border:"1.5px solid var(--border)" }}>
-              <div style={{ color:"var(--text)", fontWeight:700 }}>{v.name}</div>
-              <div style={{ color:"var(--muted)", fontSize:12, marginTop:3 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600 }}>{v.name}</div>
+              <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                 {v.positionen.length} Positionen · {v.gewerk}
               </div>
             </div>
@@ -989,36 +989,36 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
       <div className="voll-overlay" style={{ position:"fixed", top:0, left:0, right:0, bottom:0,
         background:"var(--bg)", zIndex:700, overflowY:"auto",
         WebkitOverflowScrolling:"touch" }}>
-        <div style={{ background:"var(--surface)", padding:"10px 18px",
-          paddingTop:"calc(14px + env(safe-area-inset-top))",
+        <div style={{ background:"var(--surface)", padding:"12px 20px",
+          paddingTop:"calc(16px + env(safe-area-inset-top))",
           borderBottom:"3px solid var(--green)", position:"sticky", top:0,
           display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ color:"var(--green)", fontWeight:700, fontSize:16,
+          <div style={{ color:"var(--green)", fontWeight: 600, fontSize:16,
             display:"flex", alignItems:"center", gap:8 }}>
             <CircleCheckBig size={15} /> Aus Aufgaben importieren
           </div>
           <button onClick={() => setVonAufgabe(false)}
             style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-              color:"var(--text)", borderRadius:8, padding:"6px 14px",
+              color:"var(--text)", borderRadius:8, padding:"8px 16px",
               cursor:"pointer", fontFamily:"inherit", display:"flex" }}><X size={15} /></button>
         </div>
-        <div style={{ padding:"14px 16px" }}>
+        <div style={{ padding:"16px 16px" }}>
           {aufgaben.length === 0 && (
-            <div style={{ color:"var(--muted)", textAlign:"center", padding:17 }}>
+            <div style={{ color:"var(--muted)", textAlign:"center", padding:16 }}>
               Keine Aufgaben vorhanden
             </div>
           )}
           {aufgaben.map(aufg => (
             <div key={aufg.id} onClick={() => aufgabeImportieren(aufg)}
               style={{ background:"var(--surface)", borderRadius:12,
-                padding:"9px 14px", marginBottom:6, cursor:"pointer",
+                padding:"8px 16px", marginBottom:8, cursor:"pointer",
                 border:"1.5px solid var(--border)",
                 borderLeftWidth:4,
                 borderLeftColor:AUFGABEN_TYPEN[aufg.typ]?.farbe||"var(--muted)" }}>
-              <div style={{ color:"var(--text)", fontWeight:700 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600 }}>
                 {AUFGABEN_TYPEN[aufg.typ]?.icon} {aufg.titel}
               </div>
-              <div style={{ color:"var(--muted)", fontSize:12, marginTop:3 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                 {aufg.m2 ? aufg.m2+" m²" : ""} · {AUFGABEN_TYPEN[aufg.typ]?.label}
               </div>
             </div>
@@ -1051,7 +1051,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
           <div style={{ flex:1, minWidth:0 }}>
             <input className="desk-feld" value={a.titel || ""} disabled={gesperrt} aria-label="Titel des Angebots" placeholder="Titel des Angebots"
               onChange={e => setA(x => ({ ...x, titel: e.target.value }))}
-              style={{ fontSize:24, lineHeight:"32px", fontWeight:500, width:"100%", marginLeft:-6 }} />
+              style={{ fontSize:24, lineHeight:"32px", fontWeight:500, width:"100%", marginLeft:-8 }} />
             <div style={{ display:"flex", alignItems:"center", gap:8, color:"var(--text2)", marginTop:4 }}>
               <span>An</span>
               <input className="desk-feld" value={a.empfaenger || ""} disabled={gesperrt} aria-label="Empfänger" placeholder="Empfänger eintragen"
@@ -1202,12 +1202,12 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
   // Eine LV-Zeile als Karte: auf dem Handy die Liste, auf dem Desktop das
   // Seitenfeld der ausgewählten Tabellenzeile (imPanel).
   const positionsKarte = (pos, i, imPanel = false) => istTitel(pos) ? (
-              <div key={pos.id} style={{ background:"var(--surface2)", borderRadius:10, padding:"8px 12px", marginBottom:6,
+              <div key={pos.id} style={{ background:"var(--surface2)", borderRadius:10, padding:"8px 12px", marginBottom:8,
                 border:"1.5px solid var(--border)", display:"flex", alignItems:"center", gap:8 }}>
                 <input value={titelName(pos)} disabled={gesperrt}
                   onChange={e => updatePos(pos.id, "bez", `── ${e.target.value} ──`)}
-                  style={{ ...inputStyle(), flex:1, fontWeight:800, fontSize:13, padding:"7px 9px" }} />
-                <div style={{ color:"var(--text)", fontWeight:800, fontSize:13, whiteSpace:"nowrap" }}>
+                  style={{ ...inputStyle(), flex:1, fontWeight: 600, fontSize:13, padding:"8px 8px" }} />
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, whiteSpace:"nowrap" }}>
                   {(tSummen[pos.id] || 0).toLocaleString("de-DE", { minimumFractionDigits:2, maximumFractionDigits:2 })} €
                 </div>
                 {!gesperrt && (
@@ -1217,12 +1217,12 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               </div>
             ) : (
               <div key={pos.id} style={imPanel ? {} : { background:"var(--surface)", borderRadius:12,
-                padding:"9px 14px", marginBottom:6,
+                padding:"8px 16px", marginBottom:8,
                 border:"1.5px solid var(--border)" }}>
                 <div style={{ display:"flex", justifyContent:"space-between",
-                  alignItems:"center", marginBottom:6 }}>
-                  <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700,
-                    display:"flex", alignItems:"center", gap:6 }}>
+                  alignItems:"center", marginBottom:8 }}>
+                  <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+                    display:"flex", alignItems:"center", gap:8 }}>
                     {pruefung.jePosition[pos.id] && (
                       <span title={pruefung.jePosition[pos.id].text}
                         style={{ width:9, height:9, borderRadius:"50%", display:"inline-block",
@@ -1237,80 +1237,80 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                     <button onClick={() => removePos(pos.id)}
                       style={{ background:"var(--rbg)", color:"var(--red)",
                         border:"none", borderRadius:6, padding:"2px 8px",
-                        cursor:"pointer", fontSize:11, fontFamily:"inherit", display:"flex" }}><X size={12} /></button>
+                        cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><X size={12} /></button>
                   )}
                 </div>
                 <input value={pos.bez} disabled={gesperrt}
                   onChange={e=>updatePos(pos.id,"bez",e.target.value)}
                   placeholder="Kurztext"
-                  style={{ ...inputStyle(), marginBottom:6, fontSize:13 }} />
+                  style={{ ...inputStyle(), marginBottom:8, fontSize:13 }} />
                 <textarea value={pos.langtext || ""} disabled={gesperrt} rows={pos.langtext ? 3 : 1}
                   onChange={e=>updatePos(pos.id,"langtext",e.target.value)}
                   placeholder="Langtext (optional)"
-                  style={{ ...inputStyle(), marginBottom:6, fontSize:12, resize:"vertical" }} />
-                <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:8 }}>
+                  style={{ ...inputStyle(), marginBottom:8, fontSize:12, resize:"vertical" }} />
+                <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
                   <select value={positionsart(pos)} disabled={gesperrt}
                     onChange={e=>updatePos(pos.id,"art",e.target.value)}
-                    style={{ ...inputStyle(), padding:"6px 8px", fontSize:12, width:"auto" }}>
+                    style={{ ...inputStyle(), padding:"8px 8px", fontSize:12, width:"auto" }}>
                     {POSITIONSARTEN.map(([k,l]) => <option key={k} value={k}>{l}</option>)}
                   </select>
-                  {!inSumme(pos) && <span style={{ color:"var(--muted)", fontSize:11 }}>nicht in der Angebotssumme</span>}
+                  {!inSumme(pos) && <span style={{ color:"var(--muted)", fontSize:12 }}>nicht in der Angebotssumme</span>}
                 </div>
                 {/* Im Desktop-Seitenfeld stehen Menge, Einheit und EP schon in der Tabellenzeile */}
-                {!imPanel && <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
+                {!imPanel && <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
                   <div>
-                    <div style={{ color:"var(--muted)", fontSize:10,
-                      marginBottom:3 }}>Menge</div>
+                    <div style={{ color:"var(--muted)", fontSize:12,
+                      marginBottom:4 }}>Menge</div>
                     <input type="number" value={pos.menge||""} disabled={gesperrt}
                       onChange={e=>updatePos(pos.id,"menge",e.target.value)}
-                      style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+                      style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
                   </div>
                   <div>
-                    <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Einheit</div>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Einheit</div>
                     <select value={pos.einheit} disabled={gesperrt}
                       onChange={e=>updatePos(pos.id,"einheit",e.target.value)}
-                      style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }}>
+                      style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }}>
                       {["m²","m³","m","t","h","Stk","pau"].map(u=><option key={u}>{u}</option>)}
                     </select>
                   </div>
                   <div>
-                    <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>
                       EP (€/{pos.einheit}){pos.kalk && " · kalkuliert"}
                     </div>
                     <input type="number" value={pos.ep||""} disabled={gesperrt || !!pos.kalk}
                       onChange={e=>updatePos(pos.id,"ep",e.target.value)}
-                      style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+                      style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
                   </div>
                 </div>}
-                <div style={{ display:"flex", gap:10, alignItems:"flex-end", marginTop:6 }}>
+                <div style={{ display:"flex", gap:12, alignItems:"flex-end", marginTop:8 }}>
                   <div style={{ width:"33%", minWidth:90 }}>
-                    <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Rabatt (%)</div>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Rabatt (%)</div>
                     <input type="number" value={pos.rabatt||""} disabled={gesperrt}
                       onChange={e=>updatePos(pos.id,"rabatt",e.target.value)}
                       placeholder="0" min="0" max="100"
-                      style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+                      style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
                   </div>
                   {!gesperrt && (
                     <button onClick={() => kalkUmschalten(pos.id)}
                       style={imPanel ? { background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)", borderRadius:8, height:36, padding:"0 12px", cursor:"pointer", fontSize:14, fontFamily:"inherit", whiteSpace:"nowrap" } : { background: pos.kalk ? "var(--ybg)" : "var(--surface2)",
                         color: pos.kalk ? "var(--ydark)" : "var(--muted)",
                         border:`1px solid ${pos.kalk ? "var(--yellow)" : "var(--border)"}`,
-                        borderRadius:8, padding:"8px 10px", cursor:"pointer",
-                        fontSize:11.5, fontWeight:700, fontFamily:"inherit" }}>
+                        borderRadius:8, padding:"8px 12px", cursor:"pointer",
+                        fontSize:12, fontWeight: 600, fontFamily:"inherit" }}>
                       {pos.kalk ? "Kalkulation aus" : "Kalkulieren"}
                     </button>
                   )}
                 </div>
                 {pos.stammpositionId && (stammpositionen.find(s => s.id === pos.stammpositionId)?.variablen || []).length > 0 && (
-                  <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:6 }}>
+                  <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:8 }}>
                     {stammpositionen.find(s => s.id === pos.stammpositionId).variablen.map(v => (
                       <div key={v.name} style={{ minWidth:110 }}>
-                        <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>{v.bez || v.name}</div>
+                        <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>{v.bez || v.name}</div>
                         <input type="number" step="0.01" disabled={gesperrt}
                           value={pos.variablen?.[v.name] ?? v.standard ?? ""}
                           onChange={e => setA(x => ({ ...x, positionen: x.positionen.map(p => p.id === pos.id
                             ? positionVariableAendern(p, v.name, e.target.value, stammpositionen, kalkulationspreise) : p) }))}
-                          style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} />
+                          style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
                       </div>
                     ))}
                   </div>
@@ -1320,10 +1320,10 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                     menge={pos.menge} gesperrt={gesperrt}
                     onChange={neueKalk => kalkAendern(pos.id, neueKalk)} />
                 )}
-                <div style={{ textAlign:"right", marginTop:6,
-                  color: inSumme(pos) ? "var(--yellow)" : "var(--muted)", fontWeight:800, fontSize:14 }}>
+                <div style={{ textAlign:"right", marginTop:8,
+                  color: inSumme(pos) ? "var(--yellow)" : "var(--muted)", fontWeight: 600, fontSize:14 }}>
                   {pos.rabatt > 0 && (
-                    <span style={{ color:"var(--muted)", fontWeight:600, fontSize:12, marginRight:7,
+                    <span style={{ color:"var(--muted)", fontWeight:600, fontSize:12, marginRight:8,
                       textDecoration:"line-through" }}>
                       {((pos.menge||0)*(pos.ep||0)).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €
                     </span>
@@ -1331,7 +1331,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                   {gpOf(pos).toLocaleString("de-DE", {minimumFractionDigits:2,maximumFractionDigits:2})} €
                 </div>
                 {(pruefung.jePosition[pos.id]?.ampel === "rot" || pruefung.jePosition[pos.id]?.ampel === "gelb" || pos.ki?.herleitung || pos.ki?.hinweis) && (
-                  <div style={{ marginTop:5, fontSize:11.5, lineHeight:1.45 }}>
+                  <div style={{ marginTop:4, fontSize:12, lineHeight:1.45 }}>
                     {(pruefung.jePosition[pos.id]?.ampel === "rot" || pruefung.jePosition[pos.id]?.ampel === "gelb") && (
                       <div style={{ color: AMPEL_FARBE[pruefung.jePosition[pos.id].ampel] === "var(--yellow)" ? "var(--ydark)" : AMPEL_FARBE[pruefung.jePosition[pos.id].ampel] }}>
                         {pruefung.jePosition[pos.id].text}
@@ -1349,40 +1349,40 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
       {aufmassOverlay}
       {/* Header (Handy) — auf dem Desktop steht der Kopf im Inhalt */}
       {!istDesktop && (
-      <div style={{ background:"var(--surface)", padding:"10px 16px",
-        paddingTop:"calc(14px + env(safe-area-inset-top))",
+      <div style={{ background:"var(--surface)", padding:"12px 16px",
+        paddingTop:"calc(16px + env(safe-area-inset-top))",
         borderBottom:"1px solid var(--border)", position:"sticky", top:0,
         zIndex:10, display:"flex", justifyContent:"space-between",
         alignItems:"center" }}>
         <button onClick={schliessen}
           style={{ background:"var(--surface2)", border:"1.5px solid var(--border)",
-            color:"var(--text)", borderRadius:10, padding:"7px 14px",
+            color:"var(--text)", borderRadius:10, padding:"8px 16px",
             cursor:"pointer", fontFamily:"inherit", display:"flex" }}><ChevronLeft size={16} /></button>
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:14,
-          flex:1, textAlign:"center", margin:"0 10px" }}>{a.titel}</div>
-        <div style={{ display:"flex", gap:6 }}>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14,
+          flex:1, textAlign:"center", margin:"0 12px" }}>{a.titel}</div>
+        <div style={{ display:"flex", gap:8 }}>
           <button onClick={exportCSV}
             style={{ background:"var(--surface2)", color:"var(--text)",
               border:"1.5px solid var(--border)", borderRadius:8,
-              padding:"6px 10px", cursor:"pointer", fontSize:12,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}><ChartColumn size={12} /> CSV</button>
+              padding:"8px 12px", cursor:"pointer", fontSize:12,
+              fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}><ChartColumn size={12} /> CSV</button>
           <button onClick={exportWord} disabled={wordLaedt}
             style={{ background:"var(--surface2)", color:"var(--text)",
               border:"1.5px solid var(--border)", borderRadius:8,
-              padding:"6px 10px", cursor: wordLaedt ? "default" : "pointer", fontSize:12,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+              padding:"8px 12px", cursor: wordLaedt ? "default" : "pointer", fontSize:12,
+              fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}>
             {wordLaedt ? <Spinner size={12} /> : <FileText size={12} />} Word
           </button>
           <button onClick={exportPDF}
-            style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-              borderRadius:8, padding:"6px 12px", fontWeight:700,
+            style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+              borderRadius:8, padding:"8px 12px", fontWeight: 600,
               cursor:"pointer", fontSize:12, fontFamily:"inherit",
-              display:"flex", alignItems:"center", gap:5 }}><FileText size={12} /> PDF</button>
+              display:"flex", alignItems:"center", gap:4 }}><FileText size={12} /> PDF</button>
         </div>
       </div>
       )}
 
-      <div style={istDesktop ? { padding:"0 0 48px" } : { padding:"16px 14px 100px" }}>
+      <div style={istDesktop ? { padding:"0 0 48px" } : { padding:"16px 16px 100px" }}>
         {lokalerEntwurf && !gesperrt && (
           <div role="status" style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap", background:"var(--surface)", border:"1px solid var(--akzent)",
             borderRadius:12, padding:"12px 16px", marginBottom:16 }}>
@@ -1404,16 +1404,16 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
           return (
             <div style={d ? { background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"16px 20px",
                 marginBottom:16, display:"flex", justifyContent:"space-between", alignItems:"flex-end", gap:24 }
-              : { background:"#1a1a1a", borderRadius:14, padding:"10px 18px", marginBottom:12, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              : { background:"var(--text)", borderRadius:14, padding:"12px 20px", marginBottom:12, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
               <div>
-                <div style={{ color: d ? "var(--text2)" : "#888", fontSize: d ? 13 : 11 }}>Angebotssumme (brutto)</div>
+                <div style={{ color: d ? "var(--text2)" : "var(--muted)", fontSize: d ? 13 : 11 }}>Angebotssumme (brutto)</div>
                 <div style={d ? { color:"var(--text)", fontFamily:"var(--font-zahl)", fontWeight:500, fontSize:28, lineHeight:"36px", marginTop:4, fontVariantNumeric:"tabular-nums" }
-                  : { color:"#F5C400", fontWeight:900, fontSize:26, marginTop:2 }}>{f(bruttoGesamt)} €</div>
+                  : { color:"var(--akzent)", fontWeight: 600, fontSize:28, marginTop:2 }}>{f(bruttoGesamt)} €</div>
               </div>
               <div style={{ textAlign:"right" }}>
-                <div style={{ color: d ? "var(--text2)" : "#888", fontSize: d ? 13 : 11 }}>Netto</div>
+                <div style={{ color: d ? "var(--text2)" : "var(--muted)", fontSize: d ? 13 : 11 }}>Netto</div>
                 <div style={{ color: d ? "var(--text)" : "#fff", fontWeight: d ? 500 : 700, fontSize: d ? 16 : 14, fontFamily: d ? "var(--font-zahl)" : undefined }}>{f(netto)} €</div>
-                <div style={{ color: d ? "var(--text2)" : "#888", fontSize: d ? 13 : 11, marginTop:2 }}>MwSt. {f(mwstBetrag)} €</div>
+                <div style={{ color: d ? "var(--text2)" : "var(--muted)", fontSize: d ? 13 : 11, marginTop:2 }}>MwSt. {f(mwstBetrag)} €</div>
               </div>
             </div>
           );
@@ -1421,22 +1421,22 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
 
         {gesperrt && (
           <div style={{ background:"var(--gbg)", border:"1.5px solid var(--green)", borderRadius:10,
-            padding:"9px 14px", marginBottom:10, color:"var(--green)", fontSize:12.5, fontWeight:600,
-            display:"flex", alignItems:"center", gap:7 }}>
+            padding:"8px 16px", marginBottom:12, color:"var(--green)", fontSize:13, fontWeight:600,
+            display:"flex", alignItems:"center", gap:8 }}>
             {layoutText("🔒 Digital angenommen und gesperrt — keine Änderungen mehr möglich.")}
           </div>
         )}
 
         {/* Tab-Toggle — auf dem Desktop stehen Positionen und Einstellungen nebeneinander */}
-        <div style={{ display: istDesktop ? "none" : "flex", gap:6, marginBottom:10 }}>
+        <div style={{ display: istDesktop ? "none" : "flex", gap:8, marginBottom:12 }}>
           {[["positionen",ClipboardList,"Positionen"],["einstellungen",Settings,"Einstellungen"]].map(([k,Icon,l]) => (
             <button key={k} onClick={() => setAnsicht(k)}
               style={{ flex:1, background: ansicht===k ? "var(--yellow)" : "var(--surface2)",
-                color: ansicht===k ? "#1a1200" : "var(--muted)",
+                color: ansicht===k ? "var(--auf-haupt)" : "var(--muted)",
                 border:`1.5px solid ${ansicht===k ? "var(--yellow)" : "var(--border)"}`,
-                borderRadius:10, padding:9, fontWeight: ansicht===k ? 700 : 400,
+                borderRadius:10, padding:8, fontWeight: ansicht===k ? 700 : 400,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}><Icon size={13} /> {l}</button>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}><Icon size={13} /> {l}</button>
           ))}
         </div>
 
@@ -1445,93 +1445,93 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
         {(istDesktop || ansicht === "positionen") && (
           <div style={istDesktop ? { flex:"2 1 0", minWidth:0 } : undefined}>
             {/* Import-Buttons */}
-            {!gesperrt && !istDesktop && <div className="angebot-werkzeuge" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:9 }}>
+            {!gesperrt && !istDesktop && <div className="angebot-werkzeuge" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
               <button onClick={() => setVonKI(true)}
                 style={{ background:"var(--ybg)", color:"var(--ydark)",
-                  border:"1.5px solid var(--yellow)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700,
+                  border:"1.5px solid var(--yellow)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600,
                   fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}><Sparkles size={12} /> Per KI</button>
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><Sparkles size={12} /> Per KI</button>
               <button onClick={() => setVonVorlage(true)}
                 style={{ background:"var(--bbg)", color:"var(--blue)",
-                  border:"1.5px solid var(--blue)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700,
+                  border:"1.5px solid var(--blue)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600,
                   fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}><ClipboardList size={12} /> Aus Vorlage</button>
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><ClipboardList size={12} /> Aus Vorlage</button>
               <button onClick={() => setVonAufgabe(true)}
                 style={{ background:"var(--gbg)", color:"var(--green)",
-                  border:"1.5px solid var(--green)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700,
+                  border:"1.5px solid var(--green)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600,
                   fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}><CircleCheckBig size={12} /> Aus Aufgaben</button>
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><CircleCheckBig size={12} /> Aus Aufgaben</button>
               <button onClick={() => addPosition({ bez:"", einheit:"m²", menge:0, ep:0 })}
                 style={{ background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
                   cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}><Plus size={12} /> Manuell</button>
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><Plus size={12} /> Manuell</button>
               <button onClick={() => gaebInputRef.current?.click()}
                 style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 <Upload size={12} /> GAEB-LV importieren (D81/D83/D85/D86)
               </button>
               <button onClick={() => gaebXmlInputRef.current?.click()}
                 style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 <Upload size={12} /> GAEB-XML importieren (X83/X84/X86)
               </button>
               <button onClick={() => gaebPreisInputRef.current?.click()}
                 style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                  cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 <Upload size={12} /> GAEB-Preise einspielen (D84/D86)
               </button>
               {a.positionen.length > 0 && (
                 <button onClick={gaebExportieren}
                   style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <ChartColumn size={12} /> GAEB-LV exportieren (unbepreist)
                 </button>
               )}
               {a.positionen.length > 0 && (
                 <button onClick={gaebPreiseExportieren}
                   style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <ChartColumn size={12} /> GAEB-Angebot exportieren (D84, bepreist)
                 </button>
               )}
               {a.positionen.length > 0 && !gesperrt && (
                 <button onClick={() => setPreisspiegelOffen(true)}
                   style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <ChartColumn size={12} /> NU-Preisspiegel
                 </button>
               )}
               {a.positionen.length > 0 && (
                 <button onClick={gaebX84Exportieren}
                   style={{ background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <ChartColumn size={12} /> GAEB X84
                 </button>
               )}
               {a.positionen.length > 0 && (
                 <button onClick={efbExportieren}
                   style={{ background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <FileText size={12} /> EFB 221/223
                 </button>
               )}
@@ -1545,9 +1545,9 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               {a.positionen.length > 0 && (
                 <button onClick={kalkulationExportieren}
                   style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-                    cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                   <ChartColumn size={12} /> Kalkulation als Excel exportieren
                 </button>
               )}
@@ -1564,18 +1564,18 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             {gaebPreisExportInfo && (
               <div style={{ background: gaebPreisExportInfo.warnungen > 0 ? "var(--ybg)" : "var(--gbg)",
                 color: gaebPreisExportInfo.warnungen > 0 ? "var(--ydark)" : "var(--green)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>
                 ✓ {gaebPreisExportInfo.anzahl} Position(en) als bepreiste GAEB-Datei exportiert
                 {gaebPreisExportInfo.warnungen > 0 && <> — {gaebPreisExportInfo.warnungen} ohne Ordnungszahl übersprungen</>}.
               </div>
             )}
             {gaebFehler && (
               <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>{gaebFehler}</div>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>{gaebFehler}</div>
             )}
             {gaebInfo && (
               <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>
                 ✓ {gaebInfo.anzahl} Positionen aus GAEB-Datei importiert — Preise und ggf. Gruppenkopfzeilen bitte prüfen.
                 {gaebInfo.warnungen.length > 0 && (
                   <div style={{ marginTop:4, color:"var(--muted)" }}>
@@ -1586,11 +1586,11 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             )}
             {gaebXmlFehler && (
               <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>{gaebXmlFehler}</div>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>{gaebXmlFehler}</div>
             )}
             {gaebXmlInfo && (
               <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>
                 ✓ {gaebXmlInfo.anzahl} Positionen aus GAEB-XML-Datei importiert — Preise und ggf. Gruppenkopfzeilen bitte prüfen.
                 {gaebXmlInfo.warnungen.length > 0 && (
                   <div style={{ marginTop:4, color:"var(--muted)" }}>
@@ -1601,11 +1601,11 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             )}
             {gaebPreisFehler && (
               <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>{gaebPreisFehler}</div>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>{gaebPreisFehler}</div>
             )}
             {gaebPreisInfo && (
               <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12 }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12 }}>
                 {gaebPreisInfo.treffer > 0
                   ? <>✓ {gaebPreisInfo.treffer} Einheitspreise eingespielt{gaebPreisInfo.fehlend > 0 && <> — {gaebPreisInfo.fehlend} Ordnungszahl(en) aus der Preisdatei ohne passende Position gefunden</>}.</>
                   : <>✓ {gaebPreisInfo.neu} Positionen als eigenständiger Preisimport angelegt (keine passende Ordnungszahl in der bestehenden Liste gefunden) — Bezeichnung bitte nachtragen.</>}
@@ -1619,9 +1619,9 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
 
             {kiInfo && (
               <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12, color:"var(--text)" }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12, color:"var(--text)" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                  <div style={{ fontWeight:700 }}>
+                  <div style={{ fontWeight: 600 }}>
                     {kiInfo.vorkalkuliert
                       ? <>{kiInfo.anzahl} Positionen vorkalkuliert{kiInfo.gemerkt > 0 && `, ${kiInfo.gemerkt} als Stammposition gemerkt`}. Begründung je Position im Seitenfeld</>
                       : <>✓ {kiInfo.anzahl} Positionen von der KI übernommen</>}
@@ -1631,7 +1631,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                     color:"var(--muted)", cursor:"pointer", display:"flex" }}><X size={13} /></button>
                 </div>
                 {kiInfo.annahmen?.length > 0 && (
-                  <div style={{ marginTop:5, color:"var(--muted)" }}>
+                  <div style={{ marginTop:4, color:"var(--muted)" }}>
                     Annahmen: {kiInfo.annahmen.join(" · ")}
                   </div>
                 )}
@@ -1640,7 +1640,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             {(pruefung.zaehler.rot > 0 || pruefung.zaehler.gelb > 0) && (
               <div style={{ background: pruefung.zaehler.rot > 0 ? "var(--rbg)" : "var(--ybg)",
                 color: pruefung.zaehler.rot > 0 ? "var(--red)" : "var(--ydark)", borderRadius:10,
-                padding:"8px 12px", marginBottom:9, fontSize:12, display:"flex", alignItems:"center", gap:6 }}>
+                padding:"8px 12px", marginBottom:8, fontSize:12, display:"flex", alignItems:"center", gap:8 }}>
                 <TriangleAlert size={13} />
                 Preisprüfung: {pruefung.zaehler.rot > 0 && <>{pruefung.zaehler.rot} rot</>}
                 {pruefung.zaehler.rot > 0 && pruefung.zaehler.gelb > 0 && " · "}
@@ -1649,14 +1649,14 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             )}
 
             {(markZahl.rot > 0 || markZahl.gelb > 0 || markFilter.size > 0) && a.positionen.length > 0 && (
-              <div role="group" aria-label="Positionen filtern" style={{ display:"flex", alignItems:"center", gap:6, marginBottom:9, flexWrap:"wrap", fontSize:13 }}>
+              <div role="group" aria-label="Positionen filtern" style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8, flexWrap:"wrap", fontSize:13 }}>
                 <span style={{ color:"var(--text2)", marginRight:2 }}>Anzeigen</span>
                 {[["alle", "Alle", null], ["rot", `Rot ${markZahl.rot}`, "var(--red)"], ["gelb", `Gelb ${markZahl.gelb}`, "var(--yellow)"]].map(([f, l, farbe]) => {
                   const an = f === "alle" ? markFilter.size === 0 : markFilter.has(f);
                   return (
                     <button key={f} aria-pressed={an} disabled={f !== "alle" && !markZahl[f] && !markFilter.has(f)}
                       onClick={() => (f === "alle" ? setMarkFilter(new Set()) : markUmschalten(f))}
-                      style={{ display:"inline-flex", alignItems:"center", gap:6, height:28, padding:"0 10px", borderRadius:14, fontFamily:"inherit", fontSize:13, cursor:"pointer",
+                      style={{ display:"inline-flex", alignItems:"center", gap:8, height:28, padding:"0 12px", borderRadius:14, fontFamily:"inherit", fontSize:13, cursor:"pointer",
                         border: `1px solid ${an ? "var(--text)" : "var(--border2)"}`, background: an ? "var(--surface2)" : "var(--surface)", color:"var(--text)",
                         opacity: f !== "alle" && !markZahl[f] && !markFilter.has(f) ? 0.5 : 1 }}>
                       {farbe && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:farbe }} />}{l}
@@ -1688,7 +1688,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                   <div style={{ display:"flex", gap:8, padding:"12px 16px", borderTop:"1px solid var(--border)" }}>
                     {[["Position", { bez:"", einheit:"m²", menge:0, ep:0 }], ["Titel", { bez:"── Neuer Titel ──", einheit:"", menge:0, ep:0 }]].map(([l, neu]) => (
                       <button key={l} className="desk-nav" onClick={() => { setAuswahlId(addPosition(neu)); setRechts("position"); }}
-                        style={{ display:"flex", alignItems:"center", gap:6, height:32, padding:"0 10px", background:"none", border:"none",
+                        style={{ display:"flex", alignItems:"center", gap:8, height:32, padding:"0 12px", background:"none", border:"none",
                           color:"var(--text2)", cursor:"pointer", fontFamily:"inherit", fontSize:14 }}>
                         <Plus size={16} strokeWidth={1.5} /> {l}
                       </button>
@@ -1698,19 +1698,19 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               </div>
             ) : (<>
             {!gesperrt && (
-              <div style={{ display:"flex", gap:6, marginBottom:8 }}>
+              <div style={{ display:"flex", gap:8, marginBottom:8 }}>
                 <button onClick={() => addPosition({ bez:"── Neuer Titel ──", einheit:"", menge:0, ep:0 })}
                   style={{ flex:1, background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)", borderRadius:10,
-                    padding:"8px 0", cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit" }}>+ Titel</button>
+                    padding:"8px 0", cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit" }}>+ Titel</button>
                 <button onClick={() => addPosition({ bez:"", einheit:"m²", menge:0, ep:0 })}
                   style={{ flex:1, background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)", borderRadius:10,
-                    padding:"8px 0", cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit" }}>+ Position</button>
+                    padding:"8px 0", cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit" }}>+ Position</button>
               </div>
             )}
 
             {/* Positionen */}
             {a.positionen.length === 0 && (
-              <div style={{ textAlign:"center", padding:"23px 20px", color:"var(--muted)",
+              <div style={{ textAlign:"center", padding:"24px 20px", color:"var(--muted)",
                 fontSize:13 }}>
                 Noch keine Positionen · Aus Vorlage oder Aufgaben importieren
               </div>
@@ -1728,7 +1728,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             {istDesktop && rechts === "preise" && preisePanel}
             <div style={istDesktop && rechts !== "angebot" ? { display:"none" } : undefined}>
             {!istDesktop && (
-              <details style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12 }}>
+              <details style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
                 <summary style={{ cursor:"pointer", fontWeight:600 }}>Preise dieses Angebots</summary>
                 <div style={{ marginTop:8 }}>{preisePanel}</div>
               </details>
@@ -1737,14 +1737,14 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               ["Titel","titel","Angebot Bodenplatte"],
               ["Empfänger","empfaenger","Auftraggeber GmbH"],
             ]).map(([l,k,ph]) => (
-              <div key={k} style={{ marginBottom:9 }}>
+              <div key={k} style={{ marginBottom:8 }}>
                 <Label>{l}</Label>
                 <input value={a[k]||""} disabled={gesperrt}
                   onChange={e=>setA(x=>({...x,[k]:e.target.value}))}
                   placeholder={ph} style={inputStyle()} />
               </div>
             ))}
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:9 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:8 }}>
               <div>
                 <Label>Angebotsdatum</Label>
                 <input type="date" value={a.datum} disabled={gesperrt}
@@ -1758,7 +1758,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                   style={inputStyle()} />
               </div>
             </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:9 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:8 }}>
               <div>
                 <Label>Rabatt (%)</Label>
                 <input type="number" value={a.rabatt||0} disabled={gesperrt}
@@ -1769,24 +1769,24 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                 <Label>MwSt (%)</Label>
                 <select value={a.mwst||19} disabled={gesperrt}
                   onChange={e=>setA(x=>({...x,mwst:Number(e.target.value)}))}
-                  style={{ ...inputStyle(), padding:"11px 12px" }}>
+                  style={{ ...inputStyle(), padding:"12px 12px" }}>
                   <option value={19}>19% (Standard)</option>
                   <option value={7}>7% (ermäßigt)</option>
                   <option value={0}>0% (steuerbefreit)</option>
                 </select>
               </div>
             </div>
-            <div style={{ marginBottom:9 }}>
+            <div style={{ marginBottom:8 }}>
               <Label>Status</Label>
               <select value={a.status} disabled={gesperrt || !versandErlaubt}
                 onChange={e=>setA(x=>({...x,status:e.target.value}))}
-                style={{ ...inputStyle(), padding:"11px 12px" }}>
+                style={{ ...inputStyle(), padding:"12px 12px" }}>
                 {[["entwurf","Entwurf"],["versendet","Versendet"],
                   ["angenommen","Angenommen"],["abgelehnt","Abgelehnt"]
                 ].map(([k,l])=><option key={k} value={k}>{l}</option>)}
               </select>
               {a.entschieden_am && (
-                <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:6 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>
                   Online {a.status === "angenommen" ? "angenommen" : "abgelehnt"} am{" "}
                   {new Date(a.entschieden_am).toLocaleDateString("de-DE")} von {a.entschieden_von}
                   {!gesperrt && " — bei einer Preisanpassung und erneutem Versand Status ggf. zurücksetzen."}
@@ -1797,64 +1797,64 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
             <Co2Panel positionen={a.positionen} kalkulationspreise={kalkulationspreise} eigeneFaktoren={co2Faktoren} />
 
             {onTerminplanErzeugen && tpVorschau.length > 0 && (
-              <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12 }}>
-                <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", marginBottom:6 }}>Terminplan aus Kalkulation</div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1.4fr", gap:6, marginBottom:8 }}>
-                  <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Kolonne (Pers.)</div>
-                    <input type="number" min="1" value={tp.kolonnenStaerke} onChange={e => setTp(x => ({ ...x, kolonnenStaerke: Number(e.target.value) || 1 }))} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} /></div>
-                  <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Std./Tag</div>
-                    <input type="number" min="1" value={tp.stundenProTag} onChange={e => setTp(x => ({ ...x, stundenProTag: Number(e.target.value) || 8 }))} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} /></div>
-                  <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Beginn</div>
-                    <input type="date" value={tp.start} onChange={e => setTp(x => ({ ...x, start: e.target.value }))} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} /></div>
+              <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, marginBottom:8 }}>Terminplan aus Kalkulation</div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1.4fr", gap:8, marginBottom:8 }}>
+                  <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Kolonne (Pers.)</div>
+                    <input type="number" min="1" value={tp.kolonnenStaerke} onChange={e => setTp(x => ({ ...x, kolonnenStaerke: Number(e.target.value) || 1 }))} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} /></div>
+                  <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Std./Tag</div>
+                    <input type="number" min="1" value={tp.stundenProTag} onChange={e => setTp(x => ({ ...x, stundenProTag: Number(e.target.value) || 8 }))} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} /></div>
+                  <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Beginn</div>
+                    <input type="date" value={tp.start} onChange={e => setTp(x => ({ ...x, start: e.target.value }))} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} /></div>
                 </div>
                 {tpVorschau.map((v, i) => (
-                  <div key={i} style={{ fontSize:12, color:"var(--text)", marginBottom:3 }}>
+                  <div key={i} style={{ fontSize:12, color:"var(--text)", marginBottom:4 }}>
                     {v.titel}: {v.soll_stunden.toLocaleString("de-DE")} h → <b>{v.dauer_tage} AT</b>
                     <span style={{ color:"var(--muted)" }}> ({new Date(v.beginn).toLocaleDateString("de-DE")} – {new Date(v.faellig_am).toLocaleDateString("de-DE")})</span>
                   </div>
                 ))}
                 <button onClick={terminplanAnlegen} disabled={!!tpMeldung && !tpMeldung.startsWith("Fehler")}
                   style={{ width:"100%", marginTop:8, background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)",
-                    borderRadius:10, padding:9, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+                    borderRadius:10, padding:8, fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>
                   {tpMeldung || "Als Vorgänge in den Bauablauf übernehmen"}
                 </button>
               </div>
             )}
 
             {(a.nachtrag_zu || nachtragZu) && (
-              <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12 }}>
-                <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", marginBottom:6 }}>
+              <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, marginBottom:8 }}>
                   Nachtrag{nachtragZu ? ` zu „${nachtragZu.titel}“` : ""}
                 </div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:6 }}>
-                  <select value={nInfo.grund || ""} disabled={gesperrt} onChange={e => setNInfo({ grund: e.target.value })} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }}>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
+                  <select value={nInfo.grund || ""} disabled={gesperrt} onChange={e => setNInfo({ grund: e.target.value })} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }}>
                     <option value="">Grund wählen …</option>
                     {NACHTRAG_GRUENDE.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                   </select>
-                  <select value={nInfo.status || "entwurf"} disabled={gesperrt} onChange={e => setNInfo({ status: e.target.value })} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }}>
+                  <select value={nInfo.status || "entwurf"} disabled={gesperrt} onChange={e => setNInfo({ status: e.target.value })} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }}>
                     {NACHTRAG_STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                   </select>
                 </div>
                 {nInfo.grund === "zusaetzlich" && !nInfo.angekuendigt_am && (
-                  <div style={{ color:"var(--red)", fontSize:11.5, marginBottom:6, lineHeight:1.4 }}>
+                  <div style={{ color:"var(--red)", fontSize:12, marginBottom:8, lineHeight:1.4 }}>
                     Zusätzliche Leistung: Mehrkosten VOR Ausführung schriftlich ankündigen (§ 2 Abs. 6 VOB/B), sonst droht der Verlust des Vergütungsanspruchs.
                   </div>
                 )}
-                <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Angekündigt am</div>
+                <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Angekündigt am</div>
                 <input type="date" value={nInfo.angekuendigt_am || ""} disabled={gesperrt} onChange={e => setNInfo({ angekuendigt_am: e.target.value })}
-                  style={{ ...inputStyle(), padding:"7px 9px", fontSize:12, marginBottom:6 }} />
+                  style={{ ...inputStyle(), padding:"8px 8px", fontSize:12, marginBottom:8 }} />
                 <textarea value={nInfo.beschreibung || ""} disabled={gesperrt} rows={2} placeholder="Sachverhalt: Was ist anders als vereinbart, wer hat es angeordnet, seit wann?"
-                  onChange={e => setNInfo({ beschreibung: e.target.value })} style={{ ...inputStyle(), fontSize:12, marginBottom:6, resize:"vertical" }} />
+                  onChange={e => setNInfo({ beschreibung: e.target.value })} style={{ ...inputStyle(), fontSize:12, marginBottom:8, resize:"vertical" }} />
                 <textarea value={nInfo.begruendung || ""} disabled={gesperrt} rows={5} placeholder="Begründung an den Auftraggeber"
-                  onChange={e => setNInfo({ begruendung: e.target.value })} style={{ ...inputStyle(), fontSize:12, marginBottom:6, resize:"vertical" }} />
-                {nachtragFehler && <div style={{ color:"var(--red)", fontSize:11.5, marginBottom:6 }}>{nachtragFehler}</div>}
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6 }}>
+                  onChange={e => setNInfo({ begruendung: e.target.value })} style={{ ...inputStyle(), fontSize:12, marginBottom:8, resize:"vertical" }} />
+                {nachtragFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:8 }}>{nachtragFehler}</div>}
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
                   <button onClick={nachtragBegruendenKI} disabled={nachtragKi || gesperrt || !nInfo.grund}
-                    style={{ background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)", borderRadius:10, padding:9,
-                      fontWeight:700, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>{nachtragKi ? "KI schreibt …" : "Begründung per KI"}</button>
+                    style={{ background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)", borderRadius:10, padding:8,
+                      fontWeight: 600, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>{nachtragKi ? "KI schreibt …" : "Begründung per KI"}</button>
                   <button onClick={mehrkostenanzeigeDrucken} disabled={!nInfo.grund}
-                    style={{ background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)", borderRadius:10, padding:9,
-                      fontWeight:700, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>{nInfo.grund === "behinderung" ? "Behinderungsanzeige (PDF)" : "Mehrkostenanzeige (PDF)"}</button>
+                    style={{ background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)", borderRadius:10, padding:8,
+                      fontWeight: 600, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>{nInfo.grund === "behinderung" ? "Behinderungsanzeige (PDF)" : "Mehrkostenanzeige (PDF)"}</button>
                 </div>
               </div>
             )}
@@ -1867,39 +1867,39 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
               const setEs = aend => setA(x => ({ ...x, endsumme: { ...(x.endsumme || LEERE_ENDSUMME), ...aend } }));
               const eur = n => (n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
               return (
-                <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12 }}>
+                <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                    <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase" }}>Kalkulation über die Endsumme</div>
-                    <label style={{ fontSize:12, display:"flex", alignItems:"center", gap:5, cursor:"pointer" }}>
+                    <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600 }}>Kalkulation über die Endsumme</div>
+                    <label style={{ fontSize:12, display:"flex", alignItems:"center", gap:4, cursor:"pointer" }}>
                       <input type="checkbox" checked={!!es} onChange={e => setA(x => ({ ...x, endsumme: e.target.checked ? { ...LEERE_ENDSUMME } : null }))} /> aktiv
                     </label>
                   </div>
                   {es && <>
-                    <div style={{ color:"var(--muted)", fontSize:11.5, margin:"6px 0 8px", lineHeight:1.4 }}>
+                    <div style={{ color:"var(--muted)", fontSize:12, margin:"8px 0 8px", lineHeight:1.4 }}>
                       Baustellengemeinkosten dieses Projekts kalkulieren, AGK und Wagnis &amp; Gewinn festlegen — die Umlage wird auf die kalkulierten Positionen verteilt.
                     </div>
                     {(es.bgk || []).map((b, i) => (
-                      <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 100px 24px", gap:5, marginBottom:5 }}>
+                      <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 100px 24px", gap:4, marginBottom:4 }}>
                         <input value={b.bez} placeholder="z.B. Bauleitung, Container, Kran" onChange={e => setEs({ bgk: es.bgk.map((x, j) => j === i ? { ...x, bez: e.target.value } : x) })}
-                          style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} />
+                          style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
                         <input type="number" value={b.betrag || ""} placeholder="€" onChange={e => setEs({ bgk: es.bgk.map((x, j) => j === i ? { ...x, betrag: Number(e.target.value) } : x) })}
-                          style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} />
+                          style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
                         <button onClick={() => setEs({ bgk: es.bgk.filter((_, j) => j !== i) })}
                           style={{ background:"var(--rbg)", color:"var(--red)", border:"none", borderRadius:6, cursor:"pointer" }}><X size={12} /></button>
                       </div>
                     ))}
                     <button onClick={() => setEs({ bgk: [...(es.bgk || []), { bez: "", betrag: 0 }] })}
-                      style={{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:6, padding:"4px 10px",
-                        cursor:"pointer", fontSize:11.5, fontFamily:"inherit", display:"flex", alignItems:"center", gap:3, marginBottom:8 }}>
+                      style={{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:6, padding:"4px 12px",
+                        cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", alignItems:"center", gap:4, marginBottom:8 }}>
                       <Plus size={11} /> BGK-Posten
                     </button>
-                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
-                      <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>AGK %</div>
-                        <input type="number" value={es.agkProzent || ""} onChange={e => setEs({ agkProzent: Number(e.target.value) })} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} /></div>
-                      <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>W&amp;G %</div>
-                        <input type="number" value={es.wgProzent || ""} onChange={e => setEs({ wgProzent: Number(e.target.value) })} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} /></div>
-                      <div><div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Umlage auf</div>
-                        <select value={es.umlageAuf} onChange={e => setEs({ umlageAuf: e.target.value })} style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }}>
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
+                      <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>AGK %</div>
+                        <input type="number" value={es.agkProzent || ""} onChange={e => setEs({ agkProzent: Number(e.target.value) })} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} /></div>
+                      <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>W&amp;G %</div>
+                        <input type="number" value={es.wgProzent || ""} onChange={e => setEs({ wgProzent: Number(e.target.value) })} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} /></div>
+                      <div><div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Umlage auf</div>
+                        <select value={es.umlageAuf} onChange={e => setEs({ umlageAuf: e.target.value })} style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }}>
                           <option value="lohn">Lohn</option><option value="alle">alle Kosten</option>
                         </select></div>
                     </div>
@@ -1908,12 +1908,12 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                       const z = es.zielsumme ? wgFuerZielsumme(a.positionen, es, kalkulationspreise, es.zielsumme) : null;
                       return (
                         <div style={{ marginTop:8 }}>
-                          <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>Zielsumme netto (optional)</div>
-                          <div style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:6 }}>
+                          <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>Zielsumme netto (optional)</div>
+                          <div style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:8 }}>
                             <input type="number" value={es.zielsumme || ""} placeholder="z. B. 485000" onChange={e => setEs({ zielsumme: Number(e.target.value) || null })}
-                              style={{ ...inputStyle(), padding:"7px 9px", fontSize:12 }} aria-label="Zielsumme netto" />
+                              style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} aria-label="Zielsumme netto" />
                             <button disabled={!z} onClick={() => setEs({ wgProzent: z.wgProzent })}
-                              style={{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:6, padding:"0 10px", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+                              style={{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:6, padding:"0 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
                               W&amp;G daraus</button>
                           </div>
                           {z && (
@@ -1933,8 +1933,8 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                     )}
                     <button onClick={() => setA(x => ({ ...x, positionen: endsummeAnwenden(x.positionen, x.endsumme, kalkulationspreise) }))}
                       disabled={!erg || erg.umlageSatz == null}
-                      style={{ width:"100%", marginTop:8, background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:10, padding:10,
-                        fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>Umlage auf die Positionen anwenden</button>
+                      style={{ width:"100%", marginTop:8, background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:10, padding:12,
+                        fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>Umlage auf die Positionen anwenden</button>
                   </>}
                 </div>
               );
@@ -1944,17 +1944,17 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
 
             {(istPolier || darfFreigeben) && !gesperrt && (
               <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12,
-                padding:"10px 12px", marginBottom:12 }}>
-                <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", marginBottom:6 }}>
+                padding:"12px 12px", marginBottom:12 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, marginBottom:8 }}>
                   Interne Freigabe
                 </div>
-                <div style={{ fontSize:12.5, color:"var(--text)", marginBottom:8 }}>
+                <div style={{ fontSize:13, color:"var(--text)", marginBottom:8 }}>
                   {!freigabe?.status && istPolier && !pflicht.pflicht && (
                     <span style={{ color:"var(--green)" }}>✓ Innerhalb deiner Kompetenzgrenze{pflicht.grenze ? ` (bis ${pflicht.grenze.toLocaleString("de-DE")} € netto)` : ""} — du kannst selbst versenden.</span>
                   )}
                   {!freigabe?.status && istPolier && pflicht.pflicht && (
                     <>Freigabe durch die Geschäftsführung nötig:
-                      {pflicht.gruende.map((g, i) => <div key={i} style={{ color:"var(--ydark)", marginTop:3 }}>• {g}</div>)}
+                      {pflicht.gruende.map((g, i) => <div key={i} style={{ color:"var(--ydark)", marginTop:4 }}>• {g}</div>)}
                     </>
                   )}
                   {!freigabe?.status && !istPolier && "Keine Freigabe angefragt."}
@@ -1965,22 +1965,22 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                 </div>
                 {istPolier && pflicht.pflicht && freigabe?.status !== "angefragt" && freigabe?.status !== "freigegeben" && (
                   <button onClick={() => freigabeSetzen("angefragt")} disabled={speichertLaedt || !a.positionen.length}
-                    style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:10,
-                      padding:11, fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>
+                    style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:10,
+                      padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>
                     Zur Freigabe an die Geschäftsführung
                   </button>
                 )}
                 {darfFreigeben && freigabe?.status !== "freigegeben" && (
-                  <div style={{ display:"grid", gap:6 }}>
+                  <div style={{ display:"grid", gap:8 }}>
                     <button onClick={() => freigabeSetzen("freigegeben")} disabled={speichertLaedt}
-                      style={{ background:"var(--green)", color:"#fff", border:"none", borderRadius:10, padding:11,
-                        fontWeight:800, cursor:"pointer", fontFamily:"inherit" }}>Freigeben</button>
+                      style={{ background:"var(--green)", color:"#fff", border:"none", borderRadius:10, padding:12,
+                        fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>Freigeben</button>
                     {freigabe?.status === "angefragt" && <>
                       <input value={zurueckNotiz} onChange={e => setZurueckNotiz(e.target.value)}
                         placeholder="Begründung für Rückgabe" style={inputStyle()} />
                       <button onClick={() => { freigabeSetzen("zurueckgewiesen", zurueckNotiz); setZurueckNotiz(""); }} disabled={speichertLaedt}
-                        style={{ background:"var(--rbg)", color:"var(--red)", border:"1px solid var(--red)", borderRadius:10, padding:10,
-                          fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>Zurück an den Polier</button>
+                        style={{ background:"var(--rbg)", color:"var(--red)", border:"1px solid var(--red)", borderRadius:10, padding:12,
+                          fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>Zurück an den Polier</button>
                     </>}
                   </div>
                 )}
@@ -1991,10 +1991,10 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
 
             <button onClick={speichernKlick} disabled={speichertLaedt || gesperrt}
               style={{ width:"100%", background: gesperrt ? "var(--surface2)" : "var(--yellow)",
-                color: gesperrt ? "var(--muted)" : "#1a1200",
-                border:"none", borderRadius:12, padding:14, fontWeight:800,
+                color: gesperrt ? "var(--muted)" : "var(--auf-haupt)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
                 cursor: (speichertLaedt || gesperrt) ? "default" : "pointer", fontSize:14, fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {gesperrt ? "Gesperrt" : speichertLaedt ? <><Spinner size={14} /> Speichert…</> : "Angebot speichern"}
             </button>
             {speicherStatus && <div style={{ fontSize:13, color:"var(--text2)", marginTop:8, textAlign:"center" }}>{speicherStatus}</div>}

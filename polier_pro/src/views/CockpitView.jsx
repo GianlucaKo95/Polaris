@@ -17,7 +17,7 @@ function Achsblasen({ bereich }) {
   const { gruppen, rest } = abschnittTeile(bereich);
   if (!gruppen.length) return <span style={{ color: "var(--muted)" }}>{bereich}</span>;
   const blase = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 4px", boxSizing: "border-box",
-    borderRadius: 10, border: "1px solid var(--text)", fontSize: 11, lineHeight: 1, ...zahlFont };
+    borderRadius: 10, border: "1px solid var(--text)", fontSize: 12, lineHeight: 1, ...zahlFont };
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }} aria-label={`Abschnitt ${bereich}`}>

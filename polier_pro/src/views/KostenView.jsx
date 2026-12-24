@@ -170,12 +170,12 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
           )}
         </div>
       )}
-      {!istDesktop && <div style={{ background:"var(--surface)", borderRadius:16, padding:13,
+      {!istDesktop && <div style={{ background:"var(--surface)", borderRadius:16, padding:12,
         marginBottom:12, border:"1.5px solid var(--border)" }}>
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:15,
-          marginBottom:10, display:"flex", alignItems:"center", gap:7 }}><Euro size={16} /> Kostenübersicht</div>
-        <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", gap:10,
-          marginBottom:10 }}>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+          marginBottom:12, display:"flex", alignItems:"center", gap:8 }}><Euro size={16} /> Kostenübersicht</div>
+        <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", gap:12,
+          marginBottom:12 }}>
           {[
             ["Budget gesamt",  euro(budgetGesamt), "var(--text)"],
             ["Ist bisher",     euro(istGesamt), auslastung>80?"var(--red)": istDesktop ? "var(--text)" : "var(--green)"],
@@ -183,10 +183,10 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
             ["Stunden",        `${stundenGesamt.toLocaleString("de-DE", { minimumFractionDigits:1, maximumFractionDigits:1 })} h`, istDesktop ? "var(--text)" : "var(--blue)"],
           ].map(([l,v,c]) => (
             <div key={l} style={{ background:"var(--surface2)", borderRadius:12,
-              padding:"9px 14px", border:"1px solid var(--border)" }}>
-              <div style={{ color:"var(--muted)", fontSize:10, fontWeight:700,
-                textTransform:"uppercase", marginBottom:4 }}>{l}</div>
-              <div style={{ color:c, fontWeight:900, fontSize:18, fontFamily: istDesktop ? "var(--font-zahl)" : undefined, fontVariantNumeric:"tabular-nums" }}>{v}</div>
+              padding:"8px 16px", border:"1px solid var(--border)" }}>
+              <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+                marginBottom:4 }}>{l}</div>
+              <div style={{ color:c, fontWeight: 600, fontSize:18, fontFamily: istDesktop ? "var(--font-zahl)" : undefined, fontVariantNumeric:"tabular-nums" }}>{v}</div>
             </div>
           ))}
         </div>
@@ -194,9 +194,9 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
         {/* Fortschrittsbalken */}
         <div style={{ marginBottom:4 }}>
           <div style={{ display:"flex", justifyContent:"space-between",
-            fontSize:11, color:"var(--muted)", marginBottom:4 }}>
+            fontSize:12, color:"var(--muted)", marginBottom:4 }}>
             <span>Budget-Auslastung</span>
-            <span style={{ fontWeight:700,
+            <span style={{ fontWeight: 600,
               color: auslastung>90 ? "var(--red)" : "var(--text)" }}>
               {auslastung}%
             </span>
@@ -222,12 +222,12 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
             <tbody>
               {mieteZeilen.map((z, i) => (
                 <tr key={i} style={{ borderTop:"1px solid var(--border)" }}>
-                  <td style={{ padding:"6px 0" }}>{z.bezeichnung}{z.inventarnr && <span style={{ color:"var(--muted)" }}> · {z.inventarnr}</span>}</td>
-                  <td style={{ padding:"6px 0", color:"var(--text2)", fontFamily:"var(--font-zahl)" }}>
+                  <td style={{ padding:"8px 0" }}>{z.bezeichnung}{z.inventarnr && <span style={{ color:"var(--muted)" }}> · {z.inventarnr}</span>}</td>
+                  <td style={{ padding:"8px 0", color:"var(--text2)", fontFamily:"var(--font-zahl)" }}>
                     {new Date(z.von + "T12:00").toLocaleDateString("de-DE")} – {new Date(z.bis + "T12:00").toLocaleDateString("de-DE")}
                   </td>
-                  <td style={{ padding:"6px 0", textAlign:"right", color:"var(--text2)", fontFamily:"var(--font-zahl)" }}>{z.tage} × {euro(z.satz)}</td>
-                  <td style={{ padding:"6px 0 6px 12px", textAlign:"right", fontFamily:"var(--font-zahl)", fontVariantNumeric:"tabular-nums" }}>{euro(z.betrag)}</td>
+                  <td style={{ padding:"8px 0", textAlign:"right", color:"var(--text2)", fontFamily:"var(--font-zahl)" }}>{z.tage} × {euro(z.satz)}</td>
+                  <td style={{ padding:"8px 0 8px 12px", textAlign:"right", fontFamily:"var(--font-zahl)", fontVariantNumeric:"tabular-nums" }}>{euro(z.betrag)}</td>
                 </tr>
               ))}
             </tbody>
@@ -240,10 +240,10 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
           kalkulierte Positionen gibt, sonst unnötige Leerkarte für Nutzer,
           die den EP noch direkt eingeben. */}
       {kalkSollGesamt > 0 && (
-        <div style={{ background:"var(--surface)", borderRadius:16, padding:13,
+        <div style={{ background:"var(--surface)", borderRadius:16, padding:12,
           marginBottom:12, border:"1.5px solid var(--border)" }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:15,
-            marginBottom:10, display:"flex", alignItems:"center", gap:7 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+            marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
             <Calculator size={16} /> Kalkulation (Soll)
           </div>
           {[
@@ -254,20 +254,20 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
             ["Zuschlag (Gemeinkosten/Wagnis/Gewinn)", kalkSoll.zuschlag, null],
           ].filter(([,soll]) => soll > 0).map(([label, soll, ist]) => (
             <div key={label} style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"baseline", padding:"5px 0", borderBottom:"1px solid var(--border)",
-              fontSize:12.5 }}>
+              alignItems:"baseline", padding:"4px 0", borderBottom:"1px solid var(--border)",
+              fontSize:13 }}>
               <span style={{ color:"var(--muted)" }}>{label}</span>
               <span>
-                <span style={{ color:"var(--text)", fontWeight:700 }}>{euro(soll)}</span>
+                <span style={{ color:"var(--text)", fontWeight: 600 }}>{euro(soll)}</span>
                 {ist != null
                   ? <span style={{ color: ist > soll ? "var(--red)" : "var(--green)", marginLeft:8 }}>
                       (Ist: {euro(ist)})
                     </span>
-                  : <span style={{ color:"var(--muted)", marginLeft:8, fontSize:11 }}>(keine Ist-Erfassung)</span>}
+                  : <span style={{ color:"var(--muted)", marginLeft:8, fontSize:12 }}>(keine Ist-Erfassung)</span>}
               </span>
             </div>
           ))}
-          <div style={{ display:"flex", justifyContent:"space-between", paddingTop:8, fontWeight:800, fontSize:13.5 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", paddingTop:8, fontWeight: 600, fontSize:14 }}>
             <span>Summe Soll</span>
             <span style={{ color:"var(--yellow)" }}>{euro(kalkSollGesamt)}</span>
           </div>
@@ -275,21 +275,21 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
       )}
 
       {nk.sollStunden > 0 && (
-        <div style={{ background:"var(--surface)", borderRadius:16, padding:13,
+        <div style={{ background:"var(--surface)", borderRadius:16, padding:12,
           marginBottom:12, border:"1.5px solid var(--border)" }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:15,
-            marginBottom:8, display:"flex", alignItems:"center", gap:7 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+            marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
             <Gauge size={16} /> Nachkalkulation Stunden
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, fontSize:12 }}>
-            <div><div style={{ color:"var(--muted)" }}>Soll (erbracht)</div><div style={{ fontWeight:800 }}>{Math.round(nk.sollStunden).toLocaleString("de-DE")} h</div></div>
-            <div><div style={{ color:"var(--muted)" }}>Ist</div><div style={{ fontWeight:800 }}>{Math.round(nk.istStunden).toLocaleString("de-DE")} h</div></div>
+            <div><div style={{ color:"var(--muted)" }}>Soll (erbracht)</div><div style={{ fontWeight: 600 }}>{Math.round(nk.sollStunden).toLocaleString("de-DE")} h</div></div>
+            <div><div style={{ color:"var(--muted)" }}>Ist</div><div style={{ fontWeight: 600 }}>{Math.round(nk.istStunden).toLocaleString("de-DE")} h</div></div>
             <div><div style={{ color:"var(--muted)" }}>Leistungsfaktor</div>
-              <div style={{ fontWeight:800, color: nk.faktor == null ? "var(--muted)" : nk.faktor > 1.1 ? "var(--red)" : nk.faktor < 0.9 ? "var(--green)" : "var(--text)" }}>
+              <div style={{ fontWeight: 600, color: nk.faktor == null ? "var(--muted)" : nk.faktor > 1.1 ? "var(--red)" : nk.faktor < 0.9 ? "var(--green)" : "var(--text)" }}>
                 {nk.faktor == null ? "—" : nk.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })}
               </div></div>
           </div>
-          <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:8, lineHeight:1.4 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, lineHeight:1.4 }}>
             {nk.hinweis || (nk.faktor > 1
               ? `${Math.round((nk.faktor - 1) * 100)} % mehr Stunden gebraucht als kalkuliert.`
               : `${Math.round((1 - nk.faktor) * 100)} % weniger Stunden gebraucht als kalkuliert.`)}
@@ -297,9 +297,9 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
           </div>
           {istAdmin && nk.faktor != null && nkStammpositionen.length > 0 && setStammpositionen && (
             <button onClick={nkUebernehmen} disabled={nkUebernommen}
-              style={{ width:"100%", marginTop:10, background: nkUebernommen ? "var(--gbg)" : "var(--surface2)",
+              style={{ width:"100%", marginTop:12, background: nkUebernommen ? "var(--gbg)" : "var(--surface2)",
                 color: nkUebernommen ? "var(--green)" : "var(--text)", border:"1.5px solid var(--border)", borderRadius:10,
-                padding:10, fontWeight:700, fontSize:12.5, cursor: nkUebernommen ? "default" : "pointer", fontFamily:"inherit" }}>
+                padding:12, fontWeight: 600, fontSize:13, cursor: nkUebernommen ? "default" : "pointer", fontFamily:"inherit" }}>
               {nkUebernommen ? "✓ Zeitansätze angepasst"
                 : `Zeitansätze von ${nkStammpositionen.length} Stammposition(en) übernehmen`}
             </button>
@@ -308,29 +308,29 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
       )}
 
       {/* Stundensatz (Desktop: im Kopf der Budget-Tabelle) */}
-      {!istDesktop && <div style={{ background:"var(--surface)", borderRadius:12, padding:10,
-        marginBottom:10, border:"1.5px solid var(--border)" }}>
+      {!istDesktop && <div style={{ background:"var(--surface)", borderRadius:12, padding:12,
+        marginBottom:12, border:"1.5px solid var(--border)" }}>
         <Label>Stundensatz (€/h)</Label>
         <input type="number" value={stundensatz}
           onChange={e=>setStundensatz(Number(e.target.value))}
-          style={{ ...inputStyle(), marginTop:6 }} />
-        <div style={{ color:"var(--muted)", fontSize:11, marginTop:4 }}>
+          style={{ ...inputStyle(), marginTop:8 }} />
+        <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
           Basis für Ist-Kostenberechnung aus GPS-Zeiterfassung
         </div>
       </div>}
 
       {/* Vorschlag: Budget aus angenommenem Angebot übernehmen */}
       {angenommeneAngebote.length > 0 && (
-        <div style={{ background:"var(--ybg)", borderRadius:12, padding:"10px 14px",
-          marginBottom:10, border:"1.5px solid var(--yellow)",
+        <div style={{ background:"var(--ybg)", borderRadius:12, padding:"12px 16px",
+          marginBottom:12, border:"1.5px solid var(--yellow)",
           display:"flex", flexDirection:"column", gap:8 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:7,
-            color:"var(--ydark)", fontWeight:700, fontSize:13 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8,
+            color:"var(--ydark)", fontWeight: 600, fontSize:13 }}>
             <FileText size={15} /> Angenommenes Angebot gefunden
           </div>
           {angenommeneAngebote.length > 1 && (
             <select value={angebotWahl} onChange={e => setAngebotWahl(e.target.value)}
-              style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }}>
+              style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }}>
               {angenommeneAngebote.map(a => (
                 <option key={a.id} value={a.id}>{a.titel || "Angebot"} ({a.datum})</option>
               ))}
@@ -341,12 +341,12 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
               const gewaehlt = angenommeneAngebote.find(a => a.id === angebotWahl) || angenommeneAngebote[0];
               if (gewaehlt) setBudgetPos(ausAngebotUebernehmen(gewaehlt));
             }}
-            style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-              borderRadius:8, padding:"8px 12px", fontWeight:700, fontSize:12,
+            style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+              borderRadius:8, padding:"8px 12px", fontWeight: 600, fontSize:12,
               cursor:"pointer", fontFamily:"inherit" }}>
             Positionen als Budget übernehmen
           </button>
-          <div style={{ color:"var(--ydark)", fontSize:11, opacity:0.85 }}>
+          <div style={{ color:"var(--ydark)", fontSize:12, opacity:0.85 }}>
             Ersetzt die Budget-Positionen unten (Stand nur lokal — erst mit „Speichern" verbindlich).
           </div>
         </div>
@@ -405,20 +405,20 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
         </div>
       )}
       {!istDesktop && <>
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:14,
-        marginBottom:7 }}>Budget-Positionen</div>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14,
+        marginBottom:8 }}>Budget-Positionen</div>
       {budgetPos.map((pos,i) => {
         const istGeld = pos.einheit === "€";
         return (
           <div key={pos.id} style={{ background:"var(--surface)", borderRadius:12,
-            padding:"10px 16px", marginBottom:6,
+            padding:"12px 16px", marginBottom:8,
             border:"1.5px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"center", marginBottom:6 }}>
+              alignItems:"center", marginBottom:8 }}>
               <div style={{ color:"var(--text)", fontWeight:600, fontSize:13 }}>
                 {pos.bezeichnung}
               </div>
-              <div style={{ color:"var(--yellow)", fontWeight:800, fontSize:14 }}>
+              <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:14 }}>
                 {(pos.budget||0).toLocaleString("de-DE")} €
               </div>
             </div>
@@ -428,7 +428,7 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
                 <input type="number" value={pos.budget||""}
                   onChange={e => positionAendern(i, "budget", Number(e.target.value))}
                   placeholder="0"
-                  style={{ flex:1, minWidth:0, ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+                  style={{ flex:1, minWidth:0, ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
                 <div style={{ color:"var(--muted)", fontSize:12, padding:"8px 0",
                   flexShrink:0 }}>{pos.einheit}</div>
               </div>
@@ -438,21 +438,21 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
               // wurde oben aber trotzdem 1:1 als € übernommen (120 m² →
               // "120 €"). Jetzt rechnet sich das Budget tatsächlich aus
               // beiden Werten zusammen.
-              <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+              <div style={{ display:"flex", gap:8, alignItems:"center" }}>
                 <div style={{ flex:1, minWidth:0 }}>
                   <input type="number" value={pos.menge||""}
                     onChange={e => positionAendern(i, "menge", Number(e.target.value))}
                     placeholder="0"
-                    style={{ width:"100%", ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
-                  <div style={{ color:"var(--muted)", fontSize:10, marginTop:2 }}>Menge ({pos.einheit})</div>
+                    style={{ width:"100%", ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
+                  <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>Menge ({pos.einheit})</div>
                 </div>
                 <div style={{ color:"var(--muted)", fontSize:13, flexShrink:0, paddingTop:8 }}>×</div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <input type="number" value={pos.einheitspreis||""}
                     onChange={e => positionAendern(i, "einheitspreis", Number(e.target.value))}
                     placeholder="0"
-                    style={{ width:"100%", ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
-                  <div style={{ color:"var(--muted)", fontSize:10, marginTop:2 }}>€ / {pos.einheit}</div>
+                    style={{ width:"100%", ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
+                  <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>€ / {pos.einheit}</div>
                 </div>
               </div>
             )}
@@ -461,11 +461,11 @@ export function KostenView({ projekt, geraete = [], grundlagen = null, land = "N
       })}
 
       <button onClick={jetztSpeichern} disabled={speichern}
-        style={{ width:"100%", background: "var(--yellow)", color:"#1a1200",
-          border:"none", borderRadius:12, padding:14, fontWeight:800,
-          cursor: speichern ? "default" : "pointer", fontSize:15,
+        style={{ width:"100%", background: "var(--yellow)", color:"var(--auf-haupt)",
+          border:"none", borderRadius:12, padding:16, fontWeight: 600,
+          cursor: speichern ? "default" : "pointer", fontSize:16,
           fontFamily:"inherit", marginTop:4,
-          display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+          display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
         {gespeichertOk ? <><Check size={16} /> Gespeichert</> : speichern ? <><Spinner size={14} /> Speichert…</> : "Speichern"}
       </button>
       </>}

@@ -12,9 +12,9 @@ export const HINWEIS_RECHT = "Automatische Prüfung nach VOB/B, BGB und Rechtspr
 export function BefundListe({ befunde, leer = "Keine Auffälligkeiten." }) {
   if (!befunde.length) return <div style={{ fontSize: 14, color: "var(--text2)" }}>{leer}</div>;
   return (
-    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
       {befunde.map(x => (
-        <li key={x.id} style={{ display: "grid", gridTemplateColumns: "72px 1fr", gap: 12, paddingBottom: 10, borderBottom: "1px solid var(--border)" }}>
+        <li key={x.id} style={{ display: "grid", gridTemplateColumns: "72px 1fr", gap: 12, paddingBottom: 12, borderBottom: "1px solid var(--border)" }}>
           <span style={{ fontSize: 13, color: FARBE[x.schwere], fontWeight: 500 }}>{SCHWERE[x.schwere]}</span>
           <div style={{ fontSize: 14, display: "flex", flexDirection: "column", gap: 2 }}>
             <div><span style={{ fontWeight: 500 }}>{x.thema}</span>{x.fundstelle ? <span style={{ color: "var(--muted)" }}> · {x.fundstelle}</span> : null}
@@ -36,7 +36,7 @@ function KennwertFeld({ k, wert, gesperrt, onSetzen }) {
       <option value="">—</option><option value="ja">ja</option><option value="nein">nein</option>
     </select>);
   if (k.art === "datum") return <input type="date" className="kb-eingabe" style={{ height: 30, width: 150 }} disabled={gesperrt} aria-label={k.label} value={wert || ""} onChange={e => onSetzen(e.target.value || null)} />;
-  return <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+  return <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
     <input className="kb-eingabe kb-zahl" inputMode="decimal" style={{ height: 30, width: 80, textAlign: "right" }} disabled={gesperrt} aria-label={k.label}
       value={wert == null ? "" : String(wert).replace(".", ",")} onChange={e => { const t = e.target.value.trim().replace(",", "."); onSetzen(t === "" ? null : Number.isFinite(Number(t)) ? Number(t) : wert); }} />
     <span style={{ fontSize: 13, color: "var(--text2)" }}>{k.einheit}</span></span>;
@@ -114,9 +114,9 @@ export function NachtragPruefung({ speicher, n, knoten, auftrag, kw, gruendeLabe
   };
   if (!ansaetze) return null;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Prüfung vor dem Versand</h3>
+        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Prüfung vor dem Versand</h3>
         <span style={{ flex: 1 }} />
         {darf && kiAktiv && sd?.rufeKi && <Knopf leise klein Icon={Sparkles} disabled={ki?.laeuft} onClick={kiStarten}>{ki?.laeuft ? "KI prüft …" : "KI-Prüfung"}</Knopf>}
       </div>

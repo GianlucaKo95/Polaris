@@ -65,18 +65,18 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
   }
 
   if (auftraege.length === 0) {
-    return <div className="desk-leer" style={{ color:"var(--muted)", textAlign:"center", padding:30, fontSize:13 }}>
+    return <div className="desk-leer" style={{ color:"var(--muted)", textAlign:"center", padding:32, fontSize:13 }}>
       Noch kein angenommenes Angebot auf dieser Baustelle — Soll-Ist braucht einen Auftrag.
     </div>;
   }
 
   return (
     <div>
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:15, marginBottom:10, display:"flex", alignItems:"center", gap:7 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
         <Gauge size={16} /> Leistung & Soll-Ist
       </div>
       {status === "fehlt" && (
-        <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"9px 12px", fontSize:12, marginBottom:10, display:"flex", gap:7 }}>
+        <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"8px 12px", fontSize:12, marginBottom:12, display:"flex", gap:8 }}>
           <TriangleAlert size={14} style={{ flexShrink:0, marginTop:1 }} /> Tabelle stunden_positionen fehlt — bitte supabase-kalkulation.sql ausführen.
         </div>
       )}
@@ -86,7 +86,7 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
 
       {/* Soll-Ist-Übersicht */}
       <div style={{ background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:14, padding:12, marginBottom:12 }}>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:6, fontSize:12, marginBottom:10 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:8, fontSize:12, marginBottom:12 }}>
           <div><div style={{ color:"var(--muted)" }}>Soll gesamt</div><b>{h(auswertung.summe.soll)} h</b></div>
           <div><div style={{ color:"var(--muted)" }}>Soll erbracht</div><b>{h(auswertung.summe.sollErbracht)} h</b></div>
           <div><div style={{ color:"var(--muted)" }}>Ist</div><b>{h(auswertung.summe.ist)} h</b></div>
@@ -96,13 +96,13 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
             </b></div>
         </div>
         {auswertung.zeilen.map(z => (
-          <div key={`${z.angebotId}:${z.positionId}`} style={{ borderTop:"1px solid var(--border)", padding:"7px 0", fontSize:12 }}>
+          <div key={`${z.angebotId}:${z.positionId}`} style={{ borderTop:"1px solid var(--border)", padding:"8px 0", fontSize:12 }}>
             <div style={{ display:"flex", justifyContent:"space-between", gap:8 }}>
-              <div style={{ color:"var(--text)", fontWeight:700 }}>
-                <span style={{ display:"inline-block", width:8, height:8, borderRadius:"50%", background:FARBE[z.ampel], marginRight:6 }} />
+              <div style={{ color:"var(--text)", fontWeight: 600 }}>
+                <span style={{ display:"inline-block", width:8, height:8, borderRadius:"50%", background:FARBE[z.ampel], marginRight:8 }} />
                 {z.oz && <span style={{ color:"var(--muted)" }}>{z.oz} </span>}{z.bez}
               </div>
-              <div style={{ color:FARBE[z.ampel], fontWeight:800, whiteSpace:"nowrap" }}>
+              <div style={{ color:FARBE[z.ampel], fontWeight: 600, whiteSpace:"nowrap" }}>
                 {z.faktor == null ? "—" : `Faktor ${z.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })}`}
               </div>
             </div>
@@ -118,8 +118,8 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
         const faktoren = faktorenJeStammposition(auswertung.zeilen).filter(f => stammpositionen.some(s => s.id === f.stammpositionId));
         if (!faktoren.length) return null;
         return (
-          <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12, fontSize:12 }}>
-            <div style={{ fontWeight:700, marginBottom:4 }}>Nachkalkulation je Stammposition</div>
+          <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12, fontSize:12 }}>
+            <div style={{ fontWeight: 600, marginBottom:4 }}>Nachkalkulation je Stammposition</div>
             {faktoren.map(f => (
               <div key={f.stammpositionId} style={{ color:"var(--muted)" }}>
                 {stammpositionen.find(s => s.id === f.stammpositionId)?.bez}: Faktor {f.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ({h(f.ist)} h Ist / {h(f.sollErbracht)} h Soll)
@@ -131,7 +131,7 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
                 zeitansaetzeAnpassen(liste, [f.stammpositionId], f.faktor, kalkulationspreise, { projekt: projekt?.name || "" }), prev));
               setRueckfuehrung("✓ Zeitansätze angepasst");
             }} style={{ width:"100%", marginTop:8, background:"var(--surface)", border:"1.5px solid var(--border)", color:"var(--text)",
-              borderRadius:10, padding:9, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+              borderRadius:10, padding:8, fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>
               {rueckfuehrung || "Zeitansätze in die Stammpositionen übernehmen"}
             </button>
           </div>
@@ -141,39 +141,39 @@ export function LeistungView({ projekt, angebote = [], baufortschritt = [], zeit
       {/* Stundenverteilung des Tages */}
       <div style={{ background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:14, padding:12 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:13.5 }}>Stunden verteilen</div>
-          <input type="date" value={datum} onChange={e => setDatum(e.target.value)} style={{ ...inputStyle(), width:"auto", padding:"6px 8px", fontSize:12 }} />
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>Stunden verteilen</div>
+          <input type="date" value={datum} onChange={e => setDatum(e.target.value)} style={{ ...inputStyle(), width:"auto", padding:"8px 8px", fontSize:12 }} />
         </div>
         <div style={{ fontSize:12, color: Math.abs(verteilt - gestempelt) > 0.25 && gestempelt > 0 ? "var(--ydark)" : "var(--muted)", marginBottom:8 }}>
           Gestempelt an diesem Tag: {h(gestempelt)} h · verteilt: {h(verteilt)} h
         </div>
         {auftraege.map(a => (
           <div key={a.id} style={{ marginBottom:8 }}>
-            {auftraege.length > 1 && <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", margin:"6px 0" }}>{a.titel}</div>}
+            {auftraege.length > 1 && <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, margin:"8px 0" }}>{a.titel}</div>}
             {a.positionen.filter(p => !istTitel(p) && p.bez).map(p => {
               const key = `${a.id}:${p.id}`;
               const bf = baufortschritt.find(b => String(b.angebot_id) === String(a.id) && String(b.position_id) === String(p.id));
               return (
-                <div key={key} style={{ display:"grid", gridTemplateColumns:"1fr 64px 64px", gap:6, alignItems:"center", marginBottom:5 }}>
+                <div key={key} style={{ display:"grid", gridTemplateColumns:"1fr 64px 64px", gap:8, alignItems:"center", marginBottom:4 }}>
                   <div style={{ fontSize:12, color:"var(--text)" }}>{p.oz && <span style={{ color:"var(--muted)" }}>{p.oz} </span>}{p.bez}</div>
                   <input inputMode="decimal" value={eingabe[key] || ""} placeholder="h"
                     onChange={e => setEingabe(x => ({ ...x, [key]: e.target.value }))}
-                    style={{ ...inputStyle(), padding:"6px 8px", fontSize:12 }} />
+                    style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
                   <input type="number" min="0" max="100" defaultValue={bf?.prozent ?? ""} placeholder="%"
                     onBlur={e => e.target.value !== "" && Number(e.target.value) !== Number(bf?.prozent) && onBaufortschrittSpeichern?.(a.id, p.id, Math.min(100, Math.max(0, Number(e.target.value))))}
-                    style={{ ...inputStyle(), padding:"6px 8px", fontSize:12 }} />
+                    style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
                 </div>
               );
             })}
           </div>
         ))}
-        <div style={{ color:"var(--muted)", fontSize:11, marginBottom:8 }}>Spalten: Stunden an diesem Tag · Leistungsstand % (gesamt)</div>
+        <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8 }}>Spalten: Stunden an diesem Tag · Leistungsstand % (gesamt)</div>
         <button onClick={speichern} disabled={speichert || status !== "ok"}
-          style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:10, padding:12,
-            fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+          style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:10, padding:12,
+            fontWeight: 600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <Save size={14} /> Stunden speichern
         </button>
-        {meldung && <div style={{ fontSize:12, marginTop:6, color: meldung.startsWith("✓") ? "var(--green)" : "var(--red)" }}>{meldung}</div>}
+        {meldung && <div style={{ fontSize:12, marginTop:8, color: meldung.startsWith("✓") ? "var(--green)" : "var(--red)" }}>{meldung}</div>}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { KOSTENGRUPPEN, kgJeKnoten, kgText, auswertung, tabelle, kennwerte, csv,
 import { baumIndex, ozNorm } from "../lib/kalk/lvBaum.js";
 
 const betragLesen = t => (/^\d{1,3}(\.\d{3})+$/.test(String(t).trim()) ? Number(String(t).trim().replace(/\./g, "")) : zahlLesen(t));
-const zelle = { padding: "6px 8px", borderBottom: "1px solid var(--border)", fontSize: 13, whiteSpace: "nowrap" };
+const zelle = { padding: "8px 8px", borderBottom: "1px solid var(--border)", fontSize: 13, whiteSpace: "nowrap" };
 const r = { ...zelle, textAlign: "right", fontVariantNumeric: "tabular-nums" };
 const leerWert = v => (v == null || v === 0 ? <span style={{ color: "var(--muted)" }}>–</span> : euro(v));
 
@@ -162,13 +162,13 @@ export function Kosten276Bereich({ speicher, projekt, staende, darf, kiAktiv, on
               </tr></tfoot>
             </table>
           </div>
-          <div style={{ fontSize: 12.5, color: "var(--muted)" }}>Prognose = Auftrag + beauftragte + offene Nachträge. Budget: Kostenberechnung oder Kostenanschlag des Bauherrn; leer gelassene Gruppen summieren die Budgets darunter. {mitKosten ? "Kalkulierte Kosten und Deckung stehen nicht im Bericht für den Bauherrn." : ""}</div>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>Prognose = Auftrag + beauftragte + offene Nachträge. Budget: Kostenberechnung oder Kostenanschlag des Bauherrn; leer gelassene Gruppen summieren die Budgets darunter. {mitKosten ? "Kalkulierte Kosten und Deckung stehen nicht im Bericht für den Bauherrn." : ""}</div>
 
           <section style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 16, background: "var(--surface)", display: "grid", gap: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Kennwerte</h3>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Kennwerte</h3>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               {[["bgf", "BGF (m²)"], ["bri", "BRI (m³)"], ["nuf", "NUF (m²)"], ["dach", "Dachfläche (m²)"]].map(([k, l]) => (
-                <label key={k} style={{ display: "grid", gap: 4, fontSize: 12.5, color: "var(--text2)" }}>{l}
+                <label key={k} style={{ display: "grid", gap: 4, fontSize: 13, color: "var(--text2)" }}>{l}
                   <input className="kb-eingabe" inputMode="decimal" disabled={!darf} key={`${k}-${din.bezug?.[k] ?? ""}`} defaultValue={din.bezug?.[k] ?? ""} style={{ width: 130, textAlign: "right" }}
                     onBlur={e => { const v = e.target.value.trim() === "" ? null : betragLesen(e.target.value); if ((din.bezug?.[k] ?? null) !== v) setzeDin({ bezug: { ...(din.bezug || {}), [k]: v } }); }} />
                 </label>
@@ -206,11 +206,11 @@ function Zuordnung({ knoten, kgs, din, darf, nachtraege, vorschlaege, kiMoeglich
           const z = kgs.get(k.id);
           const geerbt = !eigen(k) && z?.quelle === "titel";
           return (
-            <div key={k.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 12px", borderBottom: "1px solid var(--border)", paddingLeft: 12 + tiefe * 20, background: k.typ === "titel" ? "var(--surface2)" : undefined }}>
-              <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--muted)", fontSize: 12.5, width: 80, flexShrink: 0 }}>{k.oz}</span>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: k.typ === "titel" ? 500 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.kurztext || "ohne Kurztext"}</span>
+            <div key={k.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 12px", borderBottom: "1px solid var(--border)", paddingLeft: 12 + tiefe * 20, background: k.typ === "titel" ? "var(--surface2)" : undefined }}>
+              <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--muted)", fontSize: 13, width: 80, flexShrink: 0 }}>{k.oz}</span>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: k.typ === "titel" ? 500 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.kurztext || "ohne Kurztext"}</span>
               {geerbt
-                ? <span style={{ fontSize: 12.5, color: "var(--text2)", width: 260 }}>vom Titel: {kgText(z.kg)}</span>
+                ? <span style={{ fontSize: 13, color: "var(--text2)", width: 260 }}>vom Titel: {kgText(z.kg)}</span>
                 : <KgAuswahl label={`Kostengruppe ${k.oz}`} wert={eigen(k)} vorschlag={z?.quelle === "vorschlag" ? z.kg : null} disabled={!darf || !k.oz} onChange={kg => onZuordnung(k.oz, kg)} />}
             </div>
           );
@@ -218,13 +218,13 @@ function Zuordnung({ knoten, kgs, din, darf, nachtraege, vorschlaege, kiMoeglich
       </div>
       {nachtraege.filter(n => !["abgelehnt", "zurueckgezogen"].includes(n.status)).length > 0 && (
         <section style={{ display: "grid", gap: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>Nachträge</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>Nachträge</h3>
           <span style={{ fontSize: 13, color: "var(--text2)" }}>Ohne Festlegung verteilt Polaris den Nachtrag nach seinen Positionen.</span>
           <div style={{ border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface)", overflow: "hidden" }}>
             {nachtraege.filter(n => !["abgelehnt", "zurueckgezogen"].includes(n.status)).map(n => (
-              <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 12px", borderBottom: "1px solid var(--border)" }}>
-                <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--muted)", fontSize: 12.5, width: 80 }}>NT {n.nummer}</span>
-                <span style={{ flex: 1, fontSize: 13.5 }}>{n.titel}</span>
+              <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 12px", borderBottom: "1px solid var(--border)" }}>
+                <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--muted)", fontSize: 13, width: 80 }}>NT {n.nummer}</span>
+                <span style={{ flex: 1, fontSize: 14 }}>{n.titel}</span>
                 <KgAuswahl label={`Kostengruppe Nachtrag ${n.nummer}`} wert={din.nachtraege?.[n.id] || null} leerText="nach Positionen verteilen" disabled={!darf} onChange={kg => onNachtrag(n.id, kg)} />
               </div>
             ))}

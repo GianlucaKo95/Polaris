@@ -15,7 +15,7 @@ export function IchKnopf({ profil, onClick }) {
   return (
     <button onClick={onClick} aria-label="Ich: Profil, Abwesenheit, Hilfe, Abmelden"
       style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 22, border: "1px solid var(--border2)",
-        background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 15, fontWeight: 500,
+        background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, fontWeight: 500,
         cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
       {kuerzel(profil)}
     </button>

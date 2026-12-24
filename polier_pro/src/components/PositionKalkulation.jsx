@@ -25,36 +25,36 @@ function PostenKategorie({ titel, kategorie, kalk, stammdaten, menge, gesperrt, 
   }
 
   return (
-    <div style={{ marginBottom:10 }}>
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:5 }}>
-        <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase" }}>{titel}</div>
+    <div style={{ marginBottom:12 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
+        <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600 }}>{titel}</div>
         {!gesperrt && auswahl.length > 0 && (
           <button onClick={postenHinzufuegen}
             style={{ background:"var(--surface2)", border:"1px solid var(--border)",
               color:"var(--text)", borderRadius:6, padding:"2px 8px",
-              cursor:"pointer", fontSize:11, fontFamily:"inherit", display:"flex", alignItems:"center", gap:3 }}>
+              cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}>
             <Plus size={11} /> Posten
           </button>
         )}
       </div>
       {auswahl.length === 0 && (
-        <div style={{ color:"var(--muted)", fontSize:11.5 }}>
+        <div style={{ color:"var(--muted)", fontSize:12 }}>
           Keine {titel}-Preise hinterlegt (unter Angebots-Parameter → Kalkulationspreise anlegen).
         </div>
       )}
       {posten.map((p, i) => {
         const stamm = auswahl.find(s => s.id === p.stammId);
         return (
-          <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 70px 24px", gap:5, marginBottom:4, alignItems:"center" }}>
+          <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 70px 24px", gap:4, marginBottom:4, alignItems:"center" }}>
             <select value={p.stammId} disabled={gesperrt}
               onChange={e => postenAendern(i, { stammId: Number(e.target.value) })}
-              style={{ ...inputStyle(), padding:"6px 8px", fontSize:12 }}>
+              style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }}>
               {auswahl.map(s => <option key={s.id} value={s.id}>{s.bezeichnung}</option>)}
             </select>
             <input type="number" min="0" value={p.menge || ""} disabled={gesperrt}
               onChange={e => postenAendern(i, { menge: Number(e.target.value) })}
               placeholder={stamm?.einheit || ""}
-              style={{ ...inputStyle(), padding:"6px 8px", fontSize:12 }} />
+              style={{ ...inputStyle(), padding:"8px 8px", fontSize:12 }} />
             {!gesperrt && (
               <button onClick={() => postenEntfernen(i)}
                 style={{ background:"var(--rbg)", color:"var(--red)", border:"none",
@@ -84,7 +84,7 @@ export function PositionKalkulation({ kalk, stammdaten, menge, gesperrt, onChang
   const ep = kalkulationEp(kalk, stammdaten, menge);
 
   return (
-    <div style={{ background:"var(--surface2)", borderRadius:10, padding:"10px 12px", marginTop:6 }}>
+    <div style={{ background:"var(--surface2)", borderRadius:10, padding:"12px 12px", marginTop:8 }}>
       <PostenKategorie titel="Lohn" kategorie="lohn" kalk={kalk} stammdaten={stammdaten} gesperrt={gesperrt}
         onChange={onChange} />
       <PostenKategorie titel="Material" kategorie="material" kalk={kalk} stammdaten={stammdaten} gesperrt={gesperrt}
@@ -92,23 +92,23 @@ export function PositionKalkulation({ kalk, stammdaten, menge, gesperrt, onChang
       <PostenKategorie titel="Gerät" kategorie="geraet" kalk={kalk} stammdaten={stammdaten} gesperrt={gesperrt}
         onChange={onChange} />
 
-      <div style={{ marginBottom:10 }}>
+      <div style={{ marginBottom:12 }}>
         <Label>Fremdleistung (€, Gesamtbetrag)</Label>
         <input type="number" min="0" value={kalk.fremdleistung || ""} disabled={gesperrt}
           onChange={e => onChange({ ...kalk, fremdleistung: Number(e.target.value) })}
-          placeholder="0" style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+          placeholder="0" style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
       </div>
 
-      <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", marginBottom:5 }}>
+      <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, marginBottom:4 }}>
         Zuschläge je Kostenart (%)
       </div>
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:6, marginBottom:10 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:8, marginBottom:12 }}>
         {[["Lohn","lohn"],["Material","material"],["Gerät","geraet"],["Fremdl.","fremdleistung"]].map(([l,kostenart]) => (
           <div key={kostenart}>
-            <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>{l}</div>
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>{l}</div>
             <input type="number" min="0" value={kalkulationZuschlagProzentJeKostenart(kalk, kostenart) || ""} disabled={gesperrt}
               onChange={e => onChange({ ...kalk, [ZUSCHLAG_FELD[kostenart]]: Number(e.target.value) })}
-              placeholder="0" style={{ ...inputStyle(), padding:"8px 10px", fontSize:12 }} />
+              placeholder="0" style={{ ...inputStyle(), padding:"8px 12px", fontSize:12 }} />
           </div>
         ))}
       </div>
@@ -122,11 +122,11 @@ export function PositionKalkulation({ kalk, stammdaten, menge, gesperrt, onChang
           <span>+ Zuschlag ({zuschlagProzent.toLocaleString("de-DE")} %)</span>
           <span>{(gesamtkosten - einzelkosten).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>
         </div>
-        <div style={{ display:"flex", justifyContent:"space-between", fontWeight:700, color:"var(--text)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", fontWeight: 600, color:"var(--text)" }}>
           <span>= Gesamtkosten Position</span>
           <span>{gesamtkosten.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>
         </div>
-        <div style={{ display:"flex", justifyContent:"space-between", fontWeight:800, color:"var(--yellow)", marginTop:4 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", fontWeight: 600, color:"var(--yellow)", marginTop:4 }}>
           <span>→ EP (€/Einheit)</span>
           <span>{ep.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>
         </div>

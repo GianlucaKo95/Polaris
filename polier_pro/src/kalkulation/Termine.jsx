@@ -194,7 +194,7 @@ function Ressourcen({ a, plan, darf, vergaben, alleKnoten, verknuepft, onAendern
 }
 
 function Legende({ farbe, strich, punkt, children }) {
-  return <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+  return <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
     <svg width="22" height="10" aria-hidden="true">{punkt ? <circle cx="11" cy="5" r="3.5" fill={farbe} /> : <line x1="0" x2="22" y1="5" y2="5" stroke={farbe} strokeWidth="2" strokeDasharray={strich} />}</svg>{children}</span>;
 }
 

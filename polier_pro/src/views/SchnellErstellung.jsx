@@ -82,29 +82,29 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
       background:"var(--bg)", zIndex:500, overflowY:"auto",
       WebkitOverflowScrolling:"touch" }}>
 
-      <div style={{ background:"var(--ink)", color:"#fff", padding:"12px 18px",
+      <div style={{ background:"var(--ink)", color:"#fff", padding:"12px 20px",
         paddingTop:"calc(16px + env(safe-area-inset-top))",
         position:"sticky", top:0,
         zIndex:10, display:"flex", justifyContent:"space-between",
         alignItems:"center" }}>
-        <div style={{ fontWeight:700, fontSize:17 }}>
+        <div style={{ fontWeight: 600, fontSize:18 }}>
           Aufgabe(n) anlegen
         </div>
         <button onClick={onClose}
           style={{ background:"rgba(255,255,255,.08)", border:"none",
-            color:"#fff", padding:"6px 14px",
+            color:"#fff", padding:"8px 16px",
             cursor:"pointer", fontSize:14, fontFamily:"inherit" }}>✕</button>
       </div>
 
-      <div style={{ padding:"18px 16px 100px" }}>
+      <div style={{ padding:"20px 16px 100px" }}>
         {/* Modus-Umschalter */}
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:1, marginBottom:14,
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:1, marginBottom:16,
           background:"var(--border)" }}>
           {[["vorlage","Vorlage"],["einzeln","Einzeln"],["liste","Liste"],["plan","DXF"]].map(([k,l]) => (
             <button key={k} onClick={() => setModus(k)}
               style={{ background: modus===k ? "var(--ink)" : "var(--surface)",
                 color: modus===k ? "var(--yellow)" : "var(--muted)",
-                border:"none", padding:10, fontWeight: modus===k ? 800 : 600,
+                border:"none", padding:12, fontWeight: modus===k ? 800 : 600,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>{l}</button>
           ))}
         </div>
@@ -112,7 +112,7 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
         {/* VORLAGE: ein Tap → sofort angelegt */}
         {modus === "vorlage" && (
           <div>
-            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:9,
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8,
               lineHeight:1.5 }}>
               Häufige Aufgabentypen antippen — wird sofort mit sinnvollen
               Standardwerten angelegt. Details kannst du danach ergänzen.
@@ -120,17 +120,17 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
             {vorlagen.map((v, i) => (
               <div key={i} onClick={() => ausVorlage(v)}
                 style={{ background:"var(--surface)",
-                  padding:"10px 16px", marginBottom:6, cursor:"pointer",
+                  padding:"12px 16px", marginBottom:8, cursor:"pointer",
                   border:"1px solid var(--border)",
                   borderLeftWidth:4,
                   borderLeftColor:AUFGABEN_TYPEN[v.typ]?.farbe,
                   display:"flex", alignItems:"center", gap:12 }}>
-                <span style={{ fontSize:22 }}>{v.icon}</span>
+                <span style={{ fontSize:24 }}>{v.icon}</span>
                 <div style={{ flex:1 }}>
-                  <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>
+                  <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>
                     {v.name}
                   </div>
-                  <div style={{ color:"var(--muted)", fontSize:11, marginTop:2 }}>
+                  <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                     {AUFGABEN_TYPEN[v.typ]?.label}
                     {v.betonsorte && ` · ${v.betonsorte}`}
                   </div>
@@ -144,20 +144,20 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
         {/* EINZELN: minimales Formular */}
         {modus === "einzeln" && (
           <div>
-            <div style={{ marginBottom:10 }}>
+            <div style={{ marginBottom:12 }}>
               <Label>Titel *</Label>
               <input value={titel} onChange={e=>setTitel(e.target.value)}
                 placeholder="z.B. Bodenplatte B1" style={inputStyle()}
                 autoFocus />
             </div>
-            <div style={{ marginBottom:10 }}>
+            <div style={{ marginBottom:12 }}>
               <Label>Typ</Label>
-              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:6 }}>
+              <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:8 }}>
                 {Object.entries(AUFGABEN_TYPEN).filter(([k])=>k!=="mangel").map(([k,t]) => (
                   <button key={k} onClick={() => setTyp(k)}
                     style={{ background: typ===k ? t.farbe+"22" : "var(--surface2)",
                       border:`1.5px solid ${typ===k ? t.farbe : "var(--border)"}`,
-                      borderRadius:20, padding:"6px 12px", cursor:"pointer",
+                      borderRadius:20, padding:"8px 12px", cursor:"pointer",
                       fontSize:12, fontWeight: typ===k ? 700 : 400,
                       color: typ===k ? t.farbe : "var(--muted)",
                       fontFamily:"inherit" }}>
@@ -167,8 +167,8 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
               </div>
             </div>
             {(typ === "beton" || typ === "bewehrung" || immerExtraFelder) && (
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10,
-                marginBottom:10 }}>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12,
+                marginBottom:12 }}>
                 <div>
                   <Label>{einzelExtraLabel.m2}</Label>
                   <input type="number" value={m2} onChange={e=>setM2(e.target.value)}
@@ -183,8 +183,8 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
             )}
             <button onClick={einzelnSpeichern} disabled={!titel.trim()}
               style={{ width:"100%", background: titel.trim() ? "var(--yellow)" : "var(--surface2)",
-                color: titel.trim() ? "#1a1200" : "var(--muted)",
-                border:"none", padding:16, fontWeight:800,
+                color: titel.trim() ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", padding:16, fontWeight: 600,
                 cursor: titel.trim() ? "pointer" : "default", fontSize:16,
                 fontFamily:"inherit", marginTop:4 }}>
               Anlegen
@@ -195,11 +195,11 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
         {/* LISTE: mehrere auf einmal */}
         {modus === "liste" && (
           <div>
-            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:7,
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8,
               lineHeight:1.5 }}>
               Eine Aufgabe pro Zeile. Optional {extraLabel.m2} mit „|" trennen:
-              <br/><code style={{ background:"var(--surface2)", padding:"1px 6px",
-                borderRadius:4, fontSize:11 }}>{vorlagen[0]?.name || "Bodenplatte B1"} | 120</code>
+              <br/><code style={{ background:"var(--surface2)", padding:"1px 8px",
+                borderRadius:4, fontSize:12 }}>{vorlagen[0]?.name || "Bodenplatte B1"} | 120</code>
             </div>
             <textarea rows={10} value={listeText}
               onChange={e=>setListeText(e.target.value)}
@@ -207,11 +207,11 @@ export function SchnellErstellung({ onSave, onClose, projektTyp }) {
               style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
                 border:"1.5px solid var(--border)", borderRadius:10, padding:12,
                 fontSize:13, resize:"none", boxSizing:"border-box",
-                fontFamily:"monospace", marginBottom:14 }} />
+                fontFamily:"monospace", marginBottom:16 }} />
             <button onClick={listeSpeichern} disabled={!listeText.trim()}
               style={{ width:"100%", background: listeText.trim() ? "var(--yellow)" : "var(--surface2)",
-                color: listeText.trim() ? "#1a1200" : "var(--muted)",
-                border:"none", padding:16, fontWeight:800,
+                color: listeText.trim() ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", padding:16, fontWeight: 600,
                 cursor: listeText.trim() ? "pointer" : "default", fontSize:16,
                 fontFamily:"inherit" }}>
               {listeText.split("\n").filter(l=>l.trim()).length || 0} Aufgabe(n) anlegen

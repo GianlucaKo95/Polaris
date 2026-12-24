@@ -13,16 +13,16 @@ import { PolarisMarke } from "../components/PolarisMarke.jsx";
 export function SupervisorShell({ session, onAbmelden }) {
   return (
     <div style={{ minHeight:"100dvh", background:"var(--bg)", color:"var(--text)" }}>
-      <div style={{ background:"var(--ink)", padding:"13px 16px",
-        paddingTop:"calc(13px + env(safe-area-inset-top))" }}>
+      <div style={{ background:"var(--ink)", padding:"12px 16px",
+        paddingTop:"calc(12px + env(safe-area-inset-top))" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-            <div style={{ fontWeight:800, fontSize:18, letterSpacing:-0.6,
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <div style={{ fontWeight: 600, fontSize:18, letterSpacing:-0.6,
               color:"#fff", lineHeight:1 }}>
-              {document.documentElement.dataset.layout === "desktop" ? <PolarisMarke groesse={32} wortGroesse={24} /> : <><span style={{ color:"var(--yellow)" }}>★</span> POLARIS</>}
+              <PolarisMarke groesse={32} wortGroesse={24} />
             </div>
             <div style={{ background:"rgba(255,255,255,.1)", color:"var(--yellow)",
-              borderRadius:20, padding:"2px 9px", fontSize:11, fontWeight:700,
+              borderRadius:20, padding:"2px 8px", fontSize:12, fontWeight: 600,
               display:"flex", alignItems:"center", gap:4 }}>
               <Crown size={11} /> Supervisor
             </div>
@@ -36,7 +36,7 @@ export function SupervisorShell({ session, onAbmelden }) {
         </div>
       </div>
 
-      <div style={{ padding:"18px 16px 40px" }}>
+      <div style={{ padding:"20px 16px 40px" }}>
         <SupervisorView session={session} />
       </div>
     </div>

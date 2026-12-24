@@ -36,19 +36,19 @@ export function ExcelVorschauModal({ rows, columns, dateiname, eigeneFirma, onCl
           Tabelle vollständig sichtbar, nur eben seitlich scrollbar statt
           rechts einfach abgeschnitten. */}
       <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", maxWidth: "100%" }}>
-        <table style={{ borderCollapse: "collapse", fontSize: 12.5 }}>
+        <table style={{ borderCollapse: "collapse", fontSize: 13 }}>
           <tbody>
             {(rows || []).map((zeile, i) => {
               const zellen = zeile.filter(Boolean);
               if (zellen.length === 0) {
-                return <tr key={i}><td style={{ padding: "6px 0" }}>&nbsp;</td></tr>;
+                return <tr key={i}><td style={{ padding: "8px 0" }}>&nbsp;</td></tr>;
               }
               return (
                 <tr key={i}>
                   {zellen.map((z, j) => (
                     <td key={j} colSpan={z.columnSpan || 1}
                       style={{
-                        border: "1px solid #ddd", padding: "5px 8px",
+                        border: "1px solid #ddd", padding: "4px 8px",
                         fontWeight: z.fontWeight === "bold" ? 700 : 400,
                         textAlign: z.type === Number ? "right" : "left",
                         whiteSpace: "nowrap",

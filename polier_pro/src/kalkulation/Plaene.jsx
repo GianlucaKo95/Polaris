@@ -18,7 +18,7 @@ const STATUS_FARBE = { freigegeben: "var(--green)", vorabzug: "var(--muted)", ue
 
 function StatusText({ status }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
       <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 4, background: STATUS_FARBE[status] || "var(--muted)" }} />
       {PLANSTATUS[status] || status}
     </span>
@@ -127,7 +127,7 @@ export function PlaeneBereich({ speicher, projekt, staende: lvStaende = [], darf
           <option value="">Alle Arten</option>
           {PLANARTEN.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, height: 28, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, height: 28, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)" }}>
           <Search size={14} />
           <input value={suche} onChange={e => setSuche(e.target.value)} placeholder="Plan suchen" aria-label="Plan suchen"
             style={{ border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 13, width: 120, color: "var(--text)" }} />
@@ -138,7 +138,7 @@ export function PlaeneBereich({ speicher, projekt, staende: lvStaende = [], darf
       <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "16px 24px 32px", display: "flex", flexDirection: "column", gap: 12 }}>
         {meldung && <Meldung onSchliessen={() => setMeldung(null)}>{meldung}</Meldung>}
         {nachholen.length > 0 && (
-          <div role="status" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 13 }}>
+          <div role="status" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 13 }}>
             <AlertTriangle size={16} aria-hidden="true" />
             <span style={{ flex: 1 }}>{nachholen.length === 1 ? `${nachholen[0].empfaenger.name} arbeitet` : `${nachholen.length} Empfänger arbeiten`} noch mit überholten Ständen: {nachholen.map(n => n.empfaenger.name).join(", ")}.</span>
             {darf && <Knopf klein onClick={nachholenStarten}>Gültige Stände nachschicken</Knopf>}
@@ -241,7 +241,7 @@ function Verteiler({ plaene, matrix }) {
           </tr>
         ))}</tbody>
       </table>
-      <p style={{ fontSize: 12.5, color: "var(--text2)", marginTop: 8 }}>Index je Plan, den der Empfänger zuletzt bekommen hat. Rot: Es gibt einen neueren freigegebenen Stand.</p>
+      <p style={{ fontSize: 13, color: "var(--text2)", marginTop: 8 }}>Index je Plan, den der Empfänger zuletzt bekommen hat. Rot: Es gibt einen neueren freigegebenen Stand.</p>
     </div>
   );
 }
@@ -286,7 +286,7 @@ function PlanDetail({ plan, staende, matrix, darf, hatAuftrag, speicher, projekt
       </div>
 
       <div>
-        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Stände</div>
+        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>Stände</div>
         <table className="kb-tabelle" style={{ width: "100%" }}>
           <thead><tr><th style={{ width: 56 }}>Index</th><th style={{ width: 92 }}>Datum</th><th style={{ width: 120 }}>Status</th><th>Änderung</th><th style={{ width: 220 }}>Datei</th><th style={{ width: 210 }} /></tr></thead>
           <tbody>{[...staende].reverse().map(s => (
@@ -318,7 +318,7 @@ function PlanDetail({ plan, staende, matrix, darf, hatAuftrag, speicher, projekt
       </div>
 
       <div>
-        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Verteilt an</div>
+        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>Verteilt an</div>
         {!empfaenger.length ? <div style={{ fontSize: 13, color: "var(--muted)" }}>Noch an niemanden verschickt.</div> : (
           <table className="kb-tabelle" style={{ width: "100%" }}>
             <thead><tr><th>Empfänger</th><th style={{ width: 56 }}>Index</th><th style={{ width: 140 }}>Versendet</th><th style={{ width: 140 }}>Geöffnet</th><th style={{ width: 160 }}>Bestätigt</th></tr></thead>
@@ -468,15 +468,15 @@ function VersandDialog({ versand, setVersand, plaene, staende, vergaben, gesende
         </table>
       ) : <>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{versand.staende.length} {versand.staende.length === 1 ? "Plan" : "Pläne"}</div>
+          <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>{versand.staende.length} {versand.staende.length === 1 ? "Plan" : "Pläne"}</div>
           <div style={{ fontSize: 13, color: "var(--text2)" }} className="kb-zahl">{versand.staende.map(id => { const s = staende.find(x => x.id === id); const pl = plaene.find(x => x.id === s?.plan_id); return `${pl?.nummer} Index ${indexText(s?.plan_index)}`; }).join(" · ")}</div>
         </div>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Empfänger</div>
+          <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>Empfänger</div>
           {bekannt.length > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 2, maxHeight: 220, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8, padding: 4 }}>
               {bekannt.map(e => (
-                <label key={empfaengerSchluessel(e)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
+                <label key={empfaengerSchluessel(e)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px", borderRadius: 6, cursor: "pointer", fontSize: 13 }}>
                   <input type="checkbox" checked={gewaehlt.has(empfaengerSchluessel(e))} onChange={() => toggle(e)} />
                   <span style={{ flex: 1 }}>{e.name}{e.beauftragt ? <span style={{ color: "var(--text2)" }}> · beauftragt</span> : null}</span>
                   <span style={{ color: "var(--muted)" }}>{[e.gewerk, e.email].filter(Boolean).join(" · ")}</span>
@@ -490,7 +490,7 @@ function VersandDialog({ versand, setVersand, plaene, staende, vergaben, gesende
             <Knopf Icon={Plus} disabled={!neu.name.trim()} onClick={hinzufuegen}>Hinzufügen</Knopf>
           </div>
           {(versand.empfaenger || []).filter(e => !bekannt.some(b => empfaengerSchluessel(b) === empfaengerSchluessel(e))).map(e => (
-            <div key={empfaengerSchluessel(e)} style={{ fontSize: 13, marginTop: 6 }}>{e.name}{e.email ? ` · ${e.email}` : ""} <button className="kb-knopf leise klein" onClick={() => toggle(e)}>Entfernen</button></div>
+            <div key={empfaengerSchluessel(e)} style={{ fontSize: 13, marginTop: 8 }}>{e.name}{e.email ? ` · ${e.email}` : ""} <button className="kb-knopf leise klein" onClick={() => toggle(e)}>Entfernen</button></div>
           ))}
         </div>
       </>}
@@ -510,7 +510,7 @@ function VersandErgebnis({ ergebnis, onSchliessen }) {
     <Dialog titel="Versand vorbereitet" breite={720} onSchliessen={onSchliessen} fuss={<Knopf haupt onClick={onSchliessen}>Fertig</Knopf>}>
       <p style={{ margin: 0, fontSize: 13, color: "var(--text2)" }}>Jeder Empfänger hat einen eigenen Link. Öffnet er ihn und bestätigt den Empfang, siehst du das im Verteiler. Schick die E-Mail aus deinem Postfach ab.</p>
       {ergebnis.map(({ versand: v, link, mail }) => (
-        <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8 }}>
+        <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 12px", border: "1px solid var(--border)", borderRadius: 8 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 500 }}>{v.empfaenger.name}</div>
             <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{link}</div>

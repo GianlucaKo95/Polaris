@@ -20,7 +20,7 @@ const WERKZEUGE = [
 const PUNKTE_FUER = { kalibrieren: 2, strecke: 2 };
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const feld = { boxSizing: "border-box", height: 30, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 6,
   background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 13 };
@@ -199,7 +199,7 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
               <div role="radiogroup" aria-label="Werkzeug" style={{ display: "inline-flex", border: "1px solid var(--border2)", borderRadius: 8, padding: 2 }}>
                 {WERKZEUGE.map(([k, l]) => (
                   <button key={k} role="radio" aria-checked={werkzeug === k} onClick={() => { setWerkzeug(k); setPunkte([]); }}
-                    style={{ height: 26, padding: "0 10px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
+                    style={{ height: 26, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
                       background: werkzeug === k ? "var(--bg)" : "transparent", color: werkzeug === k ? "var(--text)" : "var(--text2)",
                       boxShadow: werkzeug === k ? "inset 0 0 0 1px var(--border2)" : "none" }}>{l}</button>
                 ))}
@@ -218,7 +218,7 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
           </div>
 
           {bild && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 16px", fontSize: 13, color: "var(--text2)", borderBottom: "1px solid var(--border)", height: 40, boxSizing: "border-box", whiteSpace: "nowrap", overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", fontSize: 13, color: "var(--text2)", borderBottom: "1px solid var(--border)", height: 40, boxSizing: "border-box", whiteSpace: "nowrap", overflow: "hidden" }}>
               {werkzeug === "kalibrieren" ? (<>
                 <span>{punkte.length < 2 ? `Zwei Punkte mit bekanntem Abstand anklicken${bild.art === "foto" ? " (Zollstock, Türhöhe 2,01 m, Fliesenraster)" : ""}` : "Echter Abstand:"}</span>
                 {punkte.length === 2 && <>
@@ -251,14 +251,14 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
                   onDoubleClick={e => { e.preventDefault(); abschliessen(); }}
                   style={{ position: "absolute", inset: 0, width: "100%", height: "100%", cursor: "crosshair" }}>
                   {messungen.map(m => m.art === "flaeche"
-                    ? <polygon key={m.id} points={m.punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="rgba(194,65,12,0.14)" stroke="#C2410C" strokeWidth={strich} />
+                    ? <polygon key={m.id} points={m.punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="rgba(194,65,12,0.14)" stroke="var(--akzent)" strokeWidth={strich} />
                     : m.art === "zaehlen"
-                      ? m.punkte.map((p, i) => <circle key={`${m.id}${i}`} cx={p.x} cy={p.y} r={strich * 4} fill="#C2410C" />)
-                      : <polyline key={m.id} points={m.punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#C2410C" strokeWidth={strich * 1.5} />)}
+                      ? m.punkte.map((p, i) => <circle key={`${m.id}${i}`} cx={p.x} cy={p.y} r={strich * 4} fill="var(--akzent)" />)
+                      : <polyline key={m.id} points={m.punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="var(--akzent)" strokeWidth={strich * 1.5} />)}
                   {punkte.length > 0 && (werkzeug === "flaeche" && punkte.length > 2
-                    ? <polygon points={punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="rgba(22,24,29,0.08)" stroke="#16181D" strokeDasharray={`${strich * 4} ${strich * 3}`} strokeWidth={strich} />
-                    : <polyline points={punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#16181D" strokeDasharray={`${strich * 4} ${strich * 3}`} strokeWidth={strich} />)}
-                  {punkte.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={strich * 3} fill="#16181D" />)}
+                    ? <polygon points={punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="rgba(22,24,29,0.08)" stroke="var(--text)" strokeDasharray={`${strich * 4} ${strich * 3}`} strokeWidth={strich} />
+                    : <polyline points={punkte.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="var(--text)" strokeDasharray={`${strich * 4} ${strich * 3}`} strokeWidth={strich} />)}
+                  {punkte.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={strich * 3} fill="var(--text)" />)}
                 </svg>
               </div>
             )}
@@ -289,11 +289,11 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
             {!zeilen.length && <div style={{ color: "var(--text2)", fontSize: 14, padding: "8px 0" }}>Noch keine Zeilen. Messen, übernehmen oder von Hand anlegen</div>}
             {zeilen.map(z => (
               <div key={z.id} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)", opacity: aufmassSumme([z], einheit).summe === 0 && !z.abzug ? 0.55 : 1 }}>
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "flex", gap: 8 }}>
                   <input value={z.bez} onChange={e => aendern(z.id, { bez: e.target.value })} aria-label="Bezeichnung" placeholder="Bezeichnung" style={{ ...feld, flex: 1, minWidth: 0 }} />
                   <button onClick={() => loeschen(z.id)} aria-label="Zeile löschen" style={{ ...knopf(), width: 30, padding: 0, justifyContent: "center", color: "var(--text2)" }}><Trash2 size={14} strokeWidth={1.5} /></button>
                 </div>
-                <div style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
                   <input value={z.formel} onChange={e => aendern(z.id, { formel: e.target.value })} aria-label="Formel" style={{ ...feld, ...zahl, flex: 1, minWidth: 0 }} />
                   <span style={{ ...zahl, width: 76, textAlign: "right", fontSize: 14, color: z.abzug ? "var(--text2)" : "var(--text)" }}>{z.abzug ? "−" : ""}{zahlDe(z.menge, 3)}</span>
                   <select value={z.einheit} onChange={e => aendern(z.id, { einheit: e.target.value })} aria-label="Einheit" style={{ ...feld, width: 62 }}>

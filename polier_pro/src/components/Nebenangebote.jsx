@@ -13,7 +13,7 @@ import { NEBEN_WERKZEUG, nebenPrompt, nebenKontext, vorschlaegeAuswerten, vorsch
 const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
 export function Nebenangebote({ positionen, projekt, eigeneFirma, stammpositionen = [], einheitspreise = [], lvVorlagen = [], kalkulationspreise = [], standardZuschlaege = null,
@@ -74,7 +74,7 @@ export function Nebenangebote({ positionen, projekt, eigeneFirma, stammpositione
                 </div>
               </div>
               <div style={{ marginTop: 8, lineHeight: 1.5 }}>{v.idee}</div>
-              <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 6, lineHeight: 1.5 }}><span style={{ color: "var(--text)" }}>Gleichwertig: </span>{v.gleichwertigkeit}</div>
+              <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 8, lineHeight: 1.5 }}><span style={{ color: "var(--text)" }}>Gleichwertig: </span>{v.gleichwertigkeit}</div>
               {v.voraussetzungen && <div style={{ fontSize: 13, color: "var(--akzent)", marginTop: 4, lineHeight: 1.5 }}>Voraussetzung: {v.voraussetzungen}</div>}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 12, fontSize: 13 }}>
                 <div>

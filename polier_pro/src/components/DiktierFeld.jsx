@@ -78,7 +78,7 @@ export function DiktierFeld({ label, value, rows = 3, onChange }) {
   }
 
   return (
-    <div style={{ marginBottom:10 }}>
+    <div style={{ marginBottom:12 }}>
       {/* Label + Diktat-Button */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
         <Label>{label}</Label>
@@ -87,9 +87,9 @@ export function DiktierFeld({ label, value, rows = 3, onChange }) {
             style={{ background: aktiv ? "var(--red)" : "var(--surface)",
               color: aktiv ? "#fff" : "var(--text)",
               border: `1px solid ${aktiv ? "var(--red)" : "var(--border2)"}`,
-              borderRadius:22, minHeight:40, padding:"0 14px", cursor:"pointer", fontFamily:"inherit",
+              borderRadius:22, minHeight:40, padding:"0 16px", cursor:"pointer", fontFamily:"inherit",
               fontSize:14, fontWeight: aktiv ? 500 : 400,
-              display:"flex", alignItems:"center", gap:6,
+              display:"flex", alignItems:"center", gap:8,
               transition:"background-color 0.15s, border-color 0.15s" }}>
             {aktiv ? (
               <>

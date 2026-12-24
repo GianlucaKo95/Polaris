@@ -157,7 +157,7 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
     </div>
   );
   if (loading) return (
-    <div style={{ background: "var(--surface)", borderRadius: 12, padding:14, textAlign:"center", color: "var(--muted)" }}>
+    <div style={{ background: "var(--surface)", borderRadius: 12, padding:16, textAlign:"center", color: "var(--muted)" }}>
       Wetterdaten werden geladen…
     </div>
   );
@@ -169,8 +169,8 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
     </div>
   );
   if (!weather) return (
-    <div style={{ background: "var(--surface)", borderRadius: 12, padding:14, textAlign:"center", color: "var(--red)",
-      display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 12, padding:16, textAlign:"center", color: "var(--red)",
+      display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
       <CircleX size={15} /> Wetterdaten nicht verfügbar
     </div>
   );
@@ -224,24 +224,24 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
   );
 
   if (compact) return (
-    <div style={{ background: "var(--surface)", borderRadius: 12, padding:"10px 16px", border: `1px solid ${ok ? "var(--green)" : "var(--orange)"}`, marginBottom:10 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 12, padding:"12px 16px", border: `1px solid ${ok ? "var(--green)" : "var(--orange)"}`, marginBottom:12 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <div>
-          <div style={{ color: "var(--muted)", fontSize: 11, textTransform:"uppercase", letterSpacing:1 }}>{loc.name}</div>
-          <div style={{ color: "var(--text)", fontSize: 26, fontWeight: 700 }}>{weather.icon} {weather.temp}°C</div>
+          <div style={{ color: "var(--muted)", fontSize: 12 }}>{loc.name}</div>
+          <div style={{ color: "var(--text)", fontSize: 28, fontWeight: 600 }}>{weather.icon} {weather.temp}°C</div>
           <div style={{ color: "var(--muted)", fontSize: 12, display:"flex", alignItems:"center", gap:4, flexWrap:"wrap" }}>
             <Wind size={11} /> {weather.wind} km/h · <Droplet size={11} /> {weather.humidity}% · <CloudRain size={11} /> {weather.rain}mm jetzt
           </div>
         </div>
         {hatOffeneBetonage && (
-          <div style={{ background: ok ? "var(--green)" : "var(--orange)", color:"#fff", borderRadius:8, padding:"6px 14px", fontWeight:700, fontSize:13, textAlign:"center",
+          <div style={{ background: ok ? "var(--green)" : "var(--orange)", color:"#fff", borderRadius:8, padding:"8px 16px", fontWeight: 600, fontSize:13, textAlign:"center",
             display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
             {ok ? <><CircleCheckBig size={16} /> Betonage möglich</> : <><Ban size={16} /> Prüfen</>}
           </div>
         )}
       </div>
       {hatOffeneBetonage && warn.length > 0 && (
-        <div style={{ background:"#3A1A1A", borderRadius:8, padding:"6px 12px", marginTop:10 }}>
+        <div style={{ background:"#3A1A1A", borderRadius:8, padding:"8px 12px", marginTop:12 }}>
           {warn.map((w,i) => <div key={i} style={{ color:"var(--red)", fontSize:14 }}>{w}</div>)}
           {risikoHeute && (
             <div style={{ color:"var(--red)", fontSize:14, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
@@ -250,15 +250,15 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
           )}
         </div>
       )}
-      <div style={{ display:"flex", gap:6, marginTop:10, overflowX:"auto" }}>
+      <div style={{ display:"flex", gap:8, marginTop:12, overflowX:"auto" }}>
         {weather.forecast.map((f,i) => (
-          <div key={i} style={{ minWidth:52, background: "var(--surface2)", borderRadius:12, padding:"6px 4px", textAlign:"center",
+          <div key={i} style={{ minWidth:52, background: "var(--surface2)", borderRadius:12, padding:"8px 4px", textAlign:"center",
             border: tagesRisiko(f).length > 0
               ? `2px solid ${'var(--red)'}` : `1px solid ${'var(--border)'}` }}>
-            <div style={{ color: "var(--muted)", fontSize:10 }}>{f.day}</div>
+            <div style={{ color: "var(--muted)", fontSize:12 }}>{f.day}</div>
             <div style={{ fontSize:16 }}>{f.icon}</div>
-            <div style={{ color: "var(--text)", fontSize:11, fontWeight:600 }}>{f.max}°</div>
-            {f.rain > 0 && <div style={{ color:"#6CA8FF", fontSize:10 }}>{f.rain}mm</div>}
+            <div style={{ color: "var(--text)", fontSize:12, fontWeight:600 }}>{f.max}°</div>
+            {f.rain > 0 && <div style={{ color:"#6CA8FF", fontSize:12 }}>{f.rain}mm</div>}
           </div>
         ))}
       </div>
@@ -268,26 +268,26 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
   // Full weather view
   return (
     <div>
-      <div style={{ background: "var(--surface)", borderRadius:12, padding:13, border:`1px solid ${ok ? "var(--green)" : "var(--orange)"}`, marginBottom:10 }}>
-        <div style={{ color: "var(--muted)", fontSize:11, textTransform:"uppercase", letterSpacing:1, marginBottom:4,
+      <div style={{ background: "var(--surface)", borderRadius:12, padding:12, border:`1px solid ${ok ? "var(--green)" : "var(--orange)"}`, marginBottom:12 }}>
+        <div style={{ color: "var(--muted)", fontSize:12, marginBottom:4,
           display:"flex", alignItems:"center", gap:4 }}><MapPin size={10} /> {loc.name} · Live-Wetter</div>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
-            <div style={{ color: "var(--text)", fontSize:42, fontWeight:800 }}>{weather.icon} {weather.temp}°C</div>
+            <div style={{ color: "var(--text)", fontSize:42, fontWeight: 600 }}>{weather.icon} {weather.temp}°C</div>
             <div style={{ color: "var(--muted)", fontSize:13, marginTop:4,
               display:"flex", alignItems:"center", gap:4, flexWrap:"wrap" }}>
               <Wind size={12} /> {weather.wind} km/h Wind &nbsp;|&nbsp; <Droplet size={12} /> {weather.humidity}% Feuchte &nbsp;|&nbsp; <CloudRain size={12} /> {weather.rain} mm jetzt
             </div>
           </div>
         </div>
-        <div style={{ background: ok ? "#1A3A28" : "#3A1A1A", borderRadius:10, padding:10, marginTop:14 }}>
-          <div style={{ color: ok ? "var(--green)" : "var(--red)", fontWeight:700, fontSize:15, marginBottom: warn.length ? 8 : 0,
-            display:"flex", alignItems:"center", gap:7 }}>
+        <div style={{ background: ok ? "#1A3A28" : "#3A1A1A", borderRadius:10, padding:12, marginTop:16 }}>
+          <div style={{ color: ok ? "var(--green)" : "var(--red)", fontWeight: 600, fontSize:16, marginBottom: warn.length ? 8 : 0,
+            display:"flex", alignItems:"center", gap:8 }}>
             {ok ? <><CircleCheckBig size={15} /> Betonage heute möglich</> : <><Ban size={15} /> Betonage eingeschränkt</>}
           </div>
           {warn.map((w,i) => <div key={i} style={{ color:"var(--red)", fontSize:14, marginTop:4 }}>{w}</div>)}
           {risikoHeute && (
-            <div style={{ color:"var(--red)", fontSize:14, marginTop:4, display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ color:"var(--red)", fontSize:14, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
               <Clock3 size={12} /> Ab {risikoHeute.stunde}:00 Uhr{risikoHeute.inStunden > 0 ? ` (in ${risikoHeute.inStunden} Std.)` : ""}: {risikoHeute.gruende.join(", ")}
             </div>
           )}
@@ -295,22 +295,22 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
       </div>
 
       {/* Checkliste */}
-      <div style={{ background: "var(--surface)", borderRadius:12, padding:12, marginBottom:10 }}>
-        <div style={{ color: "var(--yellow)", fontWeight:700, marginBottom:9,
-          display:"flex", alignItems:"center", gap:7 }}><Blocks size={15} /> Betonier-Checkliste</div>
+      <div style={{ background: "var(--surface)", borderRadius:12, padding:12, marginBottom:12 }}>
+        <div style={{ color: "var(--yellow)", fontWeight: 600, marginBottom:8,
+          display:"flex", alignItems:"center", gap:8 }}><Blocks size={15} /> Betonier-Checkliste</div>
         {[
           ["Temperatur (heute)",   `${heute.min}° – ${heute.max}°C`, heute.min >= 5 && heute.max <= 30, "5°C – 30°C"],
           ["Wind (heute, max.)",   `${heute.wind} km/h`,             heute.wind <= 40,                  "max. 40 km/h"],
           ["Niederschlag (heute)", `${heute.rain} mm`,               heute.rain <= 5,                   "max. 5 mm"],
           ["Luftfeuchte (jetzt)",  `${weather.humidity}%`,           weather.humidity <= 90,             "max. 90%"],
         ].map(([k,v,ok,limit]) => (
-          <div key={k} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 0", borderBottom:`1px solid ${'var(--border)'}` }}>
+          <div key={k} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"12px 0", borderBottom:`1px solid ${'var(--border)'}` }}>
             <div>
               <div style={{ color: "var(--text2)", fontSize:14 }}>{k}</div>
-              <div style={{ color: "var(--muted)", fontSize:11 }}>Grenzwert: {limit}</div>
+              <div style={{ color: "var(--muted)", fontSize:12 }}>Grenzwert: {limit}</div>
             </div>
-            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <span style={{ color: "var(--text)", fontWeight:700 }}>{v}</span>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <span style={{ color: "var(--text)", fontWeight: 600 }}>{v}</span>
               <span style={{ display:"flex", color: ok ? "var(--green)" : "var(--red)" }}>{ok ? <CircleCheckBig size={17} /> : <Ban size={17} />}</span>
             </div>
           </div>
@@ -319,30 +319,30 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
 
       {/* 7-Tage */}
       <div style={{ background: "var(--surface)", borderRadius:12, padding:12 }}>
-        <div style={{ color: "var(--yellow)", fontWeight:700, marginBottom:9,
-          display:"flex", alignItems:"center", gap:7 }}><Calendar size={15} /> 7-Tage Betonierplan</div>
+        <div style={{ color: "var(--yellow)", fontWeight: 600, marginBottom:8,
+          display:"flex", alignItems:"center", gap:8 }}><Calendar size={15} /> 7-Tage Betonierplan</div>
         {weather.forecast.map((f,i) => {
           const dayWarn = tagesRisiko(f);
           const dayOk = dayWarn.length === 0;
           const aufgeklappt = ausgewaehlterTag === f.date;
           return (
-            <div key={i} style={{ marginBottom:6 }}>
+            <div key={i} style={{ marginBottom:8 }}>
               <div onClick={() => tagAufklappen(f.date)}
                 style={{ display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer",
-                padding:"7px 12px", borderRadius: aufgeklappt ? "8px 8px 0 0" : 8,
+                padding:"8px 12px", borderRadius: aufgeklappt ? "8px 8px 0 0" : 8,
                 background: dayOk ? "var(--gbg)" : "var(--rbg)",
                 border: `1px solid ${dayOk ? "var(--green)" : "var(--red)"}`, borderBottom: aufgeklappt ? "none" : undefined }}>
-                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                <div style={{ display:"flex", alignItems:"center", gap:12 }}>
                   <span style={{ fontSize:20 }}>{f.icon}</span>
                   <div>
                     <div style={{ color: "var(--text)", fontWeight:600, fontSize:13 }}>{f.day} · {new Date(f.date).getDate()}.{(new Date(f.date).getMonth()+1).toString().padStart(2,"0")}.</div>
-                    <div style={{ color: "var(--muted)", fontSize:11, display:"flex", alignItems:"center", gap:4, flexWrap:"wrap" }}>
+                    <div style={{ color: "var(--muted)", fontSize:12, display:"flex", alignItems:"center", gap:4, flexWrap:"wrap" }}>
                       {f.min}° – {f.max}° · <Wind size={10} /> {f.wind} km/h · {f.rain > 0 ? <><CloudRain size={10} /> {f.rain}mm</> : "kein Regen"}
                     </div>
                   </div>
                 </div>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                  <div style={{ color: dayOk ? "var(--green)" : "var(--red)", fontWeight:700, fontSize:12,
+                  <div style={{ color: dayOk ? "var(--green)" : "var(--red)", fontWeight: 600, fontSize:12,
                     display:"flex", alignItems:"center", gap:4 }}>
                     {dayOk ? <><CircleCheckBig size={13} /> OK</> : <><Ban size={13} /> Nein</>}
                   </div>
@@ -352,7 +352,7 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
 
               {aufgeklappt && (
                 <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderTop:"none",
-                  borderRadius:"0 0 8px 8px", padding:"10px 12px" }}>
+                  borderRadius:"0 0 8px 8px", padding:"12px 12px" }}>
                   {stundenLaden && (
                     <div style={{ color:"var(--muted)", fontSize:12, textAlign:"center", padding:8 }}>Stündliche Vorhersage wird geladen…</div>
                   )}
@@ -361,32 +361,32 @@ export function WeatherView({ compact = false, ort = null, plz = null, projektId
                   )}
                   {!stundenLaden && stundenDaten && (
                     <>
-                      <div style={{ color:"var(--muted)", fontSize:10.5, marginBottom:8, lineHeight:1.4 }}>
+                      <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8, lineHeight:1.4 }}>
                         Eignungswert je Stunde — grobe Heuristik aus Regenwahrscheinlichkeit (echte Modelldaten), Temperatur und Wind, keine wissenschaftliche Vorhersage.
                       </div>
                       {empfehlung && (
                         <div style={{ background:"var(--ybg)", border:"1px solid var(--yellow)", borderRadius:8,
-                          padding:"8px 12px", marginBottom:10, display:"flex", alignItems:"center", gap:8 }}>
+                          padding:"8px 12px", marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
                           <Clock3 size={14} color="var(--ydark)" />
-                          <div style={{ color:"var(--ydark)", fontSize:12.5, fontWeight:700 }}>
+                          <div style={{ color:"var(--ydark)", fontSize:13, fontWeight: 600 }}>
                             Empfohlenes Zeitfenster: {empfehlung.start}:00–{empfehlung.ende}:00 Uhr (Ø Eignung {empfehlung.avg}%)
                           </div>
                         </div>
                       )}
-                      <div style={{ display:"flex", gap:5, overflowX:"auto", paddingBottom:4 }}>
+                      <div style={{ display:"flex", gap:4, overflowX:"auto", paddingBottom:4 }}>
                         {stundenDaten.filter(s => s.stunde >= 6 && s.stunde <= 18).map(s => {
                           const { wert, gruende } = betonageEignung(s);
                           const farbe = wert >= 70 ? "var(--green)" : wert >= 40 ? "var(--yellow)" : "var(--red)";
                           return (
                             <div key={s.stunde} title={gruende.join("; ") || "keine Einschränkungen"}
-                              style={{ minWidth:54, background:"var(--surface2)", borderRadius:8, padding:"6px 4px",
+                              style={{ minWidth:54, background:"var(--surface2)", borderRadius:8, padding:"8px 4px",
                                 textAlign:"center", border:`1.5px solid ${farbe}` }}>
-                              <div style={{ color:"var(--muted)", fontSize:9.5 }}>{s.stunde}:00</div>
+                              <div style={{ color:"var(--muted)", fontSize:12 }}>{s.stunde}:00</div>
                               <div style={{ fontSize:14, marginTop:2 }}>{s.icon}</div>
-                              <div style={{ color:"var(--text)", fontSize:10.5, fontWeight:600, marginTop:2 }}>{s.temp}°</div>
-                              <div style={{ color:farbe, fontSize:10.5, fontWeight:800, marginTop:2 }}>{wert}%</div>
+                              <div style={{ color:"var(--text)", fontSize:12, fontWeight:600, marginTop:2 }}>{s.temp}°</div>
+                              <div style={{ color:farbe, fontSize:12, fontWeight: 600, marginTop:2 }}>{wert}%</div>
                               {s.regenWahrscheinlichkeit > 0 && (
-                                <div style={{ color:"#6CA8FF", fontSize:9 }}>{s.regenWahrscheinlichkeit}% Regen</div>
+                                <div style={{ color:"#6CA8FF", fontSize:12 }}>{s.regenWahrscheinlichkeit}% Regen</div>
                               )}
                             </div>
                           );

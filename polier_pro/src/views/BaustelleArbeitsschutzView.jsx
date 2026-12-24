@@ -9,7 +9,7 @@ import { GbFuerBaustelle } from "./ArbeitsschutzView.jsx";
 // Maßnahmen abhaken, Ersthelfer und fällige Unterweisungen des Teams.
 
 const BUERO = ["administrator", "geschaeftsfuehrer", "bauleiter"];
-const titel = { fontSize: 15, fontWeight: 500, margin: "20px 0 8px" };
+const titel = { fontSize: 16, fontWeight: 500, margin: "20px 0 8px" };
 
 export function BaustelleArbeitsschutzView({ projekt, kolonnen = [], api, rolle, nutzerName = "", firmaName = "" }) {
   const heute = heuteIso();
@@ -25,7 +25,7 @@ export function BaustelleArbeitsschutzView({ projekt, kolonnen = [], api, rolle,
   if (!projekt) return null;
 
   if (durchfuehren) return (
-    <div style={{ padding: "16px 14px 100px", maxWidth: 760 }}>
+    <div style={{ padding: "16px 16px 100px", maxWidth: 760 }}>
       <div style={{ fontSize: 18, fontWeight: 500, marginBottom: 12 }}>Unterweisung · {projekt.name}</div>
       <UnterweisungDurchfuehren start={durchfuehren.id ? durchfuehren : null} durchgefuehrtVon={nutzerName}
         teilnehmerVorschlag={team.map(p => p.name)} onAbbrechen={() => setDurchfuehren(null)}
@@ -39,28 +39,28 @@ export function BaustelleArbeitsschutzView({ projekt, kolonnen = [], api, rolle,
 
   const offen = stand.filter(p => p.stand !== "ok");
   return (
-    <div style={{ padding: "16px 14px 100px", maxWidth: 900 }}>
+    <div style={{ padding: "16px 16px 100px", maxWidth: 900 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <ShieldCheck size={20} strokeWidth={1.5} aria-hidden="true" />
         <div className="seiten-titel" style={{ fontSize: 18, fontWeight: 500, flex: 1 }}>Arbeitsschutz</div>
         <button style={knopf(true)} onClick={() => { setMeldung(null); setDurchfuehren({}); }}><PenLine size={16} aria-hidden="true" /> Unterweisung durchführen</button>
       </div>
-      {meldung && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{meldung}</div>}
-      {(unter.fehler || gb.fehler) && <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>
+      {meldung && <div role="status" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--gbg, var(--surface2))", color: "var(--green, var(--text))", fontSize: 14 }}>{meldung}</div>}
+      {(unter.fehler || gb.fehler) && <div role="alert" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>
         {/fehlt noch|does not exist|schema cache/i.test(unter.fehler || gb.fehler) ? `Supabase findet die Tabellen für den Arbeitsschutz nicht (supabase-arbeitsschutz.sql). ${(unter.fehler || gb.fehler).split("Meldung von Supabase: ")[1] || ""}` : unter.fehler || gb.fehler}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 16 }}>
         <div style={karte}>
           <div style={{ fontSize: 13, color: "var(--text2)" }}>Ersthelfer im Team</div>
-          <div style={{ fontSize: 15, marginTop: 4, color: gueltigeErsthelfer.length ? "var(--text)" : "var(--red)" }}>
+          <div style={{ fontSize: 16, marginTop: 4, color: gueltigeErsthelfer.length ? "var(--text)" : "var(--red)" }}>
             {gueltigeErsthelfer.length ? gueltigeErsthelfer.map(q => q.person).join(", ") : team.length ? "kein Ersthelfer mit gültigem Nachweis" : "noch keine Kolonne"}</div>
-          {ersthelfer.filter(q => qualiStand(q, heute) !== "ok").map(q => <div key={q.id} style={{ fontSize: 12.5, color: "var(--akzent)", marginTop: 4 }}>{q.person}: {qualiLabel(q.art)} bis {datumDe(q.gueltig_bis)}</div>)}
+          {ersthelfer.filter(q => qualiStand(q, heute) !== "ok").map(q => <div key={q.id} style={{ fontSize: 13, color: "var(--akzent)", marginTop: 4 }}>{q.person}: {qualiLabel(q.art)} bis {datumDe(q.gueltig_bis)}</div>)}
         </div>
         <div style={karte}>
           <div style={{ fontSize: 13, color: "var(--text2)" }}>Jährliche Unterweisung</div>
-          <div style={{ fontSize: 15, marginTop: 4, color: offen.some(p => p.stand !== "bald") ? "var(--red)" : "var(--text)" }}>
+          <div style={{ fontSize: 16, marginTop: 4, color: offen.some(p => p.stand !== "bald") ? "var(--red)" : "var(--text)" }}>
             {team.length ? (offen.length ? `${offen.length} von ${team.length} offen` : `alle ${team.length} unterwiesen`) : "noch keine Kolonne"}</div>
-          {offen.slice(0, 6).map(p => <div key={p.schluessel} style={{ fontSize: 12.5, color: "var(--text2)", marginTop: 2 }}>{p.name}: {p.stand === "fehlt" ? "fehlt" : `fällig ${datumDe(p.faellig)}`}</div>)}
+          {offen.slice(0, 6).map(p => <div key={p.schluessel} style={{ fontSize: 13, color: "var(--text2)", marginTop: 2 }}>{p.name}: {p.stand === "fehlt" ? "fehlt" : `fällig ${datumDe(p.faellig)}`}</div>)}
         </div>
       </div>
 

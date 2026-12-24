@@ -172,10 +172,10 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
 
       {["administrator", "geschaeftsfuehrer", "bauleiter"].includes(profil.rolle) && (
         <label style={{ display:"flex", gap:12, alignItems:"flex-start", background:"var(--surface)", border:"1px solid var(--border)",
-          borderRadius:12, padding:"12px 14px", marginBottom:16, cursor:"pointer" }}>
-          <input type="checkbox" checked={mailAn} onChange={e => mailUmschalten(e.target.checked)} style={{ marginTop:3 }} />
+          borderRadius:12, padding:"12px 16px", marginBottom:16, cursor:"pointer" }}>
+          <input type="checkbox" checked={mailAn} onChange={e => mailUmschalten(e.target.checked)} style={{ marginTop:4 }} />
           <span>
-            <span style={{ display:"block", color:"var(--text)", fontWeight:700, fontSize:13 }}>Erinnerungen per E-Mail</span>
+            <span style={{ display:"block", color:"var(--text)", fontWeight: 600, fontSize:13 }}>Erinnerungen per E-Mail</span>
             <span style={{ display:"block", color:"var(--muted)", fontSize:12, marginTop:2 }}>
               Fällige Fristen, Bürgschaften, Geräteprüfungen und Regieberichte, sofern die Firma die Erinnerung eingeschaltet hat
             </span>
@@ -186,21 +186,21 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
 
       {/* App-Sperre */}
       <div style={{ background:"var(--surface)", border:"1px solid var(--border)",
-        borderRadius:12, padding:"12px 14px", marginBottom:16 }}>
+        borderRadius:12, padding:"12px 16px", marginBottom:16 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:13,
-            display:"flex", alignItems:"center", gap:6 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13,
+            display:"flex", alignItems:"center", gap:8 }}>
             {pinAktiv ? <Lock size={14} /> : <LockOpen size={14} />} App-Sperre
           </div>
           {!pinBearbeiten && (
             <button onClick={() => { setPinBearbeiten(true); setPinFehler(""); setPinErfolg(""); }}
               style={{ background:"none", border:"none", color:"var(--ydark)",
-                cursor:"pointer", fontSize:12, fontWeight:700, fontFamily:"inherit" }}>
+                cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit" }}>
               {pinAktiv ? "PIN ändern" : "PIN einrichten"}
             </button>
           )}
         </div>
-        <div style={{ color:"var(--muted)", fontSize:11, marginTop:4 }}>
+        <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
           {pinAktiv
             ? "Aktiv — beim Öffnen der App und nach längerer Zeit im Hintergrund wird die PIN abgefragt."
             : "Noch nicht eingerichtet — schneller Schutz, falls das Handy in fremde Hände gerät."}
@@ -208,7 +208,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
         </div>
 
         {pinBearbeiten && (
-          <div style={{ marginTop:10 }}>
+          <div style={{ marginTop:12 }}>
             <div style={{ display:"flex", gap:8 }}>
               <input value={pinNeu} onChange={e=>setPinNeu(e.target.value.replace(/\D/g,"").slice(0,4))}
                 placeholder="Neue PIN" type="password" inputMode="numeric" maxLength={4}
@@ -219,18 +219,18 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
                 style={{ flex:1, minWidth:0, textAlign:"center", letterSpacing: pinNeu2 ? 6 : "normal", ...inputStyle() }} />
             </div>
             {pinFehler && (
-              <div style={{ color:"var(--red)", fontSize:11, marginTop:6 }}>{pinFehler}</div>
+              <div style={{ color:"var(--red)", fontSize:12, marginTop:8 }}>{pinFehler}</div>
             )}
             <div style={{ display:"flex", gap:8, marginTop:8 }}>
               <button onClick={() => { setPinBearbeiten(false); setPinNeu(""); setPinNeu2(""); setPinFehler(""); }}
                 style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                  border:"1px solid var(--border)", borderRadius:8, padding:9,
+                  border:"1px solid var(--border)", borderRadius:8, padding:8,
                   cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
                 Abbrechen
               </button>
               <button onClick={pinSpeichern} disabled={pinSpeichert}
-                style={{ flex:1, background:"var(--yellow)", color:"#1a1200", border:"none",
-                  borderRadius:8, padding:9, fontWeight:700, cursor:"pointer",
+                style={{ flex:1, background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                  borderRadius:8, padding:8, fontWeight: 600, cursor:"pointer",
                   fontSize:12, fontFamily:"inherit" }}>
                 {pinSpeichert ? "…" : "Speichern"}
               </button>
@@ -241,42 +241,42 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
         {pinAktiv && !pinBearbeiten && !pinPflichtGiltFuerMich && (
           <button onClick={pinEntfernen} disabled={pinSpeichert}
             style={{ background:"none", border:"none", color:"var(--red)",
-              cursor:"pointer", fontSize:11, marginTop:8, fontFamily:"inherit",
+              cursor:"pointer", fontSize:12, marginTop:8, fontFamily:"inherit",
               textDecoration:"underline" }}>
             App-Sperre deaktivieren
           </button>
         )}
         {pinErfolg && (
-          <div style={{ color:"var(--green)", fontSize:11, marginTop:8, fontWeight:600 }}>{pinErfolg}</div>
+          <div style={{ color:"var(--green)", fontSize:12, marginTop:8, fontWeight:600 }}>{pinErfolg}</div>
         )}
       </div>
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"8px 12px", marginBottom:10, fontSize:12 }}>{fehler}</div>
+          padding:"8px 12px", marginBottom:12, fontSize:12 }}>{fehler}</div>
       )}
 
       {/* Offene Anfrage */}
       {offeneAnfrage && (
         <div style={{ background:"var(--ybg)", border:"1.5px solid var(--yellow)",
-          borderRadius:12, padding:"10px 14px", marginBottom:14 }}>
+          borderRadius:12, padding:"12px 16px", marginBottom:16 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <div style={{ color:"var(--ydark)", fontWeight:700, fontSize:13,
-              display:"flex", alignItems:"center", gap:6 }}>
+            <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize:13,
+              display:"flex", alignItems:"center", gap:8 }}>
               <Clock size={14} /> Änderungsanfrage ausstehend
             </div>
             <button onClick={() => anfrageZurueckziehen(offeneAnfrage.id)}
               style={{ background:"none", border:"none", color:"var(--muted)",
-                cursor:"pointer", fontSize:11, textDecoration:"underline", fontFamily:"inherit" }}>
+                cursor:"pointer", fontSize:12, textDecoration:"underline", fontFamily:"inherit" }}>
               Zurückziehen
             </button>
           </div>
-          <div style={{ color:"var(--text2)", fontSize:12, marginTop:6 }}>
+          <div style={{ color:"var(--text2)", fontSize:12, marginTop:8 }}>
             {Object.entries(offeneAnfrage.felder).map(([k,v]) => (
               <div key={k}>{FELD_LABEL[k] || k}: <strong>{v || "—"}</strong></div>
             ))}
           </div>
-          <div style={{ color:"var(--muted)", fontSize:11, marginTop:6 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>
             Diese Daten werden erst nach Freigabe durch einen Administrator übernommen.
           </div>
         </div>
@@ -285,11 +285,11 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
       {/* Formular */}
       <fieldset disabled={!!offeneAnfrage || senden}
         style={{ border:"none", padding:0, margin:0, opacity: offeneAnfrage ? 0.5 : 1 }}>
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8,
-          display:"flex", alignItems:"center", gap:6 }}>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+          display:"flex", alignItems:"center", gap:8 }}>
           <MapPin size={14} /> Adresse
         </div>
-        <div style={{ marginBottom:9 }}>
+        <div style={{ marginBottom:8 }}>
           <Label>Straße + Nr.</Label>
           <input value={form.strasse} onChange={e=>setForm(p=>({...p,strasse:e.target.value}))}
             placeholder="Musterstraße 12" style={inputStyle()} />
@@ -307,11 +307,11 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
           </div>
         </div>
 
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8,
-          display:"flex", alignItems:"center", gap:6 }}>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+          display:"flex", alignItems:"center", gap:8 }}>
           <Landmark size={14} /> Bankverbindung
         </div>
-        <div style={{ marginBottom:9 }}>
+        <div style={{ marginBottom:8 }}>
           <Label>Kontoinhaber</Label>
           <input value={form.kontoinhaber} onChange={e=>setForm(p=>({...p,kontoinhaber:e.target.value}))}
             placeholder="Max Mustermann" style={inputStyle()} />
@@ -323,12 +323,12 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
         </div>
 
         <button onClick={anfrageSenden}
-          style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none",
-            borderRadius:10, padding:12, fontWeight:700, cursor:"pointer", fontSize:14,
-            fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+          style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:10, padding:12, fontWeight: 600, cursor:"pointer", fontSize:14,
+            fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <Send size={15} /> {senden ? "Wird gesendet…" : "Änderung beantragen"}
         </button>
-        <div style={{ color:"var(--muted)", fontSize:11, marginTop:6, textAlign:"center" }}>
+        <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, textAlign:"center" }}>
           Änderungen an Adresse und Bankverbindung werden erst nach Freigabe durch
           einen Administrator wirksam.
         </div>
@@ -337,7 +337,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
       {/* Verlauf */}
       {!laden && anfragen.length > 0 && (
         <div style={{ marginTop:20 }}>
-          <div style={{ color:"var(--muted)", fontWeight:700, fontSize:12, marginBottom:8 }}>
+          <div style={{ color:"var(--muted)", fontWeight: 600, fontSize:12, marginBottom:8 }}>
             Bisherige Anfragen
           </div>
           {anfragen.map(a => {
@@ -345,18 +345,18 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
             const Icon = s.icon;
             return (
               <div key={a.id} style={{ background:"var(--surface)", border:"1px solid var(--border)",
-                borderRadius:10, padding:"8px 12px", marginBottom:6 }}>
+                borderRadius:10, padding:"8px 12px", marginBottom:8 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                  <div style={{ color:s.farbe, fontWeight:700, fontSize:12,
-                    display:"flex", alignItems:"center", gap:5 }}>
+                  <div style={{ color:s.farbe, fontWeight: 600, fontSize:12,
+                    display:"flex", alignItems:"center", gap:4 }}>
                     <Icon size={12} /> {s.label}
                   </div>
-                  <div style={{ color:"var(--muted)", fontSize:11 }}>
+                  <div style={{ color:"var(--muted)", fontSize:12 }}>
                     {new Date(a.beantragt_am).toLocaleDateString("de-DE")}
                   </div>
                 </div>
                 {a.status === "abgelehnt" && a.admin_notiz && (
-                  <div style={{ color:"var(--muted)", fontSize:11, marginTop:4, fontStyle:"italic" }}>
+                  <div style={{ color:"var(--muted)", fontSize:12, marginTop:4, fontStyle:"italic" }}>
                     „{a.admin_notiz}“
                   </div>
                 )}

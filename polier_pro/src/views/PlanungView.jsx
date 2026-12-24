@@ -19,8 +19,8 @@ const heuteIso = () => new Date().toLocaleDateString("sv-SE");
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const SPALTEN = 10;
 const kz = n => (Math.round(n * 10) / 10).toLocaleString("de-DE", { maximumFractionDigits: 1 });
-const knopf = { height: 32, padding: "0 10px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", display: "inline-flex",
-  alignItems: "center", gap: 6, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)" };
+const knopf = { height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", display: "inline-flex",
+  alignItems: "center", gap: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)" };
 const datumKurz = s => `${s.slice(8, 10)}.${s.slice(5, 7)}.`;
 
 export function PlanungView({ session, firmaId = null, projekte = [], geraete = [], plan, darfPlanen = false, kalkSpeicher = null }) {
@@ -181,7 +181,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
   );
   const ressourceKopf = r => <>
     <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-      {r.art === "geraet" && r.inventarnr && <span style={{ ...zahl, fontSize: 13, color: "var(--muted)", marginRight: 6 }}>{r.inventarnr}</span>}{r.name}
+      {r.art === "geraet" && r.inventarnr && <span style={{ ...zahl, fontSize: 13, color: "var(--muted)", marginRight: 8 }}>{r.inventarnr}</span>}{r.name}
     </div>
     <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
       {r.art === "kolonne" ? `${r.mitarbeiter.length} Personen${r.vorarbeiter ? ` · ${r.vorarbeiter}` : ""}`
@@ -190,7 +190,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
   </>;
 
   const balkenStil = (farbe, z, anfang, ende, extra = {}) => ({
-    gridRow: z, gridColumn: `${anfang + 2} / ${ende + 3}`, alignSelf: "stretch", margin: "6px 2px 5px 3px", display: "flex", alignItems: "center", padding: "0 6px 0 8px",
+    gridRow: z, gridColumn: `${anfang + 2} / ${ende + 3}`, alignSelf: "stretch", margin: "8px 2px 4px 4px", display: "flex", alignItems: "center", padding: "0 8px 0 8px",
     borderRadius: 4, fontSize: 12, pointerEvents: "none", zIndex: 1, minWidth: 0, overflow: "hidden",
     background: `color-mix(in srgb, ${farbe} 16%, var(--surface))`, boxShadow: `inset 3px 0 0 ${farbe}`, color: "var(--text)", ...extra,
   });
@@ -224,7 +224,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
     });
     const balken = laeufe(planZeilen, r.schluessel, ws).map(l => {
       const p = projekt(l.projekt_id);
-      return <span key={r.schluessel + "b" + l.anfang} aria-hidden="true" style={balkenStil(p?.farbe || "#8C8F96", z, l.anfang, l.ende)}>
+      return <span key={r.schluessel + "b" + l.anfang} aria-hidden="true" style={balkenStil(p?.farbe || "var(--muted)", z, l.anfang, l.ende)}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p?.name || "Baustelle"}</span></span>;
     });
     return [<div key={"k" + r.schluessel} style={{ display: "contents" }}>{kopfZelle(ressourceKopf(r), z)}</div>, ...felder, ...balken];
@@ -257,7 +257,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
         if (a == null || b == null || b < a) return null;
         const p = projekt(e.baustelle_id);
         const konflikt = ueber.some(u => u.a === e || u.b === e);
-        return <span key={"nb" + n.name + i} title={`${e.projekt}: ${e.vorgang}, ${datumKurz(e.von)}–${datumKurz(e.bis)}`} style={balkenStil(p?.farbe || "#8C8F96", z, a, b,
+        return <span key={"nb" + n.name + i} title={`${e.projekt}: ${e.vorgang}, ${datumKurz(e.von)}–${datumKurz(e.bis)}`} style={balkenStil(p?.farbe || "var(--muted)", z, a, b,
           { alignSelf: "start", height: 22, margin: `${7 + spur.get(e) * 26}px 2px 0 3px`, outline: konflikt ? "2px solid var(--red)" : "none", outlineOffset: -2, pointerEvents: "auto" })}>
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p?.name || e.projekt} · {e.vorgang}</span></span>;
       }),
@@ -268,7 +268,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
     <div key={"wk" + titel} style={{ display: "contents" }}>{kopfZelle(<span style={{ fontSize: 13, color: "var(--text2)" }}>{titel}</span>, z)}</div>,
     ...ws.map((w, wi) => (
       <div key={titel + w.montag} style={{ gridRow: z, gridColumn: `${wi * 5 + 2} / span 5`, padding: "8px 8px", borderTop: "1px solid var(--border)", borderLeft: "1px solid var(--border)",
-        fontSize: 12.5, ...zahl, minWidth: 0, opacity: w.freitag < heute ? 0.55 : 1 }}>{inhalt(w)}</div>
+        fontSize: 13, ...zahl, minWidth: 0, opacity: w.freitag < heute ? 0.55 : 1 }}>{inhalt(w)}</div>
     )),
   ];
 
@@ -308,14 +308,14 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
         <div style={{ ...grid, minWidth: 220 + SPALTEN * 5 * 17 }}>
           <div style={{ gridRow: "1 / span 2", gridColumn: 1, position: "sticky", left: 0, background: "var(--surface)", zIndex: 3 }} />
           {ws.map((w, wi) => (
-            <div key={w.montag} style={{ gridRow: 1, gridColumn: `${wi * 5 + 2} / span 5`, padding: "10px 8px 2px", borderLeft: "1px solid var(--border)", fontSize: 13,
+            <div key={w.montag} style={{ gridRow: 1, gridColumn: `${wi * 5 + 2} / span 5`, padding: "12px 8px 2px", borderLeft: "1px solid var(--border)", fontSize: 13,
               color: w.montag === heuteMontag ? "var(--text)" : "var(--text2)", boxShadow: w.montag === heuteMontag ? "inset 0 2px 0 var(--akzent)" : undefined }}>
               <span style={{ ...zahl, fontWeight: w.montag === heuteMontag ? 500 : 400 }}>KW {w.kw}</span>
-              <span style={{ ...zahl, fontSize: 12, color: "var(--muted)", marginLeft: 6 }}>{datumKurz(w.montag)}</span>
+              <span style={{ ...zahl, fontSize: 12, color: "var(--muted)", marginLeft: 8 }}>{datumKurz(w.montag)}</span>
             </div>
           ))}
           {ws.flatMap((w, wi) => TAGE.map((t, i) => (
-            <div key={"t" + wi + i} style={{ gridRow: 2, gridColumn: wi * 5 + i + 2, fontSize: 11, color: wi * 5 + i === heuteFeld ? "var(--akzent)" : "var(--muted)", textAlign: "center", paddingBottom: 6,
+            <div key={"t" + wi + i} style={{ gridRow: 2, gridColumn: wi * 5 + i + 2, fontSize: 12, color: wi * 5 + i === heuteFeld ? "var(--akzent)" : "var(--muted)", textAlign: "center", paddingBottom: 8,
               borderLeft: i === 0 ? "1px solid var(--border)" : "none", fontWeight: wi * 5 + i === heuteFeld ? 600 : 400 }}>{t[0]}</div>
           )))}
 
@@ -349,14 +349,14 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
         {menue && (
           <div data-planmenue role="menu" aria-label={`${menue.ressource.name} zuweisen`} style={{ position: "absolute", left: Math.max(8, menue.x), top: menue.y, width: 280, zIndex: 20, background: "var(--surface)",
             border: "1px solid var(--border2)", borderRadius: 10, boxShadow: "0 8px 24px rgba(22,24,29,0.12)", padding: 4, animation: "desk-auf 120ms ease-out" }}>
-            <div style={{ padding: "8px 10px 4px", fontSize: 12, color: "var(--muted)" }}>{menue.ressource.name} · {auswahlText(menue)}</div>
+            <div style={{ padding: "8px 12px 4px", fontSize: 12, color: "var(--muted)" }}>{menue.ressource.name} · {auswahlText(menue)}</div>
             {menue.ganzeWoche && <>
-              <div style={{ display: "flex", gap: 4, padding: "4px 10px 6px" }} role="group" aria-label="Tage">
+              <div style={{ display: "flex", gap: 4, padding: "4px 12px 8px" }} role="group" aria-label="Tage">
                 {TAGE.map((t, i) => <button key={t} type="button" aria-pressed={hatTag(menueTage, i)} onClick={() => tagUmschalten(i)}
-                  style={{ flex: 1, height: 28, borderRadius: 6, border: "1px solid var(--border2)", fontFamily: "inherit", fontSize: 12.5, cursor: "pointer",
+                  style={{ flex: 1, height: 28, borderRadius: 6, border: "1px solid var(--border2)", fontFamily: "inherit", fontSize: 13, cursor: "pointer",
                     background: hatTag(menueTage, i) ? "var(--text)" : "var(--surface)", color: hatTag(menueTage, i) ? "var(--surface)" : "var(--text2)" }}>{t}</button>)}
               </div>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 10px 8px", fontSize: 13, color: "var(--text2)" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 12px 8px", fontSize: 13, color: "var(--text2)" }}>
                 für
                 <select value={dauer} onChange={e => setDauer(Number(e.target.value))} aria-label="Dauer in Wochen" style={{ height: 28, borderRadius: 6, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit" }}>
                   {[1, 2, 3, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n} {n === 1 ? "Woche" : "Wochen"}</option>)}
@@ -368,9 +368,9 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
                 const bed = menue.ressource.art === "kolonne" && (menue.woche || ws.find(w => w.montag === menue.auswahl[0].montag)) ? bedarfVon(p, menue.woche || ws.find(w => w.montag === menue.auswahl[0].montag)) : null;
                 return (
                   <button key={p.id} role="menuitem" className="desk-nav" disabled={menueTage === 0} onClick={() => waehlen(p.id)}
-                    style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, height: 32, padding: "0 10px", border: "none", background: "none", borderRadius: 6,
+                    style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, height: 32, padding: "0 12px", border: "none", background: "none", borderRadius: 6,
                       fontFamily: "inherit", fontSize: 14, color: "var(--text)", cursor: "pointer", textAlign: "left" }}>
-                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: p.farbe || "#8C8F96", flexShrink: 0 }} />
+                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 2, background: p.farbe || "var(--muted)", flexShrink: 0 }} />
                     <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
                     {bed?.fehlt > 0 && <span style={{ ...zahl, fontSize: 12, color: "var(--red)" }}>braucht {kz(bed.fehlt / 5)} Kol.</span>}
                   </button>
@@ -379,7 +379,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
             </div>
             {menue.auswahl.some(x => eintraege(planZeilen, menue.ressource.schluessel, x.montag).some(z => maske(z) & x.tage)) && (
               <button role="menuitem" className="desk-nav" onClick={() => waehlen(null)}
-                style={{ display: "flex", width: "100%", alignItems: "center", height: 32, padding: "0 10px", border: "none", borderTop: "1px solid var(--border)", background: "none",
+                style={{ display: "flex", width: "100%", alignItems: "center", height: 32, padding: "0 12px", border: "none", borderTop: "1px solid var(--border)", background: "none",
                   fontFamily: "inherit", fontSize: 14, color: "var(--text2)", cursor: "pointer" }}>Freigeben</button>
             )}
           </div>
@@ -393,7 +393,7 @@ export function PlanungView({ session, firmaId = null, projekte = [], geraete = 
         ) : (
           <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12 }}>
             {hinweise.map((h, i) => (
-              <div key={i} style={{ display: "grid", gridTemplateColumns: "72px minmax(0,1fr) minmax(0,1.6fr)", gap: 12, alignItems: "center", padding: "10px 16px",
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "72px minmax(0,1fr) minmax(0,1.6fr)", gap: 12, alignItems: "center", padding: "12px 16px",
                 borderTop: i ? "1px solid var(--border)" : "none", fontSize: 14 }}>
                 <span style={{ ...zahl, color: "var(--text2)" }}>KW {h.w.kw}</span>
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.wer}{h.wo && <span style={{ color: "var(--muted)" }}> · {h.wo}</span>}</span>

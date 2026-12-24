@@ -61,7 +61,7 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
   })).length;
 
   return (
-    <div style={{ marginBottom:9 }}>
+    <div style={{ marginBottom:8 }}>
       {/* Kolonne Header — nach links wischen legt den Löschen-Button frei */}
       {(() => {
         // Desktop: kein Wisch-Löschen (mit der Maus nicht bedienbar, und die
@@ -69,27 +69,27 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
         // ein Löschen-Knopf im Kopf.
         const karte = (
       <div style={{ background: "var(--surface)", borderRadius: expanded ? "12px 12px 0 0" : 12,
-        padding:"10px 16px", border:`1px solid ${'var(--border)'}`,
+        padding:"12px 16px", border:`1px solid ${'var(--border)'}`,
         borderBottom: expanded ? "none" : undefined }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
           <div style={{ flex:1 }}>
-            <div style={{ color: "var(--text)", fontWeight:700, fontSize:15 }}>{k.name}</div>
+            <div style={{ color: "var(--text)", fontWeight: 600, fontSize:16 }}>{k.name}</div>
             <div style={{ color: "var(--muted)", fontSize:12, marginTop:2,
               display:"flex", alignItems:"center", gap:4 }}><MapPin size={11} /> {k.einsatz}</div>
             {k.vorarbeiter && (
-              <div style={{ color: "var(--muted)", fontSize:11, marginTop:2,
+              <div style={{ color: "var(--muted)", fontSize:12, marginTop:2,
                 display:"flex", alignItems:"center", gap:4 }}><HardHat size={11} /> VA: {k.vorarbeiter}</div>
             )}
           </div>
           <div style={{ textAlign:"right" }}>
             {zeitenGeladen && kolonneH > 0 ? (
-              <div style={{ color: "var(--yellow)", fontWeight:800, fontSize:18 }}>{kolonneH.toFixed(1)}h</div>
+              <div style={{ color: "var(--yellow)", fontWeight: 600, fontSize:18 }}>{kolonneH.toFixed(1)}h</div>
             ) : (
               <div style={{ color: "var(--yellow)", fontSize:13,
                 display:"flex", alignItems:"center", gap:4, justifyContent:"flex-end" }}><HardHat size={13} /> {totalMann} Mann</div>
             )}
             {zeitenGeladen && (
-              <div style={{ color: "var(--muted)", fontSize:10 }}>
+              <div style={{ color: "var(--muted)", fontSize:12 }}>
                 {anwesend}/{totalMann} anwesend
               </div>
             )}
@@ -102,7 +102,7 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
 
         {/* Fortschrittsbalken Anwesenheit */}
         {zeitenGeladen && totalMann > 0 && (
-          <div style={{ marginTop:10 }}>
+          <div style={{ marginTop:12 }}>
             <div style={{ background: "var(--border)", borderRadius:4, height:5 }}>
               <div style={{ background: anwesend === totalMann ? "var(--green)" : "var(--yellow)",
                 width:`${(anwesend/totalMann)*100}%`, height:"100%", borderRadius:4, transition:"width 0.4s" }} />
@@ -116,19 +116,19 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
           <div style={{ display:"flex", gap:4, minWidth:0, overflow:"hidden" }}>
             {mas.slice(0,5).map(ma => (
               <div key={ma.id} title={ma.name} style={{ width:28, height:28, borderRadius:14, background:"var(--surface2)",
-                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:11, fontWeight:500 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:12, fontWeight:500 }}>
                 {ma.name.split(" ").map(n=>n[0]).join("").slice(0,2).toUpperCase()}
               </div>
             ))}
             {mas.length > 5 && (
               <div style={{ width:28, height:28, borderRadius:14, background:"var(--surface2)",
-                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:11 }}>+{mas.length-5}</div>
+                display:"flex", alignItems:"center", justifyContent:"center", color:"var(--text2)", fontSize:12 }}>+{mas.length-5}</div>
             )}
           </div>
           <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded} className="tipp"
             style={{ marginLeft:"auto", flexShrink:0, whiteSpace:"nowrap", background:"var(--surface)", border:"1px solid var(--border2)", color:"var(--text)",
               borderRadius:8, padding:"0 12px", height: desk ? 32 : 40, cursor:"pointer", fontSize: desk ? 13 : 14, fontFamily:"inherit",
-              display:"flex", alignItems:"center", gap:6 }}>
+              display:"flex", alignItems:"center", gap:8 }}>
             {expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}{expanded ? "Zuklappen" : `${mas.length} Mitarbeiter`}
           </button>
         </div>
@@ -142,7 +142,7 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
       {/* Aufgeklappte MA-Liste */}
       {expanded && (
         <div style={{ background: "var(--surface2)", borderRadius:"0 0 12px 12px",
-          border:`1px solid ${'var(--border)'}`, borderTop:"none", padding:"7px 12px" }}>
+          border:`1px solid ${'var(--border)'}`, borderTop:"none", padding:"8px 12px" }}>
           {mas.map(ma => (
             <SwipeToDelete key={ma.id}
               onDelete={darfBearbeiten && setKolonnen ? () => mitarbeiterEntfernen(ma.id) : undefined}>
@@ -157,36 +157,36 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
 
           {/* Mitarbeiter hinzufügen */}
           {darfBearbeiten && setKolonnen && (
-            <div style={{ marginTop:10 }}>
-              <div style={{ display:"flex", gap:6 }}>
+            <div style={{ marginTop:12 }}>
+              <div style={{ display:"flex", gap:8 }}>
                 <input value={neuerName}
                   onChange={e=>{ setNeuerName(e.target.value); setHinzufuegenFehler(""); }}
                   placeholder="Name des Mitarbeiters"
                   style={{ flex:1, background:"var(--surface)", color:"var(--text)",
                     border:"1px solid var(--border)", borderRadius:8,
-                    padding:"7px 10px", fontSize:12, fontFamily:"inherit" }} />
+                    padding:"8px 12px", fontSize:12, fontFamily:"inherit" }} />
                 <input value={neuePin}
                   onChange={e=>{ setNeuePin(e.target.value.replace(/\D/g,"").slice(0,4)); setHinzufuegenFehler(""); }}
                   placeholder="PIN" type="password" inputMode="numeric" maxLength={4}
                   onKeyDown={e => e.key==="Enter" && mitarbeiterHinzufuegen()}
                   style={{ width:64, background:"var(--surface)", color:"var(--text)",
                     border:"1px solid var(--border)", borderRadius:8,
-                    padding:"7px 10px", fontSize:12, fontFamily:"inherit", textAlign:"center" }} />
+                    padding:"8px 12px", fontSize:12, fontFamily:"inherit", textAlign:"center" }} />
               </div>
-              <div style={{ color:"var(--muted)", fontSize:10, marginTop:4 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                 4-stellige PIN (Pflichtfeld), mit der sich {neuerName.trim() || "die Person"} beim Sammelstempeln selbst bestätigt.
               </div>
               {hinzufuegenFehler && (
-                <div style={{ color:"var(--red)", fontSize:11, marginTop:4, fontWeight:600 }}>
+                <div style={{ color:"var(--red)", fontSize:12, marginTop:4, fontWeight:600 }}>
                   {hinzufuegenFehler}
                 </div>
               )}
               <button onClick={mitarbeiterHinzufuegen}
-                style={{ width:"100%", marginTop:6,
-                  background: "var(--yellow)", color:"#1a1200",
-                  border:"none", borderRadius:8, padding:"7px 14px",
+                style={{ width:"100%", marginTop:8,
+                  background: "var(--yellow)", color:"var(--auf-haupt)",
+                  border:"none", borderRadius:8, padding:"8px 16px",
                   cursor:"pointer", fontSize:12,
-                  fontWeight:700, fontFamily:"inherit" }}>
+                  fontWeight: 600, fontFamily:"inherit" }}>
                 + Hinzufügen
               </button>
             </div>
@@ -195,9 +195,9 @@ export function KolonneKarte({ k, zeitdaten, vonDatum, bisDatum, zeitenGeladen, 
           {/* Kolonnen-Summe */}
           {zeitenGeladen && kolonneH > 0 && (
             <div style={{ display:"flex", justifyContent:"space-between",
-              background: "var(--border)", borderRadius:8, padding:"7px 12px", marginTop:8 }}>
+              background: "var(--border)", borderRadius:8, padding:"8px 12px", marginTop:8 }}>
               <div style={{ color: "var(--muted)", fontSize:12 }}>Kolonne gesamt</div>
-              <div style={{ color: "var(--yellow)", fontWeight:800, fontSize:15 }}>{kolonneH.toFixed(1)} h</div>
+              <div style={{ color: "var(--yellow)", fontWeight: 600, fontSize:16 }}>{kolonneH.toFixed(1)} h</div>
             </div>
           )}
         </div>

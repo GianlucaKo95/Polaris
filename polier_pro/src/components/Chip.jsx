@@ -5,7 +5,7 @@ export function Chip({ icon, label }) {
     <span style={{ background: "var(--surface2)", color: "var(--text2)", fontSize: 12, lineHeight: "20px", padding: "0 8px", borderRadius: 6 }}>{label}</span>
   );
   return (
-    <div style={{ background: "var(--surface2)", padding:"5px 10px 5px 8px", display:"flex", gap:5, alignItems:"center",
+    <div style={{ background: "var(--surface2)", padding:"4px 12px 4px 8px", display:"flex", gap:4, alignItems:"center",
       border:`1px solid ${'var(--border)'}` }}>
       <span style={{ fontSize:12 }}>{icon}</span>
       <span style={{ color: "var(--text2)", fontSize:12, fontWeight:600 }}>{label}</span>

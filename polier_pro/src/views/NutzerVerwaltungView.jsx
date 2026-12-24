@@ -187,24 +187,24 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
       {/* Header */}
       <div style={{ display:"flex", justifyContent: desk ? "flex-end" : "space-between",
         alignItems:"center", marginBottom: desk ? 16 : 12 }}>
-        <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight:800, fontSize:16,
+        <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
           display:"flex", alignItems:"center", gap:8 }}>
           <Users size={17} /> Nutzerverwaltung
         </div>
         <button onClick={() => setZeigeEinladen(true)}
-          style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-            borderRadius:10, padding:"8px 14px", fontWeight:700,
+          style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:10, padding:"8px 16px", fontWeight: 600,
             cursor:"pointer", fontSize:13, fontFamily:"inherit",
-            display:"flex", alignItems:"center", gap:5 }}>
+            display:"flex", alignItems:"center", gap:4 }}>
           <Plus size={14} /> Einladen
         </button>
       </div>
 
       {aktionsFehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:12,
-          padding:"7px 14px", marginBottom:10, fontSize:12,
+          padding:"8px 16px", marginBottom:12, fontSize:12,
           border:"1px solid var(--red)",
-          display:"flex", alignItems:"center", gap:6 }}>
+          display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={13} /> {aktionsFehler}
         </div>
       )}
@@ -219,7 +219,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           ["Änderungen",       offeneAenderungen.length,  offeneAenderungen.length > 0 ? "var(--red)" : "var(--muted)"],
         ].map(([l,v,c]) => (
           <div key={l} className="desk-kennzahl" style={{ background:"var(--surface)", borderRadius:12,
-            padding:"7px 12px", border:"1.5px solid var(--border)",
+            padding:"8px 12px", border:"1.5px solid var(--border)",
             position:"relative", overflow:"hidden" }}>
             {!desk && <div style={{ position:"absolute", top:0, left:0, right:0,
               height:3, background:c }} />}
@@ -227,30 +227,30 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                 Leerzeichen von selbst um, aber ein einzelnes langes Wort ohne
                 Leerzeichen ("Änderungen") hat sonst keine Umbruchstelle und
                 wird vom overflow:hidden der Karte einfach abgeschnitten. */}
-            <div style={{ color:"var(--muted)", fontSize:10, fontWeight:700,
-              textTransform:"uppercase", marginBottom:4, overflowWrap:"anywhere" }}>{l}</div>
-            <div style={{ color:"var(--text)", fontWeight:900, fontSize:22 }}>{v}</div>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+              marginBottom:4, overflowWrap:"anywhere" }}>{l}</div>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:24 }}>{v}</div>
           </div>
         ))}
       </div>
 
       {/* Tab Toggle */}
-      <div className="filter-reiter" style={{ display:"flex", gap:6, marginBottom:10 }}>
+      <div className="filter-reiter" style={{ display:"flex", gap:8, marginBottom:12 }}>
         {[["nutzer",User,"Nutzer"], ["einladungen",Mail,"Einladungen"], ["aenderungen",FileClock,"Änderungen"]].map(([k,Icon,l]) => (
           <button key={k} aria-pressed={ansicht===k} onClick={() => setAnsicht(k)}
             style={{ flex:1, position:"relative", background: ansicht===k ? "var(--yellow)" : "var(--surface2)",
-              color: ansicht===k ? "#1a1200" : "var(--muted)",
+              color: ansicht===k ? "var(--auf-haupt)" : "var(--muted)",
               border:`1.5px solid ${ansicht===k ? "var(--yellow)" : "var(--border)"}`,
-              borderRadius:10, padding:9, fontWeight: ansicht===k ? 700 : 400,
+              borderRadius:10, padding:8, fontWeight: ansicht===k ? 700 : 400,
               cursor:"pointer", fontSize:13, fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             <Icon size={13} /> {l}
             {k === "aenderungen" && offeneAenderungen.length > 0 && desk && (
-              <span style={{ fontFamily:"var(--font-zahl)", fontSize:12, color:"var(--red)", marginLeft:6 }}>{offeneAenderungen.length}</span>
+              <span style={{ fontFamily:"var(--font-zahl)", fontSize:12, color:"var(--red)", marginLeft:8 }}>{offeneAenderungen.length}</span>
             )}
             {k === "aenderungen" && offeneAenderungen.length > 0 && !desk && (
               <span style={{ position:"absolute", top:-6, right:-6, background:"var(--red)",
-                color:"#fff", borderRadius:20, minWidth:18, height:18, fontSize:10, fontWeight:800,
+                color:"#fff", borderRadius:20, minWidth:18, height:18, fontSize:12, fontWeight: 600,
                 display:"flex", alignItems:"center", justifyContent:"center", padding:"0 4px" }}>
                 {offeneAenderungen.length}
               </span>
@@ -260,7 +260,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
       </div>
 
       {laden && (
-        <div style={{ textAlign:"center", color:"var(--muted)", padding:23 }}>
+        <div style={{ textAlign:"center", color:"var(--muted)", padding:24 }}>
           Laden…
         </div>
       )}
@@ -274,14 +274,14 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
             const isEdit = editNutzer === n.id;
             return (
               <div key={n.id} style={{ background:"var(--surface)", borderRadius:14,
-                padding:"10px 16px", marginBottom:7,
+                padding:"12px 16px", marginBottom:8,
                 border:`1.5px solid ${n.aktiv === false ? "var(--border)" : "var(--border)"}`,
                 opacity: n.aktiv === false ? 0.6 : 1 }}>
 
                 {/* Nutzer Header */}
                 <div style={{ display:"flex", justifyContent:"space-between",
                   alignItems:"flex-start", marginBottom: isEdit ? 12 : 0 }}>
-                  <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+                  <div style={{ display:"flex", gap:12, alignItems:"center" }}>
                     {/* Avatar */}
                     {desk && !n.avatar_url ? (
                       <div aria-hidden="true" style={{ width:32, height:32, borderRadius:16, background:"var(--surface2)", color:"var(--text2)",
@@ -299,36 +299,36 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                         : rolle.icon}
                     </div>}
                     <div>
-                      <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>
+                      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>
                         {n.vorname || "—"} {n.nachname || ""}
                         {n.aktiv === false && (
-                          <span style={{ color:"var(--muted)", fontSize:11,
-                            marginLeft:6 }}>· Inaktiv</span>
+                          <span style={{ color:"var(--muted)", fontSize:12,
+                            marginLeft:8 }}>· Inaktiv</span>
                         )}
                       </div>
-                      <div style={{ display:"flex", gap:6, marginTop:2,
+                      <div style={{ display:"flex", gap:8, marginTop:2,
                         alignItems:"center" }}>
                         {desk ? <div style={{ color:"var(--text2)", fontSize:13 }}>{rolle.label}{n.zusatzrolle && ROLLEN[n.zusatzrolle] ? ` und ${ROLLEN[n.zusatzrolle].label}` : ""}</div> : <div style={{ background:`${rolle.farbe}22`,
                           color:rolle.farbe, borderRadius:20,
-                          padding:"1px 8px", fontSize:10, fontWeight:700 }}>
+                          padding:"1px 8px", fontSize:12, fontWeight: 600 }}>
                           {!desk && <>{rolle.icon} </>}{rolle.label}{n.zusatzrolle && ROLLEN[n.zusatzrolle] ? ` + ${ROLLEN[n.zusatzrolle].label}` : ""}
                         </div>}
                         {kolonne && (
-                          <div style={{ color:"var(--muted)", fontSize:11,
-                            display:"flex", alignItems:"center", gap:3 }}>
+                          <div style={{ color:"var(--muted)", fontSize:12,
+                            display:"flex", alignItems:"center", gap:4 }}>
                             <HardHat size={10} /> {kolonne.name}
                           </div>
                         )}
                       </div>
                       {n.telefon && (
-                        <div style={{ color:"var(--muted)", fontSize:11, marginTop:2,
-                          display:"flex", alignItems:"center", gap:3 }}>
+                        <div style={{ color:"var(--muted)", fontSize:12, marginTop:2,
+                          display:"flex", alignItems:"center", gap:4 }}>
                           <Phone size={10} /> {n.telefon}
                         </div>
                       )}
                       {n.benutzername && (
-                        <div style={{ color:"var(--muted)", fontSize:11, marginTop:2,
-                          display:"flex", alignItems:"center", gap:3 }}>
+                        <div style={{ color:"var(--muted)", fontSize:12, marginTop:2,
+                          display:"flex", alignItems:"center", gap:4 }}>
                           <AtSign size={10} /> {n.benutzername}
                         </div>
                       )}
@@ -336,7 +336,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                   </div>
                   <button className="zeilen-knopf" aria-label={isEdit ? "Schließen" : "Bearbeiten"} title={isEdit ? "Schließen" : "Bearbeiten"} onClick={() => setEditNutzer(isEdit ? null : n.id)}
                     style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                      color:"var(--muted)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--muted)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}>
                     {isEdit ? <X size={13} /> : <Pencil size={13} />}
                   </button>
@@ -345,15 +345,15 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                 {/* Edit Panel */}
                 {isEdit && (
                   <div style={{ borderTop:"1px solid var(--border)", paddingTop:12,
-                    display:"flex", flexDirection:"column", gap:10 }}>
+                    display:"flex", flexDirection:"column", gap:12 }}>
                     <div>
-                      <div style={{ color:"var(--muted)", fontSize:11,
+                      <div style={{ color:"var(--muted)", fontSize:12,
                         fontWeight:600, marginBottom:4 }}>Rolle</div>
                       <select value={n.rolle || "facharbeiter"}
                         onChange={e => rolleAendern(n.id, e.target.value)}
                         style={{ width:"100%", background:"var(--surface2)",
                           color:"var(--text)", border:"1px solid var(--border)",
-                          borderRadius:8, padding:"8px 10px", fontSize:13,
+                          borderRadius:8, padding:"8px 12px", fontSize:13,
                           cursor:"pointer", fontFamily:"inherit" }}>
                         {Object.entries(ROLLEN).map(([k,r]) => (
                           <option key={k} value={k}>{desk ? r.label : `${r.icon} ${r.label}`}</option>
@@ -363,13 +363,13 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
 
                     {n.rolle === "administrator" && (
                       <div>
-                        <div style={{ color:"var(--muted)", fontSize:11,
+                        <div style={{ color:"var(--muted)", fontSize:12,
                           fontWeight:600, marginBottom:4 }}>Arbeitet auf Baustellen als</div>
                         <select value={n.zusatzrolle || ""}
                           onChange={e => zusatzrolleAendern(n.id, e.target.value)}
                           style={{ width:"100%", background:"var(--surface2)",
                             color:"var(--text)", border:"1px solid var(--border)",
-                            borderRadius:8, padding:"8px 10px", fontSize:13,
+                            borderRadius:8, padding:"8px 12px", fontSize:13,
                             cursor:"pointer", fontFamily:"inherit" }}>
                           <option value="">Nur Verwaltung</option>
                           {["geschaeftsfuehrer", "bauleiter", "polier"].map(k => (
@@ -381,13 +381,13 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
 
                     {kolonnen.length > 0 && (
                       <div>
-                        <div style={{ color:"var(--muted)", fontSize:11,
+                        <div style={{ color:"var(--muted)", fontSize:12,
                           fontWeight:600, marginBottom:4 }}>Kolonne</div>
                         <select value={n.kolonne_id || ""}
                           onChange={e => kolonneAendern(n.id, e.target.value)}
                           style={{ width:"100%", background:"var(--surface2)",
                             color:"var(--text)", border:"1px solid var(--border)",
-                            borderRadius:8, padding:"8px 10px", fontSize:13,
+                            borderRadius:8, padding:"8px 12px", fontSize:13,
                             cursor:"pointer", fontFamily:"inherit" }}>
                           <option value="">Keine Kolonne</option>
                           {kolonnen.map(k => (
@@ -408,7 +408,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                     {projekte.length > 0 && ROLLEN[n.rolle]?.siehtAlleProjekte === false && (
                       ROLLEN[n.rolle]?.baustellenZugriffUeberKolonne ? (
                         <div>
-                          <div style={{ color:"var(--muted)", fontSize:11,
+                          <div style={{ color:"var(--muted)", fontSize:12,
                             fontWeight:600, marginBottom:4, display:"flex",
                             alignItems:"center", gap:4 }}>
                             <MapPin size={11} /> Baustellen-Zugriff
@@ -418,31 +418,31 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                               const kolonneProjekt = projekte.find(p => p.id === kolonne.projekt_id);
                               return (
                                 <div style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                                  borderRadius:8, padding:"7px 10px", fontSize:13, color:"var(--text)" }}>
+                                  borderRadius:8, padding:"8px 12px", fontSize:13, color:"var(--text)" }}>
                                   Automatisch über Kolonne „{kolonne.name}“: {kolonneProjekt?.name || "Baustelle nicht gefunden"}
                                 </div>
                               );
                             })()
                           ) : (
-                            <div style={{ color:"var(--muted)", fontSize:12.5 }}>
+                            <div style={{ color:"var(--muted)", fontSize:13 }}>
                               Ohne zugewiesene Kolonne (siehe oben) hat {n.vorname || "dieser Nutzer"} aktuell keinen Baustellen-Zugriff.
                             </div>
                           )}
                         </div>
                       ) : (
                         <div>
-                          <div style={{ color:"var(--muted)", fontSize:11,
+                          <div style={{ color:"var(--muted)", fontSize:12,
                             fontWeight:600, marginBottom:4, display:"flex",
                             alignItems:"center", gap:4 }}>
                             <MapPin size={11} /> Baustellen-Zugriff
                           </div>
-                          <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+                          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                             {projekte.map(p => {
                               const hatZugriff = projektZugriffe.some(z => z.profil_id === n.id && z.projekt_id === p.id);
                               return (
                                 <label key={p.id} style={{ display:"flex", alignItems:"center", gap:8,
                                   background:"var(--surface2)", border:"1px solid var(--border)",
-                                  borderRadius:8, padding:"7px 10px", fontSize:13,
+                                  borderRadius:8, padding:"8px 12px", fontSize:13,
                                   color:"var(--text)", cursor:"pointer" }}>
                                   <input type="checkbox" checked={hatZugriff}
                                     onChange={() => projektZugriffUmschalten(n.id, p.id, hatZugriff)} />
@@ -460,9 +460,9 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                         für E-Mail-Konten als Admin-Notfallweg nutzbar. */}
                     <button onClick={() => passwortZuruecksetzen(n)}
                       style={{ background:"var(--surface2)", color:"var(--text)",
-                        border:"1px solid var(--border)", borderRadius:8, padding:"8px 14px",
-                        cursor:"pointer", fontWeight:700, fontSize:13, fontFamily:"inherit",
-                        display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                        border:"1px solid var(--border)", borderRadius:8, padding:"8px 16px",
+                        cursor:"pointer", fontWeight: 600, fontSize:13, fontFamily:"inherit",
+                        display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                       <KeyRound size={13} /> Passwort zurücksetzen
                     </button>
 
@@ -470,9 +470,9 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                       style={{ background: n.aktiv === false ? "var(--gbg)" : "var(--rbg)",
                         color: n.aktiv === false ? "var(--green)" : "var(--red)",
                         border:`1px solid ${n.aktiv === false ? "var(--green)" : "var(--red)"}`,
-                        borderRadius:8, padding:"8px 14px", cursor:"pointer",
-                        fontWeight:700, fontSize:13, fontFamily:"inherit",
-                        display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                        borderRadius:8, padding:"8px 16px", cursor:"pointer",
+                        fontWeight: 600, fontSize:13, fontFamily:"inherit",
+                        display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                       {n.aktiv === false ? <><CircleCheckBig size={13} /> Nutzer reaktivieren</> : <><Ban size={13} /> Nutzer deaktivieren</>}
                     </button>
                   </div>
@@ -481,9 +481,9 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
             );
           })}
           {nutzer.length === 0 && !laden && (
-            <div style={{ textAlign:"center", padding:"23px 20px",
+            <div style={{ textAlign:"center", padding:"24px 20px",
               color:"var(--muted)" }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:6 }}><User size={32} /></div>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8 }}><User size={32} /></div>
               <div>Noch keine Nutzer · Lade Mitarbeiter ein</div>
             </div>
           )}
@@ -495,7 +495,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
       {!laden && ansicht === "aenderungen" && (
         <div>
           {offeneAenderungen.length > 0 && (
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
               Offene Anfragen
             </div>
           )}
@@ -503,18 +503,18 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
             const name = a.profile ? `${a.profile.vorname||""} ${a.profile.nachname||""}`.trim() : "Unbekannt";
             return (
               <div key={a.id} style={{ background:"var(--surface)", borderRadius:12,
-                padding:"10px 14px", marginBottom:7, border:"1.5px solid var(--yellow)" }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:10 }}>
+                padding:"12px 16px", marginBottom:8, border:"1.5px solid var(--yellow)" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:12 }}>
                   <div>
-                    <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>{name}</div>
-                    <div style={{ color:"var(--muted)", fontSize:11, marginTop:2,
+                    <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>{name}</div>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginTop:2,
                       display:"flex", alignItems:"center", gap:4 }}>
                       <Calendar size={10} /> {new Date(a.beantragt_am).toLocaleDateString("de-DE")}
                     </div>
                   </div>
                 </div>
                 <div style={{ color:"var(--text2)", fontSize:12, marginTop:8,
-                  background:"var(--surface2)", borderRadius:8, padding:"7px 10px" }}>
+                  background:"var(--surface2)", borderRadius:8, padding:"8px 12px" }}>
                   {Object.entries(a.felder).map(([k,v]) => {
                     const istIban = k === "iban";
                     const aufgedeckt = ibanAufgedeckt.has(a.id);
@@ -529,7 +529,7 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                               return next;
                             })}
                             style={{ background:"none", border:"none", color:"var(--muted)",
-                              cursor:"pointer", fontSize:10, textDecoration:"underline", fontFamily:"inherit" }}>
+                              cursor:"pointer", fontSize:12, textDecoration:"underline", fontFamily:"inherit" }}>
                             {aufgedeckt ? "verbergen" : "anzeigen"}
                           </button>
                         )}
@@ -537,19 +537,19 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                     );
                   })}
                 </div>
-                <div style={{ display:"flex", gap:8, marginTop:9 }}>
+                <div style={{ display:"flex", gap:8, marginTop:8 }}>
                   <button onClick={() => aenderungBearbeiten(a.id, "abgelehnt")}
                     style={{ flex:1, background:"var(--rbg)", color:"var(--red)",
                       border:`1px solid ${'var(--red)'}`, borderRadius:8, padding:"8px 0",
-                      cursor:"pointer", fontWeight:700, fontSize:12, fontFamily:"inherit",
-                      display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                      cursor:"pointer", fontWeight: 600, fontSize:12, fontFamily:"inherit",
+                      display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                     <Ban size={13} /> Ablehnen
                   </button>
                   <button onClick={() => aenderungBearbeiten(a.id, "genehmigt")}
                     style={{ flex:1, background:"var(--green)", color:"#fff",
                       border:"none", borderRadius:8, padding:"8px 0",
-                      cursor:"pointer", fontWeight:700, fontSize:12, fontFamily:"inherit",
-                      display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                      cursor:"pointer", fontWeight: 600, fontSize:12, fontFamily:"inherit",
+                      display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                     <CircleCheckBig size={13} /> Genehmigen
                   </button>
                 </div>
@@ -560,18 +560,18 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           {entschiedeneAenderungen.length > 0 && (
             <div>
               <div style={{ color:"var(--muted)", fontWeight:600, fontSize:12,
-                marginTop:16, marginBottom:6 }}>Bereits entschieden</div>
+                marginTop:16, marginBottom:8 }}>Bereits entschieden</div>
               {entschiedeneAenderungen.map(a => {
                 const name = a.profile ? `${a.profile.vorname||""} ${a.profile.nachname||""}`.trim() : "Unbekannt";
                 const genehmigt = a.status === "genehmigt";
                 return (
                   <div key={a.id} style={{ background:"var(--surface)", borderRadius:10,
-                    padding:"7px 12px", marginBottom:6, opacity:0.75,
+                    padding:"8px 12px", marginBottom:8, opacity:0.75,
                     border:"1px solid var(--border)" }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                       <div style={{ color:"var(--text)", fontSize:12, fontWeight:600 }}>{name}</div>
                       <div style={{ color: genehmigt ? "var(--green)" : "var(--red)",
-                        fontSize:11, fontWeight:700, display:"flex", alignItems:"center", gap:4 }}>
+                        fontSize:12, fontWeight: 600, display:"flex", alignItems:"center", gap:4 }}>
                         {genehmigt ? <CircleCheckBig size={11} /> : <Ban size={11} />}
                         {genehmigt ? "Genehmigt" : "Abgelehnt"}
                       </div>
@@ -583,8 +583,8 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           )}
 
           {aenderungen.length === 0 && (
-            <div style={{ textAlign:"center", padding:"23px 20px", color:"var(--muted)" }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:6 }}><FileClock size={32} /></div>
+            <div style={{ textAlign:"center", padding:"24px 20px", color:"var(--muted)" }}>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8 }}><FileClock size={32} /></div>
               <div>Keine Änderungsanfragen</div>
             </div>
           )}
@@ -595,8 +595,8 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
       {!laden && ansicht === "einladungen" && (
         <div>
           {offeneEinl.length > 0 && (
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13,
-              marginBottom:6 }}>Offene Einladungen</div>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13,
+              marginBottom:8 }}>Offene Einladungen</div>
           )}
           {offeneEinl.map(e => {
             const rolle = ROLLEN[e.rolle] || ROLLEN.facharbeiter;
@@ -604,19 +604,19 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
             const abgelaufen = new Date(e.läuft_ab_at).toLocaleDateString("de-DE");
             return (
               <div key={e.id} style={{ background:"var(--surface)", borderRadius:12,
-                padding:"9px 14px", marginBottom:6,
+                padding:"8px 16px", marginBottom:8,
                 border:"1.5px solid var(--yellow)" }}>
                 <div style={{ display:"flex", justifyContent:"space-between",
-                  alignItems:"flex-start", marginBottom:6 }}>
+                  alignItems:"flex-start", marginBottom:8 }}>
                   <div>
-                    <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+                    <div style={{ display:"flex", gap:8, alignItems:"center" }}>
                       <div style={{ background:`${rolle.farbe}22`, color:rolle.farbe,
-                        borderRadius:20, padding:"2px 8px", fontSize:11,
-                        fontWeight:700 }}>
+                        borderRadius:20, padding:"2px 8px", fontSize:12,
+                        fontWeight: 600 }}>
                         {!desk && <>{rolle.icon} </>}{rolle.label}
                       </div>
                     </div>
-                    <div style={{ color:"var(--muted)", fontSize:11, marginTop:4,
+                    <div style={{ color:"var(--muted)", fontSize:12, marginTop:4,
                       display:"flex", alignItems:"center", gap:4 }}>
                       <Calendar size={10} /> Gültig bis {abgelaufen}
                       {e.zugangsart === "benutzername" ? " · Benutzername-Zugang" : (e.email && ` · ${e.email}`)}
@@ -625,14 +625,14 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
                   <button onClick={() => einladungWiderrufen(e.id)}
                     style={{ background:"var(--rbg)", color:"var(--red)",
                       border:"1px solid var(--red)", borderRadius:8,
-                      padding:"4px 10px", cursor:"pointer", fontSize:11,
+                      padding:"4px 12px", cursor:"pointer", fontSize:12,
                       fontFamily:"inherit" }}>
                     Widerrufen
                   </button>
                 </div>
-                <div style={{ display:"flex", gap:6 }}>
+                <div style={{ display:"flex", gap:8 }}>
                   <div style={{ flex:1, background:"var(--surface2)", borderRadius:8,
-                    padding:"7px 10px", fontSize:11, color:"var(--muted)",
+                    padding:"8px 12px", fontSize:12, color:"var(--muted)",
                     overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                     {link}
                   </div>
@@ -658,17 +658,17 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           {abgelaufeneEinl.length > 0 && (
             <div>
               <div style={{ color:"var(--muted)", fontWeight:600, fontSize:12,
-                marginTop:16, marginBottom:6 }}>Abgelaufen / Widerrufen</div>
+                marginTop:16, marginBottom:8 }}>Abgelaufen / Widerrufen</div>
               {abgelaufeneEinl.map(e => {
                 const rolle = ROLLEN[e.rolle] || ROLLEN.facharbeiter;
                 return (
                   <div key={e.id} style={{ background:"var(--surface)", borderRadius:10,
-                    padding:"7px 12px", marginBottom:6, opacity:0.5,
+                    padding:"8px 12px", marginBottom:8, opacity:0.5,
                     border:"1px solid var(--border)" }}>
-                    <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-                      <div style={{ color:rolle.farbe, fontSize:11,
-                        fontWeight:700 }}>{!desk && <>{rolle.icon} </>}{rolle.label}</div>
-                      <div style={{ color:"var(--muted)", fontSize:11 }}>
+                    <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                      <div style={{ color:rolle.farbe, fontSize:12,
+                        fontWeight: 600 }}>{!desk && <>{rolle.icon} </>}{rolle.label}</div>
+                      <div style={{ color:"var(--muted)", fontSize:12 }}>
                         · {e.aktiv === false ? "Widerrufen" : "Abgelaufen"}
                         {e.eingelöst_at ? " · Eingelöst" : ""}
                       </div>
@@ -680,9 +680,9 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
           )}
 
           {einladungen.length === 0 && !laden && (
-            <div style={{ textAlign:"center", padding:"23px 20px",
+            <div style={{ textAlign:"center", padding:"24px 20px",
               color:"var(--muted)" }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:6 }}><Mail size={32} /></div>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8 }}><Mail size={32} /></div>
               <div>Noch keine Einladungen generiert</div>
             </div>
           )}
@@ -695,20 +695,20 @@ export function NutzerVerwaltungView({ session, kolonnen = [], firmaId = null, p
         <div className="voll-overlay" style={{ position:"fixed", top:0, left:0, right:0, bottom:0,
           background:"var(--bg)", zIndex:500, overflowY:"auto",
           WebkitOverflowScrolling:"touch" }}>
-          <div style={{ background:"var(--surface)", padding:"10px 18px",
-            paddingTop:"calc(14px + env(safe-area-inset-top))",
+          <div style={{ background:"var(--surface)", padding:"12px 20px",
+            paddingTop:"calc(16px + env(safe-area-inset-top))",
             borderBottom:"3px solid var(--yellow)", position:"sticky", top:0,
             display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <div style={{ fontWeight:700, fontSize:16, color:"var(--text)",
+            <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)",
               display:"flex", alignItems:"center", gap:8 }}>
               <User size={16} /> Mitarbeiter einladen
             </div>
             <button onClick={() => { setZeigeEinladen(false); ladeAlles(); }}
               style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                color:"var(--text)", borderRadius:8, padding:"6px 14px",
+                color:"var(--text)", borderRadius:8, padding:"8px 16px",
                 cursor:"pointer", fontFamily:"inherit", display:"flex" }}><X size={15} /></button>
           </div>
-          <div style={{ padding:"14px 16px" }}>
+          <div style={{ padding:"16px 16px" }}>
             <EinladungGenerieren
               session={session}
               firmaId={firmaId}

@@ -104,7 +104,7 @@ function AudioNachricht({ audio, session, eigen }) {
   const dauer = audio.dauer || 0;
   return (
     <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 200 }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span role="button" tabIndex={0} onClick={umschalten} onKeyDown={e => { if (e.key === "Enter") umschalten(e); }}
           aria-label={spielt ? "Sprachnachricht anhalten" : "Sprachnachricht abspielen"}
           style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
@@ -242,7 +242,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
   const darfAusblenden = n => n.autor_id === ich || LEITUNG.includes(rolle);
   const knopfRund = { width: 44, height: 44, borderRadius: 22, border: "none", background: "none", color: "var(--text2)",
     display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 };
-  const aktion = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 12px", borderRadius: 18,
+  const aktion = { display: "inline-flex", alignItems: "center", gap: 8, height: 36, padding: "0 12px", borderRadius: 18,
     border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, cursor: "pointer" };
 
   return (
@@ -264,7 +264,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
         <div role="tablist" aria-label="Kanal" style={{ display: "flex", gap: 8, padding: "8px 16px", overflowX: "auto", borderBottom: "1px solid var(--border)", flexShrink: 0 }}>
           {[{ id: null, name: "Intern" }, ...kanaele].map(k => (
             <button key={k.id || "intern"} role="tab" aria-selected={kanal === k.id} onClick={() => { setKanal(k.id); setAntwort(null); setAuswahl(null); }}
-              style={{ flexShrink: 0, minHeight: 36, padding: "0 14px", borderRadius: 18, fontFamily: "inherit", fontSize: 14, cursor: "pointer", whiteSpace: "nowrap",
+              style={{ flexShrink: 0, minHeight: 36, padding: "0 16px", borderRadius: 18, fontFamily: "inherit", fontSize: 14, cursor: "pointer", whiteSpace: "nowrap",
                 border: kanal === k.id ? "none" : "1px solid var(--border2)", background: kanal === k.id ? "var(--text)" : "var(--surface)", color: kanal === k.id ? "var(--surface)" : "var(--text)" }}>{k.name}</button>
           ))}
         </div>
@@ -288,7 +288,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
               const bezug = n.antwort_auf ? nachId.get(n.antwort_auf) : null;
               const offen = auswahl === n.id;
               if (n.geloescht_am) {
-                return <div key={n.id} style={{ alignSelf: eigen ? "flex-end" : "flex-start", fontSize: 14, color: "var(--muted)", padding: "6px 12px",
+                return <div key={n.id} style={{ alignSelf: eigen ? "flex-end" : "flex-start", fontSize: 14, color: "var(--muted)", padding: "8px 12px",
                   border: "1px dashed var(--border2)", borderRadius: 12, marginTop: n.folge ? 0 : 6 }}>Nachricht ausgeblendet</div>;
               }
               return (
@@ -301,7 +301,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
                       background: eigen ? "var(--text)" : "var(--surface)", color: eigen ? "var(--surface)" : "var(--text)",
                       border: eigen ? "none" : "1px solid var(--border)", overflowWrap: "anywhere" }}>
                     {bezug && (
-                      <span style={{ display: "block", fontSize: 13, lineHeight: "18px", padding: "4px 8px", marginBottom: 6, borderRadius: 8,
+                      <span style={{ display: "block", fontSize: 13, lineHeight: "18px", padding: "4px 8px", marginBottom: 8, borderRadius: 8,
                         borderLeft: `3px solid ${eigen ? "var(--surface)" : "var(--border2)"}`, opacity: 0.8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {name(bezug, ich)}: {bezug.geloescht_am ? "ausgeblendet" : bezug.text || (bezug.audio ? "Sprachnachricht" : "Foto")}
                       </span>
@@ -317,7 +317,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
                     {n.audio?.pfad && <AudioNachricht audio={n.audio} session={session} eigen={eigen} />}
                     {n.text && <span style={{ display: "block", fontSize: 16, lineHeight: "22px", whiteSpace: "pre-wrap" }}>{n.text}</span>}
                   </button>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, lineHeight: "16px", color: "var(--muted)", margin: "2px 8px 0" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, lineHeight: "16px", color: "var(--muted)", margin: "2px 8px 0" }}>
                     {wartet ? <><CloudUpload size={12} strokeWidth={1.5} /> Wird gesendet, sobald Netz da ist</> : uhr(n.created_at)}
                     {n.aufgabe_id && (
                       <button onClick={() => onAufgabeOeffnen?.(n.aufgabe_id)} style={{ all: "unset", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, color: "var(--text2)", minHeight: 24 }}>
@@ -326,7 +326,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
                     )}
                   </div>
                   {offen && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "6px 0 4px", justifyContent: eigen ? "flex-end" : "flex-start" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0 4px", justifyContent: eigen ? "flex-end" : "flex-start" }}>
                       <button style={aktion} onClick={() => { setAntwort(n); setAuswahl(null); }}><Reply size={16} strokeWidth={1.5} /> Antworten</button>
                       {darfMangel && !n.aufgabe_id && !wartet && <button style={aktion} onClick={() => alsMangel(n)}><TriangleAlert size={16} strokeWidth={1.5} /> Als Mangel</button>}
                       {darfAusblenden(n) && !wartet && <button style={aktion} onClick={() => ausblenden(n)}><EyeOff size={16} strokeWidth={1.5} /> Ausblenden</button>}
@@ -343,7 +343,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
 
       <div style={{ borderTop: "1px solid var(--border)", background: "var(--bg)", padding: "8px 8px", paddingBottom: office ? 8 : "max(8px, env(safe-area-inset-bottom))", flexShrink: 0 }}>
         {antwort && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 8px 8px", padding: "6px 8px 6px 12px", borderLeft: "3px solid var(--border2)", fontSize: 14, color: "var(--text2)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 8px 8px", padding: "8px 8px 8px 12px", borderLeft: "3px solid var(--border2)", fontSize: 14, color: "var(--text2)" }}>
             <span style={{ flexGrow: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Antwort an {name(antwort, ich)}: {antwort.text || (antwort.audio ? "Sprachnachricht" : "Foto")}</span>
             <button onClick={() => setAntwort(null)} style={knopfRund} aria-label="Antwort verwerfen"><X size={18} strokeWidth={1.5} /></button>
           </div>
@@ -378,7 +378,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
           <textarea value={text} onChange={e => setText(e.target.value)} rows={1} placeholder="Nachricht"
             aria-label="Nachricht schreiben"
             onKeyDown={e => { if (office && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); senden(); } }}
-            style={{ flex: "1 1 auto", minWidth: 0, resize: "none", maxHeight: 120, minHeight: 44, boxSizing: "border-box", padding: "11px 14px",
+            style={{ flex: "1 1 auto", minWidth: 0, resize: "none", maxHeight: 120, minHeight: 44, boxSizing: "border-box", padding: "12px 16px",
               borderRadius: 22, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, lineHeight: "20px" }}
             onInput={e => { e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${Math.min(120, e.currentTarget.scrollHeight)}px`; }} />
           {aufnahme.moeglich && !kanal && !text.trim() && !fotos.length ? (

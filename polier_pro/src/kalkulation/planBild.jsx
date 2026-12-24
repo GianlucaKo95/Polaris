@@ -64,12 +64,12 @@ function planAusObjekten(m, name, { maxPx = 3000 } = {}) {
   canvas.width = breite; canvas.height = hoehe;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, breite, hoehe);
-  ctx.strokeStyle = "#333"; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.strokeStyle = "var(--text)"; ctx.lineWidth = 1; ctx.beginPath();
   const px = p => [transform[0] * p.x + transform[4], transform[3] * p.y + transform[5]];
   for (const l of m.linien) { const [a, b] = px(l.p1), [c, d] = px(l.p2); ctx.moveTo(a, b); ctx.lineTo(c, d); }
   ctx.stroke();
   for (const k of m.kreise) { const [a, b] = px(k); ctx.beginPath(); ctx.arc(a, b, k.r * s, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.fillStyle = "#333";
+  ctx.fillStyle = "var(--text)";
   for (const t of m.texte) { const [a, b] = px(t); ctx.font = `${Math.max(8, (t.h || 0.25) * s)}px sans-serif`; ctx.fillText(t.text, a, b); }
   const punkte = [];
   for (const l of m.linien) punkte.push(l.p1, l.p2);
@@ -142,13 +142,13 @@ export function ErkennungOverlay({ e, zuPx }) {
   const punkt = (p, farbe, key) => { const [x, y] = zuPx(p); return <circle key={key} cx={x} cy={y} r={12} fill={farbe} opacity={0.8} />; };
   return <>
     {e.aussen && <polygon points={pts(e.aussen.punkte)} fill="none" stroke="#7c3aed" strokeWidth={4} />}
-    <polygon points={pts(e.innen.punkte)} fill="rgba(22,163,74,0.14)" stroke="#16a34a" strokeWidth={5} />
-    {e.feld && <polygon points={pts(e.feld)} fill="none" stroke="#16a34a" strokeWidth={3} strokeDasharray="14 8" />}
+    <polygon points={pts(e.innen.punkte)} fill="rgba(22,163,74,0.14)" stroke="var(--green)" strokeWidth={5} />
+    {e.feld && <polygon points={pts(e.feld)} fill="none" stroke="var(--green)" strokeWidth={3} strokeDasharray="14 8" />}
     {e.kanten?.filter(k => k.typ === "ortgang").map((k, i) => linie(k.a, k.b, "#0891b2", 8, `o${i}`))}
-    {e.dachlinien?.map((d, i) => linie(d.p1, d.p2, { first: "#ea580c", grat: "#7c3aed", kehle: "#2563eb" }[d.typ], 7, `d${i}`))}
-    {e.stellplaetze?.markierung.map(([a, b], i) => linie(a, b, "#ea580c", 5, `m${i}`))}
-    {e.stellplaetze?.plaetze.map((s, i) => punkt(s.c, "#ea580c", `s${i}`))}
-    {e.oeffnungen?.map((o, i) => <polygon key={`f${i}`} points={pts(o.punkte)} fill="rgba(220,38,38,0.2)" stroke="#dc2626" strokeWidth={4} />)}
-    {e.mengen.filter(m => m.id.startsWith("df_") || m.id === "ablaeufe").flatMap(m => m.bezug.teile[0].punkte.map((p, i) => punkt(p, "#2563eb", m.id + i)))}
+    {e.dachlinien?.map((d, i) => linie(d.p1, d.p2, { first: "var(--akzent)", grat: "#7c3aed", kehle: "var(--blue)" }[d.typ], 7, `d${i}`))}
+    {e.stellplaetze?.markierung.map(([a, b], i) => linie(a, b, "var(--akzent)", 5, `m${i}`))}
+    {e.stellplaetze?.plaetze.map((s, i) => punkt(s.c, "var(--akzent)", `s${i}`))}
+    {e.oeffnungen?.map((o, i) => <polygon key={`f${i}`} points={pts(o.punkte)} fill="rgba(220,38,38,0.2)" stroke="var(--red)" strokeWidth={4} />)}
+    {e.mengen.filter(m => m.id.startsWith("df_") || m.id === "ablaeufe").flatMap(m => m.bezug.teile[0].punkte.map((p, i) => punkt(p, "var(--blue)", m.id + i)))}
   </>;
 }

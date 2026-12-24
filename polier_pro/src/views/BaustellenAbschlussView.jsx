@@ -1,3 +1,4 @@
+import { polarisMarkeHtml } from "../components/PolarisMarke.jsx";
 import { useState, useEffect } from "react";
 import { Archive, Sparkles, CircleCheckBig, TriangleAlert, FileText, RotateCcw, Calendar } from "lucide-react";
 import { Spinner } from "../components/Spinner.jsx";
@@ -69,7 +70,7 @@ body { font-family:Arial,sans-serif; font-size:11pt; color:#1a1a1a; }
 
 <div class="header">
   <div>
-    <div class="logo"><span>★</span> POLARIS</div>
+    <div class="logo">${polarisMarkeHtml()}</div>
     <div class="firma">${escapeHtml(eigeneFirma?.name)}${firmaAdresszeile ? `  ·  ${escapeHtml(firmaAdresszeile)}` : ""}</div>
   </div>
   <div class="doc-title">
@@ -185,62 +186,62 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
     return (
       <div>
         <div style={{ background:"var(--surface)", borderRadius:16, padding:16,
-          border:"1.5px solid var(--border)", marginBottom:14 }}>
+          border:"1.5px solid var(--border)", marginBottom:16 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:4 }}>
             <Archive size={16} color="var(--muted)" />
-            <div style={{ color:"var(--text)", fontWeight:800, fontSize:15 }}>Baustelle abgeschlossen</div>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>Baustelle abgeschlossen</div>
           </div>
-          <div style={{ color:"var(--muted)", fontSize:12.5, display:"flex", alignItems:"center",
-            gap:5, flexWrap:"wrap" }}>
+          <div style={{ color:"var(--muted)", fontSize:13, display:"flex", alignItems:"center",
+            gap:4, flexWrap:"wrap" }}>
             <Calendar size={12} />
             {projekt.abschluss_datum ? new Date(projekt.abschluss_datum).toLocaleDateString("de-DE") : "—"}
-            {hash && <span style={{ fontFamily:"monospace", marginLeft:6, wordBreak:"break-all" }}>· DOC-{hash}</span>}
+            {hash && <span style={{ fontFamily:"monospace", marginLeft:8, wordBreak:"break-all" }}>· DOC-{hash}</span>}
           </div>
         </div>
 
-        <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:10 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>Zusammenfassung</div>
+        <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:12 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>Zusammenfassung</div>
           <div style={{ color:"var(--text2)", fontSize:13, lineHeight:1.6 }}>{akte.zusammenfassung || "—"}</div>
         </div>
 
         {akte.entscheidungen?.length > 0 && (
-          <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:10 }}>
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>Wichtige Entscheidungen</div>
+          <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:12 }}>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>Wichtige Entscheidungen</div>
             {akte.entscheidungen.map((e, i) => (
-              <div key={i} style={{ color:"var(--text2)", fontSize:12.5, marginBottom:5, paddingLeft:12,
+              <div key={i} style={{ color:"var(--text2)", fontSize:13, marginBottom:4, paddingLeft:12,
                 borderLeft:"2px solid var(--yellow)" }}>{e}</div>
             ))}
           </div>
         )}
 
-        <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:10 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>
+        <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:12 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
             Offene Restpunkte bei Abschluss ({akte.offene_restpunkte?.length || 0})
           </div>
           {akte.offene_restpunkte?.length > 0 ? akte.offene_restpunkte.map((p, i) => (
-            <div key={i} style={{ background:"var(--ybg)", borderRadius:8, padding:"6px 10px",
-              marginBottom:5, fontSize:12.5, color:"var(--text)" }}>
+            <div key={i} style={{ background:"var(--ybg)", borderRadius:8, padding:"8px 12px",
+              marginBottom:4, fontSize:13, color:"var(--text)" }}>
               {p.titel}{p.ist_mangel ? " · Mangel" : ""}{p.zustaendig ? ` · ${p.zustaendig}` : ""}
             </div>
-          )) : <div style={{ color:"var(--muted)", fontSize:12.5 }}>Keine — alle Aufgaben waren erledigt.</div>}
+          )) : <div style={{ color:"var(--muted)", fontSize:13 }}>Keine — alle Aufgaben waren erledigt.</div>}
         </div>
 
-        <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:14 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8 }}>
+        <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:16 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
             Chronologische Historie ({chronologie.length} Tagesberichte)
           </div>
           {chronologie.map((c, i) => (
-            <div key={i} style={{ borderBottom:"1px solid var(--border)", padding:"7px 0", fontSize:12.5 }}>
-              <div style={{ color:"var(--muted)", fontWeight:700, fontSize:11 }}>{new Date(c.datum).toLocaleDateString("de-DE")}</div>
+            <div key={i} style={{ borderBottom:"1px solid var(--border)", padding:"8px 0", fontSize:13 }}>
+              <div style={{ color:"var(--muted)", fontWeight: 600, fontSize:12 }}>{new Date(c.datum).toLocaleDateString("de-DE")}</div>
               <div style={{ color:"var(--text2)" }}>{c.taetigkeit}</div>
             </div>
           ))}
         </div>
 
         <button onClick={() => exportPDF(akte)}
-          style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none",
-            borderRadius:12, padding:14, fontWeight:800, fontSize:14, cursor:"pointer",
-            fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+          style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:12, padding:16, fontWeight: 600, fontSize:14, cursor:"pointer",
+            fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <FileText size={15} /> Abschlussakte als PDF exportieren
         </button>
       </div>
@@ -252,8 +253,8 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
     <div>
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"9px 14px", marginBottom:12, fontSize:12.5,
-          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:6 }}>
+          padding:"8px 16px", marginBottom:12, fontSize:13,
+          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={13} /> {fehler}
         </div>
       )}
@@ -261,10 +262,10 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
       {schritt === "start" && (
         <div style={{ background:"var(--surface)", borderRadius:16, padding:16,
           border:"1.5px solid var(--border)" }}>
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:15, marginBottom:6 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:8 }}>
             Baustelle abschließen
           </div>
-          <div style={{ color:"var(--text2)", fontSize:13, lineHeight:1.6, marginBottom:14 }}>
+          <div style={{ color:"var(--text2)", fontSize:13, lineHeight:1.6, marginBottom:16 }}>
             Die KI erstellt aus allen Tagesberichten und Aufgaben-Kommentaren eine
             digitale Abschlussakte: Zusammenfassung, wichtige Entscheidungen, offene
             Restpunkte und die chronologische Historie. Die Baustelle wird danach
@@ -272,10 +273,10 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
           </div>
           <button onClick={generieren} disabled={laden} className="desk-knopf-auto"
             style={{ width:"100%", background: laden ? "var(--surface2)" : "var(--yellow)",
-              color: laden ? "var(--muted)" : "#1a1200", border:"none",
-              borderRadius:12, padding:14, fontWeight:800, fontSize:14,
+              color: laden ? "var(--muted)" : "var(--auf-haupt)", border:"none",
+              borderRadius:12, padding:16, fontWeight: 600, fontSize:14,
               cursor: laden ? "default" : "pointer", fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             {laden ? <><Spinner size={14} /> KI erstellt Abschlussakte…</> : <>{document.documentElement.dataset.layout !== "desktop" && <Sparkles size={15} />} Abschlussakte erstellen</>}
           </button>
         </div>
@@ -283,24 +284,24 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
 
       {schritt === "generiert" && entwurf && (
         <div>
-          <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:10 }}>
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>Zusammenfassung</div>
+          <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:12 }}>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>Zusammenfassung</div>
             <div style={{ color:"var(--text2)", fontSize:13, lineHeight:1.6 }}>{entwurf.zusammenfassung}</div>
           </div>
 
           {entwurf.entscheidungen?.length > 0 && (
-            <div style={{ background:"var(--surface)", borderRadius:14, padding:14, marginBottom:10 }}>
-              <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6 }}>Wichtige Entscheidungen</div>
+            <div style={{ background:"var(--surface)", borderRadius:14, padding:16, marginBottom:12 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>Wichtige Entscheidungen</div>
               {entwurf.entscheidungen.map((e, i) => (
-                <div key={i} style={{ color:"var(--text2)", fontSize:12.5, marginBottom:5, paddingLeft:12,
+                <div key={i} style={{ color:"var(--text2)", fontSize:13, marginBottom:4, paddingLeft:12,
                   borderLeft:"2px solid var(--yellow)" }}>{e}</div>
               ))}
             </div>
           )}
 
-          <div style={{ background:"var(--ybg)", borderRadius:14, padding:14, marginBottom:14,
+          <div style={{ background:"var(--ybg)", borderRadius:14, padding:16, marginBottom:16,
             border:"1px solid var(--yellow)" }}>
-            <div style={{ color:"var(--ydark)", fontWeight:700, fontSize:13, marginBottom:4 }}>
+            <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize:13, marginBottom:4 }}>
               {offeneRestpunkteAus(aufgaben).length} offene Restpunkte bei Abschluss
             </div>
             <div style={{ color:"var(--text2)", fontSize:12, lineHeight:1.5 }}>
@@ -308,18 +309,18 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
             </div>
           </div>
 
-          <div style={{ display:"flex", gap:10 }}>
+          <div style={{ display:"flex", gap:12 }}>
             <button onClick={() => { setEntwurf(null); setSchritt("start"); }} disabled={speichert}
               style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                border:"1.5px solid var(--border)", borderRadius:12, padding:13,
+                border:"1.5px solid var(--border)", borderRadius:12, padding:12,
                 cursor:"pointer", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <RotateCcw size={14} /> Neu generieren
             </button>
             <button onClick={abschliessen} disabled={speichert}
               style={{ flex:2, background:"var(--red)", color:"#fff", border:"none",
-                borderRadius:12, padding:13, fontWeight:800, cursor:"pointer", fontSize:14,
-                fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                borderRadius:12, padding:12, fontWeight: 600, cursor:"pointer", fontSize:14,
+                fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {speichert ? <Spinner size={14} /> : <><Archive size={15} /> Baustelle endgültig abschließen</>}
             </button>
           </div>
@@ -328,18 +329,18 @@ export function BaustellenAbschlussView({ projekt, aufgaben = [], tagesberichte 
 
       {schritt === "fertig" && entwurf && (
         <div style={{ textAlign:"center", padding:"20px 0" }}>
-          <CircleCheckBig size={40} color="var(--green)" style={{ marginBottom:10 }} />
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:15, marginBottom:4 }}>
+          <CircleCheckBig size={40} color="var(--green)" style={{ marginBottom:12 }} />
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:4 }}>
             Baustelle abgeschlossen
           </div>
-          <div style={{ color:"var(--muted)", fontSize:12.5, marginBottom:16, fontFamily:"monospace",
+          <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16, fontFamily:"monospace",
             wordBreak:"break-all", padding:"0 20px" }}>
             DOC-{hash}
           </div>
           <button onClick={() => exportPDF({ ...entwurf, offene_restpunkte: offeneRestpunkteAus(aufgaben) })}
-            style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-              borderRadius:12, padding:"13px 22px", fontWeight:800, fontSize:14, cursor:"pointer",
-              fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:7 }}>
+            style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+              borderRadius:12, padding:"12px 24px", fontWeight: 600, fontSize:14, cursor:"pointer",
+              fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:8 }}>
             <FileText size={15} /> Abschlussakte als PDF exportieren
           </button>
         </div>

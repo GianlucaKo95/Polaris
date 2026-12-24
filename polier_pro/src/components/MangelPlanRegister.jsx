@@ -32,7 +32,7 @@ export function MangelPlanRegister({ a, setA, projektId, session, onPruefen, nur
     finally { setLaeuft(""); }
   }
 
-  const knopf = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 8, cursor: "pointer",
+  const knopf = { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 16px", borderRadius: 8, cursor: "pointer",
     border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, fontWeight: 500 };
 
   if (nurLesen) return a.plan_index ? <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 4 }}>Plan Index {a.plan_index}</div> : null;
@@ -42,7 +42,7 @@ export function MangelPlanRegister({ a, setA, projektId, session, onPruefen, nur
     <div style={{ marginTop: 8, display: "grid", gap: 8 }}>
       {a.plan_id && a.plan_index && !neuerStand && <div style={{ fontSize: 13, color: "var(--text2)" }}>Aus dem Planregister, Index {a.plan_index}</div>}
       {neuerStand && (
-        <div role="status" style={{ padding: "10px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 14, lineHeight: "20px", display: "grid", gap: 8 }}>
+        <div role="status" style={{ padding: "12px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 14, lineHeight: "20px", display: "grid", gap: 8 }}>
           <span>Für diesen Plan gibt es einen neuen Stand: Index {neuerStand.index || "neu"} statt {a.plan_index || "bisher"}.</span>
           <button type="button" style={knopf} disabled={!!laeuft} onClick={() => uebernehmen(neuerStand, true)}>
             <RefreshCw size={16} strokeWidth={1.5} /> {laeuft ? "Wird übertragen …" : `Markierung auf Index ${neuerStand.index || "neu"} übertragen`}

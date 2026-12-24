@@ -80,7 +80,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
       <header style={{ padding: "16px 24px 0", borderBottom: "1px solid var(--border)", background: "var(--surface)" }}>
-        <button onClick={onZurueck} className="kb-knopf leise klein" style={{ marginLeft: -10 }}><ChevronLeft size={14} /> Projekte</button>
+        <button onClick={onZurueck} className="kb-knopf leise klein" style={{ marginLeft: -12 }}><ChevronLeft size={14} /> Projekte</button>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 16, marginTop: 4, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 24, lineHeight: "32px", fontWeight: 500 }}>{projekt.name}</h1>
@@ -101,7 +101,7 @@ export function ProjektArbeitsflaeche({ speicher, projektId, onZurueck, onProjek
         <div role="tablist" style={{ display: "flex", gap: 2, marginTop: 12, overflowX: "auto", scrollbarWidth: "thin" }}>
           {REITER.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={reiter === id} onClick={() => setReiter(id)} className="desk-reiter"
-              style={{ height: 40, padding: "0 10px", border: "none", background: "none", font: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1, whiteSpace: "nowrap", flexShrink: 0,
+              style={{ height: 40, padding: "0 12px", border: "none", background: "none", font: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1, whiteSpace: "nowrap", flexShrink: 0,
                 color: reiter === id ? "var(--text)" : "var(--text2)", fontWeight: reiter === id ? 500 : 400, boxShadow: reiter === id ? "inset 0 -2px 0 var(--text)" : "none" }}>{label}</button>
           ))}
         </div>
@@ -229,7 +229,7 @@ function ProjektTeam({ speicher, projekt, onAendern }) {
       {offen && <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
         {fehler && <Meldung art="fehler" onSchliessen={() => setFehler(null)}>{fehler}</Meldung>}
         <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14 }}>
-          <input type="checkbox" checked={!!projekt.vertraulich} onChange={e => onAendern({ vertraulich: e.target.checked })} style={{ marginTop: 3 }} />
+          <input type="checkbox" checked={!!projekt.vertraulich} onChange={e => onAendern({ vertraulich: e.target.checked })} style={{ marginTop: 4 }} />
           <span>Vertraulich<div style={{ fontSize: 13, color: "var(--text2)" }}>Nur das Projektteam und wer die Gesellschaft verwaltet sieht dieses Projekt.</div></span>
         </label>
         {team.length > 0 && <table className="kb-tabelle"><tbody>{team.map(r => (
@@ -478,7 +478,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
           )}
           <input ref={datei} type="file" hidden accept=".x81,.x82,.x83,.x84,.x85,.x86,.d81,.d83,.d84,.d86,.p83,.p84,.xml" onChange={e => importieren(e.target.files?.[0])} />
         </div>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 8, height: 28, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 8, height: 28, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)" }}>
           <Search size={14} />
           <input value={suche} onChange={e => setSuche(e.target.value)} onKeyDown={e => { if (e.key === "Enter") sucheWeiter(); }} placeholder="Im LV suchen" aria-label="Im LV suchen"
             style={{ border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 13, width: 112, color: "var(--text)" }} />
@@ -536,7 +536,7 @@ function LvBereich({ ansicht, staende, speicher, projekt, stand, darf, kiAktiv, 
             <AnsatzPanel k={gewaehlt} ansaetze={lv.ansaetze.filter(a => a.knoten_id === gewaehlt.id)} z={zLokal} ergebnis={ergebnis?.je.get(gewaehlt.id)}
               saetze={ergebnis?.saetze} gesperrt={gesperrt} anwenden={lv.anwenden} geerbt={varsVon({ parent_id: gewaehlt.parent_id })} />
           ) : gewaehlt?.typ === "titel" ? (
-            <section aria-label="Variablen des Titels" style={{ borderTop: "1px solid var(--border2)", marginTop: 10, paddingTop: 10, fontSize: 13, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <section aria-label="Variablen des Titels" style={{ borderTop: "1px solid var(--border2)", marginTop: 12, paddingTop: 12, fontSize: 13, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
               <strong style={{ fontWeight: 500 }}>Titel {gewaehlt.oz}</strong>
               <Variablen k={gewaehlt} titel geerbt={varsVon({ parent_id: gewaehlt.parent_id })} gesperrt={gesperrt} anwenden={lv.anwenden} />
               <span style={{ color: "var(--muted)" }}>gelten in allen Formeln der Positionen darunter</span>
@@ -622,7 +622,7 @@ function Details({ k, gesperrt, anwenden, hinweise, stand, speicher, onStandGeae
       ) : (
         <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: "20px" }}>
           Eine Zeile wählen, um Details zu sehen.
-          <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 12px", alignItems: "center" }}>
+          <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 12px", alignItems: "center" }}>
             <span><Taste>Enter</Taste></span><span>Zelle bearbeiten</span>
             <span><Taste>Strg</Taste> <Taste>Enter</Taste></span><span>Neue Position</span>
             <span><Taste>Alt</Taste> <Taste>→</Taste> / <Taste>←</Taste></span><span>Ein- und ausrücken</span>
@@ -734,7 +734,7 @@ function GaebAngaben({ k, gesperrt, setze }) {
     </div>);
   if (!zeilen.length && !g.id) return null;
   return (
-    <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ fontSize: 12, color: "var(--muted)" }}>Aus der Ausschreibung (GAEB){g.index ? ` · Index ${g.index}` : ""}{g.aln ? ` · Wahlgruppe ${g.aln.gruppe}${String(g.aln.ser) === "0" ? ", Grundposition" : `, Wahl ${g.aln.ser}`}` : ""}{g.provis === "WithTotal" ? " · Bedarf mit GB" : ""}{g.notAppl ? " · entfällt" : ""}</div>
       {zeilen}
     </div>

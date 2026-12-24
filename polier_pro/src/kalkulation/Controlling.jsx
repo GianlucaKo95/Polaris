@@ -142,7 +142,7 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
         <Feld label="Offene Nachträge zu"><select className="kb-eingabe" value={einstellungen.ntQuote} disabled={!darf} onChange={e => einstellen({ ntQuote: Number(e.target.value) })} style={{ width: 120 }}>
           {[0, 25, 50, 75, 100].map(q => <option key={q} value={q}>{q} %</option>)}</select></Feld>
         <span style={{ flex: 1 }} />
-        {gemeldet ? <span style={{ display: "inline-flex", gap: 6, alignItems: "center", color: "var(--text2)", fontSize: 13 }}><Lock size={14} /> gemeldet {datum(aktuelleMeldung.gemeldet_am)}</span>
+        {gemeldet ? <span style={{ display: "inline-flex", gap: 8, alignItems: "center", color: "var(--text2)", fontSize: 13 }}><Lock size={14} /> gemeldet {datum(aktuelleMeldung.gemeldet_am)}</span>
           : darf && <Knopf haupt onClick={melden}>{monatName(monat)} melden</Knopf>}
       </div>
       {meldung && <Meldung art="ok" onSchliessen={() => setMeldung(null)}>{meldung}</Meldung>}
@@ -184,15 +184,15 @@ export function ControllingBereich({ speicher, projekt, staende, darf, onFehler,
           <tfoot><tr className="stark"><td>Summe</td><td className="r kb-zahl">{euro(anzeige.kosten.kalk)}</td><td /><td className="r kb-zahl">{euro(anzeige.kosten.sollKum)}</td><td className="r kb-zahl">{euro(anzeige.kosten.istKum)}</td>
             <td className="r kb-zahl">{vorzeichen(anzeige.kosten.sollKum - anzeige.kosten.istKum)}</td><td /><td /><td className="r kb-zahl">{euro(anzeige.kosten.prognose)}</td></tr></tfoot>
         </table>
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 13, color: "var(--text2)", marginTop: 10, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", fontSize: 13, color: "var(--text2)", marginTop: 12, alignItems: "center" }}>
           <span>Lohnstunden: Soll der Leistung <span className="kb-zahl">{mengeText(c.stunden.sollKum)} h</span></span>
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Ist {gemeldet || !darf ? <span className="kb-zahl">{mengeText(istWirksam.stunden || 0)} h</span>
+          <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>Ist {gemeldet || !darf ? <span className="kb-zahl">{mengeText(istWirksam.stunden || 0)} h</span>
             : <IstFeld wert={ist.stunden ?? vorschlag.stunden} einheit="h" onSetzen={v => istSetzen("stunden", v)} />}
             {vorschlag.stunden != null && ist.stunden == null && <span style={{ color: "var(--muted)" }}>aus der Zeiterfassung</span>}</span>
           <span>Mittellohn <span className="kb-zahl">{euro(c.stunden.mittellohn)}</span></span>
           {c.stunden.faktor != null && <span>Stundenfaktor <b className="kb-zahl" style={{ color: c.stunden.faktor > 1.05 ? "var(--red)" : c.stunden.faktor < 0.95 ? "var(--green)" : "var(--text)" }}>{c.stunden.faktor.toLocaleString("de-DE", { maximumFractionDigits: 2 })}</b></span>}
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>¹ Stunden × Mittellohn · ² Rest × bisheriges Ist/Soll · ³ aus freigegebenen Lieferantenrechnungen, überschreibbar{c.geschaetzt ? ` · ${c.geschaetzt} Positionen ohne Ansätze: Kosten = EP als Fremdleistung angenommen` : ""}</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>¹ Stunden × Mittellohn · ² Rest × bisheriges Ist/Soll · ³ aus freigegebenen Lieferantenrechnungen, überschreibbar{c.geschaetzt ? ` · ${c.geschaetzt} Positionen ohne Ansätze: Kosten = EP als Fremdleistung angenommen` : ""}</div>
       </section>
 
       <PositionenPrognose c={c} darf={darf && !gemeldet} einstellungen={einstellungen} onSetzen={pm => einstellen({ prognoseMengen: pm })} />
@@ -307,7 +307,7 @@ function PositionenPrognose({ c, darf, einstellungen, onSetzen }) {
     <section className="co-karte">
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <h2 style={{ flex: 1 }}>Mengenprognose je Position</h2>
-        <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 6 }}><input type="checkbox" checked={alle} onChange={e => setAlle(e.target.checked)} /> Alle Positionen</label>
+        <label style={{ fontSize: 13, color: "var(--text2)", display: "flex", gap: 8 }}><input type="checkbox" checked={alle} onChange={e => setAlle(e.target.checked)} /> Alle Positionen</label>
       </div>
       <p className="co-text">Prognosemenge ist die größere aus LV und Aufmaß. Wo absehbar mehr oder weniger kommt, hier die erwartete Endmenge eintragen.</p>
       {!liste.length ? <div style={{ color: "var(--muted)", fontSize: 13 }}>Noch kein Aufmaß.</div> : (
@@ -365,7 +365,7 @@ export function ArgeKarte({ projekt, darf, c, monat, onAendern, onFehler }) {
     <section className="co-karte">
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <h2 style={{ flex: 1 }}>ARGE</h2>
-        <label style={{ fontSize: 14, display: "flex", gap: 6 }}><input type="checkbox" checked={!!arge.aktiv} disabled={!darf}
+        <label style={{ fontSize: 14, display: "flex", gap: 8 }}><input type="checkbox" checked={!!arge.aktiv} disabled={!darf}
           onChange={e => setArge(a => ({ ...a, aktiv: e.target.checked, partner: a.partner.length ? a.partner : [neuerPartner({ name: "", quote: 50, eigene: true, federfuehrend: true }), neuerPartner({ quote: 50 })] }))} /> Projekt in einer Arbeitsgemeinschaft</label>
       </div>
       {arge.aktiv && <>

@@ -46,8 +46,8 @@ export function AngebotAkzeptierenScreen({ token }) {
       <div style={{ minHeight:"100dvh", display:"flex", flexDirection:"column", alignItems:"center",
         justifyContent:"center", background:"var(--bg)", color:"var(--text)", padding:24, textAlign:"center" }}>
         <Building2 size={40} style={{ opacity:0.4, marginBottom:12 }} />
-        <div style={{ fontWeight:700, fontSize:16, marginBottom:6 }}>Link nicht gültig</div>
-        <div style={{ color:"var(--muted)", fontSize:13.5 }}>
+        <div style={{ fontWeight: 600, fontSize:16, marginBottom:8 }}>Link nicht gültig</div>
+        <div style={{ color:"var(--muted)", fontSize:14 }}>
           Dieser Angebots-Link ist abgelaufen oder wurde deaktiviert.
           Bitte beim Ersteller einen neuen Link anfordern.
         </div>
@@ -86,62 +86,62 @@ export function AngebotAkzeptierenScreen({ token }) {
       <div style={{ minHeight:"100dvh", background:"var(--bg)", color:"var(--text)", fontFamily:"inherit",
         display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24, textAlign:"center" }}>
         {angenommen
-          ? <CircleCheckBig size={44} color="var(--green)" style={{ marginBottom:14 }} />
-          : <Ban size={44} color="var(--red)" style={{ marginBottom:14 }} />}
-        <div style={{ fontWeight:800, fontSize:18, marginBottom:8 }}>
+          ? <CircleCheckBig size={44} color="var(--green)" style={{ marginBottom:16 }} />
+          : <Ban size={44} color="var(--red)" style={{ marginBottom:16 }} />}
+        <div style={{ fontWeight: 600, fontSize:18, marginBottom:8 }}>
           Angebot {label}
         </div>
-        <div style={{ color:"var(--muted)", fontSize:13.5, lineHeight:1.5, maxWidth:320 }}>
+        <div style={{ color:"var(--muted)", fontSize:14, lineHeight:1.5, maxWidth:320 }}>
           {anzeigeName && <>Bestätigt von <strong style={{ color:"var(--text)" }}>{anzeigeName}</strong><br /></>}
           {anzeigeDatum && anzeigeDatum.toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" })}
         </div>
         {!angenommen && anzeigeGrund && (
-          <div style={{ marginTop:14, background:"var(--surface)", border:"1px solid var(--border)",
-            borderRadius:10, padding:"10px 16px", maxWidth:320, textAlign:"left" }}>
-            <div style={{ color:"var(--muted)", fontSize:10, textTransform:"uppercase", letterSpacing:0.6, marginBottom:4 }}>
+          <div style={{ marginTop:16, background:"var(--surface)", border:"1px solid var(--border)",
+            borderRadius:10, padding:"12px 16px", maxWidth:320, textAlign:"left" }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>
               Grund der Ablehnung
             </div>
             <div style={{ fontSize:13, color:"var(--text)", lineHeight:1.4 }}>{anzeigeGrund}</div>
           </div>
         )}
         {ergebnis?.hash && (
-          <div style={{ marginTop:18, background:"var(--surface)", border:"1px solid var(--border)",
-            borderRadius:10, padding:"10px 16px", maxWidth:320, wordBreak:"break-all" }}>
-            <div style={{ color:"var(--muted)", fontSize:10, textTransform:"uppercase", letterSpacing:0.6, marginBottom:4 }}>
+          <div style={{ marginTop:20, background:"var(--surface)", border:"1px solid var(--border)",
+            borderRadius:10, padding:"12px 16px", maxWidth:320, wordBreak:"break-all" }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>
               Dokumenten-ID (Beleg)
             </div>
             <div style={{ fontFamily:"monospace", fontSize:12, color:"var(--text)" }}>DOC-{ergebnis.hash}</div>
           </div>
         )}
-        <div style={{ marginTop:24, color:"var(--muted)", fontSize:11 }}>Bereitgestellt über Polaris</div>
+        <div style={{ marginTop:24, color:"var(--muted)", fontSize:12 }}>Bereitgestellt über Polaris</div>
       </div>
     );
   }
 
   return (
     <div style={{ minHeight:"100dvh", background:"var(--bg)", color:"var(--text)", fontFamily:"inherit" }}>
-      <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 18px",
+      <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 20px",
         paddingTop:"calc(20px + env(safe-area-inset-top))" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:16 }}>
           {daten.firma_logo_url
             ? <img src={daten.firma_logo_url} alt="" style={{ width:34, height:34, borderRadius:8, objectFit:"cover" }} />
             : <div style={{ width:34, height:34, borderRadius:8, background:"rgba(255,255,255,.1)",
                 display:"flex", alignItems:"center", justifyContent:"center" }}>
                 <Building2 size={18} />
               </div>}
-          <div style={{ fontSize:13, fontWeight:700, color:"var(--yellow)" }}>{daten.firma_name}</div>
+          <div style={{ fontSize:13, fontWeight: 600, color:"var(--yellow)" }}>{daten.firma_name}</div>
         </div>
-        <div style={{ fontSize:22, fontWeight:800, letterSpacing:-0.5, lineHeight:1.2,
+        <div style={{ fontSize:24, fontWeight: 600, letterSpacing:-0.5, lineHeight:1.2,
           display:"flex", alignItems:"center", gap:8 }}><FileText size={20} /> {daten.titel}</div>
         {daten.projekt_name && (
-          <div style={{ color:"var(--ink-text2)", fontSize:12.5, marginTop:6 }}>{daten.projekt_name}</div>
+          <div style={{ color:"var(--ink-text2)", fontSize:13, marginTop:8 }}>{daten.projekt_name}</div>
         )}
       </div>
 
-      <div style={{ padding:"18px 16px 40px" }}>
+      <div style={{ padding:"20px 16px 40px" }}>
         {abgelaufen && (
           <div style={{ background:"var(--obg)", color:"var(--orange)", borderRadius:10,
-            padding:"10px 14px", marginBottom:14, fontSize:12.5, display:"flex", alignItems:"center", gap:8 }}>
+            padding:"12px 16px", marginBottom:16, fontSize:13, display:"flex", alignItems:"center", gap:8 }}>
             <TriangleAlert size={15} style={{ flexShrink:0 }} />
             Dieses Angebot war nur bis {new Date(daten.gueltig_bis).toLocaleDateString("de-DE")} gültig und kann nicht mehr angenommen werden.
           </div>
@@ -154,14 +154,14 @@ export function AngebotAkzeptierenScreen({ token }) {
         </div>
         {(daten.positionen||[]).map((p,i) => (
           <div key={i} style={{ background:"var(--surface)", border:"1px solid var(--border)",
-            borderRadius:10, padding:"9px 14px", marginBottom:6 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", gap:10 }}>
+            borderRadius:10, padding:"8px 16px", marginBottom:8 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", gap:12 }}>
               <div style={{ fontSize:13, color:"var(--text)" }}>{p.bez}</div>
-              <div style={{ fontSize:13, fontWeight:700, color:"var(--text)", flexShrink:0 }}>
+              <div style={{ fontSize:13, fontWeight: 600, color:"var(--text)", flexShrink:0 }}>
                 {((p.menge||0)*(p.ep||0)*(1-(p.rabatt||0)/100)).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €
               </div>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:2 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
               {(p.menge||0).toLocaleString("de-DE")} {p.einheit} × {(p.ep||0).toLocaleString("de-DE")} €
               {p.rabatt > 0 && <> · {p.rabatt}% Rabatt</>}
             </div>
@@ -169,16 +169,16 @@ export function AngebotAkzeptierenScreen({ token }) {
         ))}
 
         {/* Summen */}
-        <div style={{ background:"#1a1a1a", borderRadius:14, padding:"12px 18px", marginTop:12, marginBottom:18 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", color:"#888", fontSize:12.5, marginBottom:4 }}>
+        <div style={{ background:"var(--text)", borderRadius:14, padding:"12px 20px", marginTop:12, marginBottom:20 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", color:"var(--muted)", fontSize:13, marginBottom:4 }}>
             <span>Netto</span><span>{nettoNachRabatt.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>
           </div>
-          <div style={{ display:"flex", justifyContent:"space-between", color:"#888", fontSize:12.5, marginBottom:8 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", color:"var(--muted)", fontSize:13, marginBottom:8 }}>
             <span>MwSt. {daten.mwst ?? 19}%</span><span>{mwstBetrag.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>
           </div>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
-            <span style={{ color:"#fff", fontWeight:700, fontSize:13 }}>Gesamt (brutto)</span>
-            <span style={{ color:"var(--yellow)", fontWeight:900, fontSize:22 }}>
+            <span style={{ color:"#fff", fontWeight: 600, fontSize:13 }}>Gesamt (brutto)</span>
+            <span style={{ color:"var(--yellow)", fontWeight: 600, fontSize:24 }}>
               {bruttoGesamt.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €
             </span>
           </div>
@@ -189,16 +189,16 @@ export function AngebotAkzeptierenScreen({ token }) {
           <div style={{ display:"flex", gap:8 }}>
             <button onClick={() => { setFormular("ablehnen"); setSendeFehler(""); }}
               style={{ flex:1, background:"var(--rbg)", color:"var(--red)", border:"1.5px solid var(--red)",
-                borderRadius:12, padding:13, fontWeight:700, cursor:"pointer", fontSize:13.5, fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                borderRadius:12, padding:12, fontWeight: 600, cursor:"pointer", fontSize:14, fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <Ban size={15} /> Ablehnen
             </button>
             <button onClick={() => { setFormular("annehmen"); setSendeFehler(""); }} disabled={abgelaufen}
               style={{ flex:1, background: abgelaufen ? "var(--surface2)" : "var(--green)",
                 color: abgelaufen ? "var(--muted)" : "#fff", border:"none",
-                borderRadius:12, padding:13, fontWeight:700, cursor: abgelaufen ? "default" : "pointer",
-                fontSize:13.5, fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                borderRadius:12, padding:12, fontWeight: 600, cursor: abgelaufen ? "default" : "pointer",
+                fontSize:14, fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <CircleCheckBig size={15} /> Annehmen
             </button>
           </div>
@@ -206,26 +206,26 @@ export function AngebotAkzeptierenScreen({ token }) {
 
         {formular === "ablehnen" && (
           <div style={{ background:"var(--surface)", border:"1.5px solid var(--red)", borderRadius:14, padding:16 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div style={{ fontWeight:700, fontSize:14, color:"var(--red)",
-                display:"flex", alignItems:"center", gap:7 }}><Ban size={15} /> Angebot ablehnen</div>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+              <div style={{ fontWeight: 600, fontSize:14, color:"var(--red)",
+                display:"flex", alignItems:"center", gap:8 }}><Ban size={15} /> Angebot ablehnen</div>
               <button onClick={() => setFormular(null)}
                 style={{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", display:"flex" }}><X size={16} /></button>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:600, marginBottom:6 }}>Ihr Name</div>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600, marginBottom:8 }}>Ihr Name</div>
             <input value={name} onChange={e=>setName(e.target.value)} placeholder="Vor- und Nachname"
               style={{ width:"100%", background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border2)",
-                borderRadius:8, padding:"11px 12px", fontSize:14, boxSizing:"border-box", marginBottom:12, fontFamily:"inherit" }} />
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:600, marginBottom:6 }}>Grund der Ablehnung (optional)</div>
+                borderRadius:8, padding:"12px 12px", fontSize:14, boxSizing:"border-box", marginBottom:12, fontFamily:"inherit" }} />
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600, marginBottom:8 }}>Grund der Ablehnung (optional)</div>
             <textarea value={grund} onChange={e=>setGrund(e.target.value)} placeholder="z.B. Preis, Liefertermin, Leistungsumfang…"
               rows={3}
               style={{ width:"100%", background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border2)",
-                borderRadius:8, padding:"11px 12px", fontSize:13.5, boxSizing:"border-box", marginBottom:12,
+                borderRadius:8, padding:"12px 12px", fontSize:14, boxSizing:"border-box", marginBottom:12,
                 fontFamily:"inherit", resize:"vertical" }} />
-            {sendeFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:10 }}>{sendeFehler}</div>}
+            {sendeFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:12 }}>{sendeFehler}</div>}
             <button onClick={() => absenden("abgelehnt")} disabled={sendet}
               style={{ width:"100%", background:"var(--red)", color:"#fff", border:"none", borderRadius:10,
-                padding:12, fontWeight:700, cursor: sendet ? "default" : "pointer", fontSize:13.5, fontFamily:"inherit" }}>
+                padding:12, fontWeight: 600, cursor: sendet ? "default" : "pointer", fontSize:14, fontFamily:"inherit" }}>
               {sendet ? "Wird gesendet…" : "Ablehnung bestätigen"}
             </button>
           </div>
@@ -233,19 +233,19 @@ export function AngebotAkzeptierenScreen({ token }) {
 
         {formular === "annehmen" && (
           <div style={{ background:"var(--surface)", border:"1.5px solid var(--green)", borderRadius:14, padding:16 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-              <div style={{ fontWeight:700, fontSize:14, color:"var(--green)",
-                display:"flex", alignItems:"center", gap:7 }}><PenLine size={15} /> Angebot annehmen</div>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+              <div style={{ fontWeight: 600, fontSize:14, color:"var(--green)",
+                display:"flex", alignItems:"center", gap:8 }}><PenLine size={15} /> Angebot annehmen</div>
               <button onClick={() => setFormular(null)}
                 style={{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", display:"flex" }}><X size={16} /></button>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:600, marginBottom:6 }}>Ihr Name</div>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600, marginBottom:8 }}>Ihr Name</div>
             <input value={name} onChange={e=>setName(e.target.value)} placeholder="Vor- und Nachname"
               style={{ width:"100%", background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border2)",
-                borderRadius:8, padding:"11px 12px", fontSize:14, boxSizing:"border-box", marginBottom:12, fontFamily:"inherit" }} />
+                borderRadius:8, padding:"12px 12px", fontSize:14, boxSizing:"border-box", marginBottom:12, fontFamily:"inherit" }} />
             <UnterschriftPad label="Unterschrift" onSave={setSignatur} />
-            {signatur && <div style={{ color:"var(--green)", fontSize:11.5, marginTop:-6, marginBottom:10,
-              display:"flex", alignItems:"center", gap:5 }}><Check size={12} /> Unterschrift übernommen</div>}
+            {signatur && <div style={{ color:"var(--green)", fontSize:12, marginTop:-8, marginBottom:12,
+              display:"flex", alignItems:"center", gap:4 }}><Check size={12} /> Unterschrift übernommen</div>}
             <label style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:12, cursor:"pointer" }}>
               <input type="checkbox" checked={bestaetigt} onChange={e=>setBestaetigt(e.target.checked)}
                 style={{ marginTop:2, flexShrink:0 }} />
@@ -254,16 +254,16 @@ export function AngebotAkzeptierenScreen({ token }) {
                 zu den genannten Positionen und Preisen.
               </span>
             </label>
-            {sendeFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:10 }}>{sendeFehler}</div>}
+            {sendeFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:12 }}>{sendeFehler}</div>}
             <button onClick={() => absenden("angenommen")} disabled={sendet}
               style={{ width:"100%", background:"var(--green)", color:"#fff", border:"none", borderRadius:10,
-                padding:12, fontWeight:700, cursor: sendet ? "default" : "pointer", fontSize:13.5, fontFamily:"inherit" }}>
+                padding:12, fontWeight: 600, cursor: sendet ? "default" : "pointer", fontSize:14, fontFamily:"inherit" }}>
               {sendet ? "Wird gesendet…" : "Verbindlich annehmen"}
             </button>
           </div>
         )}
 
-        <div style={{ textAlign:"center", color:"var(--muted)", fontSize:11, marginTop:24 }}>
+        <div style={{ textAlign:"center", color:"var(--muted)", fontSize:12, marginTop:24 }}>
           Bereitgestellt über Polaris
         </div>
       </div>

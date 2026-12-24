@@ -3,7 +3,7 @@ import { Eye, EyeOff, CircleX, ArrowRight, ArrowLeft, Mail } from "lucide-react"
 import { Label, inputStyle } from "../components/Label.jsx";
 import { ROLLEN } from "../config/konstanten.js";
 import { useIstDesktop } from "../hooks/useIstDesktop.js";
-import { PolarisMarke } from "../components/PolarisMarke.jsx";
+import { PolarisMarke, PolarisZeichen } from "../components/PolarisMarke.jsx";
 import { AnmeldePlan } from "../components/AnmeldePlan.jsx";
 
 // ── Desktop: Formular links auf ruhiger Fläche, rechts ein Grundriss mit
@@ -91,7 +91,7 @@ function DesktopAnmeldung({ auth, onDemoLogin, email, setEmail, password, setPas
             <input id="anmelde-sso" className="anmelde-feld" placeholder="musterbau.de" autoCapitalize="none" value={email.includes("@") ? email.split("@")[1] : email}
               onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === "Enter" && auth.ssoAnmelden(email)} style={{ ...feld, flex: 1 }} />
             <button className="desk-nav" onClick={() => auth.ssoAnmelden(email)} disabled={auth.loading}
-              style={{ height: 40, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, cursor: "pointer" }}>Weiter</button>
+              style={{ height: 40, padding: "0 16px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, cursor: "pointer" }}>Weiter</button>
           </div>
         </div>
       ) : (
@@ -171,33 +171,31 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
     return (
       <div style={{ background:"var(--bg)", minHeight:"100dvh", display:"flex",
         flexDirection:"column", alignItems:"center", justifyContent:"center",
-        padding:"17px 20px",
-        paddingTop:"calc(17px + env(safe-area-inset-top))",
-        paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
-        <div style={{ textAlign:"center", marginBottom:23 }}>
-          <div style={{ fontWeight:900, fontSize:24, letterSpacing:-1, color:"var(--text)" }}>
-            <span style={{ color:"var(--yellow)" }}>★</span> POLARIS
-          </div>
+        padding:"16px 20px",
+        paddingTop:"calc(16px + env(safe-area-inset-top))",
+        paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
+        <div style={{ textAlign:"center", marginBottom:24 }}>
+          <PolarisMarke groesse={32} wortGroesse={24} />
         </div>
         <div style={{ background:"var(--surface)", borderRadius:20, padding:20,
           width:"100%", maxWidth:380, border:"1.5px solid var(--border)" }}>
           {!resetGesendet ? (
             <>
-              <div style={{ color:"var(--text)", fontWeight:800, fontSize:18,
-                marginBottom:6 }}>Passwort zurücksetzen</div>
-              <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:18,
+                marginBottom:8 }}>Passwort zurücksetzen</div>
+              <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16 }}>
                 Gib deine E-Mail-Adresse ein — wir schicken dir einen Link zum
                 Zurücksetzen deines Passworts.
               </div>
               {auth.fehler && (
                 <div style={{ background:"var(--rbg)", color:"var(--red)",
-                  borderRadius:10, padding:"7px 14px", marginBottom:12,
+                  borderRadius:10, padding:"8px 16px", marginBottom:12,
                   fontSize:13, border:"1px solid var(--red)",
-                  display:"flex", alignItems:"center", gap:6 }}>
+                  display:"flex", alignItems:"center", gap:8 }}>
                   <CircleX size={14} /> {auth.fehler}
                 </div>
               )}
-              <div style={{ marginBottom:14 }}>
+              <div style={{ marginBottom:16 }}>
                 <Label>E-Mail</Label>
                 <input type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="name@firma.de" style={inputStyle()}
@@ -205,18 +203,18 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
               </div>
               <button onClick={resetAnfordern} disabled={auth.loading || !email}
                 style={{ width:"100%", background: email ? "var(--yellow)" : "var(--surface2)",
-                  color: email ? "#1a1200" : "var(--muted)",
-                  border:"none", borderRadius:12, padding:15, fontWeight:800,
-                  fontSize:15, cursor: email ? "pointer" : "default", fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                  color: email ? "var(--auf-haupt)" : "var(--muted)",
+                  border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                  fontSize:16, cursor: email ? "pointer" : "default", fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {auth.loading ? "Wird gesendet…" : <>Link senden <ArrowRight size={15} /></>}
               </button>
             </>
           ) : (
             <div style={{ textAlign:"center" }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--muted)" }}><Mail size={40} /></div>
-              <div style={{ color:"var(--text)", fontWeight:800, fontSize:16,
-                marginBottom:6 }}>E-Mail gesendet!</div>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--muted)" }}><Mail size={40} /></div>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+                marginBottom:8 }}>E-Mail gesendet!</div>
               <div style={{ color:"var(--muted)", fontSize:13, lineHeight:1.6 }}>
                 Falls ein Konto mit dieser E-Mail existiert, erhältst du in
                 Kürze einen Link zum Zurücksetzen deines Passworts.
@@ -227,7 +225,7 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
             <button onClick={() => { setZeigeReset(false); setResetGesendet(false); }}
               style={{ background:"none", border:"none", color:"var(--muted)",
                 cursor:"pointer", fontSize:13, fontFamily:"inherit",
-                display:"inline-flex", alignItems:"center", gap:5 }}>
+                display:"inline-flex", alignItems:"center", gap:4 }}>
               <ArrowLeft size={13} /> Zurück zur Anmeldung
             </button>
           </div>
@@ -240,44 +238,39 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
     <div style={{ background:"var(--bg)", minHeight:"100dvh", display:"flex",
       flexDirection:"column", alignItems:"center", justifyContent:"center",
       paddingTop:"env(safe-area-inset-top)", paddingBottom:"env(safe-area-inset-bottom)",
-      padding:"17px 20px" }}>
+      padding:"16px 20px" }}>
 
       {/* Logo */}
-      <div style={{ textAlign:"center", marginBottom:29 }}>
-        <div style={{ fontSize:56, marginBottom:9 }}>★</div>
-        <div style={{ fontWeight:900, fontSize:32, letterSpacing:-2, color:"var(--text)" }}>
-          <span style={{ color:"var(--yellow)" }}>★</span> POLARIS
-        </div>
-        <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600,
-          letterSpacing:3, textTransform:"uppercase", marginTop:4 }}>
-          Baustellenmanagement
-        </div>
+      <div style={{ textAlign:"center", marginBottom:28 }}>
+        <PolarisZeichen groesse={64} />
+        <div style={{ fontWeight: 600, fontSize:32, lineHeight:"40px", color:"var(--text)", marginTop:16 }}>Polaris</div>
+        <div style={{ fontSize:14, color:"var(--text2)", marginTop:4 }}>Die Baustellen-App für Polier und Bauleitung</div>
       </div>
 
       {/* Login Card */}
       <div style={{ background:"var(--surface)", borderRadius:20, padding:20,
         width:"100%", maxWidth:380, border:"1.5px solid var(--border)",
         boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
-        <div style={{ color:"var(--text)", fontWeight:800, fontSize:18,
-          marginBottom:14 }}>Anmelden</div>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:18,
+          marginBottom:16 }}>Anmelden</div>
 
         {auth.fehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)",
-            borderRadius:10, padding:"7px 14px", marginBottom:12,
+            borderRadius:10, padding:"8px 16px", marginBottom:12,
             fontSize:13, border:"1px solid var(--red)",
-            display:"flex", alignItems:"center", gap:6 }}>
+            display:"flex", alignItems:"center", gap:8 }}>
             <CircleX size={14} /> {auth.fehler}
           </div>
         )}
 
-        <div style={{ marginBottom:10 }}>
+        <div style={{ marginBottom:12 }}>
           <Label>E-Mail oder Benutzername</Label>
           <input type="text" autoCapitalize="none" autoCorrect="off" value={email} onChange={e => setEmail(e.target.value)}
             placeholder="name@firma.de oder Benutzername" style={inputStyle()}
             onKeyDown={e => e.key==="Enter" && auth.anmelden(email, password)} />
         </div>
 
-        <div style={{ marginBottom:7 }}>
+        <div style={{ marginBottom:8 }}>
           <Label>Passwort</Label>
           <div style={{ position:"relative" }}>
             <input type={showPw ? "text" : "password"} value={password}
@@ -293,7 +286,7 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
           </div>
         </div>
 
-        <div style={{ textAlign:"right", marginBottom:14 }}>
+        <div style={{ textAlign:"right", marginBottom:16 }}>
           <button onClick={() => setZeigeReset(true)}
             style={{ background:"none", border:"none", color:"var(--muted)",
               cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
@@ -304,27 +297,27 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
         <button onClick={() => auth.anmelden(email, password)}
           disabled={auth.loading || !email || !password}
           style={{ width:"100%", background: email && password ? "var(--yellow)" : "var(--surface2)",
-            color: email && password ? "#1a1200" : "var(--muted)",
-            border:"none", borderRadius:12, padding:16, fontWeight:800,
+            color: email && password ? "var(--auf-haupt)" : "var(--muted)",
+            border:"none", borderRadius:12, padding:16, fontWeight: 600,
             fontSize:16, cursor: email && password ? "pointer" : "default",
             fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           {auth.loading ? "Anmelden…" : <>Anmelden <ArrowRight size={16} /></>}
         </button>
 
         {/* Demo-Modus wenn Supabase nicht konfiguriert */}
         {!auth.supabaseKonfiguriert && (
           <div style={{ marginTop:20, borderTop:"1px solid var(--border)", paddingTop:16 }}>
-            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:7, textAlign:"center" }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8, textAlign:"center" }}>
               Supabase nicht konfiguriert — Demo-Modus:
             </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
               {Object.entries(ROLLEN).map(([key, r]) => (
                 <button key={key} onClick={() => onDemoLogin(key)}
                   style={{ background:"var(--surface2)", color:"var(--text)",
                     border:"1.5px solid var(--border)", borderRadius:10,
-                    padding:"8px 10px", cursor:"pointer", fontFamily:"inherit",
-                    fontSize:11, fontWeight:700, textAlign:"left" }}>
+                    padding:"8px 12px", cursor:"pointer", fontFamily:"inherit",
+                    fontSize:12, fontWeight: 600, textAlign:"left" }}>
                   {r.icon} {r.label}
                 </button>
               ))}

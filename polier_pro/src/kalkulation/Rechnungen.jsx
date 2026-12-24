@@ -13,7 +13,7 @@ import { ozNorm, rundeCent } from "../lib/kalk/lvBaum.js";
 const heute = () => new Date().toLocaleDateString("sv-SE");
 const dateiName = s => String(s || "Datei").replace(/[^\wäöüÄÖÜß.-]+/g, "_").slice(0, 60);
 const STATUS_FARBE = { entwurf: "var(--muted)", gestellt: "var(--blue)", bezahlt: "var(--green)", storniert: "var(--muted)", eingegangen: "var(--akzent)", geprueft: "var(--blue)", freigegeben: "var(--green)", zurueckgewiesen: "var(--red)" };
-const Punkt = ({ s, label }) => <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: STATUS_FARBE[s] }} />{label}</span>;
+const Punkt = ({ s, label }) => <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><span style={{ width: 8, height: 8, borderRadius: 4, background: STATUS_FARBE[s] }} />{label}</span>;
 
 // ── Rechnungen an den Auftraggeber ─────────────────────────────────────────
 export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehler, d, setD, abrechenbar }) {
@@ -145,7 +145,7 @@ export function RechnungenBereich({ speicher, projekt, auftrag, darf, sd, onFehl
               <option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option><option value="13b">§ 13b (AG schuldet)</option></select></Feld>
           </div>}
           {ansicht.status === "entwurf" && pb && (
-            <div className="vg-vorschlag" style={{ display: "grid", gap: 6 }}>
+            <div className="vg-vorschlag" style={{ display: "grid", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}>
                 {pb.ok ? <><Check size={16} color="var(--green)" /> Prüfbar nach § 14 VOB/B</> : <><AlertTriangle size={16} color="var(--red)" /> Noch nicht prüfbar</>}
               </div>
@@ -284,7 +284,7 @@ export function NuRechnungenBereich({ speicher, projekt, auftrag, darf, kiAktiv,
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(320px, 400px) 1fr" }}>
-      <aside style={{ borderRight: "1px solid var(--border)", padding: 16, overflow: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+      <aside style={{ borderRight: "1px solid var(--border)", padding: 16, overflow: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ fontSize: 13, color: "var(--text2)" }}>Geprüft, noch nicht bezahlt <span className="kb-zahl" style={{ color: "var(--text)" }}>{euro(offenSumme)}</span></div>
         {darf && <div style={{ display: "flex", gap: 8 }}>
           <Knopf haupt Icon={Plus} onClick={() => setEinlesen({ vergabeId: vergeben[0].id, mail: "", manuell: true })}>Rechnung erfassen</Knopf>
@@ -330,8 +330,8 @@ export function NuRechnungenBereich({ speicher, projekt, auftrag, darf, kiAktiv,
               })}</tbody>
             </table>
             <div style={{ display: "flex", gap: 24, alignItems: "flex-start", flexWrap: "wrap" }}>
-              <div style={{ flex: 1, minWidth: 280, display: "grid", gap: 6 }}>
-                {ergebnis.befunde.map(b => <div key={b} style={{ color: "var(--red)", fontSize: 13, display: "flex", gap: 6 }}><AlertTriangle size={14} style={{ flex: "none", marginTop: 2 }} />{b}</div>)}
+              <div style={{ flex: 1, minWidth: 280, display: "grid", gap: 8 }}>
+                {ergebnis.befunde.map(b => <div key={b} style={{ color: "var(--red)", fontSize: 13, display: "flex", gap: 8 }}><AlertTriangle size={14} style={{ flex: "none", marginTop: 2 }} />{b}</div>)}
                 {ergebnis.summen.abgerechnetAnteil != null && <div style={{ fontSize: 13, color: "var(--text2)" }}>Auftrag zu {Math.round(ergebnis.summen.abgerechnetAnteil * 100)} % abgerechnet ({euro(v.vergabe_summe)} netto).</div>}
               </div>
               <table className="vg-spiegel" style={{ width: "auto", minWidth: 360 }}>

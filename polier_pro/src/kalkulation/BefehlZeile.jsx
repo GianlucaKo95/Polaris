@@ -66,18 +66,18 @@ export function BefehlZeile({ knoten, ansaetze, z, anwenden, onZuschlaege, onSta
   const hatAenderung = ergebnis && (ergebnis.paket.aendern.length || ergebnis.paket.ansaetze.aendern.length || ergebnis.zuschlaege || Object.keys(ergebnis.stand).length);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, height: 34, padding: "0 6px 0 10px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, height: 34, padding: "0 8px 0 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)" }}>
         <input ref={eingabe} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter") ausfuehren(); if (e.key === "Escape") { setErgebnis(null); e.currentTarget.blur(); } }}
           placeholder="Befehl an die Kalkulation, z. B. „Lohn in Titel 03 um 5 % runter“" aria-label="Befehl an die Kalkulation"
-          style={{ flex: 1, border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 13.5, color: "var(--text)" }} />
+          style={{ flex: 1, border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 14, color: "var(--text)" }} />
         {lauf && <span style={{ fontSize: 12, color: "var(--muted)" }}>KI denkt …</span>}
         <span className="kb-taste">Strg K</span>
         {Erkenner && <button className="kb-symbol" onClick={diktieren} aria-label={hoert ? "Diktat beenden" : "Befehl diktieren"} style={{ color: hoert ? "var(--red)" : undefined }}>{hoert ? <Square size={14} /> : <Mic size={15} />}</button>}
         <button className="kb-symbol" onClick={() => ausfuehren()} disabled={lauf || !text.trim()} aria-label="Befehl ausführen"><CornerDownLeft size={15} /></button>
       </div>
       {(ergebnis || fehler) && (
-        <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 10px", background: "var(--surface)", fontSize: 13, display: "flex", gap: 12, alignItems: "flex-start" }}>
+        <div style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", background: "var(--surface)", fontSize: 13, display: "flex", gap: 12, alignItems: "flex-start" }}>
           <div style={{ flex: 1 }}>
             {fehler && <div style={{ color: "var(--red)" }}>{fehler}</div>}
             {ergebnis?.rueckfrage && <div style={{ color: "var(--akzent)" }}>{ergebnis.rueckfrage}</div>}

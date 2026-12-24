@@ -76,7 +76,7 @@ export function PWABanner({ pwa, offline = null }) {
                   <div style={{ fontSize:12, lineHeight:"16px", color:"var(--muted)", marginTop:2 }}>Erfasst {zeit(f.op?.ts || f.ts)}</div>
                 </div>
                 <button className="tipp" onClick={() => offline?.fehlerVerwerfen(f.nr)}
-                  style={{ height:44, padding:"0 14px", background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)",
+                  style={{ height:44, padding:"0 16px", background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)",
                     borderRadius:8, cursor:"pointer", fontFamily:"inherit", fontSize:14, fontWeight:500, flexShrink:0 }}>
                   {f.art === "hinweis" ? "OK" : "Verwerfen"}
                 </button>

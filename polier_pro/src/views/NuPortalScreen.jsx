@@ -49,7 +49,7 @@ export function NuPortalScreen({ token }) {
 
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {[["offen", "offen"], ["zur_pruefung", "in Prüfung"], ["abgeschlossen", "abgenommen"]].map(([s, t]) => (
-        <span key={s} className="num" style={{ fontSize: 14, padding: "6px 12px", borderRadius: 16, border: "1px solid var(--border2)", background: "var(--surface)" }}>{anzahl(s)} {t}</span>
+        <span key={s} className="num" style={{ fontSize: 14, padding: "8px 12px", borderRadius: 16, border: "1px solid var(--border2)", background: "var(--surface)" }}>{anzahl(s)} {t}</span>
       ))}
     </div>
 
@@ -78,24 +78,24 @@ export function NuPortalScreen({ token }) {
           {auf && (
             <div style={{ padding: "0 16px 16px", display: "flex", flexDirection: "column", gap: 12 }}>
               {a.beschreibung && <div style={{ fontSize: 16, lineHeight: "24px", whiteSpace: "pre-wrap" }}>{a.beschreibung}</div>}
-              {a.faellig_am && <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, color: "var(--text2)" }}><CalendarClock size={16} strokeWidth={1.5} /> Frist {datum(a.faellig_am)}</div>}
+              {a.faellig_am && <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: "var(--text2)" }}><CalendarClock size={16} strokeWidth={1.5} /> Frist {datum(a.faellig_am)}</div>}
               {a.fotos?.length > 0 && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
                   {a.fotos.map((f, i) => <img key={i} src={f} alt={`Foto ${i + 1}`} onClick={() => setGross(f)} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 8, cursor: "zoom-in" }} />)}
                 </div>
               )}
               {a.plan_bild_url && (
                 <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, color: "var(--text2)", marginBottom: 6 }}><MapPin size={16} strokeWidth={1.5} /> Lage im Plan</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: "var(--text2)", marginBottom: 8 }}><MapPin size={16} strokeWidth={1.5} /> Lage im Plan</div>
                   <div style={{ position: "relative", borderRadius: 8, overflow: "hidden", border: "1px solid var(--border)" }}>
                     <img src={a.plan_bild_url} alt="Plan" style={{ width: "100%", display: "block" }} />
                     {a.plan_x != null && a.plan_y != null && <span aria-label="Markierung" style={{ position: "absolute", left: `${a.plan_x}%`, top: `${a.plan_y}%`, width: 20, height: 20,
-                      marginLeft: -10, marginTop: -10, borderRadius: 10, background: "var(--red)", border: "3px solid #fff", boxShadow: "0 0 0 1px rgba(0,0,0,0.3)" }} />}
+                      marginLeft: -12, marginTop: -12, borderRadius: 10, background: "var(--red)", border: "3px solid #fff", boxShadow: "0 0 0 1px rgba(0,0,0,0.3)" }} />}
                   </div>
                 </div>
               )}
               {verlauf.length > 0 && (
-                <div style={{ display: "grid", gap: 6 }}>
+                <div style={{ display: "grid", gap: 8 }}>
                   {verlauf.map((v, i) => (
                     <div key={i} style={{ fontSize: 14, lineHeight: "20px", padding: "8px 12px", borderRadius: 8, background: v.typ === "kommentar" ? "var(--surface2)" : "var(--bg)", border: v.typ === "meldung" ? "1px solid var(--border)" : "none" }}>
                       <div style={{ fontSize: 12, color: "var(--text2)" }}>
@@ -136,7 +136,7 @@ export function NuPortalScreen({ token }) {
 }
 
 function knopf(haupt) {
-  return { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 18px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit",
+  return { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 20px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit",
     fontSize: 16, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" };
 }
 
@@ -161,7 +161,7 @@ function MeldenBlatt({ token, aufgabe, art, onFertig, onAbbrechen }) {
     } catch (e) { setFehler(e.message); setSendet(false); }
   }
 
-  const feld = { width: "100%", boxSizing: "border-box", minHeight: 48, padding: "12px 14px", borderRadius: 8, border: "1px solid var(--border2)",
+  const feld = { width: "100%", boxSizing: "border-box", minHeight: 48, padding: "12px 16px", borderRadius: 8, border: "1px solid var(--border2)",
     background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16 };
   return (
     <div onClick={onAbbrechen} style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(22,24,29,0.40)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
@@ -178,7 +178,7 @@ function MeldenBlatt({ token, aufgabe, art, onFertig, onAbbrechen }) {
         </label>
         {erledigt && (
           <div>
-            <div style={{ fontSize: 14, color: "var(--text2)", marginBottom: 6 }}>Fotos der Behebung (Pflicht)</div>
+            <div style={{ fontSize: 14, color: "var(--text2)", marginBottom: 8 }}>Fotos der Behebung (Pflicht)</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {fotos.map((f, i) => (
                 <div key={i} style={{ position: "relative" }}>
@@ -258,7 +258,7 @@ function Nachrichten({ token, firmaName }) {
           <div key={n.id} style={{ alignSelf: n.von_nu ? "flex-end" : "flex-start", maxWidth: "85%" }}>
             <div style={{ fontSize: 12, color: "var(--text2)", margin: "0 8px 2px", textAlign: n.von_nu ? "right" : "left" }}>{n.autor_name}, {zeit(n.created_at)}</div>
             {n.ausgeblendet ? (
-              <div style={{ fontSize: 14, color: "var(--muted)", padding: "6px 12px", border: "1px dashed var(--border2)", borderRadius: 12 }}>Nachricht ausgeblendet</div>
+              <div style={{ fontSize: 14, color: "var(--muted)", padding: "8px 12px", border: "1px dashed var(--border2)", borderRadius: 12 }}>Nachricht ausgeblendet</div>
             ) : (
               <div style={{ padding: "8px 12px", borderRadius: 16, background: n.von_nu ? "var(--text)" : "var(--surface2)", color: n.von_nu ? "var(--surface)" : "var(--text)", overflowWrap: "anywhere" }}>
                 {(n.fotos || []).map((f, i) => <img key={i} src={f} alt={`Foto ${i + 1}`} style={{ width: "100%", maxWidth: 240, borderRadius: 10, display: "block", marginBottom: n.text ? 6 : 0 }} />)}
@@ -270,7 +270,7 @@ function Nachrichten({ token, firmaName }) {
       </div>
       <div style={{ borderTop: "1px solid var(--border)", padding: 12, display: "grid", gap: 8 }}>
         {!name && <input value={name} onChange={e => setName(e.target.value)} placeholder="Ihr Name" aria-label="Ihr Name" autoComplete="name"
-          style={{ minHeight: 44, padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16 }} />}
+          style={{ minHeight: 44, padding: "12px 16px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16 }} />}
         {fotos.length > 0 && (
           <div style={{ display: "flex", gap: 8 }}>
             {fotos.map((f, i) => (
@@ -290,7 +290,7 @@ function Nachrichten({ token, firmaName }) {
             <input type="file" accept="image/*" hidden onChange={async e => { const d = e.target.files?.[0]; e.target.value = ""; if (d) { const f = await chatFoto(d); setFotos(l => [...l, f].slice(0, 6)); } }} />
           </label>
           <textarea value={text} onChange={e => setText(e.target.value)} rows={1} placeholder="Nachricht" aria-label="Nachricht schreiben"
-            style={{ flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, resize: "none", padding: "11px 14px", borderRadius: 22, border: "1px solid var(--border2)",
+            style={{ flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, resize: "none", padding: "12px 16px", borderRadius: 22, border: "1px solid var(--border2)",
               background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 16, lineHeight: "20px", boxSizing: "border-box" }} />
           <button onClick={senden} disabled={sendet || (!text.trim() && !fotos.length)} aria-label="Senden"
             style={{ width: 44, height: 44, borderRadius: 22, border: "none", background: "var(--text)", color: "var(--surface)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, opacity: sendet ? 0.6 : 1 }}>

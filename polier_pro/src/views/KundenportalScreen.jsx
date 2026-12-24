@@ -47,8 +47,8 @@ export function KundenportalScreen({ token }) {
       <div style={{ minHeight:"100dvh", display:"flex", flexDirection:"column", alignItems:"center",
         justifyContent:"center", background:"var(--bg)", color:"var(--text)", padding:24, textAlign:"center" }}>
         <Building2 size={40} style={{ opacity:0.4, marginBottom:12 }} />
-        <div style={{ fontWeight:700, fontSize:16, marginBottom:6 }}>Link nicht gültig</div>
-        <div style={{ color:"var(--muted)", fontSize:13.5 }}>
+        <div style={{ fontWeight: 600, fontSize:16, marginBottom:8 }}>Link nicht gültig</div>
+        <div style={{ color:"var(--muted)", fontSize:14 }}>
           Dieser Freigabe-Link ist abgelaufen oder wurde deaktiviert.
           Bitte beim Bauleiter einen neuen Link anfordern.
         </div>
@@ -77,39 +77,39 @@ export function KundenportalScreen({ token }) {
 
   return (
     <div style={{ minHeight:"100dvh", background:"var(--bg)", color:"var(--text)", fontFamily:"inherit" }}>
-      <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 18px",
+      <div style={{ background:"var(--ink)", color:"#fff", padding:"20px 20px",
         paddingTop:"calc(20px + env(safe-area-inset-top))" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:16 }}>
           {daten.firma_logo_url
             ? <img src={daten.firma_logo_url} alt="" style={{ width:34, height:34, borderRadius:8, objectFit:"cover" }} />
             : <div style={{ width:34, height:34, borderRadius:8, background:"rgba(255,255,255,.1)",
                 display:"flex", alignItems:"center", justifyContent:"center" }}>
                 <Building2 size={18} />
               </div>}
-          <div style={{ fontSize:13, fontWeight:700, color:"var(--yellow)" }}>{daten.firma_name}</div>
+          <div style={{ fontSize:13, fontWeight: 600, color:"var(--yellow)" }}>{daten.firma_name}</div>
         </div>
-        <div style={{ fontSize:22, fontWeight:800, letterSpacing:-0.5, lineHeight:1.2 }}>
+        <div style={{ fontSize:24, fontWeight: 600, letterSpacing:-0.5, lineHeight:1.2 }}>
           {typInfo?.icon} {daten.projekt_name}
         </div>
-        <div style={{ display:"flex", alignItems:"center", gap:5, color:"var(--ink-text2)",
-          fontSize:12.5, marginTop:6 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--ink-text2)",
+          fontSize:13, marginTop:8 }}>
           <MapPin size={13} />
           {[daten.projekt_adresse, [daten.projekt_plz, daten.projekt_ort].filter(Boolean).join(" ")]
             .filter(Boolean).join(", ")}
         </div>
         {daten.bauleiter && (
-          <div style={{ display:"flex", alignItems:"center", gap:5, color:"var(--ink-text2)",
-            fontSize:12.5, marginTop:4 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--ink-text2)",
+            fontSize:13, marginTop:4 }}>
             <Users size={13} />Bauleiter: {daten.bauleiter}
           </div>
         )}
       </div>
 
-      <div style={{ padding:"18px 16px 40px" }}>
+      <div style={{ padding:"20px 16px 40px" }}>
         {/* Fortschritt */}
-        <div style={{ background:"var(--ink)", color:"#fff", padding:"16px 18px", marginBottom:18 }}>
+        <div style={{ background:"var(--ink)", color:"#fff", padding:"16px 20px", marginBottom:20 }}>
           <div style={{ display:"flex", alignItems:"baseline", gap:8 }}>
-            <div className="num" style={{ fontSize:38, fontWeight:800, color:"var(--yellow)", lineHeight:1 }}>
+            <div className="num" style={{ fontSize:38, fontWeight: 600, color:"var(--yellow)", lineHeight:1 }}>
               {pct}%
             </div>
             <div style={{ fontSize:12, color:"var(--ink-text2)" }}>Baufortschritt</div>
@@ -117,7 +117,7 @@ export function KundenportalScreen({ token }) {
           <div style={{ height:8, background:"rgba(255,255,255,.12)", marginTop:12 }}>
             <div style={{ height:"100%", width:`${pct}%`, background:"var(--yellow)", transition:"width .5s" }} />
           </div>
-          <div style={{ fontSize:11.5, color:"var(--ink-text2)", marginTop:8 }}>
+          <div style={{ fontSize:12, color:"var(--ink-text2)", marginTop:8 }}>
             {daten.aufgaben_fertig} von {daten.aufgaben_gesamt} Positionen abgeschlossen
           </div>
         </div>
@@ -126,19 +126,19 @@ export function KundenportalScreen({ token }) {
             siehe kundenportal_abnahme_entscheiden-RPC. Vor der Entscheidung
             ein Hinweis + Button, danach eine feste Status-Anzeige (Hash als
             Beleg, analog zum Angebots-Nachweis). */}
-        <div style={{ marginBottom:18 }}>
+        <div style={{ marginBottom:20 }}>
           {!abnahmeEntscheidung ? (
             <button onClick={() => setZeigeAbnahme(true)}
               style={{ width:"100%", background:"var(--ybg)", color:"var(--ydark)",
-                border:"1.5px solid var(--yellow)", borderRadius:10, padding:"11px 14px",
-                fontWeight:700, cursor:"pointer", fontSize:13, fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                border:"1.5px solid var(--yellow)", borderRadius:10, padding:"12px 16px",
+                fontWeight: 600, cursor:"pointer", fontSize:13, fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <ClipboardCheck size={15} />Bauabnahme
             </button>
           ) : (
             <div style={{ background:"var(--surface)", border:`1.5px solid ${abnahmeEntscheidung === "angenommen" ? "var(--green)" : "var(--red)"}`,
-              borderRadius:10, padding:"12px 14px" }}>
-              <div style={{ display:"flex", alignItems:"center", gap:7, fontWeight:700, fontSize:13,
+              borderRadius:10, padding:"12px 16px" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8, fontWeight: 600, fontSize:13,
                 color: abnahmeEntscheidung === "angenommen" ? "var(--green)" : "var(--red)", marginBottom:4 }}>
                 {abnahmeEntscheidung === "angenommen" ? <CircleCheckBig size={15} /> : <Ban size={15} />}
                 Bauabnahme {abnahmeEntscheidung === "angenommen" ? "erklärt" : "verweigert"}
@@ -148,10 +148,10 @@ export function KundenportalScreen({ token }) {
                 {abnahmeDatum && <> · {abnahmeDatum.toLocaleDateString("de-DE")}</>}
               </div>
               {abnahmeEntscheidung === "abgelehnt" && abnahmeGrund && (
-                <div style={{ marginTop:6, fontSize:12.5, color:"var(--text2)" }}>{abnahmeGrund}</div>
+                <div style={{ marginTop:8, fontSize:13, color:"var(--text2)" }}>{abnahmeGrund}</div>
               )}
               {abnahmeHash && (
-                <div style={{ marginTop:6, fontFamily:"monospace", fontSize:10.5, color:"var(--muted)" }}>DOC-{abnahmeHash}</div>
+                <div style={{ marginTop:8, fontFamily:"monospace", fontSize:12, color:"var(--muted)" }}>DOC-{abnahmeHash}</div>
               )}
             </div>
           )}
@@ -167,9 +167,9 @@ export function KundenportalScreen({ token }) {
             Leistungsstand je Position mit Button; danach den unveränderlichen
             Beleg (Name/Zeitpunkt/Hash), analog zur Bauabnahme oben. */}
         {rechnungen.length > 0 && (
-          <div style={{ marginBottom:18 }}>
-            <div style={{ fontWeight:800, fontSize:13, marginBottom:10,
-              display:"flex", alignItems:"center", gap:6 }}>
+          <div style={{ marginBottom:20 }}>
+            <div style={{ fontWeight: 600, fontSize:13, marginBottom:12,
+              display:"flex", alignItems:"center", gap:8 }}>
               <Receipt size={14} /> Rechnungen
             </div>
             {rechnungen.map(r => {
@@ -178,31 +178,31 @@ export function KundenportalScreen({ token }) {
               const g = rechnungGesamt(r.netto_betrag, { sicherheitseinbehaltProzent: r.sicherheitseinbehalt_prozent, mwstProzent: r.mwst });
               return (
                 <div key={r.id} style={{ background:"var(--surface)", border:"1px solid var(--border)",
-                  padding:"12px 14px", marginBottom:9 }}>
+                  padding:"12px 16px", marginBottom:8 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
                     <div>
-                      <div style={{ fontWeight:700, fontSize:13.5 }}>
+                      <div style={{ fontWeight: 600, fontSize:14 }}>
                         {r.typ === "schluss" ? "Schlussrechnung" : "Abschlagsrechnung"} {r.nummer}
                       </div>
-                      <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:2 }}>
+                      <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                         {new Date(r.datum).toLocaleDateString("de-DE")}
                       </div>
                     </div>
-                    <div style={{ fontWeight:800, fontSize:14, color:"var(--yellow)", flexShrink:0 }}>
+                    <div style={{ fontWeight: 600, fontSize:14, color:"var(--yellow)", flexShrink:0 }}>
                       {EUR(g.zahlbetrag)} €
                     </div>
                   </div>
                   {!entscheidung ? (
                     <button onClick={() => setRechnungZumBestaetigen(r)}
                       style={{ width:"100%", background:"var(--ybg)", color:"var(--ydark)",
-                        border:"1.5px solid var(--yellow)", borderRadius:10, padding:"9px 12px",
-                        fontWeight:700, cursor:"pointer", fontSize:12.5, fontFamily:"inherit",
-                        marginTop:10, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                        border:"1.5px solid var(--yellow)", borderRadius:10, padding:"8px 12px",
+                        fontWeight: 600, cursor:"pointer", fontSize:13, fontFamily:"inherit",
+                        marginTop:12, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                       <ClipboardCheck size={13} />Leistungsstand bestätigen
                     </button>
                   ) : (
-                    <div style={{ marginTop:9, color: entscheidung === "bestaetigt" ? "var(--green)" : "var(--red)",
-                      fontSize:12, fontWeight:700, display:"flex", alignItems:"center", gap:5 }}>
+                    <div style={{ marginTop:8, color: entscheidung === "bestaetigt" ? "var(--green)" : "var(--red)",
+                      fontSize:12, fontWeight: 600, display:"flex", alignItems:"center", gap:4 }}>
                       {entscheidung === "bestaetigt" ? <CircleCheckBig size={13} /> : <Ban size={13} />}
                       Leistungsstand {entscheidung === "bestaetigt" ? "bestätigt" : "beanstandet"}
                     </div>
@@ -225,9 +225,9 @@ export function KundenportalScreen({ token }) {
             (kundenportal_mangel_melden), kein Login nötig. */}
         <button onClick={() => setZeigeMangelMelden(true)}
           style={{ width:"100%", background:"var(--rbg)", color:"var(--red)",
-            border:"1.5px solid var(--red)", borderRadius:10, padding:"11px 14px",
-            fontWeight:700, cursor:"pointer", fontSize:13, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:7, marginBottom:18 }}>
+            border:"1.5px solid var(--red)", borderRadius:10, padding:"12px 16px",
+            fontWeight: 600, cursor:"pointer", fontSize:13, fontFamily:"inherit",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:20 }}>
           <TriangleAlert size={15} />Mangel melden
         </button>
         {zeigeMangelMelden && (
@@ -239,31 +239,31 @@ export function KundenportalScreen({ token }) {
             einfach Stille herrscht. Reihenfolge wie von der RPC geliefert
             (neueste zuerst). */}
         {maengel.length > 0 && (
-          <div style={{ marginBottom:18 }}>
-            <div style={{ fontWeight:800, fontSize:13, marginBottom:10 }}>Mängel-Status</div>
+          <div style={{ marginBottom:20 }}>
+            <div style={{ fontWeight: 600, fontSize:13, marginBottom:12 }}>Mängel-Status</div>
             {maengel.map(m => {
               const statusInfo = AUFGABEN_STATUS[m.status] || AUFGABEN_STATUS.offen;
               const behoben = m.status === "abgeschlossen";
               return (
                 <div key={m.id} style={{ background:"var(--surface)", border:"1px solid var(--border)",
-                  padding:"12px 14px", marginBottom:9 }}>
+                  padding:"12px 16px", marginBottom:8 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8, marginBottom:4 }}>
-                    <div style={{ fontWeight:700, fontSize:13.5 }}>{m.titel}</div>
+                    <div style={{ fontWeight: 600, fontSize:14 }}>{m.titel}</div>
                     <div style={{ display:"flex", alignItems:"center", gap:4, flexShrink:0,
-                      color:statusInfo.farbe, fontSize:11.5, fontWeight:700 }}>
+                      color:statusInfo.farbe, fontSize:12, fontWeight: 600 }}>
                       {statusInfo.icon} {statusInfo.label}
                     </div>
                   </div>
                   {m.beschreibung && (
-                    <div style={{ fontSize:12.5, color:"var(--text2)", lineHeight:1.4, marginBottom:6 }}>
+                    <div style={{ fontSize:13, color:"var(--text2)", lineHeight:1.4, marginBottom:8 }}>
                       {m.beschreibung}
                     </div>
                   )}
-                  <div style={{ fontSize:11, color:"var(--muted)" }}>
+                  <div style={{ fontSize:12, color:"var(--muted)" }}>
                     Gemeldet am {new Date(m.erstellt_am).toLocaleDateString("de-DE")}
                   </div>
                   {m.fotos?.length > 0 && (
-                    <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:8 }}>
+                    <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:8 }}>
                       {m.fotos.slice(0, 4).map((url, j) => (
                         <img key={j} src={url} alt="" style={{ width:48, height:48, borderRadius:8, objectFit:"cover" }} />
                       ))}
@@ -273,7 +273,7 @@ export function KundenportalScreen({ token }) {
                     <div style={{ display:"flex", flexDirection:"column", gap:4, marginTop:8 }}>
                       {m.dokumente.map((url, j) => (
                         <a key={j} href={url} download={`Mangel-Anhang-${j + 1}.pdf`}
-                          style={{ color:"var(--blue)", fontSize:11.5, display:"flex", alignItems:"center", gap:5, textDecoration:"none" }}>
+                          style={{ color:"var(--blue)", fontSize:12, display:"flex", alignItems:"center", gap:4, textDecoration:"none" }}>
                           <FileText size={12} />PDF-Anhang {j + 1}
                         </a>
                       ))}
@@ -281,8 +281,8 @@ export function KundenportalScreen({ token }) {
                   )}
                   {behoben && m.behebung_fotos?.length > 0 && (
                     <div style={{ marginTop:8 }}>
-                      <div style={{ fontSize:11, color:"var(--green)", fontWeight:700, marginBottom:5 }}>Nachweis Behebung</div>
-                      <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                      <div style={{ fontSize:12, color:"var(--green)", fontWeight: 600, marginBottom:4 }}>Nachweis Behebung</div>
+                      <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                         {m.behebung_fotos.slice(0, 4).map((url, j) => (
                           <img key={j} src={url} alt="" style={{ width:48, height:48, borderRadius:8, objectFit:"cover" }} />
                         ))}
@@ -298,13 +298,13 @@ export function KundenportalScreen({ token }) {
         {/* Dokumente — von der Firma bereitgestellte PDFs (Abnahmeprotokoll,
             Rechnung etc.), siehe ProjektDokumente.jsx (Upload-Seite). */}
         {dokumente.length > 0 && (
-          <div style={{ marginBottom:18 }}>
-            <div style={{ fontWeight:800, fontSize:13, marginBottom:10 }}>Dokumente</div>
+          <div style={{ marginBottom:20 }}>
+            <div style={{ fontWeight: 600, fontSize:13, marginBottom:12 }}>Dokumente</div>
             {dokumente.map(d => (
               <a key={d.id} href={d.daten} download={d.dateiname}
                 style={{ display:"flex", alignItems:"center", gap:8, background:"var(--surface)",
-                  border:"1px solid var(--border)", borderRadius:10, padding:"10px 14px",
-                  marginBottom:6, color:"var(--text)", textDecoration:"none", fontSize:13 }}>
+                  border:"1px solid var(--border)", borderRadius:10, padding:"12px 16px",
+                  marginBottom:8, color:"var(--text)", textDecoration:"none", fontSize:13 }}>
                 <FileText size={15} style={{ flexShrink:0, color:"var(--blue)" }} />
                 <span style={{ flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{d.dateiname}</span>
                 <Download size={14} style={{ flexShrink:0, color:"var(--muted)" }} />
@@ -314,7 +314,7 @@ export function KundenportalScreen({ token }) {
         )}
 
         {/* Tagesberichte */}
-        <div style={{ fontWeight:800, fontSize:13, marginBottom:10 }}>Baustellenberichte</div>
+        <div style={{ fontWeight: 600, fontSize:13, marginBottom:12 }}>Baustellenberichte</div>
         {tagesberichte.length === 0 && (
           <div style={{ color:"var(--muted)", fontSize:13, textAlign:"center", padding:"20px 0" }}>
             Noch keine Berichte veröffentlicht.
@@ -322,31 +322,31 @@ export function KundenportalScreen({ token }) {
         )}
         {tagesberichte.map((b, i) => (
           <div key={i} style={{ background:"var(--surface)", border:"1px solid var(--border)",
-            padding:"12px 14px", marginBottom:9 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
-              <div style={{ fontWeight:700, fontSize:13.5 }}>
+            padding:"12px 16px", marginBottom:8 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+              <div style={{ fontWeight: 600, fontSize:14 }}>
                 {new Date(b.datum).toLocaleDateString("de-DE", { weekday:"short", day:"2-digit", month:"2-digit" })}
               </div>
-              <div style={{ display:"flex", gap:10, color:"var(--muted)", fontSize:11.5 }}>
+              <div style={{ display:"flex", gap:12, color:"var(--muted)", fontSize:12 }}>
                 {b.wetter && <span style={{ display:"flex", alignItems:"center", gap:4 }}><Cloud size={12} />{b.wetter}</span>}
                 {b.arbeiter > 0 && <span style={{ display:"flex", alignItems:"center", gap:4 }}><Users size={12} />{b.arbeiter}</span>}
               </div>
             </div>
             {b.besonderheiten && (
-              <div style={{ fontSize:12.5, color:"var(--text2)", lineHeight:1.4, marginBottom: b.bilder?.length ? 8 : 0 }}>
+              <div style={{ fontSize:13, color:"var(--text2)", lineHeight:1.4, marginBottom: b.bilder?.length ? 8 : 0 }}>
                 {b.besonderheiten}
               </div>
             )}
             {b.bilder?.length > 0 && (
-              <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+              <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                 {b.bilder.slice(0, 6).map((url, j) => (
                   <img key={j} src={url} alt="" style={{ width:56, height:56, borderRadius:8, objectFit:"cover" }} />
                 ))}
                 {b.bilder.length > 6 && (
                   <div style={{ width:56, height:56, borderRadius:8, background:"var(--surface2)",
-                    color:"var(--muted)", fontSize:11, fontWeight:700,
+                    color:"var(--muted)", fontSize:12, fontWeight: 600,
                     display:"flex", alignItems:"center", justifyContent:"center" }}>
-                    <Camera size={11} style={{ marginRight:3 }} />+{b.bilder.length - 6}
+                    <Camera size={11} style={{ marginRight:4 }} />+{b.bilder.length - 6}
                   </div>
                 )}
               </div>
@@ -354,7 +354,7 @@ export function KundenportalScreen({ token }) {
           </div>
         ))}
 
-        <div style={{ textAlign:"center", color:"var(--muted)", fontSize:11, marginTop:24 }}>
+        <div style={{ textAlign:"center", color:"var(--muted)", fontSize:12, marginTop:24 }}>
           Bereitgestellt über Polaris
         </div>
       </div>

@@ -23,12 +23,12 @@ const zahlFmt = n => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionD
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const STAND_FARBE = { entwurf: "var(--border2)", offen: "var(--akzent)", anerkannt: "var(--green)", beanstandet: "var(--red)", abgerechnet: "var(--muted)" };
 
-const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
+const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
   border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 14 };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const leise = { ...knopf(), border: "none", background: "none", color: "var(--text2)", padding: "0 6px" };
+const leise = { ...knopf(), border: "none", background: "none", color: "var(--text2)", padding: "0 8px" };
 const abschnitt = { borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 };
 const titel = { fontSize: 13, color: "var(--text2)", marginBottom: 8 };
 const label = { display: "block", fontSize: 13, color: "var(--text2)", marginBottom: 4 };
@@ -43,17 +43,17 @@ function Zeilen({ spalten, zeilen, onAendern, gesperrt, neu, hinzuLabel, extra }
   return (
     <div>
       {zeilen.length > 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: spalten.map(s => s.breite).join(" ") + " 28px", gap: 6, alignItems: "center" }}>
+        <div style={{ display: "grid", gridTemplateColumns: spalten.map(s => s.breite).join(" ") + " 28px", gap: 8, alignItems: "center" }}>
           {spalten.map(s => <div key={s.k} style={{ fontSize: 12, color: "var(--muted)", textAlign: s.rechts ? "right" : "left" }}>{s.l}</div>)}<div />
           {zeilen.map((z, i) => [
             ...spalten.map(s => s.render ? <div key={s.k + i} style={{ textAlign: "right", ...zahl, fontSize: 13 }}>{s.render(z)}</div> : s.optionen ? (
-              <select key={s.k + i} value={z[s.k] ?? ""} disabled={gesperrt} onChange={e => setze(i, s.k, e.target.value)} style={{ ...feld, padding: "0 6px" }} aria-label={s.l}>
+              <select key={s.k + i} value={z[s.k] ?? ""} disabled={gesperrt} onChange={e => setze(i, s.k, e.target.value)} style={{ ...feld, padding: "0 8px" }} aria-label={s.l}>
                 {s.optionen.map(o => <option key={o}>{o}</option>)}
               </select>
             ) : (
               <input key={s.k + i} value={s.zahl ? String(z[s.k] ?? "").replace(".", ",") : z[s.k] ?? ""} disabled={gesperrt} list={s.liste} inputMode={s.zahl ? "decimal" : undefined} aria-label={s.l}
                 onChange={e => setze(i, s.k, s.zahl ? e.target.value.replace(",", ".") : e.target.value)}
-                style={{ ...feld, padding: "0 6px", ...(s.zahl ? { ...zahl, textAlign: "right" } : {}) }} />
+                style={{ ...feld, padding: "0 8px", ...(s.zahl ? { ...zahl, textAlign: "right" } : {}) }} />
             )),
             gesperrt ? <div key={"x" + i} /> : (
               <button key={"x" + i} onClick={() => onAendern(zeilen.filter((_, j) => j !== i))} aria-label="Zeile entfernen"
@@ -186,7 +186,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
               <thead><tr style={{ textAlign: "left", color: "var(--text2)", fontSize: 13 }}>
                 {darfAbrechnen && <th style={{ width: 40, borderBottom: "1px solid var(--border2)" }} />}
                 {["Nr.", "Datum", "Leistung", "Netto", "Stand"].map((h, i) => (
-                  <th key={h} style={{ padding: "10px 8px", paddingLeft: i === 0 && !darfAbrechnen ? 16 : 8, fontWeight: 400, whiteSpace: "nowrap",
+                  <th key={h} style={{ padding: "12px 8px", paddingLeft: i === 0 && !darfAbrechnen ? 16 : 8, fontWeight: 400, whiteSpace: "nowrap",
                     borderBottom: "1px solid var(--border2)", textAlign: i === 3 ? "right" : "left" }}>{h}</th>
                 ))}
               </tr></thead>
@@ -207,14 +207,14 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
                           onChange={e => setMarkiert(m => e.target.checked ? [...m, b.id] : m.filter(x => x !== b.id))} />}
                       </td>
                     )}
-                    <td style={{ padding: "10px 8px", paddingLeft: darfAbrechnen ? 8 : 16, ...zahl, color: "var(--text2)" }}>{b.nummer}</td>
-                    <td style={{ padding: "10px 8px", ...zahl, fontSize: 13, whiteSpace: "nowrap" }}>{datumDe(b.datum)}</td>
-                    <td style={{ padding: "10px 8px", maxWidth: istDesktop ? undefined : 320 }}>
+                    <td style={{ padding: "12px 8px", paddingLeft: darfAbrechnen ? 8 : 16, ...zahl, color: "var(--text2)" }}>{b.nummer}</td>
+                    <td style={{ padding: "12px 8px", ...zahl, fontSize: 13, whiteSpace: "nowrap" }}>{datumDe(b.datum)}</td>
+                    <td style={{ padding: "12px 8px", maxWidth: istDesktop ? undefined : 320 }}>
                       <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.beschreibung || "–"}</div>
                       <div style={{ fontSize: 13, color: "var(--muted)", ...zahl }}>{zahlFmt(s.stunden)} h{!istDesktop && ` · ${eur(s.netto)}`}</div>
                     </td>
-                    {istDesktop && <td style={{ padding: "10px 8px", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{eur(s.netto)}</td>}
-                    <td style={{ padding: "10px 16px 10px 8px", fontSize: 13, whiteSpace: "nowrap" }}>
+                    {istDesktop && <td style={{ padding: "12px 8px", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{eur(s.netto)}</td>}
+                    <td style={{ padding: "12px 16px 12px 8px", fontSize: 13, whiteSpace: "nowrap" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: st.stand === "entwurf" ? "var(--text2)" : "var(--text)" }}><Punkt stand={st.stand} />{st.text}</span>
                     </td>
                   </tr>
@@ -331,7 +331,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
         {b.status === "beanstandet" && b.beanstandung && <div style={{ marginTop: 8, fontSize: 13, color: "var(--red)" }}>Beanstandet: {b.beanstandung}</div>}
 
         <div style={{ display: "grid", gridTemplateColumns: "140px 1fr", gap: 8, marginTop: 16 }}>
-          <div><label style={label}>Datum</label><input type="date" value={b.datum} disabled={gesperrt} onChange={e => aendern({ datum: e.target.value })} style={{ ...feld, ...zahl, padding: "0 6px" }} /></div>
+          <div><label style={label}>Datum</label><input type="date" value={b.datum} disabled={gesperrt} onChange={e => aendern({ datum: e.target.value })} style={{ ...feld, ...zahl, padding: "0 8px" }} /></div>
           <div><label style={label}>Angeordnet von</label><input value={b.angeordnet_von || ""} disabled={gesperrt} placeholder="Name, Funktion beim Auftraggeber"
             onChange={e => aendern({ angeordnet_von: e.target.value })} style={feld} /></div>
         </div>
@@ -339,7 +339,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
           <label style={label}>Ausgeführte Leistung</label>
           <textarea value={b.beschreibung} disabled={gesperrt} rows={3} onChange={e => aendern({ beschreibung: e.target.value })}
             placeholder="z. B. Bestandsleitung DN 150 freigelegt, gesichert und wieder verfüllt, Achse C/3"
-            style={{ ...feld, height: "auto", padding: "8px 10px", resize: "vertical", lineHeight: "20px" }} />
+            style={{ ...feld, height: "auto", padding: "8px 12px", resize: "vertical", lineHeight: "20px" }} />
         </div>
 
         <div style={abschnitt}>
@@ -464,7 +464,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
         {beanstanden !== null && (
           <div style={abschnitt}>
             <label style={label}>Was beanstandet der Auftraggeber?</label>
-            <textarea value={beanstanden} onChange={e => setBeanstanden(e.target.value)} rows={2} style={{ ...feld, height: "auto", padding: "8px 10px" }} />
+            <textarea value={beanstanden} onChange={e => setBeanstanden(e.target.value)} rows={2} style={{ ...feld, height: "auto", padding: "8px 12px" }} />
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
               <button onClick={async () => { if (await sichern({ ...b, status: "beanstandet", beanstandung: beanstanden.trim() }, "Als beanstandet vermerkt")) setBeanstanden(null); }} style={knopf(true)}>Vermerken</button>
               <button onClick={() => setBeanstanden(null)} style={knopf()}>Abbrechen</button>

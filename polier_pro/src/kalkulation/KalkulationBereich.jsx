@@ -149,7 +149,7 @@ export function KalkulationBereich({ session, firmaId, rolle, firmenName, bauste
       <nav aria-label="Kalkulation" data-navigation className="desk-leiste" style={{ width: 232, flexShrink: 0, boxSizing: "border-box", padding: "20px 12px 16px",
         background: "var(--surface)", borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "0 8px", marginBottom: 20 }}>
-          <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>Polaris <span style={{ color: "var(--akzent)" }}>Kalkulation</span></div>
+          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em" }}>Polaris <span style={{ color: "var(--akzent)" }}>Kalkulation</span></div>
           <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{firmenName || (speicher.art === "lokal" ? "Demo, lokal gespeichert" : "")}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>

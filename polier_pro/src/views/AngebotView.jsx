@@ -189,35 +189,35 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
       )}
       {!istDesktop && <>
       <div style={{ display:"flex", justifyContent:"space-between",
-        alignItems:"center", marginBottom:10 }}>
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:15,
-          display:"flex", alignItems:"center", gap:7 }}>
+        alignItems:"center", marginBottom:12 }}>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+          display:"flex", alignItems:"center", gap:8 }}>
           <FileText size={16} /> Angebote
         </div>
         <button onClick={neuesAngebot}
-          style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-            borderRadius:10, padding:"8px 16px", fontWeight:700,
+          style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:10, padding:"8px 16px", fontWeight: 600,
             cursor:"pointer", fontSize:13, fontFamily:"inherit",
-            display:"flex", alignItems:"center", gap:5 }}>
+            display:"flex", alignItems:"center", gap:4 }}>
           <Plus size={14} /> Angebot
         </button>
       </div>
 
       {/* Aus Ausschreibung/Anfrage generieren — siehe lib/mutterlv.js. */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:7, marginBottom:10 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
         <button onClick={() => ausschreibungStructRef.current?.click()} disabled={generiertLaedt}
           style={{ background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:5,
+            border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:4,
             opacity: generiertLaedt ? 0.6 : 1 }}>
           <Upload size={12} /> Aus Ausschreibung (D81/D83)
         </button>
         <button onClick={() => ausschreibungXmlRef.current?.click()} disabled={generiertLaedt}
           style={{ background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 0",
-            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight:700, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:5,
+            border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
+            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:4,
             opacity: generiertLaedt ? 0.6 : 1 }}>
           <Upload size={12} /> Aus Ausschreibung (X83)
         </button>
@@ -230,14 +230,14 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"9px 14px", marginBottom:10, fontSize:12,
+          padding:"8px 16px", marginBottom:12, fontSize:12,
           border:"1px solid var(--red)" }}>
           {fehler}
         </div>
       )}
       {info && (
         <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:10,
-          padding:"9px 14px", marginBottom:10, fontSize:12,
+          padding:"8px 16px", marginBottom:12, fontSize:12,
           border:"1px solid var(--green)" }}>
           ✓ „{info.titel}" erstellt — {info.treffer} von {info.gesamt} Positionen automatisch aus der Mutter-LV bepreist (mit Kalkulation
           {standardZuschlaege?.zuschlagFremdleistung ? <>, {standardZuschlaege.zuschlagFremdleistung}% Standard-Zuschlag angewendet</> : <>, Zuschlag noch 0% — siehe Parameter &rsaquo; Standard-Zuschläge</>})
@@ -246,9 +246,9 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
       )}
 
       {angebote.length === 0 && (
-        <div style={{ textAlign:"center", padding:"35px 20px", color:"var(--muted)" }}>
-          <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--muted)" }}><FileText size={40} /></div>
-          <div style={{ fontWeight:700, color:"var(--text)", marginBottom:6 }}>
+        <div style={{ textAlign:"center", padding:"36px 20px", color:"var(--muted)" }}>
+          <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--muted)" }}><FileText size={40} /></div>
+          <div style={{ fontWeight: 600, color:"var(--text)", marginBottom:8 }}>
             Noch keine Angebote
           </div>
           <div style={{ fontSize:13 }}>
@@ -291,7 +291,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
                 <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color:"var(--text2)" }}>{new Date(a.datum).toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" })}</span>
                 <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color:"var(--text2)", textAlign:"right" }}>{a.positionen.length}</span>
                 <span style={{ fontSize:13, color:"var(--text2)" }}>
-                  <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
+                  <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}>
                     <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:sFarbe }} />{sLabel}
                   </span>
                   {freigabe && <span style={{ display:"block", fontSize:12, color:freigabe[1] }}>{freigabe[0]}</span>}
@@ -317,13 +317,13 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
         return (
           <div key={a.id} onClick={() => setAktAngebot(a)}
             style={{ background:"var(--surface)", borderRadius:14,
-              padding:"12px 18px", marginBottom:7, cursor:"pointer",
+              padding:"12px 20px", marginBottom:8, cursor:"pointer",
               border:"1.5px solid var(--border)",
               boxShadow:"0 2px 8px rgba(0,0,0,0.05)" }}>
             <div style={{ display:"flex", justifyContent:"space-between",
               alignItems:"flex-start" }}>
               <div>
-                <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>
                   {a.titel}
                 </div>
                 <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
@@ -331,21 +331,21 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
                 </div>
               </div>
               <div style={{ textAlign:"right" }}>
-                <div style={{ color:"var(--yellow)", fontWeight:800, fontSize:16 }}>
+                <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:16 }}>
                   {gesamt.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €
                 </div>
                 <div style={{ display:"inline-block", background:statusInfo.bg, color:statusInfo.farbe,
-                  fontWeight:700, fontSize:11, borderRadius:20, padding:"3px 9px", marginTop:4 }}>
+                  fontWeight: 600, fontSize:12, borderRadius:20, padding:"4px 8px", marginTop:4 }}>
                   {layoutText(statusInfo.label)}
                 </div>
               </div>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:12, marginTop:6 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>
               {a.positionen.length} Position{a.positionen.length!==1?"en":""}
               · Gültig bis {new Date(a.gueltig_bis).toLocaleDateString("de-DE")}
             </div>
             {a.interne_freigabe?.status && (
-              <div style={{ fontSize:11.5, marginTop:4, fontWeight:700,
+              <div style={{ fontSize:12, marginTop:4, fontWeight: 600,
                 color: a.interne_freigabe.status === "freigegeben" ? "var(--green)" : a.interne_freigabe.status === "zurueckgewiesen" ? "var(--red)" : "var(--ydark)" }}>
                 {a.interne_freigabe.status === "angefragt" && "⏳ Wartet auf Freigabe durch die Geschäftsführung"}
                 {a.interne_freigabe.status === "freigegeben" && `✔ Intern freigegeben von ${a.interne_freigabe.von || "GF"}`}
@@ -353,14 +353,14 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
               </div>
             )}
             {a.nachtrag_zu && (
-              <div style={{ fontSize:11.5, marginTop:4, color:"var(--muted)" }}>Nachtrag · {STATUS_LABEL[nachtragStatus(a)]}</div>
+              <div style={{ fontSize:12, marginTop:4, color:"var(--muted)" }}>Nachtrag · {STATUS_LABEL[nachtragStatus(a)]}</div>
             )}
             {a.status === "angenommen" && !a.nachtrag_zu && (() => {
               const u = nachtragUebersicht(a, angebote);
               if (!u.anzahl) return null;
               const eur = n => Math.round(n).toLocaleString("de-DE") + " €";
               return (
-                <div style={{ fontSize:11.5, marginTop:6, color:"var(--text)", background:"var(--surface2)", borderRadius:8, padding:"6px 9px", lineHeight:1.5 }}>
+                <div style={{ fontSize:12, marginTop:8, color:"var(--text)", background:"var(--surface2)", borderRadius:8, padding:"8px 8px", lineHeight:1.5 }}>
                   {u.anzahl} Nachträge: beauftragt {eur(u.beauftragt)} ({u.quote.toLocaleString("de-DE", { maximumFractionDigits: 1 })} %) · offen {eur(u.offen)} · abgelehnt {eur(u.abgelehnt)}
                   {u.ohneAnkuendigung > 0 && <div style={{ color:"var(--red)" }}>{u.ohneAnkuendigung} zusätzliche Leistung(en) ohne Mehrkostenankündigung</div>}
                 </div>
@@ -369,8 +369,8 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
             {a.status === "angenommen" && !a.nachtrag_zu && (
               <button onClick={e => { e.stopPropagation(); nachtragAnlegen(a); }}
                 style={{ marginTop:8, background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)",
-                  borderRadius:8, padding:"6px 10px", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit",
-                  display:"flex", alignItems:"center", gap:5 }}>
+                  borderRadius:8, padding:"8px 12px", fontSize:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit",
+                  display:"flex", alignItems:"center", gap:4 }}>
                 <FilePlus2 size={12} /> Nachtrag anlegen
               </button>
             )}
@@ -378,7 +378,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
                 gesetzt (nie vom internen Status-Dropdown) — zeigt also
                 zuverlässig "Kunde hat online über den Link entschieden" an. */}
             {a.entschieden_am && (
-              <div style={{ color:statusInfo.farbe, fontSize:11.5, marginTop:4,
+              <div style={{ color:statusInfo.farbe, fontSize:12, marginTop:4,
                 display:"flex", alignItems:"center", gap:4 }}>
                 <Link2 size={11} />
                 Online {a.status === "angenommen" ? "angenommen" : "abgelehnt"} am{" "}

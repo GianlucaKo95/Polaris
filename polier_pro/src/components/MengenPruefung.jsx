@@ -15,12 +15,12 @@ const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigit
 const z3 = n => n == null ? "–" : (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: 3 });
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const FARBE = { mehrmenge: "var(--green)", mindermenge: "var(--red)", passt: "var(--muted)", offen: "var(--border2)" };
 const TEXT = { mehrmenge: "Mehrmenge", mindermenge: "Mindermenge", passt: "Im Rahmen", offen: "Offen" };
-const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "10px 8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", position: "sticky", top: 0, background: "var(--surface)" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "12px 8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", position: "sticky", top: 0, background: "var(--surface)" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 
 export function MengenPruefung({ positionen, session, gesperrt, onPositionenAendern, onBieterfragen, onClose }) {
   const [anhaenge, setAnhaenge] = useState([]);
@@ -69,9 +69,9 @@ export function MengenPruefung({ positionen, session, gesperrt, onPositionenAend
         </p>
 
         <div style={{ display: "flex", gap: 24, padding: "16px 0", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", marginBottom: 16, flexWrap: "wrap" }}>
-          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Mehrerlös bei Mehrmengen</div><div style={{ ...zahl, fontSize: 22, color: s.mehrerloes > 0 ? "var(--green)" : "var(--text)" }}>{eur(s.mehrerloes)}</div></div>
-          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Fehlt bei Mindermengen</div><div style={{ ...zahl, fontSize: 22, color: s.deckungsluecke < 0 ? "var(--red)" : "var(--text)" }}>{eur(s.deckungsluecke)}</div></div>
-          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Geprüft</div><div style={{ ...zahl, fontSize: 22 }}>{zeilen.length - s.offen} von {zeilen.length}</div></div>
+          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Mehrerlös bei Mehrmengen</div><div style={{ ...zahl, fontSize: 24, color: s.mehrerloes > 0 ? "var(--green)" : "var(--text)" }}>{eur(s.mehrerloes)}</div></div>
+          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Fehlt bei Mindermengen</div><div style={{ ...zahl, fontSize: 24, color: s.deckungsluecke < 0 ? "var(--red)" : "var(--text)" }}>{eur(s.deckungsluecke)}</div></div>
+          <div><div style={{ fontSize: 13, color: "var(--text2)" }}>Geprüft</div><div style={{ ...zahl, fontSize: 24 }}>{zeilen.length - s.offen} von {zeilen.length}</div></div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -90,7 +90,7 @@ export function MengenPruefung({ positionen, session, gesperrt, onPositionenAend
           </button>
           <div role="radiogroup" aria-label="Filter" style={{ display: "inline-flex", border: "1px solid var(--border2)", borderRadius: 8, padding: 2, marginLeft: "auto" }}>
             {[["alle", "Alle"], ["abw", "Abweichungen"], ["offen", "Offen"]].map(([k, l]) => (
-              <button key={k} role="radio" aria-checked={filter === k} onClick={() => setFilter(k)} style={{ height: 28, padding: "0 10px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
+              <button key={k} role="radio" aria-checked={filter === k} onClick={() => setFilter(k)} style={{ height: 28, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
                 background: filter === k ? "var(--bg)" : "transparent", color: filter === k ? "var(--text)" : "var(--text2)", boxShadow: filter === k ? "inset 0 0 0 1px var(--border2)" : "none" }}>{l}</button>
             ))}
           </div>
@@ -124,7 +124,7 @@ export function MengenPruefung({ positionen, session, gesperrt, onPositionenAend
                     <td style={{ ...td, ...zahl, textAlign: "right", whiteSpace: "nowrap", color: FARBE[z.bewertung] }}>{z.abw == null ? "–" : z.abw === Infinity ? "neu" : `${z.abw > 0 ? "+" : ""}${Math.round(z.abw * 100)} %`}</td>
                     <td style={{ ...td, ...zahl, textAlign: "right", whiteSpace: "nowrap" }}>{z.eigen == null ? "–" : eur(z.wirkung)}</td>
                     <td style={{ ...td, fontSize: 13, maxWidth: 300 }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: FARBE[z.bewertung] }} />{TEXT[z.bewertung]}{z.unsicher && z.bewertung === "passt" ? ", unsicher" : ""}</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: FARBE[z.bewertung] }} />{TEXT[z.bewertung]}{z.unsicher && z.bewertung === "passt" ? ", unsicher" : ""}</span>
                       {(z.bewertung === "mehrmenge" || z.bewertung === "mindermenge") && <div style={{ color: "var(--text2)", marginTop: 2, lineHeight: 1.45 }}>{bewertungText(z).replace(/^[^:]+: /, "")}</div>}
                       {e?.grundlage && <div style={{ color: "var(--muted)", marginTop: 2 }}>{e.grundlage}</div>}
                     </td>

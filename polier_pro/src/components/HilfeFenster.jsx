@@ -22,23 +22,23 @@ function Inline({ text }) {
 export function Markdown({ md }) {
   return bloecke(md).map((b, i) => {
     if (b.art === "p") return <p key={i} style={{ margin: "0 0 12px" }}>{b.zeilen.map((z, j) => <span key={j}>{j > 0 && <br />}<Inline text={z} /></span>)}</p>;
-    if (b.art === "h4") return <h4 key={i} style={{ margin: "16px 0 8px", fontSize: 15, fontWeight: 600 }}><Inline text={b.text} /></h4>;
+    if (b.art === "h4") return <h4 key={i} style={{ margin: "16px 0 8px", fontSize: 16, fontWeight: 600 }}><Inline text={b.text} /></h4>;
     if (b.art === "ul" || b.art === "ol") {
       const Tag = b.art;
-      return <Tag key={i} style={{ margin: "0 0 12px", paddingLeft: 22 }}>{b.punkte.map((p, j) => <li key={j} style={{ marginBottom: 6 }}><Inline text={p} /></li>)}</Tag>;
+      return <Tag key={i} style={{ margin: "0 0 12px", paddingLeft: 24 }}>{b.punkte.map((p, j) => <li key={j} style={{ marginBottom: 8 }}><Inline text={p} /></li>)}</Tag>;
     }
     if (b.art === "check") return (
       <ul key={i} style={{ margin: "0 0 12px", paddingLeft: 0, listStyle: "none" }}>
-        {b.punkte.map((p, j) => <li key={j} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-          <span aria-hidden="true" style={{ flexShrink: 0, width: 14, height: 14, marginTop: 3, border: "1.5px solid var(--border2)", borderRadius: 3 }} />
+        {b.punkte.map((p, j) => <li key={j} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+          <span aria-hidden="true" style={{ flexShrink: 0, width: 14, height: 14, marginTop: 4, border: "1.5px solid var(--border2)", borderRadius: 3 }} />
           <span><Inline text={p} /></span></li>)}
       </ul>
     );
     if (b.art === "tabelle") return (
       <div key={i} style={{ overflowX: "auto", margin: "0 0 16px", border: "1px solid var(--border)", borderRadius: 8 }}>
-        <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 13.5, lineHeight: "19px" }}>
-          <thead><tr>{b.kopf.map((k, j) => <th key={j} style={{ textAlign: "left", padding: "8px 10px", background: "var(--surface2)", fontWeight: 600, borderBottom: "1px solid var(--border)", whiteSpace: "nowrap" }}><Inline text={k} /></th>)}</tr></thead>
-          <tbody>{b.zeilen.map((z, j) => <tr key={j}>{z.map((c, n) => <td key={n} style={{ padding: "8px 10px", borderTop: j ? "1px solid var(--border)" : "none", verticalAlign: "top" }}><Inline text={c} /></td>)}</tr>)}</tbody>
+        <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14, lineHeight: "19px" }}>
+          <thead><tr>{b.kopf.map((k, j) => <th key={j} style={{ textAlign: "left", padding: "8px 12px", background: "var(--surface2)", fontWeight: 600, borderBottom: "1px solid var(--border)", whiteSpace: "nowrap" }}><Inline text={k} /></th>)}</tr></thead>
+          <tbody>{b.zeilen.map((z, j) => <tr key={j}>{z.map((c, n) => <td key={n} style={{ padding: "8px 12px", borderTop: j ? "1px solid var(--border)" : "none", verticalAlign: "top" }}><Inline text={c} /></td>)}</tr>)}</tbody>
         </table>
       </div>
     );
@@ -46,7 +46,7 @@ export function Markdown({ md }) {
       <figure key={i} style={{ margin: "4px 0 16px" }}>
         <img src={BASIS + b.src.replace(/^\//, "")} alt={b.alt} loading="lazy"
           style={{ display: "block", width: "100%", height: "auto", borderRadius: 8, border: "1px solid var(--border)", background: "#fff" }} />
-        <figcaption style={{ fontSize: 12.5, color: "var(--text2)", marginTop: 6 }}>{b.alt}</figcaption>
+        <figcaption style={{ fontSize: 13, color: "var(--text2)", marginTop: 8 }}>{b.alt}</figcaption>
       </figure>
     );
     if (b.art === "code") return <pre key={i} style={{ margin: "0 0 12px", padding: 12, background: "var(--surface2)", borderRadius: 8, overflowX: "auto", fontFamily: "var(--font-zahl)", fontSize: 13 }}>{b.text}</pre>;
@@ -54,10 +54,10 @@ export function Markdown({ md }) {
   });
 }
 
-const zeile = { display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "10px 12px", boxSizing: "border-box",
-  border: "none", borderTop: "1px solid var(--border)", background: "none", color: "var(--text)", fontFamily: "inherit", fontSize: 15,
+const zeile = { display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 48, padding: "12px 12px", boxSizing: "border-box",
+  border: "none", borderTop: "1px solid var(--border)", background: "none", color: "var(--text)", fontFamily: "inherit", fontSize: 16,
   textAlign: "left", cursor: "pointer" };
-const ueberschrift = { margin: "20px 0 8px", fontSize: 12.5, fontWeight: 600, color: "var(--text2)" };
+const ueberschrift = { margin: "20px 0 8px", fontSize: 13, fontWeight: 600, color: "var(--text2)" };
 
 // ansicht: { art: "start" } | { art: "kapitel", kapitelId, abschnittId? } | { art: "schnellstart" }
 export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSchritte }) {
@@ -107,7 +107,7 @@ export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSc
     <div role="dialog" aria-modal="true" aria-label="Hilfe" onClick={e => { if (e.target === e.currentTarget) onSchliessen(); }}
       style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(0,0,0,.35)", display: "flex", justifyContent: "flex-end" }}>
       <div style={{ width: "min(720px, 100%)", height: "100%", background: "var(--bg)", color: "var(--text)", display: "flex", flexDirection: "column",
-        boxShadow: "-8px 0 24px rgba(0,0,0,.15)", fontSize: 15, lineHeight: "23px", fontFamily: "var(--font-ui)" }}>
+        boxShadow: "-8px 0 24px rgba(0,0,0,.15)", fontSize: 16, lineHeight: "23px", fontFamily: "var(--font-ui)" }}>
         <div style={{ flexShrink: 0, padding: "12px 12px 12px", paddingTop: "calc(12px + env(safe-area-inset-top))", borderBottom: "1px solid var(--border)", background: "var(--surface)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40 }}>
             {(verlauf.length > 1 && !suche) && (
@@ -132,8 +132,8 @@ export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSc
                   <button key={t.abschnittId || t.kapitelId} style={{ ...zeile, display: "block" }}
                     onClick={() => gehe({ art: "kapitel", kapitelId: t.kapitelId, abschnittId: t.abschnittId })}>
                     <div style={{ fontWeight: 600 }}>{t.titel}</div>
-                    {t.abschnittId && <div style={{ fontSize: 12.5, color: "var(--text2)" }}>{t.kapitelTitel}</div>}
-                    <div style={{ fontSize: 13.5, color: "var(--text2)", marginTop: 2 }}>{t.auszug}</div>
+                    {t.abschnittId && <div style={{ fontSize: 13, color: "var(--text2)" }}>{t.kapitelTitel}</div>}
+                    <div style={{ fontSize: 14, color: "var(--text2)", marginTop: 2 }}>{t.auszug}</div>
                   </button>
                 ))}
               </div>
@@ -147,7 +147,7 @@ export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSc
                 <Rocket size={20} strokeWidth={1.5} color="var(--text2)" aria-hidden="true" />
                 <span style={{ flexGrow: 1 }}>
                   <span style={{ display: "block", fontWeight: 600 }}>{schnellstart.titel}</span>
-                  <span style={{ display: "block", fontSize: 13.5, color: "var(--text2)" }}>{schnellstart.schritte.length} Schritte für den Anfang</span>
+                  <span style={{ display: "block", fontSize: 14, color: "var(--text2)" }}>{schnellstart.schritte.length} Schritte für den Anfang</span>
                 </span>
                 <ChevronRight size={16} color="var(--muted)" aria-hidden="true" />
               </button>
@@ -178,10 +178,10 @@ export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSc
               </ol>
               {schnellstart.tipps.length > 0 && <>
                 <h3 style={ueberschrift}>Gut zu wissen</h3>
-                <ul style={{ margin: 0, paddingLeft: 22 }}>{schnellstart.tipps.map((t, i) => <li key={i} style={{ marginBottom: 6 }}>{t}</li>)}</ul>
+                <ul style={{ margin: 0, paddingLeft: 24 }}>{schnellstart.tipps.map((t, i) => <li key={i} style={{ marginBottom: 8 }}>{t}</li>)}</ul>
               </>}
               {onErsteSchritte && (
-                <button style={{ ...kleinKnopf, marginTop: 20, display: "inline-flex", alignItems: "center", gap: 6 }} onClick={() => { onErsteSchritte(); onSchliessen(); }}>
+                <button style={{ ...kleinKnopf, marginTop: 20, display: "inline-flex", alignItems: "center", gap: 8 }} onClick={() => { onErsteSchritte(); onSchliessen(); }}>
                   <ListChecks size={16} aria-hidden="true" />Checkliste „Erste Schritte“ wieder anzeigen
                 </button>
               )}
@@ -193,13 +193,13 @@ export function HilfeFenster({ rolle, startZiel, onSchliessen, onZiel, onErsteSc
                 <nav aria-label="Abschnitte" style={{ margin: "0 0 16px", padding: "8px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8 }}>
                   {kap.abschnitte.map(a => (
                     <button key={a.id} onClick={() => document.getElementById(`hilfe-${a.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
-                      style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "6px 0", color: "var(--blue)", fontFamily: "inherit", fontSize: 14.5, cursor: "pointer" }}>{a.titel}</button>
+                      style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "8px 0", color: "var(--blue)", fontFamily: "inherit", fontSize: 14, cursor: "pointer" }}>{a.titel}</button>
                   ))}
                 </nav>
               )}
               {kap.abschnitte.map(a => (
                 <section key={a.id} id={`hilfe-${a.id}`} style={{ scrollMarginTop: 8 }}>
-                  <h3 style={{ margin: "24px 0 8px", fontSize: 17, fontWeight: 600 }}>{a.titel}</h3>
+                  <h3 style={{ margin: "24px 0 8px", fontSize: 18, fontWeight: 600 }}>{a.titel}</h3>
                   <Markdown md={a.md} />
                 </section>
               ))}

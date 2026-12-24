@@ -37,10 +37,10 @@ function mitarbeiterName(p) {
 }
 
 function knopfStyle(betont) {
-  return { background: betont ? "var(--yellow)" : "var(--surface2)", color: betont ? "#1a1200" : "var(--text)",
-    border: betont ? "none" : "1px solid var(--border)", borderRadius: 8, padding: "9px 14px",
-    fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
-    display: "flex", alignItems: "center", gap: 6 };
+  return { background: betont ? "var(--yellow)" : "var(--surface2)", color: betont ? "var(--auf-haupt)" : "var(--text)",
+    border: betont ? "none" : "1px solid var(--border)", borderRadius: 8, padding: "8px 16px",
+    fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
+    display: "flex", alignItems: "center", gap: 8 };
 }
 
 function iconKnopf(bg, fg) {
@@ -51,16 +51,16 @@ function iconKnopf(bg, fg) {
 function StatusBadge({ status }) {
   const f = STATUS_FARBE[status] || { bg: "var(--surface2)", fg: "var(--muted)" };
   return (
-    <span style={{ background: f.bg, color: f.fg, borderRadius: 6, padding: "4px 9px",
-      fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{STATUS_LABEL[status] || status}</span>
+    <span style={{ background: f.bg, color: f.fg, borderRadius: 6, padding: "4px 8px",
+      fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{STATUS_LABEL[status] || status}</span>
   );
 }
 
 function Abschnitt({ titel, children }) {
   return (
     <div>
-      <div style={{ fontWeight: 700, fontSize: 13, color: "var(--muted)", marginBottom: 8,
-        textTransform: "uppercase", letterSpacing: 0.5 }}>{titel}</div>
+      <div style={{ fontWeight: 600, fontSize: 13, color: "var(--muted)", marginBottom: 8,
+        letterSpacing: 0.5 }}>{titel}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>{children}</div>
     </div>
   );
@@ -69,7 +69,7 @@ function Abschnitt({ titel, children }) {
 function ZeileKarte({ children }) {
   return (
     <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10,
-      padding: "12px 14px", display: "flex", alignItems: "center", gap: 10 }}>{children}</div>
+      padding: "12px 16px", display: "flex", alignItems: "center", gap: 12 }}>{children}</div>
   );
 }
 
@@ -79,16 +79,16 @@ function FormularGeruest({ titel, Icon, onSchliessen, children }) {
     <div className="voll-overlay" style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "var(--bg)",
       zIndex: 650, overflowY: "auto", WebkitOverflowScrolling: "touch", display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "14px 18px", paddingTop: "calc(14px + env(safe-area-inset-top))",
+        padding: "16px 20px", paddingTop: "calc(16px + env(safe-area-inset-top))",
         background: "var(--surface)", borderBottom: "1px solid var(--border)", position: "sticky", top: 0, zIndex: 5 }}>
-        <div style={{ fontWeight: 800, fontSize: 16, color: "var(--text)", display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ fontWeight: 600, fontSize: 16, color: "var(--text)", display: "flex", alignItems: "center", gap: 8 }}>
           <Icon size={16} /> {titel}
         </div>
         <button onClick={onSchliessen} style={{ background: "none", border: "none", color: "var(--muted)", cursor: "pointer", display: "flex" }}>
           <X size={22} />
         </button>
       </div>
-      <div style={{ flex: 1, padding: "18px 16px", paddingBottom: "calc(18px + env(safe-area-inset-bottom))" }}>
+      <div style={{ flex: 1, padding: "20px 16px", paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}>
         {children}
       </div>
     </div>,
@@ -114,8 +114,8 @@ function UrlaubFormular({ onSchliessen, onSpeichern }) {
   return (
     <FormularGeruest titel="Urlaub beantragen" Icon={Palmtree} onSchliessen={onSchliessen}>
       {fehler && (
-        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "10px 14px",
-          fontSize: 13, marginBottom: 14, display: "flex", alignItems: "center", gap: 7 }}>
+        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "12px 16px",
+          fontSize: 13, marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
           <TriangleAlert size={14} /> {fehler}
         </div>
       )}
@@ -130,8 +130,8 @@ function UrlaubFormular({ onSchliessen, onSpeichern }) {
         style={{ ...inputStyle(), resize: "vertical", fontFamily: "inherit" }} />
       <div style={{ height: 22 }} />
       <button onClick={speichern} disabled={speichert}
-        style={{ width: "100%", background: "var(--yellow)", color: "#1a1200", border: "none", borderRadius: 10,
-          padding: 13, fontWeight: 800, fontSize: 15, cursor: speichert ? "default" : "pointer", fontFamily: "inherit",
+        style={{ width: "100%", background: "var(--yellow)", color: "var(--auf-haupt)", border: "none", borderRadius: 10,
+          padding: 12, fontWeight: 600, fontSize: 16, cursor: speichert ? "default" : "pointer", fontFamily: "inherit",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         {speichert ? <><Spinner size={14} /> Wird gesendet…</> : "Antrag senden"}
       </button>
@@ -159,8 +159,8 @@ function KrankheitFormular({ mitarbeiter, onSchliessen, onSpeichern }) {
   return (
     <FormularGeruest titel="Krankmeldung erfassen" Icon={Thermometer} onSchliessen={onSchliessen}>
       {fehler && (
-        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "10px 14px",
-          fontSize: 13, marginBottom: 14, display: "flex", alignItems: "center", gap: 7 }}>
+        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "12px 16px",
+          fontSize: 13, marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
           <TriangleAlert size={14} /> {fehler}
         </div>
       )}
@@ -183,8 +183,8 @@ function KrankheitFormular({ mitarbeiter, onSchliessen, onSpeichern }) {
         style={{ ...inputStyle(), resize: "vertical", fontFamily: "inherit" }} />
       <div style={{ height: 22 }} />
       <button onClick={speichern} disabled={speichert}
-        style={{ width: "100%", background: "var(--yellow)", color: "#1a1200", border: "none", borderRadius: 10,
-          padding: 13, fontWeight: 800, fontSize: 15, cursor: speichert ? "default" : "pointer", fontFamily: "inherit",
+        style={{ width: "100%", background: "var(--yellow)", color: "var(--auf-haupt)", border: "none", borderRadius: 10,
+          padding: 12, fontWeight: 600, fontSize: 16, cursor: speichert ? "default" : "pointer", fontFamily: "inherit",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         {speichert ? <><Spinner size={14} /> Wird gespeichert…</> : "Eintragen"}
       </button>
@@ -259,19 +259,19 @@ export function AbwesenheitenView({ session, profil }) {
   const eigene = liste.filter(a => a.profile_id === profil?.id);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div style={{ fontWeight: 800, fontSize: 18, color: "var(--text)", display: "flex", alignItems: "center", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ fontWeight: 600, fontSize: 18, color: "var(--text)", display: "flex", alignItems: "center", gap: 8 }}>
         <Palmtree size={18} /> Abwesenheiten
       </div>
 
       {aktionsFehler && (
-        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "10px 14px",
-          fontSize: 13, display: "flex", alignItems: "center", gap: 7 }}>
+        <div style={{ background: "var(--rbg)", color: "var(--red)", borderRadius: 10, padding: "12px 16px",
+          fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
           <TriangleAlert size={14} /> {aktionsFehler}
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <button onClick={() => setZeigeUrlaubForm(true)} style={knopfStyle(true)}>
           <Plus size={14} /> Urlaub beantragen
         </button>
@@ -287,7 +287,7 @@ export function AbwesenheitenView({ session, profil }) {
           {offeneAntraege.map(a => (
             <ZeileKarte key={a.id}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, color: "var(--text)" }}>{mitarbeiterName(a.mitarbeiter)}</div>
+                <div style={{ fontWeight: 600, color: "var(--text)" }}>{mitarbeiterName(a.mitarbeiter)}</div>
                 <div style={{ fontSize: 13, color: "var(--text2)" }}>{zeitraum(a)}</div>
                 {a.notiz && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{a.notiz}</div>}
               </div>
@@ -308,7 +308,7 @@ export function AbwesenheitenView({ session, profil }) {
         ) : eigene.map(a => (
           <ZeileKarte key={a.id}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, color: "var(--text)" }}>{a.typ === "urlaub" ? "Urlaub" : "Krankheit"}</div>
+              <div style={{ fontWeight: 600, color: "var(--text)" }}>{a.typ === "urlaub" ? "Urlaub" : "Krankheit"}</div>
               <div style={{ fontSize: 13, color: "var(--text2)" }}>{zeitraum(a)}</div>
             </div>
             <StatusBadge status={a.status} />
@@ -327,7 +327,7 @@ export function AbwesenheitenView({ session, profil }) {
         ) : liste.map(a => (
           <ZeileKarte key={a.id}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, color: "var(--text)" }}>
+              <div style={{ fontWeight: 600, color: "var(--text)" }}>
                 {mitarbeiterName(a.mitarbeiter)} <span style={{ fontWeight: 500, color: "var(--muted)" }}>· {a.typ === "urlaub" ? "Urlaub" : "Krankheit"}</span>
               </div>
               <div style={{ fontSize: 13, color: "var(--text2)" }}>{zeitraum(a)}</div>

@@ -49,23 +49,23 @@ export function ProjektDokumente({ projektId, firmaId, profil, session }) {
 
   return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12,
-      padding:14, marginBottom:14 }}>
-      <div style={{ display:"flex", alignItems:"center", gap:7, fontWeight:700, fontSize:13, marginBottom:8 }}>
+      padding:16, marginBottom:16 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, fontWeight: 600, fontSize:13, marginBottom:8 }}>
         <FileText size={15} />Kundendokumente
       </div>
-      <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:10 }}>
+      <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:12 }}>
         PDFs, die der Bauherr im Kundenportal zum Download sieht (z.B. Abnahmeprotokoll, Rechnung) — max. 3 Dokumente, je max. 8 MB.
       </div>
 
       {dokumente.map(d => (
         <div key={d.id} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-          background:"var(--surface2)", borderRadius:8, padding:"7px 10px", marginBottom:6 }}>
-          <div style={{ fontSize:12.5, color:"var(--text)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+          background:"var(--surface2)", borderRadius:8, padding:"8px 12px", marginBottom:8 }}>
+          <div style={{ fontSize:13, color:"var(--text)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
             {d.dateiname}
           </div>
           <button onClick={() => loeschen(d.id)}
             style={{ background:"var(--rbg)", border:"1px solid var(--red)", color:"var(--red)",
-              borderRadius:6, padding:"3px 8px", cursor:"pointer", fontSize:11, fontFamily:"inherit",
+              borderRadius:6, padding:"4px 8px", cursor:"pointer", fontSize:12, fontFamily:"inherit",
               display:"flex", flexShrink:0, marginLeft:8 }}><X size={12} /></button>
         </div>
       ))}
@@ -77,7 +77,7 @@ export function ProjektDokumente({ projektId, firmaId, profil, session }) {
             style={{ background:"var(--surface2)", color:"var(--muted)",
               border:"1.5px dashed var(--border)", borderRadius:10,
               padding:"8px 16px", cursor: hochladen ? "default" : "pointer", fontSize:12,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:6, marginTop:4 }}>
+              fontFamily:"inherit", display:"flex", alignItems:"center", gap:8, marginTop:4 }}>
             {hochladen ? <Spinner size={13} /> : <Upload size={14} />}
             {hochladen ? "Lädt hoch…" : "PDF hochladen"}
           </button>
@@ -86,7 +86,7 @@ export function ProjektDokumente({ projektId, firmaId, profil, session }) {
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:8,
-          padding:"8px 12px", fontSize:11.5, marginTop:10, display:"flex", alignItems:"center", gap:6 }}>
+          padding:"8px 12px", fontSize:12, marginTop:12, display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={13} />{fehler}
         </div>
       )}

@@ -4,8 +4,8 @@
 // er in der Nachkalkulation die Größe ist, die am stärksten schwankt.
 const TEILE = [
   ["lohn", "Lohn", "var(--akzent)"],
-  ["material", "Material", "#4A4D55"],
-  ["geraet", "Gerät", "#8C8F96"],
+  ["material", "Material", "var(--text2)"],
+  ["geraet", "Gerät", "var(--muted)"],
   ["fremdleistung", "Fremdleistung", "#B8BBC2"],
   ["zuschlag", "Zuschläge", "#DCDDD8"],
   ["direkt", "Ohne Aufschlüsselung", "repeating-linear-gradient(135deg, #DCDDD8 0 4px, transparent 4px 8px)"],
@@ -47,7 +47,7 @@ export function Kalkulationsaufriss({ aufriss, teiler = 1, einheit = null, kompa
       {kompakt && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginTop: 8, fontSize: 12, color: "var(--text2)" }}>
           {sichtbar.map(([k, l, farbe]) => (
-            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: farbe, border: k === "direkt" ? "1px solid #B8BBC2" : "none" }} />
               {l} <span style={{ fontFamily: "var(--font-zahl)", color: "var(--muted)" }}>{Math.round(aufriss[k] / summe * 100)} %</span>
             </span>

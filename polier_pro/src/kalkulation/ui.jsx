@@ -30,7 +30,7 @@ export const STAND_LABEL = Object.fromEntries(STAND_ARTEN);
 
 export function StatusPunkt({ status }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
       <span style={{ width: 8, height: 8, borderRadius: 4, background: STATUS_FARBE[status] || "var(--text2)" }} />
       {STATUS_LABEL[status] || status}
     </span>
@@ -84,7 +84,7 @@ export function Meldung({ art = "info", children, onSchliessen }) {
   const farbe = art === "fehler" ? "var(--red)" : art === "ok" ? "var(--green)" : "var(--text2)";
   const grund = art === "fehler" ? "var(--rbg)" : art === "ok" ? "var(--gbg)" : "var(--surface2)";
   return (
-    <div role={art === "fehler" ? "alert" : "status"} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "10px 12px", borderRadius: 8, background: grund, color: farbe, fontSize: 13 }}>
+    <div role={art === "fehler" ? "alert" : "status"} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "12px 12px", borderRadius: 8, background: grund, color: farbe, fontSize: 13 }}>
       <div style={{ flex: 1 }}>{children}</div>
       {onSchliessen && <button onClick={onSchliessen} aria-label="Schließen" className="kb-symbol" style={{ width: 20, height: 20, color: farbe }}><X size={14} /></button>}
     </div>

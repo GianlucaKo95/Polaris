@@ -173,7 +173,7 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
             <Kennzahl label="Aufgemessen" wert={euro(mv.abgerechnet)} unter={`${Math.round(mv.anteil * 100)} %`} />
             <Kennzahl label="Über 10 % Mehrmenge" wert={mv.mehr} unter={mv.mehr ? `${euro(mv.mehrBetrag)} mehr` : ""} warn={mv.mehr > 0} />
           </div>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ display: "flex", gap: 8 }}>
             <div style={{ position: "relative", flex: 1 }}>
               <Search size={14} style={{ position: "absolute", left: 8, top: 9, color: "var(--muted)" }} />
               <input className="kb-eingabe" value={suche} onChange={e => setSuche(e.target.value)} placeholder="OZ oder Text" style={{ paddingLeft: 28, height: 32 }} aria-label="Positionen filtern" />
@@ -291,7 +291,7 @@ function Kennzahl({ label, wert, unter, warn }) {
   return (
     <div>
       <div style={{ color: "var(--text2)", fontSize: 12 }}>{label}</div>
-      <div className="kb-zahl" style={{ fontSize: 15, color: warn ? "var(--red)" : undefined }}>{wert}</div>
+      <div className="kb-zahl" style={{ fontSize: 16, color: warn ? "var(--red)" : undefined }}>{wert}</div>
       {unter && <div style={{ color: "var(--muted)", fontSize: 12 }}>{unter}</div>}
     </div>
   );

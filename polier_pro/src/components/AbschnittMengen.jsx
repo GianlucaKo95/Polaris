@@ -151,14 +151,14 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
   }
 
   const karte = { background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:14, padding:12, marginBottom:12 };
-  const knopf = { background:"var(--surface2)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:9, padding:"7px 10px",
-    fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:5 };
+  const knopf = { background:"var(--surface2)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:9, padding:"8px 12px",
+    fontSize:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:4 };
 
   const familienText = raster ? Object.values(raster.familien).map(f => f.achsen.length > 1 ? `${f.achsen[0].tag}–${f.achsen.at(-1).tag}` : f.achsen[0]?.tag).join(" / ") : "";
 
   return (
     <div style={karte}>
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:13.5, marginBottom:6, display:"flex", alignItems:"center", gap:6 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14, marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
         <Grid3x3 size={15} /> Mengen nach Achsabschnitt
       </div>
 
@@ -175,7 +175,7 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
           {(modell.warnungen || []).map(w => <div key={w} style={{ color:"var(--ydark)", marginTop:4 }}>{w}</div>)}
         </div>
       )}
-      <label style={{ ...knopf, marginBottom:10 }}>
+      <label style={{ ...knopf, marginBottom:12 }}>
         {laedt && !ergebnis ? <Loader2 size={13} style={{ animation: "polaris-spin 0.8s linear infinite" }} /> : <Upload size={13} />}
         {modell ? "Anderes Modell wählen" : "IFC, DXF oder PDF-Plan wählen"}
         <input type="file" accept=".ifc,.dxf,.pdf,application/pdf" style={{ display:"none" }} onChange={e => dateiGewaehlt(e.target.files?.[0])} />
@@ -186,30 +186,30 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
         <>
           <DiktierFeld label="Was ist fertig?" value={satz} onChange={setSatz} rows={2} />
           <button onClick={auswerten} disabled={laedt || !satz.trim()}
-            style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:10, padding:10,
-              fontWeight:800, cursor:"pointer", fontFamily:"inherit", marginTop:6, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:10, padding:12,
+              fontWeight: 600, cursor:"pointer", fontFamily:"inherit", marginTop:8, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             {laedt ? <Loader2 size={14} style={{ animation: "polaris-spin 0.8s linear infinite" }} /> : <Grid3x3 size={14} />} Mengen ermitteln
           </button>
         </>
       )}
 
       {ergebnis && (
-        <div style={{ marginTop:10 }}>
-          {kiHinweis && <div style={{ fontSize:11.5, color:"var(--muted)", marginBottom:6 }}>{kiHinweis}</div>}
+        <div style={{ marginTop:12 }}>
+          {kiHinweis && <div style={{ fontSize:12, color:"var(--muted)", marginBottom:8 }}>{kiHinweis}</div>}
           {ergebnis.fehler.map(f => (
-            <div key={f} style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:9, padding:"8px 10px", fontSize:12, marginBottom:6, display:"flex", gap:6 }}>
+            <div key={f} style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:9, padding:"8px 12px", fontSize:12, marginBottom:8, display:"flex", gap:8 }}>
               <TriangleAlert size={13} style={{ flexShrink:0, marginTop:1 }} /> {f}
             </div>
           ))}
           {!ergebnis.fehler.length && (
             <>
-              <div style={{ fontWeight:700, fontSize:12.5, marginBottom:4 }}>Abschnitt {ergebnis.bereich}</div>
-              {ergebnis.annahmen.map(a => <div key={a} style={{ color:"var(--ydark)", fontSize:11.5 }}>{a}</div>)}
+              <div style={{ fontWeight: 600, fontSize:13, marginBottom:4 }}>Abschnitt {ergebnis.bereich}</div>
+              {ergebnis.annahmen.map(a => <div key={a} style={{ color:"var(--ydark)", fontSize:12 }}>{a}</div>)}
               {!ergebnis.gruppen.length && <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>Keine (noch nicht gebuchten) Bauteile in diesem Abschnitt.</div>}
               {ergebnis.gruppen.map(g => {
                 const passend = positionen.filter(p => g[mengenartFuerEinheit(p.einheit)] > 0);
                 return (
-                  <div key={g.key} style={{ borderTop:"1px solid var(--border)", padding:"7px 0", fontSize:12 }}>
+                  <div key={g.key} style={{ borderTop:"1px solid var(--border)", padding:"8px 0", fontSize:12 }}>
                     <div style={{ display:"flex", justifyContent:"space-between", gap:8 }}>
                       <b>{g.bauteil}{g.material ? ` · ${g.material}` : ""}</b>
                       <span style={{ color:"var(--muted)", whiteSpace:"nowrap" }}>
@@ -217,14 +217,14 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
                       </span>
                     </div>
                     {(g.anteilig > 0 || g.berechnet > 0) && (
-                      <div style={{ color:"var(--muted)", fontSize:11 }}>
+                      <div style={{ color:"var(--muted)", fontSize:12 }}>
                         {g.anteilig > 0 && `${g.anteilig} Bauteil(e) anteilig (reichen über den Abschnitt hinaus)`}
                         {g.anteilig > 0 && g.berechnet > 0 && " · "}
                         {g.berechnet > 0 && `${g.berechnet} ohne IFC-Menge, aus Geometrie berechnet`}
                       </div>
                     )}
                     <select value={zuordnung[g.key] || ""} onChange={e => setZuordnung(x => ({ ...x, [g.key]: e.target.value }))}
-                      style={{ ...inputStyle(), padding:"6px 8px", fontSize:12, marginTop:4 }}>
+                      style={{ ...inputStyle(), padding:"8px 8px", fontSize:12, marginTop:4 }}>
                       <option value="">— keiner LV-Position zuordnen —</option>
                       {passend.map(p => <option key={p.key} value={p.key}>{p.titel ? `${p.titel}: ` : ""}{p.oz ? `${p.oz} ` : ""}{p.bez} ({z(p.menge)} {p.einheit})</option>)}
                     </select>
@@ -232,8 +232,8 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
                 );
               })}
               {vorschau.length > 0 && (
-                <div style={{ background:"var(--surface2)", borderRadius:10, padding:"8px 10px", marginTop:8, fontSize:12 }}>
-                  <div style={{ fontWeight:700, marginBottom:3 }}>Neuer Leistungsstand</div>
+                <div style={{ background:"var(--surface2)", borderRadius:10, padding:"8px 12px", marginTop:8, fontSize:12 }}>
+                  <div style={{ fontWeight: 600, marginBottom:4 }}>Neuer Leistungsstand</div>
                   {vorschau.map(v => {
                     const p = positionen.find(x => x.key === v.key);
                     return <div key={v.key} style={{ color: v.ueberLv ? "var(--ydark)" : "var(--text)" }}>
@@ -243,10 +243,10 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
                   })}
                 </div>
               )}
-              <div style={{ display:"flex", gap:6, marginTop:8 }}>
+              <div style={{ display:"flex", gap:8, marginTop:8 }}>
                 <button onClick={buchen} disabled={bucht || !vorschau.length}
                   style={{ flex:1, background: vorschau.length ? "var(--green)" : "var(--surface2)", color: vorschau.length ? "#fff" : "var(--muted)", border:"none",
-                    borderRadius:10, padding:10, fontWeight:800, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                    borderRadius:10, padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                   <Check size={14} /> Leistungsstand buchen
                 </button>
                 <button onClick={() => navigator.clipboard?.writeText(abschnittAlsText(ergebnis)).then(() => setMeldung("✓ Mengen kopiert"))} style={knopf}>
@@ -257,10 +257,10 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
           )}
         </div>
       )}
-      {meldung && <div style={{ fontSize:12, marginTop:6, color: meldung.startsWith("✓") ? "var(--green)" : "var(--ydark)" }}>{meldung}</div>}
+      {meldung && <div style={{ fontSize:12, marginTop:8, color: meldung.startsWith("✓") ? "var(--green)" : "var(--ydark)" }}>{meldung}</div>}
 
       {modell?.raeume?.length > 0 && (
-        <details style={{ marginTop:10, fontSize:12 }}>
+        <details style={{ marginTop:12, fontSize:12 }}>
           <summary style={{ cursor:"pointer", color:"var(--muted)" }}>
             Raumstempel aus dem Plan ({modell.raeume.length} Räume, {z(modell.raeume.reduce((s, r) => s + r.flaeche, 0))} m²)
           </summary>
@@ -271,19 +271,19 @@ export function AbschnittMengen({ projekt, auftraege, baufortschritt, onBauforts
           ))}
           <button onClick={async () => { const { raumstempelAlsText } = await import("../lib/pdfPlan.js");
             navigator.clipboard?.writeText(raumstempelAlsText(modell.raeume, stand.modellName)).then(() => setMeldung("✓ Raumflächen kopiert")); }}
-            style={{ ...knopf, marginTop:6 }}><Copy size={13} /> Raumflächen kopieren</button>
+            style={{ ...knopf, marginTop:8 }}><Copy size={13} /> Raumflächen kopieren</button>
         </details>
       )}
 
       {stand.log?.length > 0 && (
-        <details style={{ marginTop:10, fontSize:12 }}>
+        <details style={{ marginTop:12, fontSize:12 }}>
           <summary style={{ cursor:"pointer", color:"var(--muted)" }}>Gemeldete Abschnitte ({stand.log.length})</summary>
           {stand.log.map(l => (
-            <div key={l.id} style={{ borderTop:"1px solid var(--border)", padding:"6px 0", display:"flex", justifyContent:"space-between", gap:8 }}>
+            <div key={l.id} style={{ borderTop:"1px solid var(--border)", padding:"8px 0", display:"flex", justifyContent:"space-between", gap:8 }}>
               <div><b>{l.datum}</b> · {l.bereich}
-                <div style={{ color:"var(--muted)", whiteSpace:"pre-line", fontSize:11 }}>{l.text.split("\n").slice(1).join("\n")}</div>
+                <div style={{ color:"var(--muted)", whiteSpace:"pre-line", fontSize:12 }}>{l.text.split("\n").slice(1).join("\n")}</div>
               </div>
-              <button onClick={() => rueckgaengig(l)} style={{ ...knopf, padding:"4px 7px", alignSelf:"flex-start" }}><Undo2 size={12} /></button>
+              <button onClick={() => rueckgaengig(l)} style={{ ...knopf, padding:"4px 8px", alignSelf:"flex-start" }}><Undo2 size={12} /></button>
             </div>
           ))}
         </details>

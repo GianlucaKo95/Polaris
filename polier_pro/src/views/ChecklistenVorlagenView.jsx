@@ -10,7 +10,7 @@ const STANDARD_ROLLEN = ROLLEN_AUSFUELLEN.map(([r]) => r);
 const leer = () => ({ name: "", gewerk: "", beschreibung: "", felder: [neuesFeld("janein")], rollen: STANDARD_ROLLEN, aktiv: true, quelle: "eigen" });
 const kopie = v => ({ ...v, felder: v.felder.map(f => ({ ...f, ...(f.optionen ? { optionen: [...f.optionen] } : {}) })), rollen: [...(v.rollen || STANDARD_ROLLEN)] });
 
-const knopf = (haupt = false) => ({ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 8, cursor: "pointer",
+const knopf = (haupt = false) => ({ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 40, padding: "0 16px", borderRadius: 8, cursor: "pointer",
   fontFamily: "inherit", fontSize: 14, fontWeight: 500, border: haupt ? "none" : "1px solid var(--border2)",
   background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const klein = { width: 36, height: 36, display: "inline-flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--border2)",
@@ -91,7 +91,7 @@ export function ChecklistenVorlagenView({ session, firmaId }) {
             onChange={e => { const d = e.target.files?.[0]; e.target.value = ""; kiEinlesen(d); }} />
         </label>
       </div>
-      {fehler.length > 0 && <div role="alert" style={{ padding: "10px 14px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler.join(" ")}</div>}
+      {fehler.length > 0 && <div role="alert" style={{ padding: "12px 16px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler.join(" ")}</div>}
 
       <section>
         <h3 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 8px" }}>Vorlagen der Firma</h3>
@@ -149,11 +149,11 @@ function VorlagenEditor({ v, setV, fehler, laeuft, onSpeichern, onAbbrechen, onL
         <Label>Wer darf ausfüllen</Label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           {ROLLEN_AUSFUELLEN.map(([r, t]) => (
-            <label key={r} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, minHeight: 32, cursor: "pointer" }}>
+            <label key={r} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, minHeight: 32, cursor: "pointer" }}>
               <input type="checkbox" checked={v.rollen.includes(r)} onChange={() => rolle(r)} /> {t}
             </label>
           ))}
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, minHeight: 32, cursor: "pointer", marginLeft: "auto" }}>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, minHeight: 32, cursor: "pointer", marginLeft: "auto" }}>
             <input type="checkbox" checked={v.aktiv !== false} onChange={e => setV({ ...v, aktiv: e.target.checked })} /> Aktiv
           </label>
         </div>
@@ -166,7 +166,7 @@ function VorlagenEditor({ v, setV, fehler, laeuft, onSpeichern, onAbbrechen, onL
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <span className="num" style={{ width: 24, fontSize: 13, color: "var(--muted)", flexShrink: 0 }}>{i + 1}</span>
               <select value={f.typ} aria-label={`Feld ${i + 1}: Typ`} onChange={e => feld(i, { ...neuesFeld(e.target.value), id: f.id, label: f.label })}
-                style={{ ...inputStyle(), width: 220, flexShrink: 0, padding: "9px 10px" }}>
+                style={{ ...inputStyle(), width: 220, flexShrink: 0, padding: "8px 12px" }}>
                 {Object.entries(FELDTYPEN).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
               </select>
               <input value={f.label} aria-label={`Feld ${i + 1}: Beschriftung`} onChange={e => feld(i, { label: e.target.value })}
@@ -177,16 +177,16 @@ function VorlagenEditor({ v, setV, fehler, laeuft, onSpeichern, onAbbrechen, onL
             </div>
             {f.typ !== "ueberschrift" && (
               <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", paddingLeft: 32, fontSize: 14 }}>
-                <label style={{ display: "inline-flex", gap: 6, alignItems: "center", cursor: "pointer" }}><input type="checkbox" checked={!!f.pflicht} onChange={e => feld(i, { pflicht: e.target.checked })} /> Pflicht</label>
-                {f.typ === "janein" && <label style={{ display: "inline-flex", gap: 6, alignItems: "center", cursor: "pointer" }}><input type="checkbox" checked={!!f.mangel_bei_nein} onChange={e => feld(i, { mangel_bei_nein: e.target.checked })} /> „Nein“ legt einen Mangel an</label>}
-                {f.typ === "zahl" && <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>Einheit <input value={f.einheit || ""} onChange={e => feld(i, { einheit: e.target.value })} style={{ ...inputStyle(), width: 90, padding: "8px 10px" }} /></label>}
+                <label style={{ display: "inline-flex", gap: 8, alignItems: "center", cursor: "pointer" }}><input type="checkbox" checked={!!f.pflicht} onChange={e => feld(i, { pflicht: e.target.checked })} /> Pflicht</label>
+                {f.typ === "janein" && <label style={{ display: "inline-flex", gap: 8, alignItems: "center", cursor: "pointer" }}><input type="checkbox" checked={!!f.mangel_bei_nein} onChange={e => feld(i, { mangel_bei_nein: e.target.checked })} /> „Nein“ legt einen Mangel an</label>}
+                {f.typ === "zahl" && <label style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>Einheit <input value={f.einheit || ""} onChange={e => feld(i, { einheit: e.target.value })} style={{ ...inputStyle(), width: 90, padding: "8px 12px" }} /></label>}
                 {f.typ === "auswahl" && (
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", flexBasis: "100%" }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flexBasis: "100%" }}>
                     {(f.optionen || []).map((o, k) => (
                       <input key={k} value={o} aria-label={`Option ${k + 1}`} placeholder={`Option ${k + 1}`}
                         onChange={e => feld(i, { optionen: f.optionen.map((x, m) => (m === k ? e.target.value : x)) })}
                         onBlur={() => { if (!o && f.optionen.length > 2) feld(i, { optionen: f.optionen.filter((_, m) => m !== k) }); }}
-                        style={{ ...inputStyle(), width: 140, padding: "8px 10px" }} />
+                        style={{ ...inputStyle(), width: 140, padding: "8px 12px" }} />
                     ))}
                     <button style={klein} onClick={() => feld(i, { optionen: [...(f.optionen || []), ""] })} aria-label="Option hinzufügen"><Plus size={16} strokeWidth={1.5} /></button>
                   </div>
@@ -202,7 +202,7 @@ function VorlagenEditor({ v, setV, fehler, laeuft, onSpeichern, onAbbrechen, onL
         </div>
       </div>
 
-      {fehler.length > 0 && <div role="alert" style={{ padding: "10px 14px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler.map((f, i) => <div key={i}>{f}</div>)}</div>}
+      {fehler.length > 0 && <div role="alert" style={{ padding: "12px 16px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler.map((f, i) => <div key={i}>{f}</div>)}</div>}
       <div style={{ display: "flex", gap: 8, position: "sticky", bottom: 0, background: "var(--bg)", padding: "12px 0", borderTop: "1px solid var(--border)" }}>
         <button style={knopf(true)} onClick={onSpeichern} disabled={laeuft}>{laeuft ? "Wird gespeichert …" : "Speichern"}</button>
         <button style={knopf()} onClick={onAbbrechen}>Abbrechen</button>

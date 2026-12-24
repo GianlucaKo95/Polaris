@@ -14,8 +14,8 @@ const zahlFmt = n => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionD
 const datumDe = s => s ? new Date(`${String(s).slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE") : "–";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
-  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 15 };
-const knopf = (haupt = false) => ({ height: 40, padding: "0 18px", borderRadius: 8, fontFamily: "inherit", fontSize: 15, cursor: "pointer",
+  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
+const knopf = (haupt = false) => ({ height: 40, padding: "0 20px", borderRadius: 8, fontFamily: "inherit", fontSize: 16, cursor: "pointer",
   fontWeight: haupt ? 500 : 400, border: haupt ? "none" : "1px solid var(--border2)",
   background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const th = { textAlign: "left", fontWeight: 400, color: "var(--text2)", fontSize: 13, padding: "8px 8px", borderBottom: "1px solid var(--border2)" };
@@ -40,7 +40,7 @@ function Tabelle({ titel, kopf, zeilen }) {
   if (!zeilen.length) return null;
   return (
     <section style={{ marginTop: 24 }}>
-      <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 4px" }}>{titel}</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 4px" }}>{titel}</h2>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead><tr>{kopf.map((k, i) => <th key={k} style={{ ...th, textAlign: i >= kopf.length - 3 ? "right" : "left" }}>{k}</th>)}</tr></thead>
@@ -83,7 +83,7 @@ export function RegieFreigabeScreen({ token }) {
   if (!daten && !fehler) return rahmen(<div style={{ color: "var(--text2)" }}>Regiebericht wird geladen</div>);
   if (!daten) return rahmen(
     <div style={{ paddingTop: "15vh" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
       <p style={{ color: "var(--text2)", margin: 0, lineHeight: 1.5 }}>Der Link ist abgelaufen, wurde zurückgezogen oder der Bericht ist schon beantwortet. Bitte beim Bauleiter einen neuen Link anfordern</p>
     </div>
   );
@@ -108,7 +108,7 @@ export function RegieFreigabeScreen({ token }) {
 
   return rahmen(<>
     <div style={{ color: "var(--text2)", fontSize: 14 }}>{firma?.name}</div>
-    <h1 style={{ fontSize: 26, fontWeight: 500, margin: "4px 0 0", letterSpacing: "-0.01em" }}>Regiebericht Nr. <span style={zahl}>{b.nummer}</span></h1>
+    <h1 style={{ fontSize: 28, fontWeight: 500, margin: "4px 0 0", letterSpacing: "-0.01em" }}>Regiebericht Nr. <span style={zahl}>{b.nummer}</span></h1>
     <div style={{ color: "var(--text2)", marginTop: 4 }}>Stundenlohnarbeiten nach § 15 VOB/B</div>
 
     <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16, margin: "24px 0 0",
@@ -120,7 +120,7 @@ export function RegieFreigabeScreen({ token }) {
     </dl>
 
     <section style={{ marginTop: 24 }}>
-      <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 4px" }}>Ausgeführte Leistung</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 4px" }}>Ausgeführte Leistung</h2>
       <p style={{ margin: 0, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{b.beschreibung}</p>
     </section>
 
@@ -135,8 +135,8 @@ export function RegieFreigabeScreen({ token }) {
       <tbody>
         {s.materialZuschlag > 0 && <tr><td style={{ padding: "4px 0", color: "var(--text2)" }}>Zuschlag Material {zahlFmt(einst.materialZuschlag)} %</td><td style={{ textAlign: "right", ...zahl }}>{eur(s.materialZuschlag)}</td></tr>}
         <tr style={{ borderTop: "1px solid var(--border2)" }}>
-          <td style={{ padding: "10px 0 0", fontWeight: 500 }}>Summe netto <span style={{ ...zahl, color: "var(--text2)", fontWeight: 400 }}>· {zahlFmt(s.stunden)} Lohnstunden</span></td>
-          <td style={{ padding: "10px 0 0", textAlign: "right", ...zahl, fontWeight: 500, fontSize: 18 }}>{eur(s.netto)}</td>
+          <td style={{ padding: "12px 0 0", fontWeight: 500 }}>Summe netto <span style={{ ...zahl, color: "var(--text2)", fontWeight: 400 }}>· {zahlFmt(s.stunden)} Lohnstunden</span></td>
+          <td style={{ padding: "12px 0 0", textAlign: "right", ...zahl, fontWeight: 500, fontSize: 18 }}>{eur(s.netto)}</td>
         </tr>
       </tbody>
     </table>
@@ -167,7 +167,7 @@ export function RegieFreigabeScreen({ token }) {
           <label style={{ display: "block", fontSize: 13, color: "var(--text2)", marginBottom: 4 }} htmlFor="regie-grund">Was stimmt nicht?</label>
           <textarea id="regie-grund" value={grund} onChange={e => setGrund(e.target.value)} rows={3} autoFocus
             placeholder="z. B. Am 12.11. waren nur zwei Facharbeiter vor Ort"
-            style={{ ...feld, height: "auto", padding: "10px 12px", lineHeight: 1.45, resize: "vertical" }} />
+            style={{ ...feld, height: "auto", padding: "12px 12px", lineHeight: 1.45, resize: "vertical" }} />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
             <button onClick={() => entscheiden("beanstanden")} disabled={senden} style={knopf(true)}>{senden ? "Wird gesendet" : "Beanstandung senden"}</button>
             <button onClick={() => { setGrund(null); setMeldung(null); }} style={knopf()}>Zurück</button>

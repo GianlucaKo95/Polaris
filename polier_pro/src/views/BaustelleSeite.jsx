@@ -58,7 +58,7 @@ export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], ich,
                 unter={zahlen[id] ? `${zahlen[id]} ${zahlen[id] === 1 ? "neue Nachricht" : "neue Nachrichten"}` : undefined}
                 onClick={() => onOeffnen(id)} ende={zahlen[id] ? (
                   <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                    <span className="num" style={{ minWidth: 20, height: 20, padding: "0 6px", boxSizing: "border-box", borderRadius: 10,
+                    <span className="num" style={{ minWidth: 20, height: 20, padding: "0 8px", boxSizing: "border-box", borderRadius: 10,
                       background: "var(--red)", color: "#fff", fontSize: 12, fontWeight: 500, lineHeight: "20px", textAlign: "center" }}>{zahlen[id]}</span>
                     <ChevronRight size={20} strokeWidth={1.5} color="var(--muted)" />
                   </span>) : undefined} />)}

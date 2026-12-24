@@ -13,10 +13,10 @@ import { lieferantWaehlen } from "../lib/preisstand.js";
 const eur = n => n == null ? "–" : (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 
 export function LieferantenangebotEinlesen({ preisstand: ps, session, onAendern, onClose }) {
   const [text, setText] = useState("");
@@ -68,9 +68,9 @@ export function LieferantenangebotEinlesen({ preisstand: ps, session, onAendern,
             {lauf ? <Spinner size={13} /> : <Paperclip size={14} strokeWidth={1.5} />} {lauf ? "KI liest" : "PDF oder Foto wählen"}
             <input type="file" hidden disabled={lauf || !session?.access_token} accept="application/pdf,image/*" onChange={e => e.target.files?.[0] && lesen(e.target.files[0])} />
           </label>
-          <div style={{ margin: "24px 0 6px", fontSize: 13, color: "var(--text2)" }}>oder Mailtext einfügen</div>
+          <div style={{ margin: "24px 0 8px", fontSize: 13, color: "var(--text2)" }}>oder Mailtext einfügen</div>
           <textarea value={text} onChange={e => setText(e.target.value)} rows={8} placeholder="Text der Angebotsmail"
-            style={{ boxSizing: "border-box", width: "100%", padding: "10px 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, resize: "vertical" }} />
+            style={{ boxSizing: "border-box", width: "100%", padding: "12px 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, resize: "vertical" }} />
           <button onClick={() => lesen(null)} disabled={!text.trim() || lauf || !session?.access_token} style={{ ...knopf(), marginTop: 8, opacity: text.trim() ? 1 : 0.5 }}>Mailtext einlesen</button>
           {!session?.access_token && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8 }}>Die KI braucht eine Anmeldung</div>}
         </>)}
@@ -111,7 +111,7 @@ export function LieferantenangebotEinlesen({ preisstand: ps, session, onAendern,
       </div>
       {ergebnis && (
         <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 24px", background: "var(--surface)", borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
-          <label style={{ flex: 1, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text2)" }}>
+          <label style={{ flex: 1, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text2)" }}>
             <input type="checkbox" checked={guenstigerWaehlen} onChange={e => setGuenstigerWaehlen(e.target.checked)} /> Wenn günstiger, gleich als Preis wählen
           </label>
           <button onClick={() => { setErgebnis(null); setAuswahl([]); }} style={knopf()}>Anderes Angebot</button>

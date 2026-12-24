@@ -44,7 +44,7 @@ export function ProjektListe({ projekte, gesellschaften, darfAnlegen, onOeffnen,
             </button>
           ))}
         </div>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, height: 32, padding: "0 10px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)", marginLeft: "auto", background: "var(--surface)" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 12px", border: "1px solid var(--border2)", borderRadius: 8, color: "var(--muted)", marginLeft: "auto", background: "var(--surface)" }}>
           <Search size={14} />
           <input value={suche} onChange={e => setSuche(e.target.value)} placeholder="Projekt, Nummer, Auftraggeber" aria-label="Projekte durchsuchen"
             style={{ border: "none", outline: "none", background: "transparent", font: "inherit", fontSize: 14, width: 240, color: "var(--text)" }} />

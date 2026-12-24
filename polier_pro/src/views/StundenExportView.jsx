@@ -144,7 +144,7 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
   const d = document.documentElement.dataset.layout === "desktop";
   return (
     <div>
-      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight:800, fontSize:16, marginBottom:10,
+      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:12,
         display:"flex", alignItems:"center", gap:8 }}>
         <ChartColumn size={17} /> Stunden-Export
       </div>
@@ -171,19 +171,19 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
 
       {!d && <button onClick={ladeZeitraum} disabled={laden}
         style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
-          border:"1.5px solid var(--border)", borderRadius:12, padding:13,
-          fontWeight:700, cursor:"pointer", fontSize:14, fontFamily:"inherit",
-          marginBottom:16, display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+          border:"1.5px solid var(--border)", borderRadius:12, padding:12,
+          fontWeight: 600, cursor:"pointer", fontSize:14, fontFamily:"inherit",
+          marginBottom:16, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
         {laden ? "Lädt…" : <><Search size={14} /> Zeitraum laden</>}
       </button>}
 
       {geladen && (
         <>
           {darfAlleSehen && mitarbeiterOptionen.length > 1 && (
-            <div style={{ marginBottom:10 }}>
+            <div style={{ marginBottom:12 }}>
               <Label>Mitarbeiter</Label>
               <select value={gewaehlteMA} onChange={e=>setGewaehlteMA(e.target.value)}
-                style={{ ...inputStyle(), padding:"11px 12px" }}>
+                style={{ ...inputStyle(), padding:"12px 12px" }}>
                 <option value="alle">Alle Mitarbeiter</option>
                 {mitarbeiterOptionen.map(m => (
                   <option key={m.id} value={m.id}>{m.name}</option>
@@ -193,13 +193,13 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
           )}
 
           <div style={{ background:"var(--surface)", borderRadius:14, padding:12,
-            marginBottom:10, border:"1.5px solid var(--border)" }}>
+            marginBottom:12, border:"1.5px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between",
               alignItems:"center" }}>
               <div>
-                <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700,
+                <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
                   textTransform:"uppercase" }}>Gesamt</div>
-                <div style={{ color:"var(--text)", fontWeight:900, fontSize:24 }}>
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:24 }}>
                   {gesamtStunden} Std
                 </div>
               </div>
@@ -211,16 +211,16 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
 
           {sichtbareBuchungen.length > 0 && (
             <button onClick={vorschauOeffnen} className="desk-knopf-auto"
-              style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                border:"none", borderRadius:12, padding:14, fontWeight:800,
-                fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                marginBottom:16, display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                fontSize:16, cursor:"pointer", fontFamily:"inherit",
+                marginBottom:16, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               <FileSpreadsheet size={15} /> Vorschau & Excel-Export
             </button>
           )}
 
           {sichtbareBuchungen.length === 0 && (
-            <div style={{ textAlign:"center", padding:"23px 20px", color:"var(--muted)" }}>
+            <div style={{ textAlign:"center", padding:"24px 20px", color:"var(--muted)" }}>
               Keine Buchungen im gewählten Zeitraum.
             </div>
           )}
@@ -230,18 +230,18 @@ export function StundenExportView({ profil, session, projekte, eigeneFirma, darf
             const name = b.profile ? `${b.profile.vorname||""} ${b.profile.nachname||""}`.trim() : "";
             return (
               <div key={b.id} style={{ background:"var(--surface)", borderRadius:10,
-                padding:"7px 12px", marginBottom:6, border:"1px solid var(--border)" }}>
+                padding:"8px 12px", marginBottom:8, border:"1px solid var(--border)" }}>
                 <div style={{ display:"flex", justifyContent:"space-between" }}>
                   <div>
                     <div style={{ color:"var(--text)", fontSize:12, fontWeight:600 }}>
                       {von.toLocaleDateString("de-DE")} {name && `· ${name}`}
                     </div>
-                    <div style={{ color:"var(--muted)", fontSize:11, marginTop:2 }}>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                       {projektName(b.projekt_id)}
                       {b.taetigkeit && ` · ${taetigkeitAnzeige(b.taetigkeit)?.icon} ${taetigkeitAnzeige(b.taetigkeit)?.label}`}
                     </div>
                   </div>
-                  <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                  <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                     {((b.netto_minuten||0)/60).toFixed(1)}h
                   </div>
                 </div>

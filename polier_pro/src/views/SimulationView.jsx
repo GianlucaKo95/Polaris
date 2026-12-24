@@ -184,34 +184,34 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
 
   return (
     <div>
-      <div style={{ color:"var(--text)", fontWeight:700, marginBottom:9,
-        display:"flex", alignItems:"center", gap:7 }}><FlaskConical size={16} color="var(--yellow)" /> Baustellen-Simulation</div>
-      <div style={{ color:"var(--muted)", fontSize:12, marginBottom:14, lineHeight:1.5 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, marginBottom:8,
+        display:"flex", alignItems:"center", gap:8 }}><FlaskConical size={16} color="var(--yellow)" /> Baustellen-Simulation</div>
+      <div style={{ color:"var(--muted)", fontSize:12, marginBottom:16, lineHeight:1.5 }}>
         Rechnet Szenarien mit der echten Terminketten-Logik durch (dieselbe wie im Zeitplan) —
         keine KI-Schätzung, nur eine Was-wäre-wenn-Berechnung. Es wird nichts gespeichert.
       </div>
 
-      <div style={{ display:"flex", gap:6, marginBottom:14, flexWrap:"wrap" }}>
+      <div style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap" }}>
         {[["verzoegern","Aufgabe verzögert sich"],["wetter","Regen-Tage"],["personal","Mitarbeiter verschieben"]].map(([k,l]) => (
           <button key={k} onClick={() => { setModus(k); setErgebnis(null); setErgebnisFehler(""); }}
             style={{ flex:"1 1 auto", minWidth:110, background: modus===k ? "var(--ink)" : "var(--surface)",
               color: modus===k ? "#fff" : "var(--muted)",
               border:`1px solid ${modus===k ? "var(--ink)" : "var(--border)"}`,
-              padding:"9px 6px", cursor:"pointer", fontSize:12, fontWeight: modus===k ? 700 : 500,
+              padding:"8px 8px", cursor:"pointer", fontSize:12, fontWeight: modus===k ? 700 : 500,
               fontFamily:"inherit" }}>{l}</button>
         ))}
       </div>
 
       {modus === "verzoegern" && (
-        <div style={{ marginBottom:14 }}>
+        <div style={{ marginBottom:16 }}>
           {offeneAufgaben.length === 0 ? (
-            <div style={{ color:"var(--muted)", fontSize:12.5 }}>Keine offenen Aufgaben zum Simulieren vorhanden.</div>
+            <div style={{ color:"var(--muted)", fontSize:13 }}>Keine offenen Aufgaben zum Simulieren vorhanden.</div>
           ) : (
             <>
-              <div style={{ marginBottom:9 }}>
+              <div style={{ marginBottom:8 }}>
                 <Label>Aufgabe</Label>
                 <select value={aufgabeId} onChange={e => setAufgabeId(e.target.value)}
-                  style={{ ...inputStyle(), padding:"11px 12px" }}>
+                  style={{ ...inputStyle(), padding:"12px 12px" }}>
                   {offeneAufgaben.map(a => <option key={a.id} value={a.id}>{a.titel}</option>)}
                 </select>
               </div>
@@ -225,7 +225,7 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
       )}
 
       {modus === "wetter" && (
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
           {/* minWidth:0 auf beiden Spalten — ein <input type="date"> hat auf
               iOS/Safari eine native Mindestbreite, die größer sein kann als
               die halbe Spaltenbreite auf schmalen Handys. Ohne minWidth:0
@@ -241,7 +241,7 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
             <Label>Anzahl Tage</Label>
             <input type="number" min="1" value={wetterTage} onChange={e => setWetterTage(e.target.value)} style={inputStyle()} />
           </div>
-          <div style={{ gridColumn:"1 / -1", color:"var(--muted)", fontSize:11 }}>
+          <div style={{ gridColumn:"1 / -1", color:"var(--muted)", fontSize:12 }}>
             Betrifft alle offenen Betonage-Aufgaben, deren von der Terminkette berechneter
             Zeitraum sich mit diesem Fenster überschneidet (auch bei überfälligem Fälligkeitsdatum).
           </div>
@@ -249,40 +249,40 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
       )}
 
       {modus === "personal" && (
-        <div style={{ marginBottom:14 }}>
+        <div style={{ marginBottom:16 }}>
           {andereProjekte.length === 0 ? (
-            <div style={{ color:"var(--muted)", fontSize:12.5 }}>Keine weitere Baustelle vorhanden, von der Mitarbeiter kommen könnten.</div>
+            <div style={{ color:"var(--muted)", fontSize:13 }}>Keine weitere Baustelle vorhanden, von der Mitarbeiter kommen könnten.</div>
           ) : kolonnen.length === 0 ? (
-            <div style={{ color:"var(--muted)", fontSize:12.5 }}>Diese Baustelle hat noch keine Kolonne, die Mitarbeiter aufnehmen könnte.</div>
+            <div style={{ color:"var(--muted)", fontSize:13 }}>Diese Baustelle hat noch keine Kolonne, die Mitarbeiter aufnehmen könnte.</div>
           ) : (
             <>
-              <div style={{ color:"var(--muted)", fontSize:10.5, marginBottom:10, lineHeight:1.4 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, marginBottom:12, lineHeight:1.4 }}>
                 Nimmt an, dass sich die Dauer offener Aufgaben umgekehrt proportional zur Mannstärke
                 der zuständigen Kolonne verhält — eine grobe, transparente Näherung. Betonage-Aufgaben
                 werden davon ausgenommen (Aushärtezeit ist mannstärke-unabhängig), eine hinterlegte
                 Maximalbesetzung deckelt den Effekt einer Aufstockung, und eine Kolonne fällt nie unter
                 die für eine Aufgabe hinterlegte Mindestbesetzung.
               </div>
-              <div style={{ marginBottom:9 }}>
+              <div style={{ marginBottom:8 }}>
                 <Label>Von Baustelle</Label>
                 <select value={andereProjektId} onChange={e => setAndereProjektId(e.target.value)}
-                  style={{ ...inputStyle(), padding:"11px 12px" }}>
+                  style={{ ...inputStyle(), padding:"12px 12px" }}>
                   {andereProjekte.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
 
-              {andereLaden && <div style={{ color:"var(--muted)", fontSize:12, marginBottom:9 }}>Lädt…</div>}
-              {andereFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:9 }}>{andereFehler}</div>}
+              {andereLaden && <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8 }}>Lädt…</div>}
+              {andereFehler && <div style={{ color:"var(--red)", fontSize:12, marginBottom:8 }}>{andereFehler}</div>}
 
               {andereDaten && (
                 <>
                   {andereDaten.kolonnen.length === 0 ? (
-                    <div style={{ color:"var(--muted)", fontSize:12.5, marginBottom:9 }}>Diese Baustelle hat keine Kolonnen.</div>
+                    <div style={{ color:"var(--muted)", fontSize:13, marginBottom:8 }}>Diese Baustelle hat keine Kolonnen.</div>
                   ) : (
-                    <div style={{ marginBottom:9 }}>
+                    <div style={{ marginBottom:8 }}>
                       <Label>Von Kolonne</Label>
                       <select value={quelleKolonne} onChange={e => setQuelleKolonne(e.target.value)}
-                        style={{ ...inputStyle(), padding:"11px 12px" }}>
+                        style={{ ...inputStyle(), padding:"12px 12px" }}>
                         {andereDaten.kolonnen.map(k => (
                           <option key={k.id} value={k.name}>{k.name} ({k.mitarbeiter?.length || 0} Mann)</option>
                         ))}
@@ -292,10 +292,10 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
                 </>
               )}
 
-              <div style={{ marginBottom:9 }}>
+              <div style={{ marginBottom:8 }}>
                 <Label>Nach Kolonne (hier)</Label>
                 <select value={zielKolonne} onChange={e => setZielKolonne(e.target.value)}
-                  style={{ ...inputStyle(), padding:"11px 12px" }}>
+                  style={{ ...inputStyle(), padding:"12px 12px" }}>
                   {kolonnen.map(k => (
                     <option key={k.id} value={k.name}>{k.name} ({k.mitarbeiter?.length || 0} Mann)</option>
                   ))}
@@ -312,8 +312,8 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
       )}
 
       {ergebnisFehler && (
-        <div style={{ background:"var(--rbg)", color:"var(--red)", padding:"9px 12px", borderRadius:8,
-          fontSize:12.5, marginBottom:12, display:"flex", alignItems:"center", gap:7 }}>
+        <div style={{ background:"var(--rbg)", color:"var(--red)", padding:"8px 12px", borderRadius:8,
+          fontSize:13, marginBottom:12, display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={14} />{ergebnisFehler}
         </div>
       )}
@@ -323,8 +323,8 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
           (modus === "verzoegern" && offeneAufgaben.length === 0) ||
           (modus === "personal" && (!andereDaten || !quelleKolonne || !zielKolonne))
         }
-        style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none",
-          padding:14, fontWeight:800, fontSize:14, cursor:"pointer", fontFamily:"inherit",
+        style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+          padding:16, fontWeight: 600, fontSize:14, cursor:"pointer", fontFamily:"inherit",
           display:"flex", alignItems:"center", justifyContent:"center", gap:8, marginBottom:16,
           opacity: ((modus === "verzoegern" && offeneAufgaben.length === 0) ||
             (modus === "personal" && (!andereDaten || !quelleKolonne || !zielKolonne))) ? 0.5 : 1 }}>
@@ -332,11 +332,11 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
       </button>
 
       {ergebnis?.modus === "personal" && (
-        <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
           {[ergebnis.ziel, ergebnis.quelle].map((seite, i) => (
-            <div key={i} style={{ background:"var(--surface)", border:"1px solid var(--border)", padding:14 }}>
-              <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8,
-                display:"flex", alignItems:"center", gap:6 }}><Users size={13} />{seite.name}</div>
+            <div key={i} style={{ background:"var(--surface)", border:"1px solid var(--border)", padding:16 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+                display:"flex", alignItems:"center", gap:8 }}><Users size={13} />{seite.name}</div>
               <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, marginBottom:4 }}>
                 <span style={{ color:"var(--muted)" }}>Ohne Simulation</span>
                 <span style={{ color:"var(--text)", fontWeight:600 }}>{seite.basis.projektEnde.toLocaleDateString("de-DE")}</span>
@@ -346,7 +346,7 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
                 <span style={{ color:"var(--text)", fontWeight:600 }}>{seite.sim.projektEnde.toLocaleDateString("de-DE")}</span>
               </div>
               <div style={{ color: seite.delta > 0 ? "var(--red)" : seite.delta < 0 ? "var(--green)" : "var(--muted)",
-                fontWeight:700, fontSize:12.5 }}>
+                fontWeight: 600, fontSize:13 }}>
                 {seite.delta === 0 ? "Termin bleibt unverändert"
                   : seite.delta > 0 ? `+${seite.delta} Tag${seite.delta===1?"":"e"} langsamer`
                   : `${Math.abs(seite.delta)} Tag${Math.abs(seite.delta)===1?"":"e"} schneller`}
@@ -357,22 +357,22 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
       )}
 
       {ergebnis && ergebnis.modus !== "personal" && (
-        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", padding:14 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8, fontSize:12.5 }}>
+        <div style={{ background:"var(--surface)", border:"1px solid var(--border)", padding:16 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8, fontSize:13 }}>
             <span style={{ color:"var(--muted)" }}>Ohne Simulation</span>
-            <span style={{ color:"var(--text)", fontWeight:700 }}>{ergebnis.basis.projektEnde.toLocaleDateString("de-DE")}</span>
+            <span style={{ color:"var(--text)", fontWeight: 600 }}>{ergebnis.basis.projektEnde.toLocaleDateString("de-DE")}</span>
           </div>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12, fontSize:12.5 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12, fontSize:13 }}>
             <span style={{ color:"var(--muted)" }}>Mit Simulation</span>
-            <span style={{ color:"var(--text)", fontWeight:700 }}>{ergebnis.sim.projektEnde.toLocaleDateString("de-DE")}</span>
+            <span style={{ color:"var(--text)", fontWeight: 600 }}>{ergebnis.sim.projektEnde.toLocaleDateString("de-DE")}</span>
           </div>
 
           <div style={{ background: ergebnis.deltaTage > 0 ? "var(--rbg)" : "var(--gbg)", borderRadius:8,
-            padding:"10px 12px", display:"flex", alignItems:"center", gap:8 }}>
+            padding:"12px 12px", display:"flex", alignItems:"center", gap:8 }}>
             {ergebnis.deltaTage > 0
               ? <TriangleAlert size={16} color="var(--red)" />
               : <CircleCheckBig size={16} color="var(--green)" />}
-            <div style={{ color: ergebnis.deltaTage > 0 ? "var(--red)" : "var(--green)", fontWeight:700, fontSize:13 }}>
+            <div style={{ color: ergebnis.deltaTage > 0 ? "var(--red)" : "var(--green)", fontWeight: 600, fontSize:13 }}>
               {ergebnis.deltaTage > 0
                 ? `Gesamttermin verschiebt sich um ${ergebnis.deltaTage} Tag${ergebnis.deltaTage===1?"":"e"}`
                 : "Gesamttermin bleibt unverändert"}
@@ -380,7 +380,7 @@ export function SimulationView({ aufgaben = [], kolonnen = [], projekt, projekte
           </div>
 
           {ergebnis.betroffen.length > 0 && (
-            <div style={{ marginTop:10, fontSize:11.5, color:"var(--muted)" }}>
+            <div style={{ marginTop:12, fontSize:12, color:"var(--muted)" }}>
               Betroffene Aufgabe{ergebnis.betroffen.length===1?"":"n"}: {ergebnis.betroffen.join(", ")}
             </div>
           )}

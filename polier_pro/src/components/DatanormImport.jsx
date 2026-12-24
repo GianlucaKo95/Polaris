@@ -12,7 +12,7 @@ const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums
 const eur = n => n == null ? "–" : n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const knopf = (haupt = false) => ({ height: 36, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)", fontWeight: haupt ? 500 : 400 });
-const feld = { height: 36, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box" };
+const feld = { height: 36, padding: "0 12px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box" };
 
 export function DatanormImport({ kalkulationspreise, setKalkulationspreise, onSchliessen }) {
   const datei = useRef(null);
@@ -81,8 +81,8 @@ export function DatanormImport({ kalkulationspreise, setKalkulationspreise, onSc
                 {treffer.map(a => (
                   <tr key={a.artikelnummer} style={{ borderTop: "1px solid var(--border)" }}>
                     <td><input type="checkbox" aria-label={`${a.artikelnummer} auswählen`} checked={auswahl.has(a.artikelnummer)} onChange={e => setAuswahl(s => { const n = new Set(s); e.target.checked ? n.add(a.artikelnummer) : n.delete(a.artikelnummer); return n; })} /></td>
-                    <td style={{ ...zahl, color: "var(--text2)", whiteSpace: "nowrap", padding: "6px 8px 6px 0" }}>{a.artikelnummer}</td>
-                    <td style={{ padding: "6px 8px 6px 0" }}>{a.bezeichnung}{schonDa.has(a.artikelnummer) && <span style={{ fontSize: 12, color: "var(--muted)" }}> · übernommen</span>}</td>
+                    <td style={{ ...zahl, color: "var(--text2)", whiteSpace: "nowrap", padding: "8px 8px 8px 0" }}>{a.artikelnummer}</td>
+                    <td style={{ padding: "8px 8px 8px 0" }}>{a.bezeichnung}{schonDa.has(a.artikelnummer) && <span style={{ fontSize: 12, color: "var(--muted)" }}> · übernommen</span>}</td>
                     <td style={{ ...zahl, textAlign: "right", color: "var(--text2)" }}>{eur(a.preis)}{a.preisart === "netto" ? " n" : ""}</td>
                     <td style={{ ...zahl, textAlign: "right" }}>{eur(einkaufspreis(a, opt))}</td>
                     <td style={{ color: "var(--text2)", paddingLeft: 8 }}>{a.einheit}</td>

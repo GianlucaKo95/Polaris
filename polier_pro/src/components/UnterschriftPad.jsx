@@ -60,8 +60,8 @@ export function UnterschriftPad({ label, onSave, onAendern, knopf = true, hoehe 
 
   return (
     <div style={{ marginBottom:12 }}>
-      <div style={{ color:"var(--muted)", fontSize:11, fontWeight:600,
-        marginBottom:6 }}>{label}</div>
+      <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600,
+        marginBottom:8 }}>{label}</div>
       <div style={{ position:"relative", border:"1.5px solid var(--border)",
         borderRadius:12, background:"#fff", overflow:"hidden" }}>
         <canvas ref={canvasRef} width={360} height={100}
@@ -76,20 +76,20 @@ export function UnterschriftPad({ label, onSave, onAendern, knopf = true, hoehe 
           </div>
         )}
       </div>
-      <div style={{ display:"flex", gap:8, marginTop:6 }}>
+      <div style={{ display:"flex", gap:8, marginTop:8 }}>
         <button onClick={loeschen}
           style={{ background:"var(--surface2)", color:"var(--muted)",
             border:"1px solid var(--border)", borderRadius:8,
-            padding:"5px 12px", cursor:"pointer", fontSize:12,
+            padding:"4px 12px", cursor:"pointer", fontSize:12,
             fontFamily:"inherit" }}>
           Löschen
         </button>
         {knopf && <button onClick={speichern} disabled={!hatZeichen}
           style={{ background: hatZeichen ? "var(--green)" : "var(--surface2)",
             color: hatZeichen ? "#fff" : "var(--muted)",
-            border:"none", borderRadius:8, padding:"5px 14px",
+            border:"none", borderRadius:8, padding:"4px 16px",
             cursor: hatZeichen ? "pointer" : "default", fontSize:12,
-            fontWeight:700, fontFamily:"inherit" }}>
+            fontWeight: 600, fontFamily:"inherit" }}>
           ✓ Übernehmen
         </button>}
       </div>

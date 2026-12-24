@@ -73,7 +73,7 @@ export function StammpositionenImport({ stammpositionen, setStammpositionen, kal
           <div style={{ fontSize: 16, fontWeight: 500, flex: 1 }}>Stammpositionen importieren</div>
           <button onClick={onSchliessen} aria-label="Schließen" style={{ ...knopf(), border: "none", background: "none" }}><X size={18} strokeWidth={1.5} /></button>
         </div>
-        <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, overflow: "auto" }}>
+        <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16, overflow: "auto" }}>
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <button style={knopf(!quelle)} onClick={() => datei.current?.click()}><Upload size={16} strokeWidth={1.5} /> Datei wählen</button>
             <input ref={datei} type="file" aria-label="Importdatei" accept=".x81,.x82,.x83,.x84,.x85,.x86,.x31,.xml,.d81,.d83,.d84,.d86,.p81,.p83,.p84,.p86,.xlsx,.xls,.csv,.txt,.tsv" style={{ display: "none" }}
@@ -86,13 +86,13 @@ export function StammpositionenImport({ stammpositionen, setStammpositionen, kal
             Materialpreise des Händlers kommen weiter über Datanorm in die Kalkulationspreise.
           </div>}
           {fehler && <div role="alert" style={{ color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
-          {fertig && <div role="status" style={{ fontSize: 14, background: "var(--surface2)", padding: "10px 12px", borderRadius: 8 }}>
+          {fertig && <div role="status" style={{ fontSize: 14, background: "var(--surface2)", padding: "12px 12px", borderRadius: 8 }}>
             {fertig.neu} Stammpositionen neu angelegt{fertig.aktualisiert ? `, ${fertig.aktualisiert} aktualisiert` : ""}{fertig.uebersprungen ? `, ${fertig.uebersprungen} übersprungen (schon vorhanden oder doppelt)` : ""}.
           </div>}
 
           {quelle?.art === "tabelle" && <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", fontSize: 13, color: "var(--text2)" }}>
-              <label>Kopfzeile <select style={{ ...feld, marginLeft: 6 }} value={kopf} onChange={e => setKopf(Number(e.target.value))}>
+              <label>Kopfzeile <select style={{ ...feld, marginLeft: 8 }} value={kopf} onChange={e => setKopf(Number(e.target.value))}>
                 {quelle.zeilen.slice(0, 20).map((z, i) => <option key={i} value={i}>Zeile {i + 1}: {z.filter(Boolean).slice(0, 3).join(" · ").slice(0, 50)}</option>)}</select></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 8 }}>
@@ -110,9 +110,9 @@ export function StammpositionenImport({ stammpositionen, setStammpositionen, kal
 
           {ergebnis && !fertig && <>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13, color: "var(--text2)", alignItems: "center" }}>
-              {hatAnteile && <label>Beträge für Lohn, Stoffe … sind <select style={{ ...feld, marginLeft: 6 }} value={werteSind} onChange={e => setWerteSind(e.target.value)}>
+              {hatAnteile && <label>Beträge für Lohn, Stoffe … sind <select style={{ ...feld, marginLeft: 8 }} value={werteSind} onChange={e => setWerteSind(e.target.value)}>
                 <option value="kosten">Kosten ohne Zuschläge</option><option value="preisanteile">Preisanteile mit Zuschlägen</option></select></label>}
-              <label>Gleiche Positionen <select style={{ ...feld, marginLeft: 6 }} value={modus} onChange={e => setModus(e.target.value)}>
+              <label>Gleiche Positionen <select style={{ ...feld, marginLeft: 8 }} value={modus} onChange={e => setModus(e.target.value)}>
                 <option value="ergaenzen">behalten, nur neue ergänzen</option><option value="aktualisieren">mit der Datei aktualisieren</option></select></label>
             </div>
             <div style={{ fontSize: 13, lineHeight: 1.5 }}>
@@ -129,9 +129,9 @@ export function StammpositionenImport({ stammpositionen, setStammpositionen, kal
                 <th style={{ textAlign: "right" }}>EP Quelle</th><th style={{ textAlign: "right", paddingRight: 0 }}>EP Polaris</th></tr></thead>
               <tbody>{vorschau.map((e, i) => (
                 <tr key={i} style={{ borderTop: "1px solid var(--border)" }}>
-                  <td style={{ ...zahl, color: "var(--text2)", padding: "5px 8px 5px 0", whiteSpace: "nowrap" }}>{e.nummer}</td>
-                  <td style={{ padding: "5px 8px 5px 0" }}>{e.kurztext}</td>
-                  <td style={{ color: "var(--text2)", padding: "5px 8px 5px 0" }}>{e.gewerk}</td>
+                  <td style={{ ...zahl, color: "var(--text2)", padding: "4px 8px 4px 0", whiteSpace: "nowrap" }}>{e.nummer}</td>
+                  <td style={{ padding: "4px 8px 4px 0" }}>{e.kurztext}</td>
+                  <td style={{ color: "var(--text2)", padding: "4px 8px 4px 0" }}>{e.gewerk}</td>
                   <td style={{ color: "var(--text2)" }}>{e.einheit}</td>
                   <td style={{ ...zahl, textAlign: "right" }}>{e.stunden != null ? e.stunden.toLocaleString("de-DE", { maximumFractionDigits: 3 }) : ""}</td>
                   {["lohn", "stoffe", "geraete", "nu"].map(f => <td key={f} style={{ ...zahl, textAlign: "right", paddingLeft: 8 }}>{e.anteile?.[f] ? eur(e.anteile[f]) : ""}</td>)}

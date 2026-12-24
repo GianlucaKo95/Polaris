@@ -13,11 +13,11 @@ const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigit
 const pz = n => `${(Math.round(n * 1000) / 10).toLocaleString("de-DE")} %`;
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const klein = { boxSizing: "border-box", height: 30, width: 64, padding: "0 8px", border: "1px solid var(--border2)", borderRadius: 6, background: "var(--surface)", color: "var(--text)", fontSize: 14, textAlign: "right", ...zahl };
-const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "10px 8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "12px 8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 const EMPF = { gleitklausel: "Stoffpreisgleitklausel", aufschlag: "Risikoaufschlag", keine: "Kein Handlungsbedarf" };
 
 export function MaterialRisiko({ positionen, preisstand, kalkulationspreise, session, gesperrt, stand, setStand, onPreisstand, onVorbehalt, onClose }) {
@@ -89,7 +89,7 @@ export function MaterialRisiko({ positionen, preisstand, kalkulationspreise, ses
                     <td style={{ ...td, fontSize: 13 }}>
                       <div>{EMPF[b.empfehlung]}</div>
                       {b.empfehlung !== "keine" && !gesperrt && (
-                        <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                           <button onClick={() => { onVorbehalt(vorbehaltText(b)); setMeldung(`Vorbehalt zu ${b.label} steht im Angebotsschreiben`); }} style={knopf()}>Vorbehalt ins Anschreiben</button>
                           {preisstand && <button onClick={() => { onPreisstand(aufschlagAnwenden(preisstand, b, preisSetzen)); setMeldung(`${b.label}: Preise im Preisstand um ${b.aufschlagProzent.toLocaleString("de-DE")} % erhöht, EP neu gerechnet`); }} style={knopf()}>
                             +{b.aufschlagProzent.toLocaleString("de-DE")} % Aufschlag</button>}

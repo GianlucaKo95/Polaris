@@ -47,20 +47,20 @@ export function AngebotFreigabe({ angebotId, firmaId, session, profil }) {
 
   return (
     <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12,
-      padding:14, marginBottom:14 }}>
-      <div style={{ display:"flex", alignItems:"center", gap:7, fontWeight:700, fontSize:13, marginBottom:8 }}>
+      padding:16, marginBottom:16 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, fontWeight: 600, fontSize:13, marginBottom:8 }}>
         <Link2 size={15} />Kunden-Link
       </div>
 
       {!freigabe ? (
         <>
-          <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:10 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:12 }}>
             Erstellt einen Link, über den der Kunde dieses Angebot ohne Login ansehen und
             digital annehmen oder ablehnen kann — unterschrieben per Finger/Maus.
           </div>
           <button onClick={erstellen}
-            style={{ background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:8,
-              padding:"9px 16px", cursor:"pointer", fontWeight:700, fontSize:12.5, fontFamily:"inherit" }}>
+            style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:8,
+              padding:"8px 16px", cursor:"pointer", fontWeight: 600, fontSize:13, fontFamily:"inherit" }}>
             Link erstellen
           </button>
         </>
@@ -69,8 +69,8 @@ export function AngebotFreigabe({ angebotId, firmaId, session, profil }) {
           <div style={{ display:"flex", gap:8, alignItems:"center" }}>
             <input readOnly value={url}
               style={{ flex:1, minWidth:0, background:"var(--surface2)", color:"var(--text)",
-                border:"1px solid var(--border)", borderRadius:8, padding:"8px 10px",
-                fontSize:11.5, fontFamily:"monospace" }} />
+                border:"1px solid var(--border)", borderRadius:8, padding:"8px 12px",
+                fontSize:12, fontFamily:"monospace" }} />
             <button onClick={() => kopieren(url)} title="Kopieren"
               style={{ background: kopiert ? "var(--green)" : "var(--surface2)",
                 color: kopiert ? "#fff" : "var(--muted)", border:"1px solid var(--border)",
@@ -80,9 +80,9 @@ export function AngebotFreigabe({ angebotId, firmaId, session, profil }) {
             </button>
           </div>
           <button onClick={deaktivieren}
-            style={{ marginTop:9, background:"none", color:"var(--red)", border:"none",
-              cursor:"pointer", fontSize:11.5, fontWeight:600, fontFamily:"inherit",
-              display:"flex", alignItems:"center", gap:5, padding:0 }}>
+            style={{ marginTop:8, background:"none", color:"var(--red)", border:"none",
+              cursor:"pointer", fontSize:12, fontWeight:600, fontFamily:"inherit",
+              display:"flex", alignItems:"center", gap:4, padding:0 }}>
             <Ban size={12} />Link deaktivieren
           </button>
         </>
@@ -90,7 +90,7 @@ export function AngebotFreigabe({ angebotId, firmaId, session, profil }) {
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:8,
-          padding:"8px 12px", fontSize:11.5, marginTop:10 }}>{fehler}</div>
+          padding:"8px 12px", fontSize:12, marginTop:12 }}>{fehler}</div>
       )}
     </div>
   );

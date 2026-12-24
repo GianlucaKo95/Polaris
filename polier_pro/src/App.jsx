@@ -137,26 +137,26 @@ export class ErrorBoundary extends React.Component {
     return (
       <div style={{ background:"var(--bg, #0B1120)", minHeight:"100dvh",
         display:"flex", flexDirection:"column", alignItems:"center",
-        justifyContent:"center", padding:17, textAlign:"center" }}>
-        <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"#F5C400" }}><TriangleAlert size={40} /></div>
-        <div style={{ color:"#fff", fontWeight:800, fontSize:18,
-          marginBottom:6 }}>
+        justifyContent:"center", padding:16, textAlign:"center" }}>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--akzent)" }}><TriangleAlert size={40} /></div>
+        <div style={{ color:"#fff", fontWeight: 600, fontSize:18,
+          marginBottom:8 }}>
           Etwas ist schiefgelaufen
         </div>
-        <div style={{ color:"#8B9EC8", fontSize:13, marginBottom:17,
+        <div style={{ color:"#8B9EC8", fontSize:13, marginBottom:16,
           maxWidth:340, lineHeight:1.5 }}>
           Ein unerwarteter Fehler ist aufgetreten. Deine Daten sind sicher
           gespeichert — ein Neuladen behebt das Problem meistens.
         </div>
         <button onClick={() => window.location.reload()}
-          style={{ background:"#F5C400", color:"#1a1200", border:"none",
-            borderRadius:12, padding:"14px 28px", fontWeight:800,
-            fontSize:15, cursor:"pointer", fontFamily:"inherit",
+          style={{ background:"var(--akzent)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:12, padding:"16px 28px", fontWeight: 600,
+            fontSize:16, cursor:"pointer", fontFamily:"inherit",
             display:"flex", alignItems:"center", gap:8 }}>
           <RefreshCw size={15} /> Seite neu laden
         </button>
         {this.state.fehler?.message && (
-          <div style={{ color:"#5A6B8C", fontSize:11, marginTop:20,
+          <div style={{ color:"#5A6B8C", fontSize:12, marginTop:20,
             maxWidth:320, wordBreak:"break-word" }}>
             {this.state.fehler.message}
           </div>
@@ -1252,7 +1252,7 @@ export default function PolierApp() {
       bauleiter:     p.bauleiter || "",
       auftraggeber:  p.auftraggeber || "",
       typ:           p.typ || "hochbau",
-      farbe:         p.farbe || "#F5C400",
+      farbe:         p.farbe || "var(--akzent)",
       sub_ids:       p.sub_ids || [],
       // Abnahme (1.77): Grundlage für Gewährleistung und Bürgschaftsrückgabe
       ...(p.abnahme_datum !== undefined ? { abnahme_datum: p.abnahme_datum || null } : {}),
@@ -1441,13 +1441,13 @@ export default function PolierApp() {
         )}
         {speicherFehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)",
-            padding:"9px 16px", marginBottom:10, fontSize:12,
+            padding:"8px 16px", marginBottom:12, fontSize:12,
             border:"1px solid var(--red)", display:"flex",
-            justifyContent:"space-between", alignItems:"center", gap:10 }}>
+            justifyContent:"space-between", alignItems:"center", gap:12 }}>
             <span>{speicherFehler}</span>
             <button onClick={() => setSpeicherFehler("")}
               style={{ background:"none", border:"none", color:"var(--red)",
-                cursor:"pointer", fontSize:15, fontFamily:"inherit", flexShrink:0 }}>✕</button>
+                cursor:"pointer", fontSize:16, fontFamily:"inherit", flexShrink:0 }}>✕</button>
           </div>
         )}
         {tab === "dashboard" && <DashboardView aufgaben={felder} kolonnen={kolonnen} sbConnected={sbConnected} projekt={projekt}
@@ -1899,7 +1899,7 @@ export default function PolierApp() {
         <Blatt titel={[aktiveProfil?.vorname, aktiveProfil?.nachname].filter(Boolean).join(" ") || "Ich"} onSchliessen={() => setAppBlatt(null)}>
           <div style={{ padding: "0 16px 8px", fontSize: 14, color: "var(--text2)" }}>
             {[rollenText, eigeneFirma?.name || firma?.name].filter(Boolean).join(" · ")}
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginLeft: 8 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8, marginLeft: 8 }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: sbConnected ? "var(--green)" : "var(--muted)" }} />
               {sbConnected ? "Verbunden" : "Offline"}
             </span>

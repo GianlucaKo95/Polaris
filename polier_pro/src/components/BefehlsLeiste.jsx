@@ -10,7 +10,7 @@ import { befehlAuswerten, befehleAnwenden, netto } from "../lib/kiBefehle.js";
 const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 
 export function BefehlsLeiste({ positionen, kalkulationspreise, session, mengeSetzen, onAnwenden }) {
@@ -78,7 +78,7 @@ export function BefehlsLeiste({ positionen, kalkulationspreise, session, mengeSe
           {lauf ? <Spinner size={13} /> : null} Ausführen
         </button>
       </div>
-      {fehler && <div role="alert" style={{ fontSize: 13, color: "var(--red)", marginTop: 6 }}>{fehler}</div>}
+      {fehler && <div role="alert" style={{ fontSize: 13, color: "var(--red)", marginTop: 8 }}>{fehler}</div>}
       {ergebnis && (
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, marginTop: 8 }}>
           {ergebnis.rueckfrage && <div style={{ marginBottom: 8 }}>{ergebnis.rueckfrage}</div>}

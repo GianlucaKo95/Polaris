@@ -19,14 +19,14 @@ const datumDe = s => s ? new Date(`${s}T12:00:00`).toLocaleDateString("de-DE") :
 const eur = n => n == null || n === "" ? "–" : Number(n).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const FARBE = { ueberfaellig: "var(--red)", bald: "var(--akzent)", ok: "var(--green)" };
-const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
+const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
   border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 14 };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const label = { display: "block", fontSize: 13, color: "var(--text2)", marginBottom: 4 };
-const th = { padding: "10px 8px", fontWeight: 400, borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", textAlign: "left" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)" };
+const th = { padding: "12px 8px", fontWeight: 400, borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", textAlign: "left" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)" };
 
 function Punkt({ st }) {
   return <span aria-hidden="true" style={{ display: "inline-block", width: 6, height: 6, borderRadius: 3, background: FARBE[st] || "var(--border2)", flexShrink: 0 }} />;
@@ -190,7 +190,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
         </select>
       </Feld>
     );
-    const datumFeld = (l, k) => <Feld l={l}><input type="date" value={e[k] || ""} onChange={x => aendern({ [k]: x.target.value || null })} style={{ ...feld, ...zahl, padding: "0 6px" }} /></Feld>;
+    const datumFeld = (l, k) => <Feld l={l}><input type="date" value={e[k] || ""} onChange={x => aendern({ [k]: x.target.value || null })} style={{ ...feld, ...zahl, padding: "0 8px" }} /></Feld>;
     const zahlFeld = (l, k, ph) => <Feld l={l}><input inputMode="decimal" value={e[k] == null ? "" : String(e[k]).replace(".", ",")} placeholder={ph}
       onChange={x => aendern({ [k]: x.target.value === "" ? null : Number(x.target.value.replace(/\./g, "").replace(",", ".")) })} style={{ ...feld, ...zahl, textAlign: "right" }} /></Feld>;
     const raster = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 };
@@ -230,7 +230,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
             {r ? <>Rückgabe <span style={zahl}>{datumDe(r)}</span>{!e.rueckgabe_am && " (nach VOB/B § 17 Abs. 8 aus der Abnahme)"}</>
               : e.art === "vertragserfuellung" || e.art === "gewaehrleistung" ? "Rückgabe ergibt sich aus der Abnahme. Sie fehlt noch für diese Baustelle" : ""}
           </div>
-          <Feld l=" "><textarea value={e.notiz || ""} placeholder="Notiz" onChange={x => aendern({ notiz: x.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 10px", marginTop: 8 }} /></Feld>
+          <Feld l=" "><textarea value={e.notiz || ""} placeholder="Notiz" onChange={x => aendern({ notiz: x.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 12px", marginTop: 8 }} /></Feld>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 }}>
             <button onClick={() => sichern()} style={knopf(true)}>Speichern</button>
             {e.id && e.status === "gestellt" && <button onClick={() => sichern({ ...e, status: "zurueckgefordert" }, "Als zurückgefordert vermerkt")} style={knopf()}>{e.richtung === "gestellt" ? "Zurückgefordert" : "Rückgabe angefragt"}</button>}
@@ -270,7 +270,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
             {zahlFeld("Erinnern Tage vorher", "erinnerung_tage", "30")}
           </div>
         )}
-        <textarea value={e.notiz || ""} placeholder="Notiz" onChange={x => aendern({ notiz: x.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 10px", marginTop: 8 }} />
+        <textarea value={e.notiz || ""} placeholder="Notiz" onChange={x => aendern({ notiz: x.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 12px", marginTop: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 }}>
           <button onClick={() => sichern()} style={knopf(true)}>Speichern</button>
           {e.id && !e.erledigt_am && <button onClick={() => sichern({ ...e, erledigt_am: heute }, "Erledigt")} style={knopf()}>Erledigt</button>}
@@ -299,7 +299,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
         {REITER.map(([k, l, n]) => (
           <button key={k} role="tab" aria-selected={reiter === k} onClick={() => setReiter(k)}
             style={{ height: 40, padding: 0, marginBottom: -1, background: "none", border: "none", borderBottom: `2px solid ${reiter === k ? "var(--text)" : "transparent"}`,
-              color: reiter === k ? "var(--text)" : "var(--text2)", fontFamily: "inherit", fontSize: 14, fontWeight: reiter === k ? 500 : 400, cursor: "pointer", display: "flex", gap: 6, alignItems: "center" }}>
+              color: reiter === k ? "var(--text)" : "var(--text2)", fontFamily: "inherit", fontSize: 14, fontWeight: reiter === k ? 500 : 400, cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }}>
             {l}{n != null && <span style={{ ...zahl, color: k === "termine" && n ? "var(--red)" : "var(--muted)" }}>{n}</span>}
           </button>
         ))}
@@ -318,7 +318,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
       {reiter === "termine" && ohneGewaehrleistung.length > 0 && (
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, marginBottom: 16 }}>
           {ohneGewaehrleistung.map((p, i) => (
-            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderTop: i ? "1px solid var(--border)" : "none", flexWrap: "wrap" }}>
+            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderTop: i ? "1px solid var(--border)" : "none", flexWrap: "wrap" }}>
               <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: "var(--akzent)" }} />
               <span style={{ flex: 1, minWidth: 220 }}>{p.name}: abgenommen am <span style={zahl}>{datumDe(abnahmeJeProjekt[p.id])}</span>
                 {abnahmeIstErsatz(p) && <span style={{ color: "var(--muted)" }}> (Abschlussdatum, kein Abnahmedatum eingetragen)</span>}, Gewährleistung noch nicht erfasst</span>
@@ -339,7 +339,7 @@ export function FristenView({ projekte = [], sicherheitenApi, fristenApi, geraet
         {REITER.map(([k, l, n]) => (
           <button key={k} role="tab" aria-selected={reiter === k} onClick={() => setReiter(k)}
             style={{ height: 40, padding: 0, marginBottom: -1, background: "none", border: "none", borderBottom: `2px solid ${reiter === k ? "var(--text)" : "transparent"}`,
-              color: reiter === k ? "var(--text)" : "var(--text2)", fontFamily: "inherit", fontSize: 14, fontWeight: reiter === k ? 500 : 400, cursor: "pointer", display: "flex", gap: 6, alignItems: "center" }}>
+              color: reiter === k ? "var(--text)" : "var(--text2)", fontFamily: "inherit", fontSize: 14, fontWeight: reiter === k ? 500 : 400, cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }}>
             {l}{n != null && <span style={{ ...zahl, color: k === "termine" && n ? "var(--red)" : "var(--muted)" }}>{n}</span>}
           </button>
         ))}

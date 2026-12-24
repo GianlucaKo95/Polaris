@@ -168,23 +168,23 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
       {datanormOffen && <DatanormImport kalkulationspreise={kalkulationspreise} setKalkulationspreise={setKalkulationspreise} onSchliessen={() => setDatanormOffen(false)} />}
       {shopOffen && <GrosshandelDialog modus="preise" onSchliessen={() => setShopOffen(false)}
         onPreiseUebernehmen={(liste, lieferant) => setKalkulationspreise(inKalkulationspreise(kalkulationspreise, liste, { lieferant, quelle: "shop" }).liste)} />}
-      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight:700, fontSize:15, marginBottom:10,
-        display:"flex", alignItems:"center", gap:7 }}>
+      <div className="seiten-kopf" style={{ color:"var(--text)", fontWeight: 600, fontSize:16, marginBottom:12,
+        display:"flex", alignItems:"center", gap:8 }}>
         <Settings size={16} /> Angebots-Parameter
       </div>
 
       {/* Tab-Toggle — 3er-Grid statt einer Reihe: bei mehreren Tabs lief eine
           gemeinsame flex:1-Reihe auf schmalen Bildschirmen aus dem
           sichtbaren Bereich heraus (der letzte Tab war nicht mehr erreichbar). */}
-      <div className="unter-reiter" role="tablist" style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6, marginBottom:12 }}>
+      <div className="unter-reiter" role="tablist" style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:12 }}>
         {[["preise",Euro,"Einheitspreise"],["grundlagen",HardHat,"Lohn & Geräte"],["kalkpreise",Calculator,"Kalkulationspreise"],["stammpositionen",Layers,"Stammpositionen"],["erfahrung",Gauge,"Erfahrungswerte"],["submission",Trophy,"Submissionen"],["freigabe",ShieldCheck,"Freigaberegeln"],["co2",Leaf,"CO₂"],["vorlagen",ClipboardList,"LV-Vorlagen"],["angebotsvorlage",FileText,"Angebots-Vorlage"],["tagebuchvorlage",NotebookPen,"Bautagebuch-Vorlage"]].map(([k,Icon,l]) => (
           <button key={k} role="tab" aria-selected={aktiv===k} onClick={() => setAktiv(k)}
             style={{ background: aktiv===k ? "var(--yellow)" : "var(--surface2)",
-              color: aktiv===k ? "#1a1200" : "var(--muted)",
+              color: aktiv===k ? "var(--auf-haupt)" : "var(--muted)",
               border:`1.5px solid ${aktiv===k ? "var(--yellow)" : "var(--border)"}`,
-              borderRadius:10, padding:10, fontWeight: aktiv===k ? 700 : 400,
+              borderRadius:10, padding:12, fontWeight: aktiv===k ? 700 : 400,
               cursor:"pointer", fontSize:13, fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:6,
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8,
               textAlign:"center" }}><Icon size={13} /> {l}</button>
         ))}
       </div>
@@ -193,41 +193,41 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
       {aktiv === "preise" && (
         <div>
           <div style={{ display:"flex", justifyContent:"space-between",
-            alignItems:"center", marginBottom:7 }}>
+            alignItems:"center", marginBottom:8 }}>
             <div style={{ color:"var(--muted)", fontSize:12 }}>
               {einheitspreise.length} Positionen
             </div>
             <button onClick={() => setNeuPreis({ gewerk:"", einheit:"m²", preis:0, beschreibung:"" })}
-              style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                borderRadius:10, padding:"7px 14px", fontWeight:700,
+              style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                borderRadius:10, padding:"8px 16px", fontWeight: 600,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                display:"flex", alignItems:"center", gap:5 }}>
+                display:"flex", alignItems:"center", gap:4 }}>
               <Plus size={13} /> Position
             </button>
           </div>
 
           <div className="listen-gruppe">{einheitspreise.map(p => (
             <div key={p.id} style={{ background:"var(--surface)", borderRadius:12,
-              padding:"9px 14px", marginBottom:6,
+              padding:"8px 16px", marginBottom:8,
               border:"1.5px solid var(--border)" }}>
               <div style={{ display:"flex", justifyContent:"space-between",
                 alignItems:"flex-start" }}>
                 <div style={{ flex:1 }}>
-                  <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                  <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                     {p.gewerk} · {p.beschreibung}
                   </div>
                   <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                     {p.einheit} · {p.preis.toLocaleString("de-DE")} €/{p.einheit}
                   </div>
                 </div>
-                <div style={{ display:"flex", gap:6 }}>
+                <div style={{ display:"flex", gap:8 }}>
                   <button className="zeilen-knopf" aria-label="Bearbeiten" title="Bearbeiten" onClick={() => setEditPreis(p)}
                     style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                      color:"var(--muted)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--muted)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><Pencil size={13} /></button>
                   <button className="zeilen-knopf loeschen" aria-label="Löschen" title="Löschen" onClick={() => preisLoeschen(p.id)}
                     style={{ background:"var(--rbg)", border:"1px solid var(--red)",
-                      color:"var(--red)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--red)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><X size={13} /></button>
                 </div>
               </div>
@@ -337,57 +337,57 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
               einer Stelle vollständig gepflegt wird — auch wenn der
               Mutter-LV-Abgleich aktuell nur den Fremdleistungs-Satz nutzt. */}
           <div style={{ background:"var(--surface2)", border:"1px dashed var(--border)",
-            borderRadius:12, padding:"10px 12px", marginBottom:14 }}>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700,
-              textTransform:"uppercase", marginBottom:7 }}>Standard-Zuschläge (%)</div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:6 }}>
+            borderRadius:12, padding:"12px 12px", marginBottom:16 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+              marginBottom:8 }}>Standard-Zuschläge (%)</div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:8 }}>
               {[["Lohn","zuschlagLohn"],["Material","zuschlagMaterial"],["Gerät","zuschlagGeraet"],["Fremdl.","zuschlagFremdleistung"]].map(([l,feld]) => (
                 <div key={feld}>
-                  <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>{l}</div>
+                  <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>{l}</div>
                   <input type="number" min="0" value={standardZuschlaege?.[feld] ?? ""}
                     onChange={e => setStandardZuschlaege(x => ({ ...x, [feld]: Number(e.target.value) }))}
                     placeholder="0" style={{ width:"100%", background:"var(--surface)", color:"var(--text)",
-                      border:"1.5px solid var(--border)", borderRadius:8, padding:"7px 9px",
-                      fontSize:12.5, boxSizing:"border-box", fontFamily:"inherit" }} />
+                      border:"1.5px solid var(--border)", borderRadius:8, padding:"8px 8px",
+                      fontSize:13, boxSizing:"border-box", fontFamily:"inherit" }} />
                 </div>
               ))}
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", margin:"10px 0 5px" }}>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, margin:"12px 0 4px" }}>
               Aufteilung des Zuschlags für EFB 221 (% vom Zuschlag, Summe 100)
             </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
               {[["BGK","bgk"],["AGK","agk"],["Wagnis & Gewinn","wg"]].map(([l,feld]) => (
                 <div key={feld}>
-                  <div style={{ color:"var(--muted)", fontSize:10, marginBottom:3 }}>{l}</div>
+                  <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4 }}>{l}</div>
                   <input type="number" min="0" max="100" value={standardZuschlaege?.aufteilung?.[feld] ?? ""}
                     onChange={e => setStandardZuschlaege(x => ({ ...x, aufteilung: { ...(x?.aufteilung || {}), [feld]: Number(e.target.value) } }))}
                     placeholder="0" style={{ width:"100%", background:"var(--surface)", color:"var(--text)",
-                      border:"1.5px solid var(--border)", borderRadius:8, padding:"7px 9px",
-                      fontSize:12.5, boxSizing:"border-box", fontFamily:"inherit" }} />
+                      border:"1.5px solid var(--border)", borderRadius:8, padding:"8px 8px",
+                      fontSize:13, boxSizing:"border-box", fontFamily:"inherit" }} />
                 </div>
               ))}
             </div>
             {standardZuschlaege?.aufteilung && !aufteilungGueltig(standardZuschlaege.aufteilung) && (
-              <div style={{ color:"var(--red)", fontSize:11, marginTop:5 }}>Die drei Anteile müssen zusammen 100 ergeben — bis dahin weist EFB 221 nur den Gesamtzuschlag aus.</div>
+              <div style={{ color:"var(--red)", fontSize:12, marginTop:4 }}>Die drei Anteile müssen zusammen 100 ergeben — bis dahin weist EFB 221 nur den Gesamtzuschlag aus.</div>
             )}
-            <div style={{ color:"var(--muted)", fontSize:11, marginTop:7, lineHeight:1.4 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, lineHeight:1.4 }}>
               Der Fremdleistungs-Satz wird automatisch auf den Mutter-LV-Preis angewendet, wenn aus einer Ausschreibung ein Angebot generiert wird.
             </div>
           </div>
 
           <div style={{ display:"flex", justifyContent:"space-between",
-            alignItems:"center", marginBottom:7 }}>
+            alignItems:"center", marginBottom:8 }}>
             <div style={{ color:"var(--muted)", fontSize:12 }}>
               {kalkulationspreise.length} Preise
             </div>
-            <button onClick={() => setDatanormOffen(true)} style={{ marginLeft:"auto", marginRight:8, background:"none", border:"1px solid var(--border2)", color:"var(--text)", borderRadius:10, padding:"7px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+            <button onClick={() => setDatanormOffen(true)} style={{ marginLeft:"auto", marginRight:8, background:"none", border:"1px solid var(--border2)", color:"var(--text)", borderRadius:10, padding:"8px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}>
               <Upload size={13} /> Datanorm
             </button>
             <button onClick={() => setNeuKalkPreis({ kategorie:"lohn", bezeichnung:"", einheit:"h", preis:0 })}
-              style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                borderRadius:10, padding:"7px 14px", fontWeight:700,
+              style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                borderRadius:10, padding:"8px 16px", fontWeight: 600,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                display:"flex", alignItems:"center", gap:5 }}>
+                display:"flex", alignItems:"center", gap:4 }}>
               <Plus size={13} /> Preis
             </button>
           </div>
@@ -402,17 +402,17 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
             const gruppe = kalkulationspreise.filter(p => p.kategorie === kKey);
             if (gruppe.length === 0) return null;
             return (
-              <div key={kKey} style={{ marginBottom:14 }}>
-                <div style={{ color:"var(--muted)", fontSize:11.5, fontWeight:700,
-                  textTransform:"uppercase", letterSpacing:0.3, marginBottom:6 }}>{kLabel}</div>
+              <div key={kKey} style={{ marginBottom:16 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+                  marginBottom:8 }}>{kLabel}</div>
                 <div className="listen-gruppe">{gruppe.map(p => (
                   <div key={p.id} style={{ background:"var(--surface)", borderRadius:12,
-                    padding:"9px 14px", marginBottom:6,
+                    padding:"8px 16px", marginBottom:8,
                     border:"1.5px solid var(--border)" }}>
                     <div style={{ display:"flex", justifyContent:"space-between",
                       alignItems:"flex-start" }}>
                       <div style={{ flex:1 }}>
-                        <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                           {p.bezeichnung}
                         </div>
                         <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
@@ -420,14 +420,14 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
                           {p.herkunft && <> · automatisch aus „Lohn &amp; Geräte“</>}
                         </div>
                       </div>
-                      <div style={{ display:"flex", gap:6 }}>
+                      <div style={{ display:"flex", gap:8 }}>
                         <button className="zeilen-knopf" aria-label="Bearbeiten" title="Bearbeiten" onClick={() => setEditKalkPreis(p)}
                           style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                            color:"var(--muted)", borderRadius:8, padding:"4px 10px",
+                            color:"var(--muted)", borderRadius:8, padding:"4px 12px",
                             cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><Pencil size={13} /></button>
                         <button className="zeilen-knopf loeschen" aria-label="Löschen" title="Löschen" onClick={() => kalkPreisLoeschen(p.id)}
                           style={{ background:"var(--rbg)", border:"1px solid var(--red)",
-                            color:"var(--red)", borderRadius:8, padding:"4px 10px",
+                            color:"var(--red)", borderRadius:8, padding:"4px 12px",
                             cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><X size={13} /></button>
                       </div>
                     </div>
@@ -451,24 +451,24 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
       {aktiv === "stammpositionen" && (
         <div>
           {stammpositionenStatus === "fehlt" && (
-            <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"9px 12px",
-              fontSize:12, marginBottom:10, display:"flex", gap:7, lineHeight:1.4 }}>
+            <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"8px 12px",
+              fontSize:12, marginBottom:12, display:"flex", gap:8, lineHeight:1.4 }}>
               <TriangleAlert size={14} style={{ flexShrink:0, marginTop:1 }} />
               Die Datenbank kennt noch keine Stammpositionen. Bitte einmalig supabase-kalkulation.sql im Supabase SQL-Editor ausführen — bis dahin werden Änderungen hier nicht gespeichert.
             </div>
           )}
-          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:7 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
             <div style={{ color:"var(--muted)", fontSize:12, flex:1 }}>{stammpositionen.length} Stammpositionen</div>
             <button onClick={() => setStammImportOffen(true)} title="Aus GAEB, Excel oder CSV eines anderen Programms übernehmen"
-              style={{ background:"none", color:"var(--text)", border:"1px solid var(--border2)", borderRadius:10, padding:"6px 12px", cursor:"pointer", fontSize:12,
-                fontFamily:"inherit", display:"flex", alignItems:"center", gap:5, marginRight:8 }}>
+              style={{ background:"none", color:"var(--text)", border:"1px solid var(--border2)", borderRadius:10, padding:"8px 12px", cursor:"pointer", fontSize:12,
+                fontFamily:"inherit", display:"flex", alignItems:"center", gap:4, marginRight:8 }}>
               <Upload size={13} /> Importieren
             </button>
             <button onClick={() => setStammFormular({})}
-              style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                borderRadius:10, padding:"7px 14px", fontWeight:700,
+              style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                borderRadius:10, padding:"8px 16px", fontWeight: 600,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                display:"flex", alignItems:"center", gap:5 }}>
+                display:"flex", alignItems:"center", gap:4 }}>
               <Plus size={13} /> Stammposition
             </button>
           </div>
@@ -480,10 +480,10 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
           )}
           {stammpositionen.length > 0 && <div className="listen-gruppe">{stammpositionen.map(sp => (
             <div key={sp.id} style={{ background:"var(--surface)", borderRadius:12,
-              padding:"9px 14px", marginBottom:6, border:"1.5px solid var(--border)" }}>
+              padding:"8px 16px", marginBottom:8, border:"1.5px solid var(--border)" }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                 <div style={{ flex:1 }}>
-                  <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                  <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                     {sp.gewerk ? `${sp.gewerk} · ` : ""}{sp.bez}
                   </div>
                   <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
@@ -492,14 +492,14 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
                     {" · "}{(sp.rezeptur || []).length} Rezepturzeilen
                   </div>
                 </div>
-                <div style={{ display:"flex", gap:6 }}>
+                <div style={{ display:"flex", gap:8 }}>
                   <button className="zeilen-knopf" aria-label="Bearbeiten" title="Bearbeiten" onClick={() => setStammFormular(sp)}
                     style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                      color:"var(--muted)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--muted)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><Pencil size={13} /></button>
                   <button className="zeilen-knopf loeschen" aria-label="Löschen" title="Löschen" onClick={() => setStammpositionen(prev => prev.filter(x => x.id !== sp.id))}
                     style={{ background:"var(--rbg)", border:"1px solid var(--red)",
-                      color:"var(--red)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--red)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><X size={13} /></button>
                 </div>
               </div>
@@ -517,14 +517,14 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
       {aktiv === "freigabe" && (
         <div>
           {angebotRegelnStatus === "fehlt" && (
-            <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"9px 12px",
-              fontSize:12, marginBottom:10, display:"flex", gap:7, lineHeight:1.4 }}>
+            <div style={{ background:"var(--ybg)", color:"var(--ydark)", borderRadius:10, padding:"8px 12px",
+              fontSize:12, marginBottom:12, display:"flex", gap:8, lineHeight:1.4 }}>
               <TriangleAlert size={14} style={{ flexShrink:0, marginTop:1 }} />
               Bitte einmalig supabase-kalkulation.sql ausführen — bis dahin werden die Freigaberegeln nicht gespeichert.
             </div>
           )}
-          <div style={{ background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:12, padding:"12px 14px" }}>
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13.5, marginBottom:4 }}>Kompetenzgrenze Polier</div>
+          <div style={{ background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:12, padding:"12px 16px" }}>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14, marginBottom:4 }}>Kompetenzgrenze Polier</div>
             <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8, lineHeight:1.45 }}>
               Bis zu dieser Angebotssumme (netto) darf ein Polier Angebote selbst versenden. Darüber gibt die Geschäftsführung frei. 0 = jedes Angebot braucht die Freigabe.
             </div>
@@ -532,15 +532,15 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
               <input type="number" min="0" step="500" value={regeln.kompetenzgrenzePolier || ""}
                 onChange={e => setAngebotRegeln(x => ({ ...(x || {}), kompetenzgrenzePolier: Number(e.target.value) || 0 }))}
                 placeholder="0" style={{ flex:1, background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)",
-                  borderRadius:8, padding:"9px 10px", fontSize:14, fontFamily:"inherit" }} />
+                  borderRadius:8, padding:"8px 12px", fontSize:14, fontFamily:"inherit" }} />
               <span style={{ color:"var(--muted)", fontSize:13 }}>€ netto</span>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", margin:"14px 0 6px" }}>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, margin:"16px 0 8px" }}>
               Auch unter der Grenze Freigabe verlangen, wenn …
             </div>
             {[["rotErfordertFreigabe","die Preisprüfung rote Positionen meldet (ohne Preis oder > 60 % Abweichung)"],
               ["manuellePreiseErfordernFreigabe","der Polier Preise von Hand überschrieben hat"]].map(([feld, text]) => (
-              <label key={feld} style={{ display:"flex", gap:8, alignItems:"flex-start", fontSize:12.5, color:"var(--text)", marginBottom:6, cursor:"pointer" }}>
+              <label key={feld} style={{ display:"flex", gap:8, alignItems:"flex-start", fontSize:13, color:"var(--text)", marginBottom:8, cursor:"pointer" }}>
                 <input type="checkbox" checked={regeln[feld] !== false}
                   onChange={e => setAngebotRegeln(x => ({ ...(x || {}), [feld]: e.target.checked }))} style={{ marginTop:2 }} />
                 {text}
@@ -554,15 +554,15 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
       {aktiv === "vorlagen" && (
         <div>
           <div style={{ display:"flex", justifyContent:"space-between",
-            alignItems:"center", marginBottom:7 }}>
+            alignItems:"center", marginBottom:8 }}>
             <div style={{ color:"var(--muted)", fontSize:12 }}>
               {lvVorlagen.length} Vorlagen
             </div>
             <button onClick={() => setNeuVorlage({ name:"", gewerk:"", positionen:[] })}
-              style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                borderRadius:10, padding:"7px 14px", fontWeight:700,
+              style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                borderRadius:10, padding:"8px 16px", fontWeight: 600,
                 cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                display:"flex", alignItems:"center", gap:5 }}>
+                display:"flex", alignItems:"center", gap:4 }}>
               <Plus size={13} /> Vorlage
             </button>
           </div>
@@ -573,22 +573,22 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
               automatischen Preisvorschlag bei neuen Ausschreibungen
               ("Aus Ausschreibung generieren" in Angebote). */}
           <div style={{ background:"var(--surface2)", border:"1px dashed var(--border)",
-            borderRadius:12, padding:"10px 12px", marginBottom:10 }}>
-            <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700,
-              textTransform:"uppercase", marginBottom:7 }}>Mutter-LV hochladen</div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:7 }}>
+            borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+              marginBottom:8 }}>Mutter-LV hochladen</div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
               <button onClick={() => mutterLvStructInputRef.current?.click()}
                 style={{ background:"var(--surface)", color:"var(--text)",
                   border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:11.5, fontWeight:700, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 <Upload size={12} /> GAEB90 (D81/D83)
               </button>
               <button onClick={() => mutterLvXmlInputRef.current?.click()}
                 style={{ background:"var(--surface)", color:"var(--text)",
                   border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:11.5, fontWeight:700, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:5 }}>
+                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
                 <Upload size={12} /> GAEB-XML (X83/X84)
               </button>
             </div>
@@ -600,11 +600,11 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
               accept=".d84,.d86,.D84,.D86,.p84,.p86" style={{ display:"none" }} />
             {mutterLvFehler && (
               <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:8,
-                padding:"7px 10px", marginTop:8, fontSize:11.5 }}>{mutterLvFehler}</div>
+                padding:"8px 12px", marginTop:8, fontSize:12 }}>{mutterLvFehler}</div>
             )}
             {mutterLvInfo && (
               <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:8,
-                padding:"7px 10px", marginTop:8, fontSize:11.5 }}>
+                padding:"8px 12px", marginTop:8, fontSize:12 }}>
                 {mutterLvInfo.preise
                   ? <>✓ {mutterLvInfo.treffer} Preise in „{mutterLvInfo.name}" eingespielt{mutterLvInfo.fehlend > 0 && <> — {mutterLvInfo.fehlend} ohne passende Position</>}.</>
                   : <>✓ „{mutterLvInfo.name}" mit {mutterLvInfo.anzahl} Positionen angelegt{mutterLvInfo.warnungen > 0 && <> ({mutterLvInfo.warnungen} Zeile(n) nicht erkannt)</>} — Preise fehlen noch, siehe „Preise einspielen" unten.</>}
@@ -614,14 +614,14 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
 
           {lvVorlagen.map(v => (
             <div key={v.id} style={{ background:"var(--surface)", borderRadius:12,
-              padding:"9px 14px", marginBottom:6,
+              padding:"8px 16px", marginBottom:8,
               border:"1.5px solid var(--border)" }}>
               <div style={{ display:"flex", justifyContent:"space-between",
-                alignItems:"center", marginBottom:6 }}>
-                <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                alignItems:"center", marginBottom:8 }}>
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                   {v.name}
                 </div>
-                <div style={{ display:"flex", gap:5 }}>
+                <div style={{ display:"flex", gap:4 }}>
                   <button onClick={() => { setPreiseZielVorlageId(v.id); mutterLvPreiseInputRef.current?.click(); }}
                     title="GAEB-Preise einspielen (D84/D86)"
                     style={{ background:"var(--surface2)", border:"1px solid var(--border)",
@@ -629,13 +629,13 @@ export function AdminParameterView({ einheitspreise, setEinheitspreise, lvVorlag
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><Coins size={13} /></button>
                   <button className="zeilen-knopf loeschen" aria-label="Löschen" title="Löschen" onClick={() => setLvVorlagen(prev => prev.filter(x=>x.id!==v.id))}
                     style={{ background:"var(--rbg)", border:"1px solid var(--red)",
-                      color:"var(--red)", borderRadius:8, padding:"4px 10px",
+                      color:"var(--red)", borderRadius:8, padding:"4px 12px",
                       cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex" }}><X size={13} /></button>
                 </div>
               </div>
               {v.positionen.map((pos,i) => (
-                <div key={i} style={{ color:"var(--muted)", fontSize:11,
-                  padding:"3px 0", borderBottom:"1px solid var(--border)",
+                <div key={i} style={{ color:"var(--muted)", fontSize:12,
+                  padding:"4px 0", borderBottom:"1px solid var(--border)",
                   display:"flex", justifyContent:"space-between", gap:8 }}>
                   <span>{pos.bez} · {pos.einheit}</span>
                   {pos.ep > 0 && <span style={{ flexShrink:0 }}>{pos.ep.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})} €</span>}

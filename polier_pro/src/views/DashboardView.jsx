@@ -66,12 +66,12 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
           sichtbar — vorher stand der Bearbeiten-Stift nur ganz klein/grau
           oben in der dünnen ProjektInfoStrip, hier ist er prominenter. */}
       {onEdit && (
-        <div className="seiten-kopf" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:15 }}>{projekt?.name}</div>
+        <div className="seiten-kopf" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>{projekt?.name}</div>
           <button onClick={onEdit}
             style={{ background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)",
-              borderRadius:8, padding:"6px 12px", cursor:"pointer", fontSize:12, fontWeight:700,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+              borderRadius:8, padding:"8px 12px", cursor:"pointer", fontSize:12, fontWeight: 600,
+              fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}>
             <Pencil size={12} /> Bearbeiten
           </button>
         </div>
@@ -119,7 +119,7 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
                     <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color: istUeberfaellig ? "var(--red)" : "var(--text2)" }}>
                       {a.faellig_am ? new Date(a.faellig_am).toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" }) : "–"}
                     </span>
-                    <span style={{ justifySelf:"end", display:"inline-flex", alignItems:"center", gap:6, fontSize:13, color: istUeberfaellig ? "var(--red)" : "var(--text2)" }}>
+                    <span style={{ justifySelf:"end", display:"inline-flex", alignItems:"center", gap:8, fontSize:13, color: istUeberfaellig ? "var(--red)" : "var(--text2)" }}>
                       <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: istUeberfaellig ? "var(--red)" : "var(--muted)" }} />
                       {istUeberfaellig ? "Überfällig" : "Offen"}
                     </span>
@@ -156,9 +156,9 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
             style={{ background:"var(--surface)", padding:16, borderRadius:12,
               marginBottom:16, cursor:"pointer", border:"1px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"baseline", marginBottom:6 }}>
-              <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>Betonage</div>
-              <div className="num" style={{ color:"var(--text)", fontWeight:800, fontSize:13 }}>
+              alignItems:"baseline", marginBottom:8 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>Betonage</div>
+              <div className="num" style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                 {betonM2Fertig} / {betonM2Gesamt} m²
               </div>
             </div>

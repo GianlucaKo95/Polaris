@@ -57,12 +57,12 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
     return (
       <div style={{ background:"var(--bg)", minHeight:"100dvh",
         display:"flex", flexDirection:"column", alignItems:"center",
-        justifyContent:"center", padding:17,
-        paddingTop:"calc(17px + env(safe-area-inset-top))",
-        paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
+        justifyContent:"center", padding:16,
+        paddingTop:"calc(16px + env(safe-area-inset-top))",
+        paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
         <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--muted)" }}><Lock size={40} /></div>
-        <div style={{ fontWeight:800, fontSize:22, color:"var(--text)",
-          marginBottom:6, textAlign:"center" }}>
+        <div style={{ fontWeight: 600, fontSize:24, color:"var(--text)",
+          marginBottom:8, textAlign:"center" }}>
           {trial_abgelaufen ? "Testphase abgelaufen" : "Abo inaktiv"}
         </div>
         <div style={{ color:"var(--text2)", fontSize:14, textAlign:"center",
@@ -78,12 +78,12 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
   return (
     <div style={{ background:"var(--bg)", minHeight:"100dvh",
       display:"flex", flexDirection:"column", alignItems:"center",
-      justifyContent:"center", padding:17,
-      paddingTop:"calc(17px + env(safe-area-inset-top))",
-      paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
+      justifyContent:"center", padding:16,
+      paddingTop:"calc(16px + env(safe-area-inset-top))",
+      paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
       <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--muted)" }}><Lock size={40} /></div>
-      <div style={{ fontWeight:800, fontSize:22, color:"var(--text)",
-        marginBottom:6, textAlign:"center" }}>
+      <div style={{ fontWeight: 600, fontSize:24, color:"var(--text)",
+        marginBottom:8, textAlign:"center" }}>
         {trial_abgelaufen ? "Testphase abgelaufen" : "Abo inaktiv"}
       </div>
       <div style={{ color:"var(--text2)", fontSize:14, textAlign:"center",
@@ -92,7 +92,7 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
           ? "Deine 14-tägige Testphase ist beendet. Wähle einen Plan um weiterzumachen."
           : "Dein Abo ist nicht mehr aktiv. Bitte erneuere dein Abonnement."}
       </div>
-      <div style={{ display:"flex", flexDirection:"column", gap:10,
+      <div style={{ display:"flex", flexDirection:"column", gap:12,
         width:"100%", maxWidth:340 }}>
         <IntervallWahl wert={intervall} onChange={setIntervall} />
         {[
@@ -108,13 +108,13 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
           <div key={p.key} style={{ background:"var(--surface)", borderRadius:14,
             padding:"12px 20px", border:`2px solid ${p.key === "pro" ? "var(--yellow)" : "var(--border)"}` }}>
             <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"center", marginBottom:6 }}>
-              <div style={{ fontWeight:800, fontSize:16, color:"var(--text)" }}>
+              alignItems:"center", marginBottom:8 }}>
+              <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)" }}>
                 {p.label}
               </div>
-              <div style={{ fontWeight:700, color:"var(--yellow)" }}>{p.preis}</div>
+              <div style={{ fontWeight: 600, color:"var(--yellow)" }}>{p.preis}</div>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:9 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginBottom:8 }}>
               {p.features}
             </div>
             <button
@@ -124,11 +124,11 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
                 : planWaehlen(p.key)}
               style={{ width:"100%",
                 background: p.key === "pro" ? "var(--yellow)" : "var(--surface2)",
-                color: p.key === "pro" ? "#1a1200" : "var(--text)",
-                border:"none", borderRadius:10, padding:12, fontWeight:700,
+                color: p.key === "pro" ? "var(--auf-haupt)" : "var(--text)",
+                border:"none", borderRadius:10, padding:12, fontWeight: 600,
                 cursor: laedtPlan !== null ? "default" : "pointer", fontFamily:"inherit",
                 opacity: laedtPlan !== null && laedtPlan !== p.key ? 0.5 : 1,
-                display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {laedtPlan === p.key
                 ? <Spinner size={14} />
                 : p.key === "pro" ? <><Zap size={14} /> Pro wählen</> : `${p.label} wählen`}
@@ -139,8 +139,8 @@ export function PlanGuard({ firma, children, ressource, rolle, session }) {
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"9px 14px", marginTop:14, fontSize:12.5, maxWidth:340,
-          display:"flex", alignItems:"center", gap:7 }}>
+          padding:"8px 16px", marginTop:16, fontSize:13, maxWidth:340,
+          display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={14} /> {fehler}
         </div>
       )}

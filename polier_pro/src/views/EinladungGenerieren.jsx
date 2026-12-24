@@ -87,17 +87,17 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
   }
 
   return (
-    <div style={{ background:"var(--surface)", borderRadius:16, padding:14,
+    <div style={{ background:"var(--surface)", borderRadius:16, padding:16,
       border:"1.5px solid var(--border)", marginBottom:12 }}>
-      <div style={{ fontWeight:700, fontSize:14, color:"var(--text)",
-        marginBottom:12, display:"flex", alignItems:"center", gap:7 }}><Users size={15} /> Mitarbeiter einladen</div>
+      <div style={{ fontWeight: 600, fontSize:14, color:"var(--text)",
+        marginBottom:12, display:"flex", alignItems:"center", gap:8 }}><Users size={15} /> Mitarbeiter einladen</div>
 
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10,
-        marginBottom:10 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12,
+        marginBottom:12 }}>
         <div>
           <Label>Rolle</Label>
           <select value={rolle} onChange={e => setRolle(e.target.value)}
-            style={{ ...inputStyle(), padding:"10px 12px" }}>
+            style={{ ...inputStyle(), padding:"12px 12px" }}>
             {Object.entries(ROLLEN).map(([k,r]) => (
               <option key={k} value={k}>{r.icon} {r.label}</option>
             ))}
@@ -106,7 +106,7 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
         <div>
           <Label>Gültig (Tage)</Label>
           <select value={tage} onChange={e => setTage(Number(e.target.value))}
-            style={{ ...inputStyle(), padding:"10px 12px" }}>
+            style={{ ...inputStyle(), padding:"12px 12px" }}>
             {[1,3,7,14,30].map(d => (
               <option key={d} value={d}>{d} Tage</option>
             ))}
@@ -115,10 +115,10 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
       </div>
 
       {kolonnen?.length > 0 && (rolle === "vorarbeiter" || rolle === "facharbeiter") && (
-        <div style={{ marginBottom:10 }}>
+        <div style={{ marginBottom:12 }}>
           <Label>Kolonne (optional)</Label>
           <select value={kolonneId} onChange={e => setKolonneId(e.target.value)}
-            style={{ ...inputStyle(), padding:"10px 12px" }}>
+            style={{ ...inputStyle(), padding:"12px 12px" }}>
             <option value="">Keine Zuordnung</option>
             {kolonnen.map(k => (
               <option key={k.id} value={k.id}>{k.name}</option>
@@ -127,15 +127,15 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
         </div>
       )}
 
-      <div style={{ marginBottom:10 }}>
+      <div style={{ marginBottom:12 }}>
         <Label>Zugangsart</Label>
         <select value={zugangsart} onChange={e => setZugangsart(e.target.value)}
-          style={{ ...inputStyle(), padding:"10px 12px" }}>
+          style={{ ...inputStyle(), padding:"12px 12px" }}>
           <option value="email">E-Mail</option>
           <option value="benutzername">Benutzername (ohne Firmen-E-Mail)</option>
         </select>
         {zugangsart === "benutzername" && (
-          <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:6, lineHeight:1.5 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, lineHeight:1.5 }}>
             Für Mitarbeiter ohne eigene Firmen-Mailadresse — du legst unten den
             Benutzernamen fest, der/die Eingeladene wählt beim Öffnen des Links
             nur noch ein eigenes Passwort. "Passwort vergessen" funktioniert
@@ -146,64 +146,64 @@ export function EinladungGenerieren({ session, firmaId, kolonnen }) {
       </div>
 
       {zugangsart === "email" ? (
-        <div style={{ marginBottom:10 }}>
+        <div style={{ marginBottom:12 }}>
           <Label>E-Mail vorausfüllen (optional)</Label>
           <input type="email" value={email}
             onChange={e => setEmail(e.target.value)}
             placeholder="mitarbeiter@firma.de" style={inputStyle()} />
         </div>
       ) : (
-        <div style={{ marginBottom:10 }}>
+        <div style={{ marginBottom:12 }}>
           <Label>Benutzername</Label>
           <input type="text" value={benutzername} autoCapitalize="none" autoCorrect="off"
             onChange={e => benutzernameEingegeben(e.target.value)}
             placeholder="z.B. peter.vorarbeiter" style={inputStyle()} />
           {benutzernameStatus === "pruefe" && (
-            <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:5 }}>Prüfe Verfügbarkeit…</div>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>Prüfe Verfügbarkeit…</div>
           )}
           {benutzernameStatus === "frei" && (
-            <div style={{ color:"var(--green)", fontSize:11.5, marginTop:5 }}>✓ Verfügbar</div>
+            <div style={{ color:"var(--green)", fontSize:12, marginTop:4 }}>✓ Verfügbar</div>
           )}
           {benutzernameStatus === "vergeben" && (
-            <div style={{ color:"var(--red)", fontSize:11.5, marginTop:5 }}>Bereits vergeben — bitte einen anderen wählen.</div>
+            <div style={{ color:"var(--red)", fontSize:12, marginTop:4 }}>Bereits vergeben — bitte einen anderen wählen.</div>
           )}
         </div>
       )}
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"7px 14px", marginBottom:9, fontSize:12,
-          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:6 }}>
+          padding:"8px 16px", marginBottom:8, fontSize:12,
+          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:8 }}>
           <CircleX size={13} /> {fehler}
         </div>
       )}
 
       <button onClick={generieren} disabled={laden || (zugangsart === "benutzername" && benutzernameStatus === "vergeben")}
-        style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-          border:"none", borderRadius:10, padding:12, fontWeight:700,
+        style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+          border:"none", borderRadius:10, padding:12, fontWeight: 600,
           cursor:"pointer", fontFamily:"inherit", fontSize:14,
-          display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+          display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
         {laden ? "…" : <><Link size={15} /> Einladungslink generieren</>}
       </button>
 
       {link && (
-        <div style={{ marginTop:14 }}>
+        <div style={{ marginTop:16 }}>
           <Label>Einladungslink</Label>
-          <div style={{ display:"flex", gap:8, marginTop:6 }}>
+          <div style={{ display:"flex", gap:8, marginTop:8 }}>
             <div style={{ flex:1, background:"var(--surface2)",
-              borderRadius:10, padding:"7px 12px", fontSize:11,
+              borderRadius:10, padding:"8px 12px", fontSize:12,
               color:"var(--text2)", wordBreak:"break-all",
               border:"1px solid var(--border)" }}>
               {link}
             </div>
             <button onClick={kopieren}
               style={{ background:"var(--green)", color:"#fff", border:"none",
-                borderRadius:10, padding:"0 14px", cursor:"pointer",
+                borderRadius:10, padding:"0 16px", cursor:"pointer",
                 flexShrink:0, display:"flex", alignItems:"center" }}>
               <Copy size={15} />
             </button>
           </div>
-          <div style={{ color:"var(--muted)", fontSize:11, marginTop:6 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>
             Link per WhatsApp, E-Mail oder QR-Code teilen.
           </div>
         </div>

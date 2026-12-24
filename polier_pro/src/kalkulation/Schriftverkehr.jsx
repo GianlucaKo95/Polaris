@@ -100,11 +100,11 @@ export function SchriftverkehrBereich({ speicher, projekt, darf, kiAktiv, onFehl
           {darf && <div style={{ marginTop: 8 }}><Knopf haupt klein Icon={Plus} onClick={() => setNeu({})}>Schreiben oder Eingang</Knopf></div>}
         </div>
         {hw.length > 0 && (
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", display: "grid", gap: 6, maxHeight: 220, overflowY: "auto" }}>
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)", display: "grid", gap: 8, maxHeight: 220, overflowY: "auto" }}>
             {hw.map((h, i) => (
               <button key={i} onClick={() => (h.id ? setAktivId(h.id) : darf && setNeu({ art: h.art, nachtragId: h.nachtrag }))}
-                style={{ display: "flex", gap: 8, alignItems: "flex-start", textAlign: "left", background: "none", border: "none", padding: 0, font: "inherit", fontSize: 12.5, lineHeight: "17px", color: "var(--text)", cursor: "pointer" }}>
-                <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: STUFE_FARBE[h.stufe], marginTop: 6, flexShrink: 0 }} />
+                style={{ display: "flex", gap: 8, alignItems: "flex-start", textAlign: "left", background: "none", border: "none", padding: 0, font: "inherit", fontSize: 13, lineHeight: "17px", color: "var(--text)", cursor: "pointer" }}>
+                <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: STUFE_FARBE[h.stufe], marginTop: 8, flexShrink: 0 }} />
                 <span>{h.text}</span>
               </button>
             ))}
@@ -123,11 +123,11 @@ export function SchriftverkehrBereich({ speicher, projekt, darf, kiAktiv, onFehl
             const Pfeil = s.richtung === "ein" ? ArrowDownLeft : ArrowUpRight;
             return (
               <button key={s.id} onClick={() => setAktivId(s.id)} aria-current={s.id === aktivId}
-                style={{ display: "flex", gap: 8, width: "100%", textAlign: "left", padding: "8px 10px", borderRadius: 8, border: "none", font: "inherit", cursor: "pointer",
+                style={{ display: "flex", gap: 8, width: "100%", textAlign: "left", padding: "8px 12px", borderRadius: 8, border: "none", font: "inherit", cursor: "pointer",
                   background: s.id === aktivId ? "var(--surface2)" : "transparent", boxShadow: s.id === aktivId ? "inset 0 0 0 1px var(--border)" : "none", color: "var(--text)" }}>
                 <Pfeil size={16} strokeWidth={1.5} aria-hidden="true" style={{ color: "var(--muted)", marginTop: 2, flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textDecoration: s.status === "storniert" ? "line-through" : "none" }}>
+                  <span style={{ display: "block", fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textDecoration: s.status === "storniert" ? "line-through" : "none" }}>
                     <span className="kb-zahl" style={{ color: "var(--muted)" }}>{nr(s)}</span> {artLabel(s.art)}</span>
                   <span style={{ display: "block", fontSize: 12, color: STAND_FARBE[st] || "var(--muted)" }}>
                     {s.status === "entwurf" ? "Entwurf" : datumText(s.versand?.am || s.datum)}
@@ -202,7 +202,7 @@ function NeuDialog({ start, alle, nachtraege, tag, onAnlegen, onSchliessen }) {
             </select>
           </Feld>
         )}
-        {a.richtung === "ein" && <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Eingangsdatum ist heute ({datumText(tag)}); im Eintrag änderbar.</span>}
+        {a.richtung === "ein" && <span style={{ fontSize: 13, color: "var(--muted)" }}>Eingangsdatum ist heute ({datumText(tag)}); im Eintrag änderbar.</span>}
       </div>
     </Dialog>
   );
@@ -287,19 +287,19 @@ function SchreibenDetail({ s, alle, nachtraege, darf, kiAktiv, speicher, projekt
       </div>
 
       {(f || st === "laufend") && !storniert && (
-        <section style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 16, background: "var(--surface)", display: "grid", gap: 6 }}>
+        <section style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 16, background: "var(--surface)", display: "grid", gap: 8 }}>
           {f && <div style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
             <span style={{ fontSize: 13, color: "var(--text2)" }}>{f.wer === "wir" ? "Eure Frist" : "Frist des Auftraggebers"} · {f.label}</span>
             <span className="kb-zahl" style={{ fontSize: 18, fontWeight: 500, color: erledigt ? "var(--muted)" : STAND_FARBE[st] }}>{datumText(f.datum)}</span>
             {!erledigt && !f.vorschau && <span style={{ fontSize: 13, color: STAND_FARBE[st] }}>{restText(tageZwischen(tag, f.datum))}</span>}
-            {f.vorschau && <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Vorschau bei Versand heute; maßgeblich ist der Zugang</span>}
+            {f.vorschau && <span style={{ fontSize: 13, color: "var(--muted)" }}>Vorschau bei Versand heute; maßgeblich ist der Zugang</span>}
           </div>}
           {st === "laufend" && <div style={{ fontSize: 14 }}>Behinderung läuft seit {datumText(s.felder?.seit || s.datum)}</div>}
           {schritt && !erledigt && <div style={{ fontSize: 13, color: "var(--text2)" }}>{schritt}</div>}
           {s.status === "erledigt" && <div style={{ fontSize: 13, color: "var(--text2)" }}>Erledigt{s.erledigt_am ? ` am ${datumText(s.erledigt_am)}` : ""}{s.erledigung ? `: ${s.erledigung}` : ""}</div>}
           {darf && !erledigt && (
             <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 4, fontSize: 13 }}>
-              {!a.eingabe && a.frist?.n && <label style={{ display: "flex", gap: 6, alignItems: "center", color: "var(--text2)" }}>
+              {!a.eingabe && a.frist?.n && <label style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--text2)" }}>
                 <input type="checkbox" checked={!!s.frist_manuell} onChange={e => onAendern({ ...s, frist_manuell: e.target.checked, frist: e.target.checked ? f?.datum || null : s.frist }, { sofort: true })} />
                 Frist aus dem Vertrag oder abweichend</label>}
               {(s.frist_manuell || a.eingabe) && <input className="kb-eingabe" type="date" aria-label="Frist" style={{ width: 160, height: 32 }} value={s.frist || ""} onChange={e => onAendern({ ...s, frist: e.target.value || null })} />}
@@ -322,7 +322,7 @@ function SchreibenDetail({ s, alle, nachtraege, darf, kiAktiv, speicher, projekt
         <div style={{ display: "grid", gap: 4, fontSize: 13 }}>
           {bezug && <button className="kb-knopf leise klein" style={{ justifySelf: "start" }} onClick={() => onOeffnen(bezug.id)}><CornerDownRight size={16} strokeWidth={1.5} aria-hidden="true" /> Bezug: {nr(bezug)} {artLabel(bezug.art)} vom {datumText(bezug.versand?.am || bezug.datum)}</button>}
           {folge.map(x => <button key={x.id} className="kb-knopf leise klein" style={{ justifySelf: "start" }} onClick={() => onOeffnen(x.id)}><CornerDownRight size={16} strokeWidth={1.5} aria-hidden="true" /> Folge: {nr(x)} {artLabel(x.art)} · {STATUS_LABEL[x.status]}</button>)}
-          {nachtrag && <span style={{ color: "var(--text2)", padding: "0 10px" }}>Nachtrag {nachtrag.nummer}: {nachtrag.titel}{nachtrag.angemeldet_am ? ` · angemeldet am ${datumText(nachtrag.angemeldet_am)}` : ""}</span>}
+          {nachtrag && <span style={{ color: "var(--text2)", padding: "0 12px" }}>Nachtrag {nachtrag.nummer}: {nachtrag.titel}{nachtrag.angemeldet_am ? ` · angemeldet am ${datumText(nachtrag.angemeldet_am)}` : ""}</span>}
         </div>
       )}
       {darf && !storniert && !erledigt && (a.folge?.length || (s.art === "behinderung" && st === "laufend")) && (
@@ -355,7 +355,7 @@ function SchreibenDetail({ s, alle, nachtraege, darf, kiAktiv, speicher, projekt
           })()}
           <section style={{ display: "grid", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Text</h3>
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Text</h3>
               {bearbeitbar && s.art !== "frei" && <Knopf klein leise Icon={RotateCcw} onClick={() => onAendern({ ...s, text: textEntwurf(s, ctx) })}>Aus den Angaben neu</Knopf>}
             </div>
             {bearbeitbar && kiAktiv && sd.rufeKi && (
@@ -391,7 +391,7 @@ function SchreibenDetail({ s, alle, nachtraege, darf, kiAktiv, speicher, projekt
 
       <section style={{ display: "grid", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 500, flex: 1 }}>Anlagen</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 500, flex: 1 }}>Anlagen</h3>
           {darf && !storniert && <><input ref={datei} type="file" multiple hidden onChange={e => e.target.files?.length && anlageHochladen([...e.target.files])} />
             <Knopf klein leise Icon={Upload} onClick={() => datei.current?.click()}>{aus ? "Rückschein oder Anlage" : "Scan des Schreibens"}</Knopf></>}
         </div>

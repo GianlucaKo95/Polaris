@@ -52,12 +52,12 @@ export function ErstePinAbfrageScreen({ profil, session, pflicht, onFertig }) {
   return (
     <div style={{ background:"var(--bg)", minHeight:"100dvh", display:"flex",
       flexDirection:"column", alignItems:"center", justifyContent:"center",
-      padding:"17px 20px",
-      paddingTop:"calc(17px + env(safe-area-inset-top))",
-      paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
-      <div style={{ textAlign:"center", marginBottom:23 }}>
-        <div style={{ fontWeight:900, fontSize:28, letterSpacing:-1.5, color:"var(--text)" }}>
-          {document.documentElement.dataset.layout === "desktop" ? <PolarisMarke groesse={32} wortGroesse={24} /> : <><span style={{ color:"var(--yellow)" }}>★</span> POLARIS</>}
+      padding:"16px 20px",
+      paddingTop:"calc(16px + env(safe-area-inset-top))",
+      paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
+      <div style={{ textAlign:"center", marginBottom:24 }}>
+        <div style={{ fontWeight: 600, fontSize:28, letterSpacing:-1.5, color:"var(--text)" }}>
+          <PolarisMarke groesse={32} wortGroesse={24} />
         </div>
       </div>
       <div style={{ background:"var(--surface)", borderRadius:20, padding:20,
@@ -66,10 +66,10 @@ export function ErstePinAbfrageScreen({ profil, session, pflicht, onFertig }) {
           display:"flex", alignItems:"center", justifyContent:"center", marginBottom:12 }}>
           <Lock size={20} color="var(--ydark)" />
         </div>
-        <div style={{ fontWeight:800, fontSize:18, color:"var(--text)", marginBottom:6 }}>
+        <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)", marginBottom:8 }}>
           App-Sperre einrichten
         </div>
-        <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14, lineHeight:1.5 }}>
+        <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16, lineHeight:1.5 }}>
           {pflicht
             ? "Dein Unternehmen verlangt einen 4-stelligen Code, damit niemand sonst die App auf diesem Gerät öffnen kann."
             : `Schütze die App mit einem 4-stelligen Code, falls ${document.documentElement.dataset.layout === "desktop" ? "das Gerät" : "das Handy"} in fremde Hände gerät. Du kannst das auch später jederzeit in "Mein Profil" einrichten.`}
@@ -77,12 +77,12 @@ export function ErstePinAbfrageScreen({ profil, session, pflicht, onFertig }) {
 
         {fehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-            padding:"7px 14px", marginBottom:12, fontSize:13,
+            padding:"8px 16px", marginBottom:12, fontSize:13,
             border:"1px solid var(--red)",
-            display:"flex", alignItems:"center", gap:6 }}><CircleX size={14} /> {fehler}</div>
+            display:"flex", alignItems:"center", gap:8 }}><CircleX size={14} /> {fehler}</div>
         )}
 
-        <div style={{ display:"flex", gap:8, marginBottom:14 }}>
+        <div style={{ display:"flex", gap:8, marginBottom:16 }}>
           {/* letterSpacing nur bei tatsächlicher Eingabe — sonst sprengt es den
               Platzhaltertext ("Wiederholen") in der schmalen Hälfte des Feldes. */}
           <input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,4))}
@@ -90,22 +90,22 @@ export function ErstePinAbfrageScreen({ profil, session, pflicht, onFertig }) {
             style={{ flex:1, minWidth:0, textAlign:"center", letterSpacing: pin ? 6 : "normal",
               background:"var(--surface2)",
               color:"var(--text)", border:"1.5px solid var(--border)", borderRadius:10,
-              padding:"12px 8px", fontSize:15, boxSizing:"border-box", fontFamily:"inherit" }} />
+              padding:"12px 8px", fontSize:16, boxSizing:"border-box", fontFamily:"inherit" }} />
           <input value={pin2} onChange={e=>setPin2(e.target.value.replace(/\D/g,"").slice(0,4))}
             placeholder="Wiederholen" type="password" inputMode="numeric" maxLength={4}
             onKeyDown={e => e.key==="Enter" && pinEinrichten()}
             style={{ flex:1, minWidth:0, textAlign:"center", letterSpacing: pin2 ? 6 : "normal",
               background:"var(--surface2)",
               color:"var(--text)", border:`1.5px solid ${pin2 && pin !== pin2 ? "var(--red)" : "var(--border)"}`,
-              borderRadius:10, padding:"12px 8px", fontSize:15, boxSizing:"border-box", fontFamily:"inherit" }} />
+              borderRadius:10, padding:"12px 8px", fontSize:16, boxSizing:"border-box", fontFamily:"inherit" }} />
         </div>
 
         <button onClick={pinEinrichten} disabled={!valid || speichert}
           style={{ width:"100%", background: valid ? "var(--yellow)" : "var(--surface2)",
-            color: valid ? "#1a1200" : "var(--muted)", border:"none",
-            borderRadius:12, padding:15, fontWeight:800, fontSize:15,
+            color: valid ? "var(--auf-haupt)" : "var(--muted)", border:"none",
+            borderRadius:12, padding:16, fontWeight: 600, fontSize:16,
             cursor: valid ? "pointer" : "default", fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           {speichert ? "Wird eingerichtet…" : <>PIN einrichten <ArrowRight size={15} /></>}
         </button>
 

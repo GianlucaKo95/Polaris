@@ -62,65 +62,65 @@ export function KundenMangelMelden({ token, onClose }) {
         display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
       <div onClick={e => e.stopPropagation()}
         style={{ background:"var(--bg)", width:"100%", maxWidth:480,
-          borderRadius:"16px 16px 0 0", padding:"18px 16px",
+          borderRadius:"16px 16px 0 0", padding:"20px 16px",
           maxHeight:"85dvh", overflowY:"auto",
-          paddingBottom:"calc(18px + env(safe-area-inset-bottom))" }}>
+          paddingBottom:"calc(20px + env(safe-area-inset-bottom))" }}>
 
         {gesendet ? (
           <div style={{ textAlign:"center", padding:"20px 0" }}>
-            <CircleCheck size={40} strokeWidth={1.5} color="var(--green)" style={{ marginBottom:10 }} />
-            <div style={{ fontWeight:800, fontSize:16, color:"var(--text)", marginBottom:6 }}>
+            <CircleCheck size={40} strokeWidth={1.5} color="var(--green)" style={{ marginBottom:12 }} />
+            <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)", marginBottom:8 }}>
               Danke für die Meldung
             </div>
-            <div style={{ color:"var(--muted)", fontSize:13, lineHeight:1.4, marginBottom:18 }}>
+            <div style={{ color:"var(--muted)", fontSize:13, lineHeight:1.4, marginBottom:20 }}>
               Der Bauleiter wurde über den Mangel informiert.
             </div>
             <button onClick={onClose}
-              style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                padding:14, fontWeight:800, cursor:"pointer", fontSize:14,
+              style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                padding:16, fontWeight: 600, cursor:"pointer", fontSize:14,
                 fontFamily:"inherit", width:"100%" }}>Schließen</button>
           </div>
         ) : (
           <>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:4 }}>
-              <div style={{ fontWeight:800, fontSize:16, color:"var(--text)" }}>Mangel melden</div>
+              <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)" }}>Mangel melden</div>
               <button onClick={onClose}
                 style={{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", padding:4 }}>
                 <X size={18} />
               </button>
             </div>
-            <div style={{ color:"var(--muted)", fontSize:12.5, marginBottom:14, lineHeight:1.4 }}>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16, lineHeight:1.4 }}>
               Ist dir etwas aufgefallen (Riss, Schaden, fehlende Arbeit)? Kurz beschreiben, optional ein Foto —
               der Bauleiter sieht die Meldung in seiner Mängelliste.
             </div>
 
-            <div style={{ marginBottom:10 }}>
-              <label style={{ display:"block", fontSize:11.5, fontWeight:700, color:"var(--muted)",
-                textTransform:"uppercase", letterSpacing:0.3, marginBottom:5 }}>Was ist los? *</label>
+            <div style={{ marginBottom:12 }}>
+              <label style={{ display:"block", fontSize:12, fontWeight: 600, color:"var(--muted)",
+                marginBottom:4 }}>Was ist los? *</label>
               <input value={titel} onChange={e=>setTitel(e.target.value)} maxLength={200}
                 placeholder="z.B. Riss in der Wand im Flur" autoFocus
                 style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:11,
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:12,
                   fontSize:14, boxSizing:"border-box", fontFamily:"inherit" }} />
             </div>
 
-            <div style={{ marginBottom:10 }}>
-              <label style={{ display:"block", fontSize:11.5, fontWeight:700, color:"var(--muted)",
-                textTransform:"uppercase", letterSpacing:0.3, marginBottom:5 }}>Details (optional)</label>
+            <div style={{ marginBottom:12 }}>
+              <label style={{ display:"block", fontSize:12, fontWeight: 600, color:"var(--muted)",
+                marginBottom:4 }}>Details (optional)</label>
               <textarea rows={3} value={beschreibung} onChange={e=>setBeschreibung(e.target.value)} maxLength={2000}
                 placeholder="Wo genau, seit wann aufgefallen…"
                 style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:11,
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:12,
                   fontSize:13, resize:"none", boxSizing:"border-box", fontFamily:"inherit" }} />
             </div>
 
             <div style={{ marginBottom:12 }}>
-              <label style={{ display:"block", fontSize:11.5, fontWeight:700, color:"var(--muted)",
-                textTransform:"uppercase", letterSpacing:0.3, marginBottom:5 }}>Name/Telefon (optional)</label>
+              <label style={{ display:"block", fontSize:12, fontWeight: 600, color:"var(--muted)",
+                marginBottom:4 }}>Name/Telefon (optional)</label>
               <input value={kontakt} onChange={e=>setKontakt(e.target.value)} maxLength={200}
                 placeholder="Für Rückfragen"
                 style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:11,
+                  border:"1.5px solid var(--border)", borderRadius:10, padding:12,
                   fontSize:14, boxSizing:"border-box", fontFamily:"inherit" }} />
             </div>
 
@@ -131,7 +131,7 @@ export function KundenMangelMelden({ token, onClose }) {
                 style={{ background:"var(--surface2)", color:"var(--muted)",
                   border:"1.5px dashed var(--border)", borderRadius:10,
                   padding:"8px 16px", cursor:"pointer", fontSize:12,
-                  fontFamily:"inherit", display:"flex", alignItems:"center", gap:6 }}>
+                  fontFamily:"inherit", display:"flex", alignItems:"center", gap:8 }}>
                 <Camera size={14} />Foto hinzufügen
               </button>
               <input ref={pdfRef} type="file" accept="application/pdf"
@@ -140,29 +140,29 @@ export function KundenMangelMelden({ token, onClose }) {
                 style={{ background:"var(--surface2)", color:"var(--muted)",
                   border:"1.5px dashed var(--border)", borderRadius:10,
                   padding:"8px 16px", cursor:"pointer", fontSize:12,
-                  fontFamily:"inherit", display:"flex", alignItems:"center", gap:6 }}>
+                  fontFamily:"inherit", display:"flex", alignItems:"center", gap:8 }}>
                 <Paperclip size={14} />PDF anhängen
               </button>
             </div>
 
             {fotos.length > 0 && (
-              <div style={{ display:"flex", gap:6, marginTop:10, flexWrap:"wrap" }}>
+              <div style={{ display:"flex", gap:8, marginTop:12, flexWrap:"wrap" }}>
                 {fotos.map((url, i) => (
                   <div key={i} style={{ position:"relative" }}>
                     <img src={url} alt="" style={{ width:56, height:56, borderRadius:8, objectFit:"cover" }} />
                     <button onClick={() => setFotos(p => p.filter((_, j) => j !== i))}
                       style={{ position:"absolute", top:-4, right:-4, width:18, height:18, borderRadius:9,
-                        background:"var(--red)", color:"#fff", border:"none", cursor:"pointer", fontSize:10, padding:0 }}>✕</button>
+                        background:"var(--red)", color:"#fff", border:"none", cursor:"pointer", fontSize:12, padding:0 }}>✕</button>
                   </div>
                 ))}
               </div>
             )}
 
             {dokumente.length > 0 && (
-              <div style={{ marginTop:10 }}>
+              <div style={{ marginTop:12 }}>
                 {dokumente.map((_, i) => (
                   <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-                    background:"var(--surface2)", borderRadius:8, padding:"6px 10px", marginBottom:5 }}>
+                    background:"var(--surface2)", borderRadius:8, padding:"8px 12px", marginBottom:4 }}>
                     <span style={{ fontSize:12, color:"var(--text)" }}>PDF-Dokument {i + 1}</span>
                     <button onClick={() => setDokumente(p => p.filter((_, j) => j !== i))}
                       style={{ background:"none", border:"none", color:"var(--red)", cursor:"pointer", padding:0, display:"flex" }}>
@@ -175,23 +175,23 @@ export function KundenMangelMelden({ token, onClose }) {
 
             {fehler && (
               <div style={{ background:"var(--rbg)", border:"1px solid var(--red)", borderRadius:10,
-                color:"var(--red)", fontSize:12.5, padding:"8px 12px", marginTop:12,
-                display:"flex", alignItems:"center", gap:6 }}>
+                color:"var(--red)", fontSize:13, padding:"8px 12px", marginTop:12,
+                display:"flex", alignItems:"center", gap:8 }}>
                 <TriangleAlert size={13} />{fehler}
               </div>
             )}
 
-            <div style={{ display:"flex", gap:10, marginTop:16 }}>
+            <div style={{ display:"flex", gap:12, marginTop:16 }}>
               <button onClick={onClose}
                 style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                  border:"1.5px solid var(--border)", padding:14, cursor:"pointer",
+                  border:"1.5px solid var(--border)", padding:16, cursor:"pointer",
                   fontFamily:"inherit", fontWeight:600 }}>Abbrechen</button>
               <button onClick={absenden} disabled={!titel.trim() || laedt}
                 style={{ flex:2, background: titel.trim() && !laedt ? "var(--yellow)" : "var(--surface2)",
-                  color: titel.trim() && !laedt ? "#1a1200" : "var(--muted)",
-                  border:"none", padding:14, fontWeight:800,
+                  color: titel.trim() && !laedt ? "var(--auf-haupt)" : "var(--muted)",
+                  border:"none", padding:16, fontWeight: 600,
                   cursor: titel.trim() && !laedt ? "pointer" : "default", fontSize:14,
-                  fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                  fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 {laedt ? <><Spinner size={14} /> Sende…</> : "Melden"}
               </button>
             </div>

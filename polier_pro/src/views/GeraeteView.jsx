@@ -20,10 +20,10 @@ const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums
 const STAND_FARBE = { ueberfaellig: "var(--red)", offen: "var(--red)", bald: "var(--akzent)", ok: "var(--green)" };
 const STAND_TEXT = { ueberfaellig: "überfällig", offen: "nie geprüft", bald: "bald fällig", ok: "gültig" };
 
-const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
+const feld = { boxSizing: "border-box", width: "100%", height: 36, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
   border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 14 };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap",
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)",
   fontWeight: haupt ? 500 : 400 });
 const abschnitt = { borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 };
@@ -112,7 +112,7 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
             <button key={k} className="desk-nav" aria-pressed={filter === k} onClick={() => setFilter(k)}
               style={{ height: 32, padding: "0 12px", borderRadius: 6, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 14,
                 background: filter === k ? "var(--surface2)" : "none", color: filter === k ? "var(--text)" : "var(--text2)", fontWeight: filter === k ? 500 : 400,
-                display: "flex", gap: 6 }}>
+                display: "flex", gap: 8 }}>
               {l} <span style={{ ...zahl, color: k === "pruefung" && n ? "var(--red)" : "var(--muted)" }}>{n}</span>
             </button>
           );
@@ -131,7 +131,7 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
             <thead>
               <tr style={{ textAlign: "left", color: "var(--text2)", fontSize: 13 }}>
                 {["Inv.-Nr.", "Gerät", "Standort", "Nächste Prüfung", "Tagessatz"].map((h, i) => (
-                  <th key={h} style={{ padding: "10px 8px", paddingLeft: i === 0 ? 16 : 8, paddingRight: i === 4 ? 16 : 8, fontWeight: 400,
+                  <th key={h} style={{ padding: "12px 8px", paddingLeft: i === 0 ? 16 : 8, paddingRight: i === 4 ? 16 : 8, fontWeight: 400,
                     borderBottom: "1px solid var(--border2)", textAlign: i === 4 ? "right" : "left", whiteSpace: "nowrap" }}>{h}</th>
                 ))}
               </tr>
@@ -143,12 +143,12 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
                   <tr key={g.id} className="desk-zeile" onClick={() => waehlen(g.id)}
                     style={{ borderTop: "1px solid var(--border)", cursor: "pointer", background: aktiv ? "var(--bg)" : undefined,
                       boxShadow: aktiv ? "inset 2px 0 0 var(--akzent)" : undefined }}>
-                    <td style={{ padding: "10px 8px 10px 16px", ...zahl, fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>{g.inventarnr || "–"}</td>
-                    <td style={{ padding: "10px 8px" }}>{g.bezeichnung}{g.kategorie && <span style={{ color: "var(--muted)" }}> · {g.kategorie}</span>}</td>
-                    <td style={{ padding: "10px 8px", color: g.status === "einsatz" ? "var(--text)" : "var(--text2)" }}>
+                    <td style={{ padding: "12px 8px 12px 16px", ...zahl, fontSize: 13, color: "var(--text2)", whiteSpace: "nowrap" }}>{g.inventarnr || "–"}</td>
+                    <td style={{ padding: "12px 8px" }}>{g.bezeichnung}{g.kategorie && <span style={{ color: "var(--muted)" }}> · {g.kategorie}</span>}</td>
+                    <td style={{ padding: "12px 8px", color: g.status === "einsatz" ? "var(--text)" : "var(--text2)" }}>
                       {g.status === "einsatz" ? projektName(g.projekt_id) : GERAETE_STATUS[g.status]}
                     </td>
-                    <td style={{ padding: "10px 8px" }}>
+                    <td style={{ padding: "12px 8px" }}>
                       {pruef ? (
                         <>
                           <span style={{ display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
@@ -156,11 +156,11 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
                             <span style={{ ...zahl, fontSize: 13 }}>{pruef.faellig ? datumDe(pruef.faellig) : "nie geprüft"}</span>
                             {pruef.faellig && pruef.stand !== "ok" && <span style={{ fontSize: 13, color: STAND_FARBE[pruef.stand] }}>{STAND_TEXT[pruef.stand]}</span>}
                           </span>
-                          <span style={{ display: "block", marginLeft: 14, fontSize: 13, color: "var(--muted)" }}>{pruef.label}</span>
+                          <span style={{ display: "block", marginLeft: 16, fontSize: 13, color: "var(--muted)" }}>{pruef.label}</span>
                         </>
                       ) : <span style={{ color: "var(--muted)" }}>keine</span>}
                     </td>
-                    <td style={{ padding: "10px 16px 10px 8px", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{tagessatz(g, grundlagen) ? eur(tagessatz(g, grundlagen)) : "–"}</td>
+                    <td style={{ padding: "12px 16px 12px 8px", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{tagessatz(g, grundlagen) ? eur(tagessatz(g, grundlagen)) : "–"}</td>
                   </tr>
                 );
               })}
@@ -169,13 +169,13 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
         ) : (
           sichtbar.map(({ g, pruef }, i) => (
             <button key={g.id} onClick={() => waehlen(g.id)}
-              style={{ display: "flex", width: "100%", textAlign: "left", gap: 12, alignItems: "center", padding: "12px 14px", background: "none", border: "none",
+              style={{ display: "flex", width: "100%", textAlign: "left", gap: 12, alignItems: "center", padding: "12px 16px", background: "none", border: "none",
                 borderTop: i ? "1px solid var(--border)" : "none", fontFamily: "inherit", color: "var(--text)", cursor: "pointer" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 15 }}>{g.bezeichnung} <span style={{ ...zahl, color: "var(--muted)", fontSize: 13 }}>{g.inventarnr}</span></div>
+                <div style={{ fontSize: 16 }}>{g.bezeichnung} <span style={{ ...zahl, color: "var(--muted)", fontSize: 13 }}>{g.inventarnr}</span></div>
                 <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 2 }}>{g.status === "einsatz" ? projektName(g.projekt_id) : GERAETE_STATUS[g.status]}</div>
               </div>
-              {pruef && pruef.stand !== "ok" && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text2)" }}><Punkt stand={pruef.stand} />{STAND_TEXT[pruef.stand]}</span>}
+              {pruef && pruef.stand !== "ok" && <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text2)" }}><Punkt stand={pruef.stand} />{STAND_TEXT[pruef.stand]}</span>}
             </button>
           ))
         )}
@@ -202,7 +202,7 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
           </button>
         )}
         <input value={g.bezeichnung} disabled={stamm} onChange={e => aendern({ bezeichnung: e.target.value })} placeholder="Bezeichnung, z. B. Mobilbagger 14 t" aria-label="Bezeichnung"
-          className="desk-feld" style={{ ...feld, height: 40, fontSize: 18, fontWeight: 500, border: "1px solid transparent", padding: "0 6px", marginLeft: -6, width: "calc(100% + 6px)" }} />
+          className="desk-feld" style={{ ...feld, height: 40, fontSize: 18, fontWeight: 500, border: "1px solid transparent", padding: "0 8px", marginLeft: -8, width: "calc(100% + 6px)" }} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
           <div><label style={label}>Inventarnummer</label><input value={g.inventarnr || ""} disabled={stamm} onChange={e => aendern({ inventarnr: e.target.value })} style={{ ...feld, ...zahl }} /></div>
           <div><label style={label}>Kategorie</label><input value={g.kategorie || ""} disabled={stamm} onChange={e => aendern({ kategorie: e.target.value })} placeholder="Erdbau, Hebezeug …" style={feld} /></div>
@@ -238,19 +238,19 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
             <div key={p.art} style={{ display: "grid", gridTemplateColumns: "96px minmax(0,1fr) auto", gap: 8, alignItems: "center", marginBottom: 12 }}>
               <div style={{ minWidth: 0, gridColumn: "1 / -1" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Punkt stand={p.stand} />{p.label}</div>
-                <div style={{ fontSize: 13, color: "var(--text2)", marginLeft: 14 }}>
+                <div style={{ fontSize: 13, color: "var(--text2)", marginLeft: 16 }}>
                   {p.faellig ? <>fällig <span style={zahl}>{datumDe(p.faellig)}</span>{p.stand !== "ok" && `, ${STAND_TEXT[p.stand]}`}</> : STAND_TEXT[p.stand]}
                 </div>
               </div>
               <label title="Intervall in Monaten" style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <input type="number" min="1" value={p.intervall_monate || ""} disabled={stamm} aria-label={`${p.label}: Intervall in Monaten`}
                   onChange={e => aendern({ pruefungen: g.pruefungen.map(x => x.art === p.art ? { ...x, intervall_monate: Number(e.target.value) || null } : x) })}
-                  style={{ ...feld, ...zahl, padding: "0 6px", textAlign: "right" }} /><span style={{ fontSize: 13, color: "var(--muted)" }}>Mon.</span>
+                  style={{ ...feld, ...zahl, padding: "0 8px", textAlign: "right" }} /><span style={{ fontSize: 13, color: "var(--muted)" }}>Mon.</span>
               </label>
               <input type="date" value={p.zuletzt || ""} disabled={nurLesen} aria-label={`${p.label}: zuletzt geprüft`}
                 onChange={e => aendern({ pruefungen: g.pruefungen.map(x => x.art === p.art ? { ...x, zuletzt: e.target.value || null } : x) })}
-                style={{ ...feld, ...zahl, padding: "0 6px" }} />
-              {!nurLesen && g.id ? <button onClick={() => geprueft(p.art)} title="Heute geprüft" style={{ ...knopf(), padding: "0 10px" }}>Heute</button> : <span />}
+                style={{ ...feld, ...zahl, padding: "0 8px" }} />
+              {!nurLesen && g.id ? <button onClick={() => geprueft(p.art)} title="Heute geprüft" style={{ ...knopf(), padding: "0 12px" }}>Heute</button> : <span />}
             </div>
           ))}
           {!stamm && fehlendeArten.length > 0 && (
@@ -291,14 +291,14 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
               <tbody>
                 {miete.slice().reverse().map((z, i) => (
                   <tr key={i} style={{ borderTop: i ? "1px solid var(--border)" : "none" }}>
-                    <td style={{ padding: "6px 0" }}>{projektName(z.projekt_id)}<div style={{ color: "var(--muted)", ...zahl }}>{datumDe(z.von)} – {datumDe(z.bis)}</div></td>
-                    <td style={{ padding: "6px 0", textAlign: "right", ...zahl, color: "var(--text2)" }}>{z.tage} T</td>
-                    <td style={{ padding: "6px 0 6px 12px", textAlign: "right", ...zahl }}>{eur(z.betrag)}</td>
+                    <td style={{ padding: "8px 0" }}>{projektName(z.projekt_id)}<div style={{ color: "var(--muted)", ...zahl }}>{datumDe(z.von)} – {datumDe(z.bis)}</div></td>
+                    <td style={{ padding: "8px 0", textAlign: "right", ...zahl, color: "var(--text2)" }}>{z.tage} T</td>
+                    <td style={{ padding: "8px 0 8px 12px", textAlign: "right", ...zahl }}>{eur(z.betrag)}</td>
                   </tr>
                 ))}
                 <tr style={{ borderTop: "1px solid var(--border2)" }}>
-                  <td style={{ padding: "6px 0", color: "var(--text2)" }}>Summe interne Miete</td><td />
-                  <td style={{ padding: "6px 0 6px 12px", textAlign: "right", ...zahl, fontWeight: 500 }}>{eur(summeMiete(miete))}</td>
+                  <td style={{ padding: "8px 0", color: "var(--text2)" }}>Summe interne Miete</td><td />
+                  <td style={{ padding: "8px 0 8px 12px", textAlign: "right", ...zahl, fontWeight: 500 }}>{eur(summeMiete(miete))}</td>
                 </tr>
               </tbody>
             </table>
@@ -308,7 +308,7 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
         <div style={abschnitt}>
           <div style={abschnittTitel}>Wartung und Reparaturen</div>
           {(g.wartungen || []).slice().sort((a, b) => b.datum.localeCompare(a.datum)).map((w, i) => (
-            <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderTop: i ? "1px solid var(--border)" : "none", fontSize: 13 }}>
+            <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderTop: i ? "1px solid var(--border)" : "none", fontSize: 13 }}>
               <span style={{ ...zahl, color: "var(--text2)" }}>{datumDe(w.datum)}</span>
               <span style={{ flex: 1 }}>{w.text}</span>
               {Number(w.kosten) > 0 && <span style={zahl}>{eur(Number(w.kosten))}</span>}
@@ -316,20 +316,20 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
           ))}
           {!nurLesen && (
             <div style={{ display: "grid", gridTemplateColumns: "132px 1fr 96px auto", gap: 8, marginTop: 8 }}>
-              <input type="date" value={wartung.datum} onChange={e => setWartung(w => ({ ...w, datum: e.target.value }))} aria-label="Datum" style={{ ...feld, ...zahl, padding: "0 6px" }} />
+              <input type="date" value={wartung.datum} onChange={e => setWartung(w => ({ ...w, datum: e.target.value }))} aria-label="Datum" style={{ ...feld, ...zahl, padding: "0 8px" }} />
               <input value={wartung.text} onChange={e => setWartung(w => ({ ...w, text: e.target.value }))} placeholder="Ölwechsel, Hydraulikschlauch …" aria-label="Arbeit" style={feld} />
               <input type="number" min="0" step="0.01" value={wartung.kosten} onChange={e => setWartung(w => ({ ...w, kosten: e.target.value }))} placeholder="€" aria-label="Kosten" style={{ ...feld, ...zahl, textAlign: "right" }} />
               <button disabled={!wartung.text.trim()} onClick={() => {
                 aendern({ wartungen: [...(g.wartungen || []), { datum: wartung.datum, text: wartung.text.trim(), kosten: Number(wartung.kosten) || 0 }] });
                 setWartung({ datum: heute, text: "", kosten: "" });
-              }} style={{ ...knopf(), padding: "0 10px" }} aria-label="Wartung eintragen"><Plus size={16} strokeWidth={1.5} /></button>
+              }} style={{ ...knopf(), padding: "0 12px" }} aria-label="Wartung eintragen"><Plus size={16} strokeWidth={1.5} /></button>
             </div>
           )}
         </div>
 
         <div style={abschnitt}>
           <label style={label}>Notiz</label>
-          <textarea value={g.notiz || ""} disabled={nurLesen} onChange={e => aendern({ notiz: e.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 10px", resize: "vertical" }} />
+          <textarea value={g.notiz || ""} disabled={nurLesen} onChange={e => aendern({ notiz: e.target.value })} rows={2} style={{ ...feld, height: "auto", padding: "8px 12px", resize: "vertical" }} />
         </div>
 
         {!nurLesen && (
@@ -345,7 +345,7 @@ export function GeraeteView({ geraeteApi, projekte = [], grundlagen, darfBearbei
             {meldung && <span style={{ fontSize: 13, color: "var(--text2)" }}>{meldung}</span>}
             {g.id && darfStammdaten && (
               <button onClick={async () => { if (window.confirm(`„${g.bezeichnung}“ endgültig löschen? Die Einsatzhistorie geht verloren, besser „Ausgemustert“ setzen.`) && await loeschen(g.id)) { setAuswahlId(null); setEntwurf(null); } }}
-                style={{ ...knopf(), marginLeft: "auto", border: "none", background: "none", color: "var(--muted)", padding: "0 6px" }} aria-label="Gerät löschen"><Trash2 size={16} strokeWidth={1.5} /></button>
+                style={{ ...knopf(), marginLeft: "auto", border: "none", background: "none", color: "var(--muted)", padding: "0 8px" }} aria-label="Gerät löschen"><Trash2 size={16} strokeWidth={1.5} /></button>
             )}
           </div>
         )}

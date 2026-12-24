@@ -26,7 +26,7 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
   const [kiErfolg,  setKiErfolg]  = useState(false);
   const [poliere,            setPoliere]            = useState([]);
   const [zugewiesenePoliere, setZugewiesenePoliere] = useState(new Set());
-  const FARBEN = ["#F5C400","#4A9EE0","#2EAF6A","#C45C2A","#9B59B6","#E84393"];
+  const FARBEN = ["var(--akzent)","#4A9EE0","#2EAF6A","#C45C2A","#9B59B6","#E84393"];
   const valid = p.name.trim().length > 0;
 
   // Lädt die Liste aller Polier-Nutzer der Firma plus (beim Bearbeiten) den
@@ -115,26 +115,26 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
       WebkitOverflowScrolling:"touch" }}>
 
       {/* Header */}
-      <div style={{ background:"var(--surface)", padding:"10px 18px",
-        paddingTop:"calc(14px + env(safe-area-inset-top))",
+      <div style={{ background:"var(--surface)", padding:"12px 20px",
+        paddingTop:"calc(16px + env(safe-area-inset-top))",
         borderBottom:"3px solid var(--yellow)", position:"sticky", top:0,
         zIndex:10, display:"flex", justifyContent:"space-between",
         alignItems:"center" }}>
-        <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:17,
+        <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:18,
           display:"flex", alignItems:"center", gap:8 }}>
           {initial?.name ? <><Pencil size={15} /> Baustelle bearbeiten</> : <><Plus size={15} /> Neue Baustelle</>}
         </div>
         <button onClick={async () => { if (await schutz.pruefen()) onClose(); }}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-            color:"var(--text)", borderRadius:8, padding:"6px 14px",
+            color:"var(--text)", borderRadius:8, padding:"8px 16px",
             cursor:"pointer", fontSize:14, fontFamily:"inherit", display:"flex" }}><X size={15} /></button>
       </div>
 
       <div style={{ padding:"20px 16px 100px" }}>
 
         {!istDesktop && <div style={{ display:"flex", justifyContent:"space-between",
-          alignItems:"center", marginBottom:13 }}>
-          <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:17,
+          alignItems:"center", marginBottom:12 }}>
+          <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:18,
             display:"flex", alignItems:"center", gap:8 }}>
             {initial?.name ? <><Pencil size={15} /> Baustelle bearbeiten</> : <><Plus size={15} /> Neue Baustelle</>}
           </div>
@@ -160,26 +160,26 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
         {!initial && istAdmin && (
           <div style={{ background:"var(--surface)", border:"1px solid var(--border)",
             borderRadius:12, padding:12, marginBottom:16 }}>
-            <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:6,
-              display:"flex", alignItems:"center", gap:6 }}>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+              display:"flex", alignItems:"center", gap:8 }}>
               <Sparkles size={14} color="var(--yellow)" /> Per Sprache anlegen
             </div>
             <DiktierFeld label="Diktat" value={kiDiktat} onChange={setKiDiktat} rows={2} />
             <button onClick={kiUebernehmen} disabled={!kiDiktat.trim() || kiLaedt}
               style={{ width:"100%", background: kiDiktat.trim() && !kiLaedt ? "var(--yellow)" : "var(--surface2)",
-                color: kiDiktat.trim() && !kiLaedt ? "#1a1200" : "var(--muted)",
-                border:"none", borderRadius:8, padding:"9px 0", fontWeight:700, fontSize:12.5,
+                color: kiDiktat.trim() && !kiLaedt ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", borderRadius:8, padding:"8px 0", fontWeight: 600, fontSize:13,
                 cursor: kiDiktat.trim() && !kiLaedt ? "pointer" : "default", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {kiLaedt ? <><Spinner size={12} /> Erkenne Felder…</> : "Felder mit KI übernehmen"}
             </button>
             {kiErfolg && (
-              <div style={{ color:"var(--green)", fontSize:11.5, marginTop:6, display:"flex", alignItems:"center", gap:5 }}>
+              <div style={{ color:"var(--green)", fontSize:12, marginTop:8, display:"flex", alignItems:"center", gap:4 }}>
                 <Check size={12} /> Felder unten übernommen — bitte prüfen und ergänzen.
               </div>
             )}
             {kiFehler && (
-              <div style={{ color:"var(--red)", fontSize:11.5, marginTop:6, display:"flex", alignItems:"center", gap:5 }}>
+              <div style={{ color:"var(--red)", fontSize:12, marginTop:8, display:"flex", alignItems:"center", gap:4 }}>
                 <TriangleAlert size={12} />{kiFehler}
               </div>
             )}
@@ -187,14 +187,14 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
         )}
 
         {/* Projekttyp */}
-        <div style={{ marginBottom:13 }}>
+        <div style={{ marginBottom:12 }}>
           <Label>Projekttyp *</Label>
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:6 }}>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:8 }}>
             {Object.entries(PROJEKTTYPEN).map(([key, cfg]) => (
               <div key={key} onClick={() => setP(prev=>({...prev, typ:key}))}
                 style={{ background: p.typ===key ? "var(--ybg)" : "var(--surface2)",
                   border:`2px solid ${p.typ===key ? "var(--yellow)" : "var(--border)"}`,
-                  borderRadius:12, padding:"9px 12px", cursor:"pointer",
+                  borderRadius:12, padding:"8px 12px", cursor:"pointer",
                   display:"flex", alignItems:"center", gap:8,
                   transition:"all 0.15s" }}>
                 {!istDesktop && <span style={{ fontSize:20 }}>{cfg.icon}</span>}
@@ -211,7 +211,7 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
           ["Projektname *",  "name",          "Neubau Wohnanlage Nord"],
           ["Straße + Nr.",   "adresse",       "Musterstraße 1"],
         ].map(([label, key, ph]) => (
-          <div key={key} style={{ marginBottom:9 }}>
+          <div key={key} style={{ marginBottom:8 }}>
             <Label>{label}</Label>
             <input value={p[key]} onChange={e => setP(prev=>({...prev,[key]:e.target.value}))}
               placeholder={ph} style={inputStyle()} />
@@ -221,7 +221,7 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
         {/* PLZ + Ort getrennt — Ort wird für die Wetter-Standortsuche genutzt,
             eine vollständige Straßenadresse ist dafür nicht nötig und führte
             bisher zu missverständlicher Anzeige (Straßenname statt Stadt). */}
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 2fr", gap:10, marginBottom:9 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 2fr", gap:12, marginBottom:8 }}>
           <div>
             <Label>PLZ</Label>
             <input value={p.plz||""} onChange={e => setP(prev=>({...prev,plz:e.target.value}))}
@@ -239,7 +239,7 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
           ["Bauleiter",      "bauleiter",     "Max Mustermann"],
           ["Auftraggeber",   "auftraggeber",  "Muster GmbH"],
         ].map(([label, key, ph]) => (
-          <div key={key} style={{ marginBottom:9 }}>
+          <div key={key} style={{ marginBottom:8 }}>
             <Label>{label}</Label>
             <input value={p[key]} onChange={e => setP(prev=>({...prev,[key]:e.target.value}))}
               placeholder={ph} style={inputStyle()} />
@@ -266,14 +266,14 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
             <textarea value={p.abnahme_vorbehalte || ""} rows={2} placeholder="Vorbehalte, z. B. Restmängel laut Protokoll oder Vertragsstrafe"
               aria-label="Vorbehalte bei der Abnahme" onChange={e => setP(prev => ({ ...prev, abnahme_vorbehalte: e.target.value }))}
               style={{ ...inputStyle(), marginTop:8, resize:"vertical" }} />
-            <div style={{ fontSize:11, color:"var(--muted)", marginTop:4 }}>Ab der Abnahme laufen Gewährleistung und die Rückgabe der Bürgschaften</div>
+            <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>Ab der Abnahme laufen Gewährleistung und die Rückgabe der Bürgschaften</div>
           </div>
         )}
 
         {/* Farbe */}
         <div style={{ marginBottom:12 }}>
           <Label>Projektfarbe</Label>
-          <div style={{ display:"flex", gap:10, marginTop:6 }}>
+          <div style={{ display:"flex", gap:12, marginTop:8 }}>
             {FARBEN.map(f => (
               <div key={f} onClick={() => setP(prev=>({...prev,farbe:f}))}
                 style={{ width:36, height:36, borderRadius:18, background:f,
@@ -288,9 +288,9 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
 
         {/* Subunternehmer */}
         {subs.filter(s=>s.status==="aktiv").length > 0 && (
-          <div style={{ marginBottom:14 }}>
+          <div style={{ marginBottom:16 }}>
             <Label>Subunternehmer zuweisen</Label>
-            <div style={{ display:"flex", flexDirection:"column", gap:6, marginTop:8 }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:8 }}>
               {subs.filter(s=>s.status==="aktiv").map(s => {
                 const aktiv = (p.sub_ids||[]).includes(s.id);
                 return (
@@ -299,15 +299,15 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
                       alignItems:"center",
                       background: aktiv ? "var(--bbg)" : "var(--surface2)",
                       border:`1.5px solid ${aktiv ? "var(--blue)" : "var(--border)"}`,
-                      borderRadius:10, padding:"7px 12px", cursor:"pointer" }}>
+                      borderRadius:10, padding:"8px 12px", cursor:"pointer" }}>
                     <div>
                       <div style={{ color:"var(--text)", fontSize:13,
                         fontWeight: aktiv ? 700 : 400 }}>{s.name}</div>
-                      <div style={{ display:"flex", gap:5, flexWrap:"wrap", marginTop:3 }}>
+                      <div style={{ display:"flex", gap:4, flexWrap:"wrap", marginTop:4 }}>
                         {(s.gewerke||[]).map(k => {
                           const g = ALLE_GEWERKE.find(x=>x.key===k);
                           return g ? (
-                            <span key={k} style={{ color:"var(--muted)", fontSize:10 }}>
+                            <span key={k} style={{ color:"var(--muted)", fontSize:12 }}>
                               {g.icon} {g.label}
                             </span>
                           ) : null;
@@ -328,13 +328,13 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
             (projekt_zugriff), ohne das danach manuell in der
             Nutzerverwaltung nachtragen zu müssen. */}
         {istAdmin && poliere.length > 0 && (
-          <div style={{ marginBottom:14 }}>
+          <div style={{ marginBottom:16 }}>
             <Label>Polier zuweisen</Label>
-            <div style={{ color:"var(--muted)", fontSize:10.5, marginTop:2, marginBottom:8, lineHeight:1.4 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:2, marginBottom:8, lineHeight:1.4 }}>
               Zugewiesene Poliere bekommen automatisch Baustellen-Zugriff für diese Baustelle —
               ohne das zusätzlich in der Nutzerverwaltung nachzutragen.
             </div>
-            <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
               {poliere.map(u => {
                 const aktiv = zugewiesenePoliere.has(u.id);
                 return (
@@ -343,7 +343,7 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
                       alignItems:"center",
                       background: aktiv ? "var(--ybg)" : "var(--surface2)",
                       border:`1.5px solid ${aktiv ? "var(--yellow)" : "var(--border)"}`,
-                      borderRadius:10, padding:"7px 12px", cursor:"pointer" }}>
+                      borderRadius:10, padding:"8px 12px", cursor:"pointer" }}>
                     <div style={{ color:"var(--text)", fontSize:13,
                       fontWeight: aktiv ? 700 : 400 }}>
                       {u.vorname || "—"} {u.nachname || ""}
@@ -360,28 +360,28 @@ export function ProjektFormular({ initial, onSave, onClose, subs = [], speicherF
 
         {speicherFehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:12,
-            padding:"9px 16px", marginBottom:10, fontSize:12,
+            padding:"8px 16px", marginBottom:12, fontSize:12,
             border:"1px solid var(--red)",
-            display:"flex", alignItems:"center", gap:6 }}>
+            display:"flex", alignItems:"center", gap:8 }}>
             <TriangleAlert size={14} /> {speicherFehler}
           </div>
         )}
 
-        <div style={{ display:"flex", gap:10 }}>
+        <div style={{ display:"flex", gap:12 }}>
           <button onClick={async () => { if (await schutz.pruefen()) onClose(); }}
             style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-              border:"1.5px solid var(--border)", borderRadius:12, padding:14,
+              border:"1.5px solid var(--border)", borderRadius:12, padding:16,
               cursor:"pointer", fontFamily:"inherit" }}>
             Abbrechen
           </button>
           <button onClick={speichernKlick} disabled={!valid || wirdGespeichert}
             style={{ flex:2,
               background: valid ? "var(--yellow)" : "var(--surface2)",
-              color: valid ? "#1a1200" : "var(--muted)",
-              border:"none", borderRadius:12, padding:14, fontWeight:800,
-              cursor: valid && !wirdGespeichert ? "pointer" : "default", fontSize:15,
+              color: valid ? "var(--auf-haupt)" : "var(--muted)",
+              border:"none", borderRadius:12, padding:16, fontWeight: 600,
+              cursor: valid && !wirdGespeichert ? "pointer" : "default", fontSize:16,
               fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             {wirdGespeichert ? <><Spinner size={14} /> Speichert…</> : "Speichern"}
           </button>
         </div>

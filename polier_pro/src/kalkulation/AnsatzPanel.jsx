@@ -44,11 +44,11 @@ export function Variablen({ k, geerbt = {}, gesperrt, anwenden, titel = false })
   };
   const nurGeerbt = Object.entries(geerbt).filter(([n]) => !(n in eigene));
   return (
-    <span style={{ display: "flex", gap: 6, alignItems: "center", color: "var(--text2)", flexWrap: "wrap" }}>
+    <span style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--text2)", flexWrap: "wrap" }}>
       Variablen:
       {nurGeerbt.map(([n, w]) => (
         <span key={`g-${n}`} className="kb-zahl" title="Geerbt vom Titel oder Stand; mit gleichem Namen hier überschreiben"
-          style={{ padding: "0 6px", border: "1px dashed var(--border2)", borderRadius: 6, color: "var(--muted)" }}>{n} = {zahl(w, 6)}</span>
+          style={{ padding: "0 8px", border: "1px dashed var(--border2)", borderRadius: 6, color: "var(--muted)" }}>{n} = {zahl(w, 6)}</span>
       ))}
       {Object.entries(eigene).map(([n, w]) => (
         <span key={n} className="kb-zahl" style={{ display: "inline-flex", alignItems: "center", gap: 2, padding: "0 4px", border: "1px solid var(--border2)", borderRadius: 6 }}>
@@ -125,13 +125,13 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
   const epKalk = ergebnis ? epAusSaetzen(ek, saetze) : 0;
 
   return (
-    <section aria-label="Ansätze" style={{ borderTop: "1px solid var(--border2)", marginTop: 10, paddingTop: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
+    <section aria-label="Ansätze" style={{ borderTop: "1px solid var(--border2)", marginTop: 12, paddingTop: 12, display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: 13 }}>
         <strong style={{ fontWeight: 500 }}>Kalkulation {k.oz}</strong>
         <span style={{ color: "var(--text2)" }}>je {k.einheit || "ME"}</span>
         <Variablen k={k} geerbt={geerbt} gesperrt={gesperrt} anwenden={anwenden} />
         <div style={{ flex: 1 }} />
-        <label style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text2)" }} title="Mit manuellem EP bleibt der EP fest; die Ansätze dienen nur zur Information">
+        <label style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--text2)" }} title="Mit manuellem EP bleibt der EP fest; die Ansätze dienen nur zur Information">
           <input type="checkbox" checked={manuell} disabled={gesperrt || !liste.length} onChange={e => extraSetzen({ epManuell: e.target.checked || undefined })} />
           EP manuell
         </label>
@@ -164,7 +164,7 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
             </div>
           );
         })}
-        {!liste.length && <div style={{ padding: "12px 10px", color: "var(--muted)", fontSize: 13 }}>Noch keine Ansätze. Der EP ist ein Festpreis.</div>}
+        {!liste.length && <div style={{ padding: "12px 12px", color: "var(--muted)", fontSize: 13 }}>Noch keine Ansätze. Der EP ist ein Festpreis.</div>}
       </div>
       <datalist id="kb-ressourcen">
         <option value="Mittellohn" />
@@ -181,7 +181,7 @@ export function AnsatzPanel({ k, ansaetze, z, ergebnis, saetze, gesperrt, anwend
         )}
         {!gesperrt && liste.length > 0 && <Knopf klein leise Icon={Save} onClick={alsBaustein}>Als Baustein speichern</Knopf>}
         <div style={{ flex: 1 }} />
-        <div className="kb-zahl" style={{ display: "flex", gap: 14, fontSize: 12.5, color: "var(--text2)", flexWrap: "wrap" }}>
+        <div className="kb-zahl" style={{ display: "flex", gap: 16, fontSize: 13, color: "var(--text2)", flexWrap: "wrap" }}>
           {KOSTENARTEN.filter(ka => ek[ka]).map(ka => <span key={ka}>{KOSTENART_LABEL[ka]} {euro(ek[ka])}</span>)}
           {ergebnis?.stundenJeMe ? <span>{zahl(ergebnis.stundenJeMe, 4)} h</span> : null}
           <span>EK {euro(ergebnis?.summeJeMe)}</span>
@@ -200,7 +200,7 @@ function BausteinWahl({ stammpositionen, einheit, onWahl, onSchliessen }) {
     .sort((a, b) => (String(b.einheit) === String(einheit)) - (String(a.einheit) === String(einheit)) || String(a.bez).localeCompare(String(b.bez)))
     .slice(0, 30);
   return (
-    <div style={{ position: "absolute", bottom: 32, left: 0, zIndex: 30, width: 360, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, boxShadow: "0 8px 24px rgba(22,24,29,0.14)", padding: 6 }}>
+    <div style={{ position: "absolute", bottom: 32, left: 0, zIndex: 30, width: 360, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, boxShadow: "0 8px 24px rgba(22,24,29,0.14)", padding: 8 }}>
       <input autoFocus className="kb-eingabe" placeholder="Baustein suchen" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape") onSchliessen(); if (e.key === "Enter" && treffer[0]) onWahl(treffer[0]); }} style={{ height: 32, marginBottom: 4 }} />
       <div style={{ maxHeight: 260, overflowY: "auto" }}>
         {treffer.map(s => (

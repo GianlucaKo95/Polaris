@@ -106,8 +106,8 @@ export function AufgabenKommentare({ aufgabeId, firmaId, session, profil }) {
 
   return (
     <div style={{ marginBottom:12 }}>
-      <div style={{ color:"var(--muted)", fontWeight:700, fontSize:11, textTransform:"uppercase",
-        letterSpacing:0.4, marginBottom:7 }}>
+      <div style={{ color:"var(--muted)", fontWeight: 600, fontSize:12, 
+        marginBottom:8 }}>
         Kommentare {kommentare.length > 0 && `(${kommentare.length})`}
       </div>
 
@@ -127,11 +127,11 @@ export function AufgabenKommentare({ aufgabeId, firmaId, session, profil }) {
             <div key={k.id} style={{ marginBottom:8, display:"flex", gap:8,
               alignItems:"flex-start", justifyContent:"space-between" }}>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ display:"flex", gap:6, alignItems:"baseline" }}>
-                  <span style={{ fontWeight:700, fontSize:12, color:"var(--text)" }}>
+                <div style={{ display:"flex", gap:8, alignItems:"baseline" }}>
+                  <span style={{ fontWeight: 600, fontSize:12, color:"var(--text)" }}>
                     {namen[k.erstellt_von] || (eigen ? "Ich" : "…")}
                   </span>
-                  <span style={{ fontSize:10.5, color:"var(--muted)" }}>{zeitLabel(k.created_at)}</span>
+                  <span style={{ fontSize:12, color:"var(--muted)" }}>{zeitLabel(k.created_at)}</span>
                 </div>
                 <div style={{ fontSize:13, color:"var(--text)", marginTop:2, wordBreak:"break-word",
                   whiteSpace:"pre-wrap" }}>{k.text}</div>
@@ -150,7 +150,7 @@ export function AufgabenKommentare({ aufgabeId, firmaId, session, profil }) {
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"8px 12px", fontSize:11.5, marginTop:8 }}>{fehler}</div>
+          padding:"8px 12px", fontSize:12, marginTop:8 }}>{fehler}</div>
       )}
 
       <div style={{ display:"flex", gap:8, marginTop:8 }}>
@@ -158,11 +158,11 @@ export function AufgabenKommentare({ aufgabeId, firmaId, session, profil }) {
           onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); senden_(); } }}
           placeholder="Kommentar schreiben…"
           style={{ flex:1, background:"var(--surface)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:10, padding:"9px 12px",
+            border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 12px",
             fontSize:13, fontFamily:"inherit" }} />
         <button onClick={senden_} disabled={!text.trim() || senden}
           style={{ background: text.trim() ? "var(--yellow)" : "var(--surface2)",
-            color: text.trim() ? "#1a1200" : "var(--muted)",
+            color: text.trim() ? "var(--auf-haupt)" : "var(--muted)",
             border:"none", borderRadius:10, width:40, flexShrink:0,
             cursor: text.trim() ? "pointer" : "default",
             display:"flex", alignItems:"center", justifyContent:"center" }}>

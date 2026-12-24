@@ -12,9 +12,9 @@ import { paketeVorschlagen, paketZeilen, anfrageText } from "../lib/anfragen.js"
 
 const z3 = n => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: 3 });
 const knopf = (haupt = false) => ({ height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400, textDecoration: "none",
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400, textDecoration: "none",
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const feld = { boxSizing: "border-box", height: 34, padding: "0 10px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 };
+const feld = { boxSizing: "border-box", height: 34, padding: "0 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 };
 
 export function Anfragen({ positionen, kalkulationspreise, projekt, eigeneFirma, profil, session, stand, setStand, onClose }) {
   const s = stand || {};

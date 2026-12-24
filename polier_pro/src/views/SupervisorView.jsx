@@ -94,18 +94,18 @@ export function SupervisorView({ session }) {
 
   return (
     <div>
-      <div style={{ color:"var(--text)", fontWeight:800, fontSize:16,
-        display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+        display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
         <Crown size={17} /> Supervisor
       </div>
-      <div style={{ color:"var(--muted)", fontSize:12.5, lineHeight:1.5, marginBottom:16 }}>
+      <div style={{ color:"var(--muted)", fontSize:13, lineHeight:1.5, marginBottom:16 }}>
         Legt für eine komplett neue Kundenfirma das allererste Administrator-Konto an.
         Die Person bekommt eine E-Mail mit einem Link zum Passwort-Setzen und richtet
         ihre Firma danach selbst im normalen Onboarding ein — hier wird nur das
         Auth-Konto erzeugt.
       </div>
 
-      <div style={{ background:"var(--surface)", borderRadius:16, padding:14,
+      <div style={{ background:"var(--surface)", borderRadius:16, padding:16,
         border:"1.5px solid var(--border)", marginBottom:20 }}>
         <Label>E-Mail des neuen Administrators</Label>
         <input type="email" value={email} onChange={e => setEmail(e.target.value)}
@@ -114,15 +114,15 @@ export function SupervisorView({ session }) {
 
         {fehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-            padding:"7px 14px", marginTop:10, fontSize:12,
-            border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:6 }}>
+            padding:"8px 16px", marginTop:12, fontSize:12,
+            border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:8 }}>
             <TriangleAlert size={13} /> {fehler}
           </div>
         )}
         {erfolg && (
           <div style={{ background:"var(--gbg)", color:"var(--green)", borderRadius:10,
-            padding:"7px 14px", marginTop:10, fontSize:12, lineHeight:1.4,
-            border:"1px solid var(--green)", display:"flex", alignItems:"flex-start", gap:6 }}>
+            padding:"8px 16px", marginTop:12, fontSize:12, lineHeight:1.4,
+            border:"1px solid var(--green)", display:"flex", alignItems:"flex-start", gap:8 }}>
             <CircleCheckBig size={13} style={{ marginTop:1, flexShrink:0 }} /> {erfolg}
           </div>
         )}
@@ -130,11 +130,11 @@ export function SupervisorView({ session }) {
         <button onClick={einladen} disabled={!email.trim() || laedt}
           style={{ width:"100%", marginTop:12,
             background: email.trim() && !laedt ? "var(--yellow)" : "var(--surface2)",
-            color: email.trim() && !laedt ? "#1a1200" : "var(--muted)",
-            border:"none", borderRadius:10, padding:12, fontWeight:700,
+            color: email.trim() && !laedt ? "var(--auf-haupt)" : "var(--muted)",
+            border:"none", borderRadius:10, padding:12, fontWeight: 600,
             cursor: email.trim() && !laedt ? "pointer" : "default", fontSize:14,
             fontFamily:"inherit", display:"flex", alignItems:"center",
-            justifyContent:"center", gap:7 }}>
+            justifyContent:"center", gap:8 }}>
           {laedt ? <><Spinner size={14} /> Sende Einladung…</> : <><UserPlus size={15} /> Einladen</>}
         </button>
       </div>
@@ -144,15 +144,15 @@ export function SupervisorView({ session }) {
           supervisor_firmen_liste-RPC) — keine Projekte, Aufgaben oder
           Mitarbeiterdaten der Firmen selbst, nur die Mitarbeiteranzahl als
           reine Kennzahl. */}
-      <div style={{ color:"var(--text)", fontWeight:800, fontSize:15,
-        display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+        display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
         <Building2 size={16} /> Firmen verwalten
       </div>
 
       {firmenFehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"7px 14px", marginBottom:10, fontSize:12,
-          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:6 }}>
+          padding:"8px 16px", marginBottom:12, fontSize:12,
+          border:"1px solid var(--red)", display:"flex", alignItems:"center", gap:8 }}>
           <TriangleAlert size={13} /> {firmenFehler}
         </div>
       )}
@@ -167,48 +167,48 @@ export function SupervisorView({ session }) {
         const statusInfo = PLAN_STATUS_LABEL[f.plan_status] || { label: f.plan_status, farbe: "var(--muted)" };
         return (
           <div key={f.id} style={{ background:"var(--surface)", borderRadius:14,
-            padding:"10px 16px", marginBottom:7, border:"1.5px solid var(--border)" }}>
+            padding:"12px 16px", marginBottom:8, border:"1.5px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
               <div style={{ minWidth:0 }}>
-                <div style={{ display:"flex", alignItems:"center", gap:7, flexWrap:"wrap" }}>
-                  <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>{f.name}</div>
+                <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+                  <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>{f.name}</div>
                   {f.gesperrt && (
                     <span style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:20,
-                      padding:"1px 8px", fontSize:10, fontWeight:800,
-                      display:"inline-flex", alignItems:"center", gap:3 }}>
+                      padding:"1px 8px", fontSize:12, fontWeight: 600,
+                      display:"inline-flex", alignItems:"center", gap:4 }}>
                       <LockKeyhole size={10} /> GESPERRT
                     </span>
                   )}
                 </div>
                 <div style={{ display:"flex", gap:8, marginTop:4, flexWrap:"wrap", alignItems:"center" }}>
                   <span style={{ background:`${statusInfo.farbe}22`, color:statusInfo.farbe,
-                    borderRadius:20, padding:"1px 8px", fontSize:10.5, fontWeight:700 }}>
+                    borderRadius:20, padding:"1px 8px", fontSize:12, fontWeight: 600 }}>
                     {planInfo ? `${planInfo.icon} ${planInfo.label}` : f.plan} · {statusInfo.label}
                   </span>
                   {f.plan === "trial" && f.trial_ends_at && (
-                    <span style={{ color:"var(--muted)", fontSize:11 }}>
+                    <span style={{ color:"var(--muted)", fontSize:12 }}>
                       Testphase bis {new Date(f.trial_ends_at).toLocaleDateString("de-DE")}
                     </span>
                   )}
-                  <span style={{ color:"var(--muted)", fontSize:11, display:"flex", alignItems:"center", gap:3 }}>
+                  <span style={{ color:"var(--muted)", fontSize:12, display:"flex", alignItems:"center", gap:4 }}>
                     <Users size={11} />{f.mitarbeiter_anzahl}
                   </span>
-                  <span style={{ color:"var(--muted)", fontSize:11, display:"flex", alignItems:"center", gap:3 }}>
+                  <span style={{ color:"var(--muted)", fontSize:12, display:"flex", alignItems:"center", gap:4 }}>
                     <HardHat size={11} />{f.aktive_baustellen}{f.max_baustellen != null ? ` / ${f.max_baustellen}` : ""}
                   </span>
                 </div>
               </div>
               <button onClick={() => isEdit ? setEditId(null) : bearbeitenOeffnen(f)}
                 style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-                  color:"var(--muted)", borderRadius:8, padding:"4px 10px",
+                  color:"var(--muted)", borderRadius:8, padding:"4px 12px",
                   cursor:"pointer", fontSize:12, fontFamily:"inherit", display:"flex", flexShrink:0 }}>
                 {isEdit ? <X size={13} /> : <Pencil size={13} />}
               </button>
             </div>
 
             {isEdit && (
-              <div style={{ borderTop:"1px solid var(--border)", marginTop:10, paddingTop:10,
-                display:"flex", flexDirection:"column", gap:9 }}>
+              <div style={{ borderTop:"1px solid var(--border)", marginTop:12, paddingTop:12,
+                display:"flex", flexDirection:"column", gap:8 }}>
                 <div>
                   <Label>Plan</Label>
                   {/* Nur lesend: der Stripe-Webhook schreibt firmen.plan bei
@@ -218,7 +218,7 @@ export function SupervisorView({ session }) {
                       täuschte also nur eine Wirkung vor, die es nicht hatte.
                       Trial-/Enterprise-Firmen ohne Stripe-Abo werden bei
                       Bedarf direkt in der DB zugewiesen. */}
-                  <div style={{ ...inputStyle(), padding:"8px 10px", display:"flex",
+                  <div style={{ ...inputStyle(), padding:"8px 12px", display:"flex",
                     alignItems:"center", background:"var(--surface2)", color:"var(--muted)" }}>
                     {planInfo ? `${planInfo.icon} ${planInfo.label} — ${planInfo.preis}` : f.plan} (nur lesend, wird von Stripe verwaltet)
                   </div>
@@ -228,8 +228,8 @@ export function SupervisorView({ session }) {
                   <input type="number" min="0" value={editForm.maxBaustellen}
                     onChange={e => setEditForm(p => ({ ...p, maxBaustellen: e.target.value }))}
                     placeholder={`z.B. ${planInfo?.inklusiveBaustellen ?? "—"} (laut Plan inklusive)`}
-                    style={{ ...inputStyle(), padding:"8px 10px" }} />
-                  <div style={{ color:"var(--muted)", fontSize:11, marginTop:4 }}>
+                    style={{ ...inputStyle(), padding:"8px 12px" }} />
+                  <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                     Aktuell {f.aktive_baustellen} aktive Baustellen. Für bezahlte Zusatz-Baustellen
                     über das Plan-Kontingent hinaus hier die Zahl erhöhen.
                   </div>
@@ -237,7 +237,7 @@ export function SupervisorView({ session }) {
                 <div>
                   <Label>Status</Label>
                   <select value={editForm.planStatus} onChange={e => setEditForm(p => ({ ...p, planStatus: e.target.value }))}
-                    style={{ ...inputStyle(), padding:"8px 10px" }}>
+                    style={{ ...inputStyle(), padding:"8px 12px" }}>
                     {!PLAN_STATUS_LABEL[editForm.planStatus] && <option value={editForm.planStatus}>{editForm.planStatus} (unbekannt)</option>}
                     {Object.entries(PLAN_STATUS_LABEL).map(([k, s]) => (
                       <option key={k} value={k}>{s.label}</option>
@@ -249,29 +249,29 @@ export function SupervisorView({ session }) {
                     <Label>Testphase bis</Label>
                     <input type="date" value={editForm.trialEndsAt}
                       onChange={e => setEditForm(p => ({ ...p, trialEndsAt: e.target.value }))}
-                      style={{ ...inputStyle(), padding:"8px 10px" }} />
+                      style={{ ...inputStyle(), padding:"8px 12px" }} />
                   </div>
                   <div>
                     <Label>Plan endet am</Label>
                     <input type="date" value={editForm.planEndsAt}
                       onChange={e => setEditForm(p => ({ ...p, planEndsAt: e.target.value }))}
-                      style={{ ...inputStyle(), padding:"8px 10px" }} />
+                      style={{ ...inputStyle(), padding:"8px 12px" }} />
                   </div>
                 </div>
                 <button onClick={() => setEditForm(p => ({ ...p, gesperrt: !p.gesperrt }))}
                   style={{ background: editForm.gesperrt ? "var(--rbg)" : "var(--surface2)",
                     color: editForm.gesperrt ? "var(--red)" : "var(--muted)",
                     border:`1px solid ${editForm.gesperrt ? "var(--red)" : "var(--border)"}`,
-                    borderRadius:8, padding:"8px 14px", cursor:"pointer",
-                    fontWeight:700, fontSize:13, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+                    borderRadius:8, padding:"8px 16px", cursor:"pointer",
+                    fontWeight: 600, fontSize:13, fontFamily:"inherit",
+                    display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                   <Ban size={13} /> {editForm.gesperrt ? "Zugang gesperrt — Klick zum Entsperren" : "Zugang für alle Mitarbeiter sperren"}
                 </button>
                 <button onClick={() => speichern(f.id)} disabled={speichert}
-                  style={{ background:"var(--yellow)", color:"#1a1200", border:"none",
-                    borderRadius:8, padding:10, fontWeight:700, cursor:"pointer",
+                  style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+                    borderRadius:8, padding:12, fontWeight: 600, cursor:"pointer",
                     fontSize:13, fontFamily:"inherit", display:"flex",
-                    alignItems:"center", justifyContent:"center", gap:6 }}>
+                    alignItems:"center", justifyContent:"center", gap:8 }}>
                   {speichert ? <Spinner size={13} /> : "Speichern"}
                 </button>
               </div>

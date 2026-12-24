@@ -76,7 +76,7 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
   <div style="display:flex;gap:14px;align-items:center;">
     ${eigeneFirma?.logo
       ? `<img class="logo-img" src="${eigeneFirma.logo}" alt="Logo"/>`
-      : `<div class="logo-mark">★</div>`}
+      : ""}
     <div>
       <div class="firma-name">${escapeHtml(eigeneFirma?.name) || "Polaris"}</div>
       <div class="firma-info">
@@ -212,37 +212,37 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
 
   return (
     <div>
-      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
         <button onClick={onClose}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:8,
-            padding:"6px 8px", cursor:"pointer", display:"flex", color:"var(--text)" }}>
+            padding:"8px 8px", cursor:"pointer", display:"flex", color:"var(--text)" }}>
           <ChevronLeft size={16} />
         </button>
-        <div style={{ color:"var(--text)", fontWeight:700, fontSize:15 }}>{auftrag.titel}</div>
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>{auftrag.titel}</div>
       </div>
 
       {fehler && (
         <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-          padding:"9px 14px", marginBottom:10, fontSize:12, border:"1px solid var(--red)" }}>
+          padding:"8px 16px", marginBottom:12, fontSize:12, border:"1px solid var(--red)" }}>
           {fehler}
         </div>
       )}
 
       {/* Übersicht */}
       <div style={{ background:"var(--surface)", border:"1.5px solid var(--border)", borderRadius:14,
-        padding:"14px 16px", marginBottom:14 }}>
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10 }}>
+        padding:"16px 16px", marginBottom:16 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12 }}>
           <div>
-            <div style={{ color:"var(--muted)", fontSize:10.5 }}>Auftragssumme (netto)</div>
-            <div style={{ color:"var(--text)", fontWeight:800, fontSize:16 }}>{EUR(gesamtwert)} €</div>
+            <div style={{ color:"var(--muted)", fontSize:12 }}>Auftragssumme (netto)</div>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>{EUR(gesamtwert)} €</div>
           </div>
           <div>
-            <div style={{ color:"var(--muted)", fontSize:10.5 }}>Fortschritt gesamt</div>
-            <div style={{ color:"var(--yellow)", fontWeight:800, fontSize:16 }}>{fortschritt.toFixed(1)}%</div>
+            <div style={{ color:"var(--muted)", fontSize:12 }}>Fortschritt gesamt</div>
+            <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:16 }}>{fortschritt.toFixed(1)}%</div>
           </div>
           <div>
-            <div style={{ color:"var(--muted)", fontSize:10.5 }}>Bereits abgerechnet (netto)</div>
-            <div style={{ color:"var(--text)", fontWeight:800, fontSize:16 }}>{EUR(summeGestellt)} €</div>
+            <div style={{ color:"var(--muted)", fontSize:12 }}>Bereits abgerechnet (netto)</div>
+            <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16 }}>{EUR(summeGestellt)} €</div>
           </div>
         </div>
         <div style={{ background:"var(--surface2)", borderRadius:20, height:8, marginTop:12, overflow:"hidden" }}>
@@ -252,8 +252,8 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
       </div>
 
       {/* Leistungsstand je Position */}
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8,
-        display:"flex", alignItems:"center", gap:6 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+        display:"flex", alignItems:"center", gap:8 }}>
         <TrendingUp size={14} /> Leistungsstand erfassen
         <button onClick={() => {
           const { text } = gaebX31Schreiben({ auftrag, fortschritt: baufortschritt, projekt, bieter: eigeneFirma });
@@ -262,7 +262,7 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
           const link = document.createElement("a"); link.href = url;
           link.download = `Aufmass_${(auftrag.titel || "Auftrag").replace(/ /g, "_")}.x31`; link.click(); URL.revokeObjectURL(url);
         }} style={{ marginLeft:"auto", background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)",
-          borderRadius:8, padding:"4px 9px", fontSize:11.5, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>
+          borderRadius:8, padding:"4px 8px", fontSize:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit" }}>
           Aufmaß als GAEB X31
         </button>
       </div>
@@ -270,11 +270,11 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
         marginBottom:16, overflow:"hidden" }}>
         {positionenMitProzent.map((p, i) => (
           <div key={p.id} style={{ display:"grid", gridTemplateColumns:"1fr 90px 80px", gap:8,
-            alignItems:"center", padding:"9px 14px",
+            alignItems:"center", padding:"8px 16px",
             borderTop: i>0 ? "1px solid var(--border)" : "none" }}>
             <div>
-              <div style={{ color:"var(--text)", fontSize:12.5 }}>{p.bez}</div>
-              <div style={{ color:"var(--muted)", fontSize:11 }}>
+              <div style={{ color:"var(--text)", fontSize:13 }}>{p.bez}</div>
+              <div style={{ color:"var(--muted)", fontSize:12 }}>
                 {(p.menge||0).toLocaleString("de-DE")} {p.einheit} × {EUR(p.ep)} € = {EUR(kumulierterWert(p, p.prozent))} € kumuliert
               </div>
             </div>
@@ -283,14 +283,14 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
                 value={prozentEntwurf[p.id] ?? p.prozent}
                 onChange={e => setProzentEntwurf(x => ({ ...x, [p.id]: e.target.value }))}
                 onBlur={e => { prozentSpeichern(p.id, e.target.value); setProzentEntwurf(x => { const n={...x}; delete n[p.id]; return n; }); }}
-                style={{ width:"100%", padding:"6px 8px", fontSize:12.5, borderRadius:8,
+                style={{ width:"100%", padding:"8px 8px", fontSize:13, borderRadius:8,
                   border:"1.5px solid var(--border)", background:"var(--surface2)", color:"var(--text)" }} />
             </div>
-            <div style={{ color:"var(--muted)", fontSize:11, textAlign:"right" }}>%</div>
+            <div style={{ color:"var(--muted)", fontSize:12, textAlign:"right" }}>%</div>
           </div>
         ))}
         {positionenMitProzent.length === 0 && (
-          <div style={{ padding:"16px", textAlign:"center", color:"var(--muted)", fontSize:12.5 }}>
+          <div style={{ padding:"16px", textAlign:"center", color:"var(--muted)", fontSize:13 }}>
             Keine Positionen im Angebot.
           </div>
         )}
@@ -299,27 +299,27 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
       {/* Rechnung erstellen */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:16 }}>
         <button onClick={() => rechnungErstellen(false)} disabled={erstelltLaedt}
-          style={{ background:"var(--yellow)", color:"#1a1200", border:"none", borderRadius:10,
-            padding:"10px 0", fontWeight:700, cursor: erstelltLaedt ? "default" : "pointer",
-            fontSize:12.5, fontFamily:"inherit", opacity: erstelltLaedt ? 0.6 : 1 }}>
+          style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:10,
+            padding:"12px 0", fontWeight: 600, cursor: erstelltLaedt ? "default" : "pointer",
+            fontSize:13, fontFamily:"inherit", opacity: erstelltLaedt ? 0.6 : 1 }}>
           Abschlagsrechnung erstellen
         </button>
         <button onClick={() => rechnungErstellen(true)} disabled={erstelltLaedt || hatSchlussrechnung}
           style={{ background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)",
-            borderRadius:10, padding:"10px 0", fontWeight:700,
+            borderRadius:10, padding:"12px 0", fontWeight: 600,
             cursor: (erstelltLaedt || hatSchlussrechnung) ? "default" : "pointer",
-            fontSize:12.5, fontFamily:"inherit", opacity: (erstelltLaedt || hatSchlussrechnung) ? 0.5 : 1 }}>
+            fontSize:13, fontFamily:"inherit", opacity: (erstelltLaedt || hatSchlussrechnung) ? 0.5 : 1 }}>
           {hatSchlussrechnung ? "Schlussrechnung bereits gestellt" : "Schlussrechnung erstellen"}
         </button>
       </div>
 
       {/* Bisherige Rechnungen */}
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:13, marginBottom:8,
-        display:"flex", alignItems:"center", gap:6 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+        display:"flex", alignItems:"center", gap:8 }}>
         <Receipt size={14} /> Rechnungen
       </div>
       {rechnungen.length === 0 && (
-        <div style={{ textAlign:"center", padding:"20px", color:"var(--muted)", fontSize:12.5 }}>
+        <div style={{ textAlign:"center", padding:"20px", color:"var(--muted)", fontSize:13 }}>
           Noch keine Rechnung gestellt.
         </div>
       )}
@@ -328,58 +328,58 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
         const statusInfo = STATUS_RECHNUNG[r.status] || STATUS_RECHNUNG.entwurf;
         const bestaetigung = (bestaetigungen || []).find(b => b.rechnung_id === r.id);
         return (
-          <div key={r.id} style={{ background:"var(--surface)", borderRadius:12, padding:"11px 14px",
-            marginBottom:7, border:"1.5px solid var(--border)" }}>
+          <div key={r.id} style={{ background:"var(--surface)", borderRadius:12, padding:"12px 16px",
+            marginBottom:8, border:"1.5px solid var(--border)" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
               <div>
-                <div style={{ color:"var(--text)", fontWeight:700, fontSize:13 }}>
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13 }}>
                   {r.typ === "schluss" ? "Schlussrechnung" : "Abschlagsrechnung"} {r.nummer}
                 </div>
-                <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:2 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                   {new Date(r.datum).toLocaleDateString("de-DE")}
                 </div>
               </div>
               <div style={{ textAlign:"right" }}>
-                <div style={{ color:"var(--yellow)", fontWeight:800, fontSize:15 }}>{EUR(g.zahlbetrag)} €</div>
+                <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:16 }}>{EUR(g.zahlbetrag)} €</div>
                 <div style={{ display:"inline-block", background:statusInfo.bg, color:statusInfo.farbe,
-                  fontWeight:700, fontSize:10.5, borderRadius:20, padding:"3px 9px", marginTop:4 }}>
+                  fontWeight: 600, fontSize:12, borderRadius:20, padding:"4px 8px", marginTop:4 }}>
                   {layoutText(statusInfo.label)}
                 </div>
               </div>
             </div>
             {bestaetigung && (
-              <div style={{ marginTop:8, fontSize:11.5, fontWeight:700,
+              <div style={{ marginTop:8, fontSize:12, fontWeight: 600,
                 color: bestaetigung.entscheidung === "bestaetigt" ? "var(--green)" : "var(--red)" }}>
                 {bestaetigung.entscheidung === "bestaetigt"
                   ? `✓ Vom Kunden bestätigt (${bestaetigung.entschieden_name}, ${new Date(bestaetigung.entschieden_am).toLocaleDateString("de-DE")})`
                   : `⚠ Vom Kunden beanstandet${bestaetigung.beanstandungsgrund ? ": " + bestaetigung.beanstandungsgrund : ""}`}
               </div>
             )}
-            <div style={{ display:"flex", gap:6, marginTop:9, flexWrap:"wrap" }}>
+            <div style={{ display:"flex", gap:8, marginTop:8, flexWrap:"wrap" }}>
               <button onClick={() => rechnungDrucken(r)}
                 style={{ background:"var(--surface2)", border:"1px solid var(--border)", color:"var(--text)",
-                  borderRadius:8, padding:"5px 10px", cursor:"pointer", fontSize:11.5, fontFamily:"inherit",
+                  borderRadius:8, padding:"4px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit",
                   display:"flex", alignItems:"center", gap:4 }}>
                 <Printer size={11} /> PDF
               </button>
               {r.status === "entwurf" && (
                 <button onClick={() => statusAendern(r, "versendet")}
                   style={{ background:"var(--bbg)", border:"1px solid var(--blue)", color:"var(--blue)",
-                    borderRadius:8, padding:"5px 10px", cursor:"pointer", fontSize:11.5, fontFamily:"inherit" }}>
+                    borderRadius:8, padding:"4px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
                   Als versendet markieren
                 </button>
               )}
               {r.status === "versendet" && (
                 <button onClick={() => statusAendern(r, "bezahlt")}
                   style={{ background:"var(--gbg)", border:"1px solid var(--green)", color:"var(--green)",
-                    borderRadius:8, padding:"5px 10px", cursor:"pointer", fontSize:11.5, fontFamily:"inherit" }}>
+                    borderRadius:8, padding:"4px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
                   Als bezahlt markieren
                 </button>
               )}
               {r.status === "entwurf" && (
                 <button onClick={() => onRechnungLoeschen(r.id)}
                   style={{ background:"var(--rbg)", border:"1px solid var(--red)", color:"var(--red)",
-                    borderRadius:8, padding:"5px 10px", cursor:"pointer", fontSize:11.5, fontFamily:"inherit",
+                    borderRadius:8, padding:"4px 12px", cursor:"pointer", fontSize:12, fontFamily:"inherit",
                     display:"flex", alignItems:"center", gap:4 }}>
                   <Trash2 size={11} /> Löschen
                 </button>
@@ -440,21 +440,21 @@ export function RechnungenView({ projekt, angebote, baufortschritt, rechnungen, 
 
   return (
     <div>
-      <div style={{ color:"var(--text)", fontWeight:700, fontSize:15,
-        display:"flex", alignItems:"center", gap:7, marginBottom:14 }}>
+      <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
+        display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
         <FileText size={16} /> Rechnungen
         {(rechnungen || []).length > 0 && (
           <button onClick={datevExportieren} style={{ marginLeft:"auto", background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:8, padding:"5px 10px", fontSize:12, fontWeight:700,
+            border:"1.5px solid var(--border)", borderRadius:8, padding:"4px 12px", fontSize:12, fontWeight: 600,
             cursor:"pointer", fontFamily:"inherit" }}>DATEV-Export</button>
         )}
       </div>
-      {datevMeldung && <div style={{ fontSize:12, marginBottom:10, color: datevMeldung.startsWith("✓") ? "var(--green)" : "var(--ydark)" }}>{datevMeldung}</div>}
+      {datevMeldung && <div style={{ fontSize:12, marginBottom:12, color: datevMeldung.startsWith("✓") ? "var(--green)" : "var(--ydark)" }}>{datevMeldung}</div>}
 
       {auftraege.length === 0 && (
-        <div className="desk-leer" style={{ textAlign:"center", padding:"35px 20px", color:"var(--muted)" }}>
-          <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--muted)" }}><FileText size={40} /></div>
-          <div style={{ fontWeight:700, color:"var(--text)", marginBottom:6 }}>
+        <div className="desk-leer" style={{ textAlign:"center", padding:"36px 20px", color:"var(--muted)" }}>
+          <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--muted)" }}><FileText size={40} /></div>
+          <div style={{ fontWeight: 600, color:"var(--text)", marginBottom:8 }}>
             Noch keine Aufträge
           </div>
           <div style={{ fontSize:13 }}>
@@ -471,22 +471,22 @@ export function RechnungenView({ projekt, angebote, baufortschritt, rechnungen, 
         return (
           <div key={a.id} onClick={() => setAktAuftragId(a.id)}
             style={{ background:"var(--surface)", borderRadius:14,
-              padding:"12px 18px", marginBottom:7, cursor:"pointer",
+              padding:"12px 20px", marginBottom:8, cursor:"pointer",
               border:"1.5px solid var(--border)",
               boxShadow:"0 2px 8px rgba(0,0,0,0.05)" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
               <div>
-                <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>{a.titel}</div>
+                <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>{a.titel}</div>
                 <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>{a.empfaenger}</div>
               </div>
               <div style={{ textAlign:"right" }}>
-                <div style={{ color:"var(--yellow)", fontWeight:800, fontSize:15 }}>{fortschritt.toFixed(1)}%</div>
-                <div style={{ color:"var(--muted)", fontSize:11.5, marginTop:2 }}>
+                <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:16 }}>{fortschritt.toFixed(1)}%</div>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
                   {re.length} Rechnung{re.length!==1?"en":""}
                 </div>
               </div>
             </div>
-            <div style={{ background:"var(--surface2)", borderRadius:20, height:6, marginTop:9, overflow:"hidden" }}>
+            <div style={{ background:"var(--surface2)", borderRadius:20, height:6, marginTop:8, overflow:"hidden" }}>
               <div style={{ background:"var(--yellow)", height:"100%", width:`${Math.min(100,fortschritt)}%`, borderRadius:20 }} />
             </div>
           </div>

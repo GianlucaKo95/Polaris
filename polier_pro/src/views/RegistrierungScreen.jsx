@@ -94,24 +94,24 @@ export function RegistrierungScreen({ auth, onZurueck }) {
   return (
     <div style={{ background:"var(--bg)", minHeight:"100dvh",
       display:"flex", flexDirection:"column", alignItems:"center",
-      justifyContent:"center", padding:"17px 20px",
-      paddingTop:"calc(17px + env(safe-area-inset-top))",
-      paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
+      justifyContent:"center", padding:"16px 20px",
+      paddingTop:"calc(16px + env(safe-area-inset-top))",
+      paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
 
       {/* Logo */}
-      <div style={{ textAlign:"center", marginBottom:23 }}>
-        <div style={{ fontWeight:900, fontSize:28, letterSpacing:-1.5,
+      <div style={{ textAlign:"center", marginBottom:24 }}>
+        <div style={{ fontWeight: 600, fontSize:28, letterSpacing:-1.5,
           color:"var(--text)" }}>
-          {document.documentElement.dataset.layout === "desktop" ? <PolarisMarke groesse={32} wortGroesse={24} /> : <><span style={{ color:"var(--yellow)" }}>★</span> POLARIS</>}
+          <PolarisMarke groesse={32} wortGroesse={24} />
         </div>
-        <div style={{ fontSize:10, color:"var(--muted)", fontWeight:600,
-          letterSpacing:3, textTransform:"uppercase", marginTop:2 }}>
+        <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600,
+          marginTop:2 }}>
           Baustellenmanagement
         </div>
       </div>
 
       {/* Fortschritt */}
-      <div style={{ display:"flex", gap:8, marginBottom:17, alignItems:"center" }}>
+      <div style={{ display:"flex", gap:8, marginBottom:16, alignItems:"center" }}>
         {["Konto", "Firma", "Fertig"].map((s, i) => (
           <div key={s} style={{ display:"flex", alignItems:"center", gap:8 }}>
             <div style={{ width:28, height:28, borderRadius:14,
@@ -119,8 +119,8 @@ export function RegistrierungScreen({ auth, onZurueck }) {
                 : i === schritt ? "var(--yellow)" : "var(--surface2)",
               border: `2px solid ${i <= schritt ? (i < schritt ? "var(--green)" : "var(--yellow)") : "var(--border)"}`,
               display:"flex", alignItems:"center", justifyContent:"center",
-              fontSize:12, fontWeight:700,
-              color: i < schritt ? "#fff" : i === schritt ? "#1a1200" : "var(--muted)" }}>
+              fontSize:12, fontWeight: 600,
+              color: i < schritt ? "#fff" : i === schritt ? "var(--auf-haupt)" : "var(--muted)" }}>
               {i < schritt ? <Check size={14} /> : i + 1}
             </div>
             <span style={{ fontSize:12, color: i === schritt ? "var(--text)" : "var(--muted)",
@@ -135,9 +135,9 @@ export function RegistrierungScreen({ auth, onZurueck }) {
 
         {fehler && (
           <div style={{ background:"var(--rbg)", color:"var(--red)",
-            borderRadius:10, padding:"7px 14px", marginBottom:12,
+            borderRadius:10, padding:"8px 16px", marginBottom:12,
             fontSize:13, border:"1px solid var(--red)",
-            display:"flex", alignItems:"center", gap:6 }}>
+            display:"flex", alignItems:"center", gap:8 }}>
             <CircleX size={14} /> {fehler}
           </div>
         )}
@@ -145,19 +145,19 @@ export function RegistrierungScreen({ auth, onZurueck }) {
         {/* Schritt 0: Konto */}
         {schritt === 0 && (
           <div>
-            <div style={{ fontWeight:800, fontSize:18, color:"var(--text)",
+            <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)",
               marginBottom:4 }}>Konto erstellen</div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14 }}>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16 }}>
               14 Tage kostenlos testen — keine Kreditkarte nötig.
             </div>
-            <div style={{ marginBottom:10 }}>
+            <div style={{ marginBottom:12 }}>
               <Label>E-Mail</Label>
               <input type="email" value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="chef@bauunternehmen.de"
                 style={inputStyle()} />
             </div>
-            <div style={{ marginBottom:14 }}>
+            <div style={{ marginBottom:16 }}>
               <Label>Passwort (min. 8 Zeichen)</Label>
               <input type="password" value={password}
                 onChange={e => setPassword(e.target.value)}
@@ -165,10 +165,10 @@ export function RegistrierungScreen({ auth, onZurueck }) {
                 style={inputStyle()} />
             </div>
             <button onClick={kontoAnlegen} disabled={laden}
-              style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                border:"none", borderRadius:12, padding:15, fontWeight:800,
-                fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                fontSize:16, cursor:"pointer", fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {laden ? "Wird angelegt…" : <>Konto erstellen <ArrowRight size={15} /></>}
             </button>
             <div style={{ textAlign:"center", marginTop:16 }}>
@@ -188,12 +188,12 @@ export function RegistrierungScreen({ auth, onZurueck }) {
         {/* Schritt 1: Firma */}
         {schritt === 1 && (
           <div>
-            <div style={{ fontWeight:800, fontSize:18, color:"var(--text)",
+            <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)",
               marginBottom:4 }}>Dein Unternehmen</div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14 }}>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16 }}>
               Wie heißt dein Bauunternehmen?
             </div>
-            <div style={{ marginBottom:14 }}>
+            <div style={{ marginBottom:16 }}>
               <Label>Firmenname *</Label>
               <input value={firmaName}
                 onChange={e => setFirmaName(e.target.value)}
@@ -204,24 +204,24 @@ export function RegistrierungScreen({ auth, onZurueck }) {
             {/* Plan Auswahl */}
             <Label>Plan (nach Testphase)</Label>
             <div style={{ display:"flex", flexDirection:"column", gap:8,
-              marginTop:6, marginBottom:14 }}>
+              marginTop:8, marginBottom:16 }}>
               {Object.entries(planConfig).filter(([key]) => key !== "enterprise").map(([key, p]) => (
                 <div key={key} style={{ background:"var(--surface2)",
-                  borderRadius:12, padding:"9px 16px",
+                  borderRadius:12, padding:"8px 16px",
                   border:`1.5px solid ${key === "starter" ? "var(--blue)" : "var(--border)"}`,
                   display:"flex", justifyContent:"space-between",
                   alignItems:"center" }}>
                   <div>
-                    <div style={{ color:"var(--text)", fontWeight:700,
+                    <div style={{ color:"var(--text)", fontWeight: 600,
                       fontSize:13 }}>{p.icon} {p.label}</div>
-                    <div style={{ color:"var(--muted)", fontSize:11 }}>
+                    <div style={{ color:"var(--muted)", fontSize:12 }}>
                       {key === "trial" ? "Automatisch aktiv" : p.preis}
                     </div>
                   </div>
                   {key === "starter" && (
                     <div style={{ background:"var(--bbg)", color:"var(--blue)",
-                      borderRadius:20, padding:"2px 8px", fontSize:10,
-                      fontWeight:700 }}>Empfohlen</div>
+                      borderRadius:20, padding:"2px 8px", fontSize:12,
+                      fontWeight: 600 }}>Empfohlen</div>
                   )}
                 </div>
               ))}
@@ -230,11 +230,11 @@ export function RegistrierungScreen({ auth, onZurueck }) {
             <button onClick={firmaAnlegen} disabled={laden || !firmaName.trim()}
               style={{ width:"100%",
                 background: firmaName.trim() ? "var(--yellow)" : "var(--surface2)",
-                color: firmaName.trim() ? "#1a1200" : "var(--muted)",
-                border:"none", borderRadius:12, padding:15, fontWeight:800,
-                fontSize:15, cursor: firmaName.trim() ? "pointer" : "default",
+                color: firmaName.trim() ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                fontSize:16, cursor: firmaName.trim() ? "pointer" : "default",
                 fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               {laden ? "Wird eingerichtet…" : <>Polaris einrichten <Rocket size={15} /></>}
             </button>
           </div>
@@ -243,19 +243,19 @@ export function RegistrierungScreen({ auth, onZurueck }) {
         {/* Schritt 2: Fertig */}
         {schritt === 2 && (
           <div style={{ textAlign:"center" }}>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--green)" }}><PartyPopper size={48} /></div>
-            <div style={{ fontWeight:800, fontSize:20, color:"var(--green)",
-              marginBottom:6 }}>Willkommen bei Polaris!</div>
+            <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--green)" }}><PartyPopper size={48} /></div>
+            <div style={{ fontWeight: 600, fontSize:20, color:"var(--green)",
+              marginBottom:8 }}>Willkommen bei Polaris!</div>
             <div style={{ color:"var(--text2)", fontSize:14, lineHeight:1.6,
-              marginBottom:17 }}>
+              marginBottom:16 }}>
               Dein Unternehmen <strong>{firmaName}</strong> wurde eingerichtet.
               Du hast 14 Tage kostenlos zum Testen.
             </div>
             <button onClick={() => window.location.reload()}
-              style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                border:"none", borderRadius:12, padding:15, fontWeight:800,
-                fontSize:15, cursor:"pointer", fontFamily:"inherit",
-                display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                fontSize:16, cursor:"pointer", fontFamily:"inherit",
+                display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
               Los geht's <ArrowRight size={15} />
             </button>
           </div>

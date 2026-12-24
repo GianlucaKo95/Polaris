@@ -14,9 +14,9 @@ const eur = n => n == null ? "–" : (Number(n) || 0).toLocaleString("de-DE", { 
 const pz = n => n == null ? "–" : `${n > 0 ? "+" : ""}${(Math.round(n * 1000) / 10).toLocaleString("de-DE")} %`;
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const feld = { boxSizing: "border-box", height: 34, padding: "0 10px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 };
+const feld = { boxSizing: "border-box", height: 34, padding: "0 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 };
 
 export function SubmissionPanel({ angebot, stammpositionen = [], session, gesperrt, onAendern, onClose }) {
   const s = { datum: new Date().toLocaleDateString("sv-SE"), rang: "", bieter: [], bestbieterEp: {}, notiz: "", ...(angebot.submission || {}) };
@@ -56,9 +56,9 @@ export function SubmissionPanel({ angebot, stammpositionen = [], session, gesper
             <div style={{ ...zahl, fontSize: 20, color: r.abstand == null ? "var(--text)" : r.bester ? "var(--green)" : "var(--red)" }}>{r.abstand == null ? "–" : r.bester ? pz(-r.abstand) : pz(r.abstand)}</div></div>
         </div>
 
-        <h2 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 8px" }}>Mitbieter</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 8px" }}>Mitbieter</h2>
         {s.bieter.map((b, i) => (
-          <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+          <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
             <input value={b.name || ""} disabled={gesperrt} placeholder="Bieter" aria-label="Bieter" onChange={e => setze({ bieter: s.bieter.map((x, j) => j === i ? { ...x, name: e.target.value } : x) })} style={{ ...feld, flex: 1 }} />
             <input value={b.summe != null ? String(b.summe).replace(".", ",") : ""} disabled={gesperrt} inputMode="decimal" placeholder="Summe netto" aria-label="Summe netto"
               onChange={e => setze({ bieter: s.bieter.map((x, j) => j === i ? { ...x, summe: Number(e.target.value.replace(/\./g, "").replace(",", ".")) || null } : x) })} style={{ ...feld, ...zahl, width: 160, textAlign: "right" }} />
@@ -72,7 +72,7 @@ export function SubmissionPanel({ angebot, stammpositionen = [], session, gesper
           <label style={{ fontSize: 13, color: "var(--text2)" }}>Rang (falls abweichend)<br /><input value={s.rang} disabled={gesperrt} inputMode="numeric" onChange={e => setze({ rang: e.target.value.replace(/\D/g, "") })} style={{ ...feld, ...zahl, width: 80, marginTop: 4 }} /></label>
         </div>
 
-        <h2 style={{ fontSize: 15, fontWeight: 500, margin: "24px 0 4px" }}>Preise des Bestbieters</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 500, margin: "24px 0 4px" }}>Preise des Bestbieters</h2>
         <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8, lineHeight: 1.5 }}>Gibt der Auftraggeber einen Preisspiegel heraus, liest die KI die Einheitspreise des Bestbieters je Position</div>
         {!gesperrt && (<>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -80,8 +80,8 @@ export function SubmissionPanel({ angebot, stammpositionen = [], session, gesper
               <input type="file" hidden disabled={lauf || !session?.access_token} accept="application/pdf,image/*" onChange={e => e.target.files?.[0] && preisspiegel(e.target.files[0])} /></label>
           </div>
           <textarea value={mail} onChange={e => setMail(e.target.value)} rows={3} placeholder="oder Preise aus Mail/Text einfügen"
-            style={{ ...feld, width: "100%", height: "auto", padding: "8px 10px", marginTop: 8, resize: "vertical" }} />
-          {mail.trim() && <button onClick={() => preisspiegel(null)} disabled={lauf} style={{ ...knopf(), marginTop: 6 }}>Einlesen</button>}
+            style={{ ...feld, width: "100%", height: "auto", padding: "8px 12px", marginTop: 8, resize: "vertical" }} />
+          {mail.trim() && <button onClick={() => preisspiegel(null)} disabled={lauf} style={{ ...knopf(), marginTop: 8 }}>Einlesen</button>}
         </>)}
         {fehler && <div role="alert" style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>{fehler}</div>}
         {vergleich.length > 0 && (
@@ -101,9 +101,9 @@ export function SubmissionPanel({ angebot, stammpositionen = [], session, gesper
             </table>
           </div>
         )}
-        <h2 style={{ fontSize: 15, fontWeight: 500, margin: "24px 0 8px" }}>Notiz</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 500, margin: "24px 0 8px" }}>Notiz</h2>
         <textarea value={s.notiz} disabled={gesperrt} rows={3} onChange={e => setze({ notiz: e.target.value })} placeholder="z.B. Bestbieter mit Nebenangebot, Vergabe nach Wertung"
-          style={{ ...feld, width: "100%", height: "auto", padding: "8px 10px", resize: "vertical" }} />
+          style={{ ...feld, width: "100%", height: "auto", padding: "8px 12px", resize: "vertical" }} />
         <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 16 }}>Die Auswertung über alle Angebote steht unter Stammdaten → Submissionen</div>
       </div>
     </div>,

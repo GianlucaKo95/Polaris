@@ -15,15 +15,15 @@ import {
 const eur = n => n == null ? "–" : (n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahlFmt = n => (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: 3 });
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
   display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const SICHERHEIT_FARBE = { hoch: "var(--green)", mittel: "var(--akzent)", niedrig: "var(--red)" };
 const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap", position: "sticky", top: 0, background: "var(--surface)" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 
 function Sicherheit({ wert }) {
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
     <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: SICHERHEIT_FARBE[wert] || "var(--border2)" }} />{wert}
   </span>;
 }
@@ -116,7 +116,7 @@ export function KiVorkalkulation({ positionen, projekt, eigeneFirma, stammpositi
             <div role="radiogroup" aria-label="Filter" style={{ display: "inline-flex", border: "1px solid var(--border2)", borderRadius: 8, padding: 2, marginLeft: "auto" }}>
               {[["alle", "Alle"], ["hoch", "Sicher"], ["mittel", "Prüfen"], ["niedrig", "Unsicher"], ["offen", "Offen"]].map(([k, l]) => (
                 <button key={k} role="radio" aria-checked={filter === k} onClick={() => setFilter(k)}
-                  style={{ height: 28, padding: "0 10px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
+                  style={{ height: 28, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
                     background: filter === k ? "var(--bg)" : "transparent", color: filter === k ? "var(--text)" : "var(--text2)", boxShadow: filter === k ? "inset 0 0 0 1px var(--border2)" : "none" }}>{l}</button>
               ))}
             </div>
@@ -149,7 +149,7 @@ export function KiVorkalkulation({ positionen, projekt, eigeneFirma, stammpositi
                         <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 2, lineHeight: 1.45 }}>{v.begruendung}</div>
                         {v.fehlt?.length > 0 && <div style={{ fontSize: 13, color: "var(--akzent)", marginTop: 2 }}>Fehlt: {v.fehlt.join(", ")}</div>}
                         {v.art === "rezeptur" && darfStammpositionen && (
-                          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text2)", marginTop: 6 }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text2)", marginTop: 8 }}>
                             <input type="checkbox" checked={merken.has(pos.id)} onChange={() => umschalten(setMerken, pos.id)} /> Als Stammposition merken
                           </label>
                         )}

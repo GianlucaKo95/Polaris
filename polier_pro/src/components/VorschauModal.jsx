@@ -3,7 +3,7 @@ import { X, Download, TriangleAlert } from "lucide-react";
 import { Spinner } from "./Spinner.jsx";
 import { useBackButton } from "../hooks/useBackButton.js";
 
-const GELB = "#F5C400";
+const GELB = "var(--akzent)";
 
 // Gemeinsames Gerüst für Dokument-Vorschauen (Word/Excel) vor dem Download —
 // Kopfleiste mit Firmenlogo statt generischem Icon (sofern vorhanden) und ein
@@ -28,10 +28,10 @@ export function VorschauModal({ offen, titel, Icon, eigeneFirma, onClose,
       WebkitOverflowScrolling:"touch", display:"flex", flexDirection:"column" }}>
 
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-        padding:"14px 18px", paddingTop:"calc(14px + env(safe-area-inset-top))",
+        padding:"16px 20px", paddingTop:"calc(16px + env(safe-area-inset-top))",
         background:"var(--surface)", borderBottom:"1px solid var(--border)",
         position:"sticky", top:0, zIndex:5 }}>
-        <div style={{ fontWeight:800, fontSize:16, color:"var(--text)",
+        <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)",
           display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
           {eigeneFirma?.logo
             ? <img src={eigeneFirma.logo} alt="" style={{ width:22, height:22, objectFit:"contain", borderRadius:4, flexShrink:0 }} />
@@ -40,18 +40,18 @@ export function VorschauModal({ offen, titel, Icon, eigeneFirma, onClose,
         </div>
         <button onClick={onClose}
           style={{ background:"none", border:"none", color:"var(--muted)",
-            cursor:"pointer", display:"flex", flexShrink:0, marginLeft:10 }}><X size={22} /></button>
+            cursor:"pointer", display:"flex", flexShrink:0, marginLeft:12 }}><X size={22} /></button>
       </div>
 
-      <div style={{ flex:1, padding:"20px 14px", display:"flex", justifyContent:"center" }}>
+      <div style={{ flex:1, padding:"20px 16px", display:"flex", justifyContent:"center" }}>
         {laden ? (
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center",
-            gap:10, color:"var(--muted)", paddingTop:60 }}>
+            gap:12, color:"var(--muted)", paddingTop:60 }}>
             <Spinner size={20} /> {ladenText || "Vorschau wird erzeugt…"}
           </div>
         ) : fehler ? (
           <div style={{ background:"var(--rbg)", color:"var(--red)", borderRadius:10,
-            padding:"10px 14px", fontSize:13, display:"flex", alignItems:"center", gap:7,
+            padding:"12px 16px", fontSize:13, display:"flex", alignItems:"center", gap:8,
             alignSelf:"flex-start", maxWidth:520 }}>
             <TriangleAlert size={14} /> {fehler}
           </div>
@@ -62,16 +62,16 @@ export function VorschauModal({ offen, titel, Icon, eigeneFirma, onClose,
           // Streifen oben ist die einzige "Branding"-Zutat, die garantiert
           // ankommt — anders als z.B. Textfarben aus dem Word-Inhalt selbst,
           // die beim HTML-Rendering der Vorschau verloren gehen können.
-          <div style={{ background:"#fff", color:"#1a1a1a", width:"100%", maxWidth:760,
+          <div style={{ background:"#fff", color:"var(--text)", width:"100%", maxWidth:760,
             borderRadius:4, borderTop:`4px solid ${GELB}`,
             padding:"32px 40px 40px", boxShadow:"0 2px 16px rgba(0,0,0,0.12)",
             lineHeight:1.5, fontSize:14 }}>
             {letterhead && (eigeneFirma?.logo || eigeneFirma?.name) && (
-              <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:22 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:24 }}>
                 {eigeneFirma?.logo && (
                   <img src={eigeneFirma.logo} alt="" style={{ width:42, height:42, objectFit:"contain", flexShrink:0 }} />
                 )}
-                <div style={{ fontWeight:800, fontSize:18, color:"#1a1a1a" }}>{eigeneFirma?.name}</div>
+                <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)" }}>{eigeneFirma?.name}</div>
               </div>
             )}
             {children}
@@ -79,12 +79,12 @@ export function VorschauModal({ offen, titel, Icon, eigeneFirma, onClose,
         )}
       </div>
 
-      <div style={{ padding:"12px 18px", paddingBottom:"calc(12px + env(safe-area-inset-bottom))",
+      <div style={{ padding:"12px 20px", paddingBottom:"calc(12px + env(safe-area-inset-bottom))",
         background:"var(--surface)", borderTop:"1px solid var(--border)",
         position:"sticky", bottom:0 }}>
         <button onClick={onDownload}
-          style={{ width:"100%", background:"var(--yellow)", color:"#1a1200", border:"none",
-            borderRadius:10, padding:13, fontWeight:800, fontSize:15, cursor:"pointer",
+          style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
+            borderRadius:10, padding:12, fontWeight: 600, fontSize:16, cursor:"pointer",
             fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <Download size={15} /> {downloadLabel}
         </button>

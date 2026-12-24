@@ -335,7 +335,7 @@ export function LvEditor({ stand, knoten, gesperrt, anwenden, rueckgaengig, wied
                   } else if (s.key === "ep" && k.typ === "position" && kalkStatus?.get(k.id)) {
                     const st = kalkStatus.get(k.id);
                     inhalt = <span className="kb-zahl" title={st === "kalk" ? "aus den Ansätzen kalkuliert" : "manueller EP, Ansätze vorhanden"}>
-                      {st === "manuell" && <span style={{ color: "var(--akzent)", marginRight: 4, fontSize: 11 }}>M</span>}{wertAnzeige(k, s.key)}</span>;
+                      {st === "manuell" && <span style={{ color: "var(--akzent)", marginRight: 4, fontSize: 12 }}>M</span>}{wertAnzeige(k, s.key)}</span>;
                   } else {
                     const w = wertAnzeige(k, s.key);
                     inhalt = s.r || s.key === "oz" ? <span className="kb-zahl">{w}</span> : w;
@@ -413,7 +413,7 @@ function Summenleiste({ sm, stand, anzahlAuswahl, knoten, index }) {
     </div>
   );
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 28, padding: "10px 4px 0", flexWrap: "wrap" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 28, padding: "12px 4px 0", flexWrap: "wrap" }}>
       <div style={{ color: "var(--text2)", fontSize: 13, flex: 1 }}>
         {sm.positionen} Positionen · {knoten.filter(k => k.typ === "titel").length} Titel
         {auswahlSumme != null && <> · Auswahl {anzahlAuswahl.length} Zeilen: <span className="kb-zahl">{euro(auswahlSumme)}</span></>}

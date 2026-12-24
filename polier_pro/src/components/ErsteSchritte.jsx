@@ -23,7 +23,7 @@ export function ErsteSchritte({ rolle, profilId, kontext, onZiel }) {
     <section aria-label="Erste Schritte" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, marginBottom: 16, color: "var(--text)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 12px 12px 16px" }}>
         <div style={{ flexGrow: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>{c.komplett ? "Alles eingerichtet" : "Erste Schritte"}</div>
+          <div style={{ fontSize: 16, fontWeight: 600 }}>{c.komplett ? "Alles eingerichtet" : "Erste Schritte"}</div>
           <div style={{ fontSize: 13, color: "var(--text2)" }}>
             {c.komplett ? "Ihr könnt diese Liste jetzt ausblenden. Der Schnellstart bleibt in der Hilfe." : `${c.fertig} von ${c.gesamt} erledigt · ${c.intro}`}
           </div>
@@ -44,14 +44,17 @@ export function ErsteSchritte({ rolle, profilId, kontext, onZiel }) {
               <button onClick={() => !s.automatisch && aendern(umschalten(zustand, s.id))} disabled={s.automatisch}
                 aria-label={s.erledigt ? `${s.titel}: erledigt` : `${s.titel} als erledigt markieren`} aria-pressed={s.erledigt}
                 title={s.automatisch ? "Von Polaris erkannt" : s.erledigt ? "Wieder öffnen" : "Als erledigt markieren"}
-                style={{ flexShrink: 0, width: 28, height: 28, marginTop: 1, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center",
-                  cursor: s.automatisch ? "default" : "pointer", border: s.erledigt ? "none" : "1.5px solid var(--border2)",
-                  background: s.erledigt ? "var(--green)" : "var(--bg)", color: "#fff" }}>
-                {s.erledigt && <Check size={16} strokeWidth={2.5} />}
+                style={{ flexShrink: 0, width: 44, height: 44, margin: "-8px -8px -8px -8px", padding: 0, border: "none", background: "none",
+                  display: "flex", alignItems: "center", justifyContent: "center", cursor: s.automatisch ? "default" : "pointer" }}>
+                {/* Sichtbarer Kreis 28, Tippfläche 44 */}
+                <span style={{ width: 28, height: 28, borderRadius: 14, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center",
+                  border: s.erledigt ? "none" : "1.5px solid var(--border2)", background: s.erledigt ? "var(--green)" : "var(--bg)", color: "#fff" }}>
+                  {s.erledigt && <Check size={16} strokeWidth={2.5} />}
+                </span>
               </button>
               <div style={{ flexGrow: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14.5, fontWeight: 600, color: s.erledigt ? "var(--text2)" : "var(--text)", textDecoration: s.erledigt ? "line-through" : "none" }}>{s.titel}</div>
-                {!s.erledigt && <div style={{ fontSize: 13.5, color: "var(--text2)", marginTop: 2, lineHeight: "19px" }}>{s.text}</div>}
+                <div style={{ fontSize: 14, fontWeight: 600, color: s.erledigt ? "var(--text2)" : "var(--text)", textDecoration: s.erledigt ? "line-through" : "none" }}>{s.titel}</div>
+                {!s.erledigt && <div style={{ fontSize: 14, color: "var(--text2)", marginTop: 2, lineHeight: "19px" }}>{s.text}</div>}
                 {!s.erledigt && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                     {s.ziel && onZiel && <button onClick={() => onZiel(s.ziel)} style={knopf(true)}>Dorthin</button>}

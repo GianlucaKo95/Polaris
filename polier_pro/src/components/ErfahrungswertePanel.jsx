@@ -13,9 +13,9 @@ import { beobachtungen, erfahrungJeStammposition, zeitansatzUebernehmen, abweich
 const z = (n, st = 3) => n == null ? "–" : (Number(n) || 0).toLocaleString("de-DE", { maximumFractionDigits: st });
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
 const th = { textAlign: "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "8px", borderBottom: "1px solid var(--border2)", whiteSpace: "nowrap" };
-const td = { padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
+const td = { padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" };
 const knopf = (haupt = false) => ({ height: 32, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const STATUS = { anpassen: "Anpassen", bestaetigt: "Bestätigt", zu_wenig: "Zu wenig Daten", eingeflossen: "Eingeflossen" };
 const EMPFEHLUNG = { uebernehmen: "Übernehmen", teilweise: "Teilweise", beibehalten: "Beibehalten" };
@@ -82,7 +82,7 @@ export function ErfahrungswertePanel({ stammpositionen, setStammpositionen, kalk
         <div role="radiogroup" aria-label="Filter" style={{ display: "inline-flex", border: "1px solid var(--border2)", borderRadius: 8, padding: 2 }}>
           {["anpassen", "bestaetigt", "zu_wenig", "eingeflossen", "alle"].map(k => (
             <button key={k} role="radio" aria-checked={filter === k} onClick={() => setFilter(k)}
-              style={{ height: 28, padding: "0 10px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
+              style={{ height: 28, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
                 background: filter === k ? "var(--bg)" : "transparent", color: filter === k ? "var(--text)" : "var(--text2)", boxShadow: filter === k ? "inset 0 0 0 1px var(--border2)" : "none" }}>
               {k === "alle" ? "Alle" : STATUS[k]} <span style={{ ...zahl, color: "var(--muted)" }}>{k === "alle" ? eintraege.length : zaehler[k] || 0}</span>
             </button>
@@ -163,12 +163,12 @@ export function ErfahrungswertePanel({ stammpositionen, setStammpositionen, kalk
                             </tr></thead>
                             <tbody>{e.beobachtungen.map(b => (
                               <tr key={b.key}>
-                                <td style={{ padding: "6px 8px" }}>{b.projekt}</td>
-                                <td style={{ padding: "6px 8px", color: "var(--text2)" }}><span style={zahl}>{b.oz}</span> {b.bez}</td>
-                                <td style={{ padding: "6px 8px", ...zahl, textAlign: "right" }}>{z(b.mengeErbracht, 1)} {b.einheit} · {Math.round(b.prozent)} %</td>
-                                <td style={{ padding: "6px 8px", ...zahl, textAlign: "right" }}>{z(b.sollJeE)}</td>
-                                <td style={{ padding: "6px 8px", ...zahl, textAlign: "right" }}>{z(b.istJeE)}</td>
-                                <td style={{ padding: "6px 8px", ...zahl, textAlign: "right" }}>{z(b.ist, 1)}</td>
+                                <td style={{ padding: "8px 8px" }}>{b.projekt}</td>
+                                <td style={{ padding: "8px 8px", color: "var(--text2)" }}><span style={zahl}>{b.oz}</span> {b.bez}</td>
+                                <td style={{ padding: "8px 8px", ...zahl, textAlign: "right" }}>{z(b.mengeErbracht, 1)} {b.einheit} · {Math.round(b.prozent)} %</td>
+                                <td style={{ padding: "8px 8px", ...zahl, textAlign: "right" }}>{z(b.sollJeE)}</td>
+                                <td style={{ padding: "8px 8px", ...zahl, textAlign: "right" }}>{z(b.istJeE)}</td>
+                                <td style={{ padding: "8px 8px", ...zahl, textAlign: "right" }}>{z(b.ist, 1)}</td>
                               </tr>
                             ))}</tbody>
                           </table>

@@ -16,7 +16,7 @@ const SICHER_FARBE = { hoch: "var(--green)", mittel: "var(--akzent)", niedrig: "
 const SCHWERE_FARBE = { hoch: "var(--red)", mittel: "var(--akzent)", hinweis: "var(--text2)" };
 
 function Chip({ farbe, children }) {
-  return <span style={{ fontSize: 11.5, padding: "0 6px", borderRadius: 4, border: `1px solid ${farbe}`, color: farbe, whiteSpace: "nowrap" }}>{children}</span>;
+  return <span style={{ fontSize: 12, padding: "0 8px", borderRadius: 4, border: `1px solid ${farbe}`, color: farbe, whiteSpace: "nowrap" }}>{children}</span>;
 }
 
 export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze, gesperrt, anwenden, onFokus, onSchliessen }) {
@@ -101,7 +101,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
       <div role="tablist" style={{ display: "flex", gap: 2, padding: 2, background: "var(--surface2)", borderRadius: 8 }}>
         {REITER.map(([id, l]) => (
           <button key={id} role="tab" aria-selected={reiter === id} onClick={() => setReiter(id)}
-            style={{ flex: 1, height: 26, border: "none", borderRadius: 6, font: "inherit", fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap",
+            style={{ flex: 1, height: 26, border: "none", borderRadius: 6, font: "inherit", fontSize: 13, cursor: "pointer", whiteSpace: "nowrap",
               background: reiter === id ? "var(--surface)" : "transparent", color: reiter === id ? "var(--text)" : "var(--text2)", boxShadow: reiter === id ? "0 0 0 1px var(--border)" : "none" }}>{l}</button>
         ))}
       </div>
@@ -112,16 +112,16 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={{ fontSize: 13, color: "var(--text2)" }}>Aus der Ausschreibung ein kalkuliertes Angebot, Schritt für Schritt. Du siehst jedes Zwischenergebnis und entscheidest, was übernommen wird.</div>
           {SCHRITTE.map((s, i) => (
-            <div key={s.titel} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, background: i === schritt ? "var(--surface)" : "transparent", opacity: s.aus && !s.fertig ? 0.6 : 1 }}>
+            <div key={s.titel} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, background: i === schritt ? "var(--surface)" : "transparent", opacity: s.aus && !s.fertig ? 0.6 : 1 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span className="kb-zahl" style={{ width: 20, height: 20, borderRadius: 10, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12,
                   background: s.fertig ? "var(--green)" : "var(--surface2)", color: s.fertig ? "var(--surface)" : "var(--text2)" }}>{s.fertig ? <Check size={12} /> : i + 1}</span>
                 <strong style={{ fontWeight: 500, flex: 1 }}>{s.titel}</strong>
                 {s.fertig && <button className="kb-knopf leise klein" onClick={() => setReiter(s.reiter)}>Ansehen <ChevronRight size={12} /></button>}
               </div>
-              <div style={{ fontSize: 12.5, color: "var(--text2)", margin: "4px 0 0 28px" }}>{s.ergebnis || s.text}</div>
+              <div style={{ fontSize: 13, color: "var(--text2)", margin: "4px 0 0 28px" }}>{s.ergebnis || s.text}</div>
               {i === schritt && (
-                <div style={{ margin: "8px 0 0 28px", display: "flex", gap: 6 }}>
+                <div style={{ margin: "8px 0 0 28px", display: "flex", gap: 8 }}>
                   <Knopf klein haupt disabled={!!lauf || s.aus} onClick={async () => { const r = await s.los(); if (r !== null) setSchritt(x => Math.min(SCHRITTE.length, x + 1)); }}>
                     {i === 2 ? `${vk?.auswahl.size || 0} übernehmen` : "Starten"}
                   </Knopf>
@@ -139,7 +139,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
           {!vk && (
             <>
               <div style={{ fontSize: 13, color: "var(--text2)" }}>Die KI wählt für jede Position eine Vorlage oder baut eine Rezeptur aus deinen Kostenbausteinen. Sie nennt keine Preise; die kommen aus deinen Daten.</div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <Knopf klein haupt disabled={!!lauf || gesperrt || !offen.length} onClick={() => vorkalkulierenStarten(false)}>{offen.length} ohne Preis</Knopf>
                 <Knopf klein disabled={!!lauf || gesperrt} onClick={() => { if (window.confirm("Alle Positionen neu vorkalkulieren? Übernommene Vorschläge ersetzen vorhandene Ansätze.")) vorkalkulierenStarten(true); }}>Alle Positionen</Knopf>
               </div>
@@ -161,14 +161,14 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
                   <div key={id} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 8, background: "var(--surface)", fontSize: 13 }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                       <input type="checkbox" checked={an} disabled={v.art === "offen" || gesperrt} aria-label={`Vorschlag ${k.oz} übernehmen`}
-                        onChange={() => setVk(x => { const s = new Set(x.auswahl); if (s.has(id)) s.delete(id); else s.add(id); return { ...x, auswahl: s }; })} style={{ marginTop: 3 }} />
+                        onChange={() => setVk(x => { const s = new Set(x.auswahl); if (s.has(id)) s.delete(id); else s.add(id); return { ...x, auswahl: s }; })} style={{ marginTop: 4 }} />
                       <button onClick={() => onFokus(id)} style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0 }}>
-                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <span className="kb-zahl" style={{ color: "var(--muted)" }}>{k.oz}</span>
                           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{k.kurztext}</span>
                           {ep != null && <span className="kb-zahl">{euro(ep)}</span>}
                         </div>
-                        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
                           {v.art === "offen" ? <Chip farbe="var(--muted)">offen</Chip> : <Chip farbe={SICHER_FARBE[v.sicherheit]}>Sicherheit {v.sicherheit}</Chip>}
                           <span style={{ color: "var(--text2)", fontSize: 12 }}>{quelleText(v, vk.vergleich)}</span>
                         </div>
@@ -192,7 +192,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
           </div>
           {[...regeln, ...(pruef?.befunde || [])].map(b => (
             <button key={b.id} onClick={() => b.posId && onFokus(b.posId)} style={{ all: "unset", cursor: b.posId ? "pointer" : "default", border: "1px solid var(--border)", borderRadius: 8, padding: 8, background: "var(--surface)", fontSize: 13 }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <Chip farbe={SCHWERE_FARBE[b.schwere]}>{b.schwere}</Chip>
                 <span className="kb-zahl" style={{ color: "var(--muted)" }}>{b.posId ? nachId.get(b.posId)?.oz : "Stand"}</span>
                 <span style={{ color: "var(--muted)", fontSize: 12, marginLeft: "auto" }}>{b.quelle === "ki" ? "KI" : "Regel"}</span>
@@ -219,7 +219,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
           </div>
           {risiko?.risiken.map(r => (
             <button key={r.id} onClick={() => r.posId && onFokus(r.posId)} style={{ all: "unset", cursor: r.posId ? "pointer" : "default", border: "1px solid var(--border)", borderRadius: 8, padding: 8, background: "var(--surface)", fontSize: 13 }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <Chip farbe={SCHWERE_FARBE[r.schwere]}>{RISIKO_ART[r.art]}</Chip>
                 <span className="kb-zahl" style={{ color: "var(--muted)" }}>{r.oz || "Vorbemerkungen"}</span>
               </div>
@@ -233,7 +233,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
                 <strong style={{ fontWeight: 500, flex: 1 }}>Bieterfragen</strong>
                 <Knopf klein leise Icon={Copy} onClick={() => navigator.clipboard?.writeText(bieterfragenText(risiko.fragen, { projekt, angebotTitel: stand.bezeichnung, firma: sd.eigeneFirma }))}>Kopieren</Knopf>
               </div>
-              <ol style={{ margin: 0, paddingLeft: 18 }}>{risiko.fragen.map(f => <li key={f.id} style={{ marginBottom: 4 }}>{f.oz && <span className="kb-zahl" style={{ color: "var(--muted)" }}>{f.oz} </span>}{f.frage}</li>)}</ol>
+              <ol style={{ margin: 0, paddingLeft: 20 }}>{risiko.fragen.map(f => <li key={f.id} style={{ marginBottom: 4 }}>{f.oz && <span className="kb-zahl" style={{ color: "var(--muted)" }}>{f.oz} </span>}{f.frage}</li>)}</ol>
             </div>
           )}
         </div>
@@ -244,7 +244,7 @@ export function KiPanel({ speicher, projekt, stand, knoten, ansaetze, z, saetze,
 
 function Kopf({ onSchliessen }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
       <Sparkles size={16} color="var(--akzent)" />
       <strong style={{ fontWeight: 500, flex: 1 }}>KI-Kalkulation</strong>
       <button className="kb-knopf leise klein" onClick={onSchliessen}>Schließen</button>

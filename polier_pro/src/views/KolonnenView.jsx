@@ -117,16 +117,16 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
       {/* KPI Leiste */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap: desk ? 16 : 8, marginBottom: desk ? 24 : 10 }}>
         <div className="desk-kennzahl" style={{ background: "var(--surface)", borderRadius:10, padding:"8px 12px", borderBottom:`3px solid ${'var(--yellow)'}` }}>
-          <div style={{ color: "var(--muted)", fontSize:10 }}>Kolonnen</div>
-          <div style={{ color: "var(--text)", fontWeight:800, fontSize:22 }}>{kolonnen.length}</div>
+          <div style={{ color: "var(--muted)", fontSize:12 }}>Kolonnen</div>
+          <div style={{ color: "var(--text)", fontWeight: 600, fontSize:24 }}>{kolonnen.length}</div>
         </div>
         <div className="desk-kennzahl" style={{ background: "var(--surface)", borderRadius:10, padding:"8px 12px", borderBottom:`3px solid ${'var(--blue)'}` }}>
-          <div style={{ color: "var(--muted)", fontSize:10 }}>Mitarbeiter</div>
-          <div style={{ color: "var(--text)", fontWeight:800, fontSize:22 }}>{totalMann}</div>
+          <div style={{ color: "var(--muted)", fontSize:12 }}>Mitarbeiter</div>
+          <div style={{ color: "var(--text)", fontWeight: 600, fontSize:24 }}>{totalMann}</div>
         </div>
         <div className="desk-kennzahl" style={{ background: "var(--surface)", borderRadius:10, padding:"8px 12px", borderBottom:`3px solid ${'var(--green)'}` }}>
-          <div style={{ color: "var(--muted)", fontSize:10 }}>{desk ? "Stunden im Zeitraum" : "Stunden Σ"}</div>
-          <div style={{ color: "var(--text)", fontWeight:800, fontSize:22 }}>
+          <div style={{ color: "var(--muted)", fontSize:12 }}>{desk ? "Stunden im Zeitraum" : "Stunden Σ"}</div>
+          <div style={{ color: "var(--text)", fontWeight: 600, fontSize:24 }}>
             {ladeStatus === "ok" ? (desk ? `${totalStd.toLocaleString("de-DE", { minimumFractionDigits:1, maximumFractionDigits:1 })} h` : totalStd.toFixed(1)+"h") : "—"}
           </div>
         </div>
@@ -159,7 +159,7 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
 
       {/* Status-Banner */}
       {ladeStatus === "ok" && datenquelle === "123erfasst" && (
-        <div style={{ background: "var(--border)", borderRadius:8, padding:"6px 12px", marginBottom:9,
+        <div style={{ background: "var(--border)", borderRadius:8, padding:"8px 12px", marginBottom:8,
           display:"flex", gap:8, alignItems:"center" }}>
           <Info size={14} style={{ color:"var(--muted)", flexShrink:0 }} />
           <span style={{ color: "var(--muted)", fontSize:12 }}>
@@ -168,8 +168,8 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
         </div>
       )}
       {ladeStatus === "error" && (
-        <div style={{ background:"var(--rbg)", borderRadius:8, padding:"6px 12px", marginBottom:9, color: "var(--red)", fontSize:12,
-          display:"flex", alignItems:"center", gap:6 }}>
+        <div style={{ background:"var(--rbg)", borderRadius:8, padding:"8px 12px", marginBottom:8, color: "var(--red)", fontSize:12,
+          display:"flex", alignItems:"center", gap:8 }}>
           <CircleX size={13} /> Zeitdaten konnten nicht geladen werden.
         </div>
       )}
@@ -178,26 +178,26 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
           Baustellen-Formular (ProjektFormular.jsx). Nur Anzeige, keine
           eigene Kolonne: Subs haben keinen Account/Zeiterfassung. */}
       {projektSubs.length > 0 && (
-        <div style={{ marginBottom:14 }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:14,
-            marginBottom:7, display:"flex", alignItems:"center", gap:6 }}>
+        <div style={{ marginBottom:16 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14,
+            marginBottom:8, display:"flex", alignItems:"center", gap:8 }}>
             <Building2 size={14} /> Subunternehmer ({projektSubs.length})
           </div>
           {projektSubs.map(s => {
             const offen = !!subsOffen[s.id];
             return (
               <div key={s.id} style={{ background:"var(--surface)", borderRadius:11,
-                marginBottom:6, overflow:"hidden",
+                marginBottom:8, overflow:"hidden",
                 border:`1.5px solid ${offen ? "var(--border2)" : "var(--border)"}` }}>
                 <button onClick={() => setSubsOffen(prev => ({ ...prev, [s.id]: !prev[s.id] }))}
                   aria-expanded={offen}
                   style={{ all:"unset", cursor:"pointer", display:"flex", alignItems:"center",
-                    gap:10, padding:"9px 13px", width:"100%", boxSizing:"border-box" }}>
+                    gap:12, padding:"8px 12px", width:"100%", boxSizing:"border-box" }}>
                   <div style={{ width:30, height:30, borderRadius:8, background:"var(--surface2)",
                     display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <Building2 size={15} color="var(--muted)" />
                   </div>
-                  <div style={{ flex:1, minWidth:0, color:"var(--text)", fontWeight:700, fontSize:13.5,
+                  <div style={{ flex:1, minWidth:0, color:"var(--text)", fontWeight: 600, fontSize:14,
                     whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{s.name}</div>
                   <div style={{ width:7, height:7, borderRadius:"50%", flexShrink:0,
                     background: s.status==="aktiv" ? "var(--green)" : "var(--red)" }} />
@@ -205,9 +205,9 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
                     transform: offen ? "rotate(180deg)" : "none", transition:"transform 0.18s ease" }} />
                 </button>
                 {offen && (
-                  <div style={{ padding:"0 14px 12px 53px", display:"flex", flexDirection:"column", gap:7 }}>
+                  <div style={{ padding:"0 16px 12px 52px", display:"flex", flexDirection:"column", gap:8 }}>
                     {(s.kontakt || s.telefon) && (
-                      <div style={{ display:"flex", alignItems:"center", gap:13, flexWrap:"wrap" }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
                         {s.kontakt && (
                           <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--muted)", fontSize:12 }}>
                             <User size={11} /> {s.kontakt}
@@ -221,18 +221,18 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
                       </div>
                     )}
                     {(s.gewerke||[]).length > 0 && (
-                      <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
+                      <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
                         {s.gewerke.map(k => {
                           const g = ALLE_GEWERKE.find(x=>x.key===k);
                           return g ? (
                             <span key={k} style={{ background:"var(--surface2)", color:"var(--muted)",
-                              fontSize:10.5, padding:"3px 9px", borderRadius:20 }}>{g.icon} {g.label}</span>
+                              fontSize:12, padding:"4px 8px", borderRadius:20 }}>{g.icon} {g.label}</span>
                           ) : null;
                         })}
                       </div>
                     )}
                     {s.stundensatz > 0 && (
-                      <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--muted)", fontSize:11 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:4, color:"var(--muted)", fontSize:12 }}>
                         <Euro size={10} /> {s.stundensatz} €/Std.
                       </div>
                     )}
@@ -263,21 +263,21 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
         <button onClick={() => setNeueKolonne(true)}
           style={{ width:"100%", background:"var(--ybg)", color:"var(--ydark)",
             border:"2px dashed var(--yellow)", borderRadius:10, padding:12,
-            cursor:"pointer", fontSize:14, fontWeight:700, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            cursor:"pointer", fontSize:14, fontWeight: 600, fontFamily:"inherit",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <Plus size={15} /> Kolonne einteilen
         </button>
       ) : (
         <div style={{ background:"var(--surface)", borderRadius:12, padding:12,
           border:"1.5px solid var(--yellow)" }}>
-          <div style={{ color:"var(--text)", fontWeight:700, fontSize:14,
-            marginBottom:9 }}>Neue Kolonne</div>
-          <div style={{ marginBottom:7 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14,
+            marginBottom:8 }}>Neue Kolonne</div>
+          <div style={{ marginBottom:8 }}>
             <Label>Name</Label>
             <input value={kName} onChange={e => setKName(e.target.value)}
               placeholder="z.B. Kolonne Huber" style={inputStyle()} />
           </div>
-          <div style={{ marginBottom:10 }}>
+          <div style={{ marginBottom:12 }}>
             <Label>Vorarbeiter</Label>
             <input value={kVorarbeiter} onChange={e => setKVorarbeiter(e.target.value)}
               placeholder="z.B. Thomas Huber" style={inputStyle()} />
@@ -285,12 +285,12 @@ export function KolonnenView({ kolonnen, projekt, subs = [], setKolonnen, darfBe
           <div style={{ display:"flex", gap:8 }}>
             <button onClick={() => { setNeueKolonne(false); setKName(""); setKVorarbeiter(""); }}
               style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                border:"1px solid var(--border)", borderRadius:10, padding:10,
+                border:"1px solid var(--border)", borderRadius:10, padding:12,
                 cursor:"pointer", fontFamily:"inherit" }}>Abbrechen</button>
             <button onClick={kolonneAnlegen} disabled={!kName.trim()}
               style={{ flex:2, background: kName.trim() ? "var(--yellow)" : "var(--surface2)",
-                color: kName.trim() ? "#1a1200" : "var(--muted)",
-                border:"none", borderRadius:10, padding:10, fontWeight:700,
+                color: kName.trim() ? "var(--auf-haupt)" : "var(--muted)",
+                border:"none", borderRadius:10, padding:12, fontWeight: 600,
                 cursor: kName.trim() ? "pointer" : "default", fontFamily:"inherit" }}>
               Anlegen
             </button>

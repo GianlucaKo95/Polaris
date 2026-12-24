@@ -50,11 +50,11 @@ export function NuZuweisung({ wert, onWahl, projektId, projektName, firmaId, ses
   }
 
   if (zugaenge === null && !fehler) return null;
-  const knopf = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 14px", borderRadius: 8, cursor: "pointer",
+  const knopf = { display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 16px", borderRadius: 8, cursor: "pointer",
     border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, fontWeight: 500, textDecoration: "none" };
 
   return (
-    <div style={{ marginBottom: 9 }}>
+    <div style={{ marginBottom: 8 }}>
       <Label>Nachunternehmer</Label>
       {nurLesen ? (
         <div style={{ fontSize: 14, color: "var(--text2)", padding: "8px 0" }}>{zugang?.name || "Keiner"}</div>
@@ -64,7 +64,7 @@ export function NuZuweisung({ wert, onWahl, projektId, projektName, firmaId, ses
           if (v === NEU) { setNeu({ subId: stamm[0]?.id ? String(stamm[0].id) : "", name: "", email: "", kontakt: "" }); return; }
           setNeu(null);
           onWahl((zugaenge || []).find(z => z.id === v) || null);
-        }} style={{ ...inputStyle(), padding: "11px 12px" }}>
+        }} style={{ ...inputStyle(), padding: "12px 12px" }}>
           <option value="">Keiner, eigene Leute</option>
           {(zugaenge || []).filter(z => z.aktiv || z.id === wert).map(z => <option key={z.id} value={z.id}>{z.name}{z.aktiv ? "" : " (gesperrt)"}</option>)}
           <option value={NEU}>Nachunternehmer hinzufügen …</option>
@@ -75,7 +75,7 @@ export function NuZuweisung({ wert, onWahl, projektId, projektName, firmaId, ses
         <div style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 12, marginTop: 8, display: "grid", gap: 8 }}>
           {stamm.length > 0 && (
             <select value={neu.subId} onChange={e => setNeu({ ...neu, subId: e.target.value })} aria-label="Aus den Stammdaten"
-              style={{ ...inputStyle(), padding: "11px 12px" }}>
+              style={{ ...inputStyle(), padding: "12px 12px" }}>
               {stamm.map(s => <option key={s.id} value={String(s.id)}>{s.name}</option>)}
               <option value="">Anderer, nicht in den Stammdaten</option>
             </select>
@@ -101,11 +101,11 @@ export function NuZuweisung({ wert, onWahl, projektId, projektName, firmaId, ses
           </span>
         </div>
       )}
-      {info && <div role="status" style={{ fontSize: 13, color: "var(--text2)", marginTop: 6 }}>{info}</div>}
-      {fehler && <div role="alert" style={{ fontSize: 13, color: "var(--red)", marginTop: 6 }}>{fehler}</div>}
+      {info && <div role="status" style={{ fontSize: 13, color: "var(--text2)", marginTop: 8 }}>{info}</div>}
+      {fehler && <div role="alert" style={{ fontSize: 13, color: "var(--red)", marginTop: 8 }}>{fehler}</div>}
 
       {meldungen.length > 0 && (
-        <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+        <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
           {meldungen.map(m => (
             <div key={m.id} style={{ fontSize: 14, lineHeight: "20px", padding: "8px 12px", borderRadius: 8, background: "var(--surface2)" }}>
               <div style={{ fontSize: 12, color: "var(--text2)", display: "flex", alignItems: "center", gap: 4 }}>

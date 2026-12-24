@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { PolarisMarke, PolarisZeichen } from "../components/PolarisMarke.jsx";
 import { Star, Building2, Wrench, HardHat, PartyPopper, ClipboardList, CloudSun, FileText, Info, Check, ArrowLeft, ArrowRight, Rocket, Sparkles, Search, TriangleAlert, ExternalLink, LogOut } from "lucide-react";
 import { ONBOARDING_KEY, ONBOARDING_DRAFT_KEY, ALLE_GEWERKE } from "../config/konstanten.js";
 import { Label, inputStyle } from "../components/Label.jsx";
@@ -130,24 +131,21 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
       display:"flex", flexDirection:"column" }}>
 
       {/* Header */}
-      <div style={{ background:"var(--surface)", padding:"16px 20px 14px",
+      <div style={{ background:"var(--surface)", padding:"16px 20px 16px",
         paddingTop:"calc(16px + env(safe-area-inset-top))",
         borderBottom:"3px solid var(--yellow)",
         boxShadow:"0 2px 8px rgba(0,0,0,0.08)", flexShrink:0 }}>
         {/* Logo + Schritt */}
         <div style={{ display:"flex", justifyContent:"space-between",
-          alignItems:"center", marginBottom:10 }}>
+          alignItems:"center", marginBottom:12 }}>
           <div>
-            <div style={{ fontWeight:900, fontSize:20, letterSpacing:-1,
-              color:"var(--text)", lineHeight:1 }}>
-              <span style={{ color:"var(--yellow)" }}>★</span> POLARIS
-            </div>
-            <div style={{ fontSize:10, color:"var(--muted)", fontWeight:600,
-              letterSpacing:2, textTransform:"uppercase", marginTop:2 }}>
+            <PolarisMarke groesse={24} wortGroesse={20} />
+            <div style={{ fontSize:12, color:"var(--muted)", fontWeight:600,
+              marginTop:2 }}>
               Einrichtung
             </div>
           </div>
-          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
             <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600 }}>
               {schritt + 1} / {SCHRITTE.length}
             </div>
@@ -165,7 +163,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
 
         {/* Fortschrittsbalken */}
         <div style={{ background:"var(--surface2)", borderRadius:6, height:6,
-          overflow:"hidden", marginBottom:7,
+          overflow:"hidden", marginBottom:8,
           border:"1px solid var(--border)" }}>
           <div style={{ height:"100%", background:"var(--yellow)", borderRadius:6,
             width:`${pct}%`, transition:"width 0.4s ease" }} />
@@ -175,19 +173,19 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         <div style={{ display:"flex", justifyContent:"space-between" }}>
           {SCHRITTE.map((s, i) => (
             <div key={i} style={{ display:"flex", flexDirection:"column",
-              alignItems:"center", gap:3 }}>
+              alignItems:"center", gap:4 }}>
               <div style={{ width:28, height:28, borderRadius:14,
                 background: i < schritt ? "var(--green)"
                   : i === schritt ? "var(--yellow)" : "var(--surface2)",
                 border: i === schritt ? "2px solid var(--yellow)"
                   : i < schritt ? "2px solid var(--green)" : "2px solid var(--border)",
                 display:"flex", alignItems:"center", justifyContent:"center",
-                fontSize:12, fontWeight:700,
-                color: i <= schritt ? (i < schritt ? "#fff" : "#1a1200") : "var(--muted)",
+                fontSize:12, fontWeight: 600,
+                color: i <= schritt ? (i < schritt ? "#fff" : "var(--auf-haupt)") : "var(--muted)",
                 transition:"all 0.3s" }}>
                 {i < schritt ? <Check size={13} /> : <s.icon size={13} />}
               </div>
-              <div style={{ fontSize:9, fontWeight: i === schritt ? 700 : 400,
+              <div style={{ fontSize:12, fontWeight: i === schritt ? 700 : 400,
                 color: i === schritt ? "var(--text)" : "var(--muted)" }}>
                 {s.label}
               </div>
@@ -202,21 +200,15 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         {/* ── Schritt 0: Willkommen ── */}
         {schritt === 0 && (
           <div style={{ textAlign:"center", paddingTop:24 }}>
-            <div style={{ fontSize:80, marginBottom:6, lineHeight:1 }}>★</div>
-            <div style={{ fontWeight:900, fontSize:32, letterSpacing:-2,
-              color:"var(--text)", marginBottom:4 }}>
-              <span style={{ color:"var(--yellow)" }}>★</span> POLARIS
-            </div>
-            <div style={{ fontSize:11, color:"var(--muted)", fontWeight:600,
-              letterSpacing:3, textTransform:"uppercase", marginBottom:17 }}>
-              Baustellenmanagement
-            </div>
-            <div style={{ color:"var(--text2)", fontSize:15, lineHeight:1.7,
+            <div style={{ display:"flex", justifyContent:"center", marginBottom:16 }}><PolarisZeichen groesse={64} /></div>
+            <div style={{ fontWeight: 600, fontSize:32, lineHeight:"40px", color:"var(--text)", marginBottom:4 }}>Polaris</div>
+            <div style={{ fontSize:14, color:"var(--text2)", marginBottom:16 }}>Die Baustellen-App für Polier und Bauleitung</div>
+            <div style={{ color:"var(--text2)", fontSize:16, lineHeight:1.7,
               maxWidth:320, margin:"0 auto 32px" }}>
               Die App für Poliere im Hoch- und Tiefbau.
               Wir richten alles in 4 Schritten für dich ein.
             </div>
-            <div style={{ display:"flex", flexDirection:"column", gap:10,
+            <div style={{ display:"flex", flexDirection:"column", gap:12,
               maxWidth:320, margin:"0 auto" }}>
               {[
                 [Building2, "Betonfelder & Rasterplanung"],
@@ -226,8 +218,8 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                 [FileText, "PDF-Export VOB-konform"],
               ].map(([Icon, text]) => (
                 <div key={text} style={{ display:"flex", alignItems:"center",
-                  gap:14, background:"var(--surface)", borderRadius:14,
-                  padding:"10px 18px", border:"1.5px solid var(--border)",
+                  gap:16, background:"var(--surface)", borderRadius:14,
+                  padding:"12px 20px", border:"1.5px solid var(--border)",
                   textAlign:"left" }}>
                   <span style={{ flexShrink:0, color:"var(--yellow)", display:"flex" }}><Icon size={22} /></span>
                   <span style={{ color:"var(--text2)", fontSize:14,
@@ -241,21 +233,21 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         {/* ── Schritt 1: Firma ── */}
         {schritt === 1 && (
           <div>
-            <div style={{ fontWeight:800, fontSize:22, color:"var(--text)",
-              marginBottom:4, display:"flex", alignItems:"center", gap:9 }}><Building2 size={20} /> Dein Unternehmen</div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14,
+            <div style={{ fontWeight: 600, fontSize:24, color:"var(--text)",
+              marginBottom:4, display:"flex", alignItems:"center", gap:8 }}><Building2 size={20} /> Dein Unternehmen</div>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16,
               lineHeight:1.5 }}>
               Diese Daten erscheinen auf PDFs und im Bautagebuch.
             </div>
 
             {/* KI-Firmenrecherche — optional, füllt die Felder unten vor */}
             <div style={{ background:"var(--surface)", borderRadius:14,
-              padding:14, marginBottom:17, border:"1.5px solid var(--yellow)" }}>
-              <div style={{ display:"flex", alignItems:"center", gap:7,
-                color:"var(--text)", fontWeight:700, fontSize:13.5, marginBottom:8 }}>
+              padding:16, marginBottom:16, border:"1.5px solid var(--yellow)" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8,
+                color:"var(--text)", fontWeight: 600, fontSize:14, marginBottom:8 }}>
                 <Sparkles size={15} style={{ color:"var(--yellow)" }} /> Mit KI ausfüllen
               </div>
-              <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:10 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, lineHeight:1.5, marginBottom:12 }}>
                 Name eingeben, optional den Ort — die KI durchsucht das Web nach euren
                 öffentlichen Firmendaten. Nichts wird erfunden: was sie nicht sicher
                 findet, bleibt leer, damit du es selbst einträgst.
@@ -265,21 +257,21 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                   placeholder="Ort (optional)" style={{ ...inputStyle(), marginTop:0, flex:1 }} />
                 <button onClick={kiRecherche} disabled={!firma.name.trim() || kiLaedt}
                   style={{ background: firma.name.trim() ? "var(--yellow)" : "var(--surface2)",
-                    color: firma.name.trim() ? "#1a1200" : "var(--muted)",
+                    color: firma.name.trim() ? "var(--auf-haupt)" : "var(--muted)",
                     border:"none", borderRadius:10, padding:"0 16px",
-                    fontWeight:700, fontSize:13, cursor: firma.name.trim() ? "pointer" : "default",
-                    fontFamily:"inherit", display:"flex", alignItems:"center", gap:6,
+                    fontWeight: 600, fontSize:13, cursor: firma.name.trim() ? "pointer" : "default",
+                    fontFamily:"inherit", display:"flex", alignItems:"center", gap:8,
                     whiteSpace:"nowrap" }}>
                   {kiLaedt ? <Spinner size={14} /> : <Search size={14} />} {kiLaedt ? "Suche…" : "Recherchieren"}
                 </button>
               </div>
               {!firma.name.trim() && (
-                <div style={{ color:"var(--muted)", fontSize:11, marginTop:6 }}>
+                <div style={{ color:"var(--muted)", fontSize:12, marginTop:8 }}>
                   Erst den Firmennamen unten eintragen.
                 </div>
               )}
               {kiFehler && (
-                <div style={{ display:"flex", gap:6, alignItems:"flex-start",
+                <div style={{ display:"flex", gap:8, alignItems:"flex-start",
                   color:"var(--red)", fontSize:12, lineHeight:1.5 }}>
                   <TriangleAlert size={13} style={{ flexShrink:0, marginTop:2 }} /> {kiFehler}
                 </div>
@@ -287,19 +279,19 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
               {kiGelaufen && !kiFehler && (
                 <div>
                   {kiHinweis && (
-                    <div style={{ display:"flex", gap:6, alignItems:"flex-start",
+                    <div style={{ display:"flex", gap:8, alignItems:"flex-start",
                       background:"var(--ybg)", border:"1px solid var(--yellow)", borderRadius:10,
-                      padding:"8px 10px", color:"var(--ydark)", fontSize:12, lineHeight:1.5 }}>
+                      padding:"8px 12px", color:"var(--ydark)", fontSize:12, lineHeight:1.5 }}>
                       <Info size={13} style={{ flexShrink:0, marginTop:2 }} /> {kiHinweis}
                     </div>
                   )}
                   {kiQuellen.length > 0 && (
                     <div style={{ marginTop:8, display:"flex", flexDirection:"column", gap:4 }}>
-                      <div style={{ color:"var(--muted)", fontSize:10, fontWeight:700,
-                        textTransform:"uppercase", letterSpacing:0.6 }}>Quellen</div>
+                      <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+                        letterSpacing:0.6 }}>Quellen</div>
                       {kiQuellen.map((q,i) => (
                         <a key={i} href={q} target="_blank" rel="noopener noreferrer"
-                          style={{ color:"var(--blue)", fontSize:11.5, display:"flex",
+                          style={{ color:"var(--blue)", fontSize:12, display:"flex",
                             alignItems:"center", gap:4, textDecoration:"none",
                             overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                           <ExternalLink size={10} style={{ flexShrink:0 }} /> {q}
@@ -317,12 +309,12 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
             </div>
 
             {/* Logo */}
-            <div style={{ marginBottom:17, textAlign:"center" }}>
+            <div style={{ marginBottom:16, textAlign:"center" }}>
               <input ref={logoRef} type="file" accept="image/*"
                 style={{ display:"none" }} onChange={handleLogoWahl} />
               <div onClick={() => logoRef.current.click()}
                 style={{ width:96, height:96, borderRadius:48,
-                  margin:"0 auto 10px",
+                  margin:"0 auto 12px",
                   background: firma.logo ? "transparent" : "var(--ybg)",
                   border:`2px dashed var(--yellow)`,
                   display:"flex", alignItems:"center", justifyContent:"center",
@@ -332,7 +324,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                       style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                   : <Building2 size={32} style={{ color:"var(--ydark)" }} />}
               </div>
-              <div style={{ color:"var(--muted)", fontSize:11, fontWeight:600 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, fontWeight:600 }}>
                 Logo tippen zum Hochladen
               </div>
             </div>
@@ -350,11 +342,11 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
               const vonKi = kiFelder.has(key);
               const nichtGefunden = kiGelaufen && !firma[key] && key !== "steuernummer";
               return (
-                <div key={key} style={{ marginBottom:10 }}>
+                <div key={key} style={{ marginBottom:12 }}>
                   <Label>
                     {label}
                     {vonKi && (
-                      <span style={{ marginLeft:6, color:"var(--yellow)", fontWeight:700,
+                      <span style={{ marginLeft:8, color:"var(--yellow)", fontWeight: 600,
                         display:"inline-flex", alignItems:"center", gap:2 }}>
                         <Sparkles size={10} /> KI
                       </span>
@@ -365,7 +357,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                     placeholder={ph} style={{ ...inputStyle(),
                       border: nichtGefunden ? "1.5px solid var(--muted)" : inputStyle().border }} />
                   {nichtGefunden && (
-                    <div style={{ color:"var(--muted)", fontSize:11, marginTop:3 }}>
+                    <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
                       Von der KI nicht gefunden — bitte prüfen.
                     </div>
                   )}
@@ -378,9 +370,9 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         {/* ── Schritt 2: Gewerke ── */}
         {schritt === 2 && (
           <div>
-            <div style={{ fontWeight:800, fontSize:22, color:"var(--text)",
-              marginBottom:4, display:"flex", alignItems:"center", gap:9 }}><Wrench size={20} /> Eure Gewerke</div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:14,
+            <div style={{ fontWeight: 600, fontSize:24, color:"var(--text)",
+              marginBottom:4, display:"flex", alignItems:"center", gap:8 }}><Wrench size={20} /> Eure Gewerke</div>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16,
               lineHeight:1.5 }}>
               Welche Gewerke führt dein Unternehmen aus?
               Das bestimmt die verfügbaren Felder und Checklisten.
@@ -392,27 +384,27 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                   <div key={g.key} onClick={() => toggleGewerk(g.key)}
                     style={{ background: aktiv ? "var(--ybg)" : "var(--surface)",
                       border:`2px solid ${aktiv ? "var(--yellow)" : "var(--border)"}`,
-                      borderRadius:14, padding:"9px 12px", cursor:"pointer",
-                      display:"flex", alignItems:"center", gap:10,
+                      borderRadius:14, padding:"8px 12px", cursor:"pointer",
+                      display:"flex", alignItems:"center", gap:12,
                       transition:"all 0.15s" }}>
                     <span style={{ fontSize:20 }}>{g.icon}</span>
                     <div style={{ flex:1 }}>
                       <div style={{ color: aktiv ? "var(--text)" : "var(--text2)",
-                        fontSize:11, fontWeight: aktiv ? 700 : 400,
+                        fontSize:12, fontWeight: aktiv ? 700 : 400,
                         lineHeight:1.3 }}>{g.label}</div>
                     </div>
                     {aktiv && (
                       <div style={{ width:20, height:20, borderRadius:10,
                         background:"var(--yellow)", display:"flex",
                         alignItems:"center", justifyContent:"center",
-                        color:"#1a1200",
+                        color:"var(--auf-haupt)",
                         flexShrink:0 }}><Check size={12} /></div>
                     )}
                   </div>
                 );
               })}
             </div>
-            <div style={{ textAlign:"center", marginTop:14,
+            <div style={{ textAlign:"center", marginTop:16,
               color:"var(--muted)", fontSize:12 }}>
               {firma.gewerke.length} Gewerk{firma.gewerke.length !== 1 ? "e" : ""} ausgewählt
             </div>
@@ -422,22 +414,22 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         {/* ── Schritt 3: Erster Polier ── */}
         {schritt === 3 && (
           <div>
-            <div style={{ fontWeight:800, fontSize:22, color:"var(--text)",
-              marginBottom:4, display:"flex", alignItems:"center", gap:9 }}><HardHat size={20} /> Erster Polier</div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:17,
+            <div style={{ fontWeight: 600, fontSize:24, color:"var(--text)",
+              marginBottom:4, display:"flex", alignItems:"center", gap:8 }}><HardHat size={20} /> Erster Polier</div>
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:16,
               lineHeight:1.5 }}>
               Wer nutzt die App als erstes? Weitere Nutzer kannst du
               später im Unternehmen-Bereich hinzufügen.
             </div>
             <div style={{ background:"var(--surface)", borderRadius:16,
-              padding:14, marginBottom:12,
+              padding:16, marginBottom:12,
               border:"1.5px solid var(--border)" }}>
               {[
                 ["Name *",  "name",    "Thomas Huber"],
                 ["Telefon", "telefon", "+49 89 123456"],
                 ["E-Mail",  "email",   "huber@firma.de"],
               ].map(([label, key, ph]) => (
-                <div key={key} style={{ marginBottom:10 }}>
+                <div key={key} style={{ marginBottom:12 }}>
                   <Label>{label}</Label>
                   <input value={ersterPolier[key]||""}
                     onChange={e => setErsterPolier(p=>({...p,[key]:e.target.value}))}
@@ -446,7 +438,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
               ))}
             </div>
             <div style={{ background:"var(--bbg)", borderRadius:12,
-              padding:"9px 16px", display:"flex", gap:12, alignItems:"flex-start",
+              padding:"8px 16px", display:"flex", gap:12, alignItems:"flex-start",
               border:"1px solid var(--blue)" }}>
               <span style={{ flexShrink:0, color:"var(--blue)", display:"flex" }}><Info size={17} /></span>
               <span style={{ color:"var(--blue)", fontSize:12, lineHeight:1.5 }}>
@@ -461,8 +453,8 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
         {schritt === 4 && (
           <div style={{ textAlign:"center", paddingTop:24 }}>
             <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--yellow)" }}><PartyPopper size={60} /></div>
-            <div style={{ fontWeight:900, fontSize:28, color:"var(--green)",
-              marginBottom:6 }}>Alles bereit!</div>
+            <div style={{ fontWeight: 600, fontSize:28, color:"var(--green)",
+              marginBottom:8 }}>Alles bereit!</div>
             <div style={{ color:"var(--text2)", fontSize:14, lineHeight:1.7,
               maxWidth:300, margin:"0 auto 28px" }}>
               Polaris ist eingerichtet. Du kannst jetzt deine
@@ -471,14 +463,14 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
 
             {/* Zusammenfassung */}
             <div style={{ background:"var(--surface)", borderRadius:16,
-              padding:14, textAlign:"left", marginBottom:14,
+              padding:16, textAlign:"left", marginBottom:16,
               border:"1.5px solid var(--border)" }}>
-              <div style={{ color:"var(--muted)", fontSize:11, fontWeight:700,
-                textTransform:"uppercase", letterSpacing:1, marginBottom:9 }}>
+              <div style={{ color:"var(--muted)", fontSize:12, fontWeight: 600,
+                marginBottom:8 }}>
                 Deine Einstellungen
               </div>
-              <div style={{ display:"flex", gap:14, alignItems:"center",
-                marginBottom:10 }}>
+              <div style={{ display:"flex", gap:16, alignItems:"center",
+                marginBottom:12 }}>
                 {firma.logo
                   ? <img src={firma.logo} style={{ width:48, height:48,
                       borderRadius:24, objectFit:"cover",
@@ -488,20 +480,20 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                       display:"flex", alignItems:"center",
                       justifyContent:"center", flexShrink:0 }}><Building2 size={20} style={{ color:"var(--ydark)" }} /></div>}
                 <div>
-                  <div style={{ color:"var(--text)", fontWeight:800,
-                    fontSize:15 }}>{firma.name || "—"}</div>
+                  <div style={{ color:"var(--text)", fontWeight: 600,
+                    fontSize:16 }}>{firma.name || "—"}</div>
                   <div style={{ color:"var(--muted)", fontSize:12 }}>
                     {[firma.plz, firma.ort].filter(Boolean).join(" ")}
                   </div>
                 </div>
               </div>
               {firma.gewerke.length > 0 && (
-                <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
                   {firma.gewerke.map(k => {
                     const g = ALLE_GEWERKE.find(x=>x.key===k);
                     return g ? (
                       <div key={k} style={{ background:"var(--surface2)",
-                        borderRadius:20, padding:"4px 10px", fontSize:11,
+                        borderRadius:20, padding:"4px 12px", fontSize:12,
                         color:"var(--text2)", fontWeight:600,
                         border:"1px solid var(--border)" }}>
                         {g.icon} {g.label}
@@ -511,10 +503,10 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
                 </div>
               )}
               {ersterPolier.name && (
-                <div style={{ marginTop:12, padding:"7px 14px",
+                <div style={{ marginTop:12, padding:"8px 16px",
                   background:"var(--surface2)", borderRadius:10,
                   color:"var(--text2)", fontSize:12,
-                  display:"flex", alignItems:"center", gap:5 }}>
+                  display:"flex", alignItems:"center", gap:4 }}>
                   <HardHat size={12} /> {ersterPolier.name}
                   {ersterPolier.telefon && ` · ${ersterPolier.telefon}`}
                 </div>
@@ -526,19 +518,19 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
 
       {/* Footer Navigation */}
       <div style={{ position:"fixed", bottom:0, left:0, right:0,
-        background:"var(--surface)", padding:"10px 20px",
+        background:"var(--surface)", padding:"12px 20px",
         borderTop:"1px solid var(--border)",
         boxShadow:"0 -4px 16px rgba(0,0,0,0.08)",
-        display:"flex", gap:10,
-        paddingBottom:"calc(14px + env(safe-area-inset-bottom))" }}>
+        display:"flex", gap:12,
+        paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
         {schritt > 0 && schritt < 4 && (
           <button onClick={() => setSchritt(s => s-1)}
             style={{ flex:1, background:"var(--surface2)",
               color:"var(--text2)",
               border:"1.5px solid var(--border)", borderRadius:12,
-              padding:14, cursor:"pointer", fontSize:14,
+              padding:16, cursor:"pointer", fontSize:14,
               fontWeight:600, fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             <ArrowLeft size={14} /> Zurück
           </button>
         )}
@@ -547,7 +539,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
             style={{ flex:1, background:"var(--surface2)",
               color:"var(--muted)",
               border:"1.5px solid var(--border)", borderRadius:12,
-              padding:14, cursor:"pointer", fontSize:13,
+              padding:16, cursor:"pointer", fontSize:13,
               fontFamily:"inherit" }}>
             Überspringen
           </button>
@@ -556,20 +548,20 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
           <button onClick={() => setSchritt(s => s+1)}
             disabled={!weiterOk}
             style={{ flex:2, background: weiterOk ? "var(--yellow)" : "var(--surface2)",
-              color: weiterOk ? "#1a1200" : "var(--muted)",
+              color: weiterOk ? "var(--auf-haupt)" : "var(--muted)",
               border:"none", borderRadius:12, padding:16,
-              fontWeight:800, cursor: weiterOk ? "pointer" : "default",
+              fontWeight: 600, cursor: weiterOk ? "pointer" : "default",
               fontSize:16, fontFamily:"inherit",
               transition:"all 0.2s",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             {schritt === 0 ? "Los geht's" : "Weiter"} <ArrowRight size={16} />
           </button>
         ) : (
           <button onClick={abschliessen}
             style={{ flex:1, background:"var(--green)", color:"#fff",
-              border:"none", borderRadius:12, padding:16, fontWeight:800,
+              border:"none", borderRadius:12, padding:16, fontWeight: 600,
               cursor:"pointer", fontSize:16, fontFamily:"inherit",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
             <Rocket size={16} /> Erste Baustelle anlegen
           </button>
         )}

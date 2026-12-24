@@ -9,19 +9,19 @@ import { LEER, anschreibenKontext, anschreibenEntwerfen } from "../lib/anschreib
 // Wert liegt in angebot.anschreiben und erscheint im Angebots-PDF.
 
 const knopf = (haupt = false) => ({ height: 34, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+  display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const feld = { boxSizing: "border-box", width: "100%", padding: "8px 10px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)",
+const feld = { boxSizing: "border-box", width: "100%", padding: "8px 12px", border: "1px solid var(--border2)", borderRadius: 8, background: "var(--surface)",
   color: "var(--text)", fontFamily: "inherit", fontSize: 14, lineHeight: 1.5 };
-const h2 = { fontSize: 15, fontWeight: 500, margin: "0 0 8px" };
+const h2 = { fontSize: 16, fontWeight: 500, margin: "0 0 8px" };
 
 function Liste({ titel, werte, onChange, gesperrt, platzhalter }) {
   return (
     <section style={{ marginBottom: 20 }}>
       <h2 style={h2}>{titel}</h2>
       {werte.map((w, i) => (
-        <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-          <input value={w} disabled={gesperrt} onChange={e => onChange(werte.map((x, j) => j === i ? e.target.value : x))} aria-label={titel} style={{ ...feld, height: 34, padding: "0 10px" }} />
+        <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+          <input value={w} disabled={gesperrt} onChange={e => onChange(werte.map((x, j) => j === i ? e.target.value : x))} aria-label={titel} style={{ ...feld, height: 34, padding: "0 12px" }} />
           {!gesperrt && <button aria-label="Entfernen" onClick={() => onChange(werte.filter((_, j) => j !== i))} style={{ ...knopf(), width: 34, padding: 0, justifyContent: "center" }}><Trash2 size={14} strokeWidth={1.5} /></button>}
         </div>
       ))}
@@ -61,7 +61,7 @@ export function AnschreibenPanel({ angebot, projekt, eigeneFirma, annahmen = [],
               {lauf ? <Spinner size={13} /> : <Sparkles size={14} strokeWidth={1.5} />} {lauf ? "KI schreibt" : leer ? "Mit KI entwerfen" : "Neu entwerfen"}
             </button>
           )}
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text2)" }}>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text2)" }}>
             <input type="checkbox" checked={vob} onChange={e => setVob(e.target.checked)} /> VOB/B-Vertrag
           </label>
           <span style={{ fontSize: 13, color: "var(--muted)" }}>

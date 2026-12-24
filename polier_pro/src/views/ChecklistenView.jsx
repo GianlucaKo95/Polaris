@@ -257,7 +257,7 @@ function Feld({ f, wert, setze, nurLesen, fehlt }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {(f.optionen || []).filter(Boolean).map(o => (
           <button key={o} disabled={nurLesen} aria-pressed={wert === o} onClick={() => setze(wert === o ? "" : o)}
-            style={{ minHeight: 44, padding: "0 14px", borderRadius: 22, fontFamily: "inherit", fontSize: 15, cursor: nurLesen ? "default" : "pointer",
+            style={{ minHeight: 44, padding: "0 16px", borderRadius: 22, fontFamily: "inherit", fontSize: 16, cursor: nurLesen ? "default" : "pointer",
               border: wert === o ? "none" : "1px solid var(--border2)", background: wert === o ? "var(--text)" : "var(--surface)", color: wert === o ? "var(--surface)" : "var(--text)" }}>{o}</button>
         ))}
       </div>);

@@ -10,10 +10,10 @@ import { satzPruefen, abrechnungsKontext, meldungAuswerten, meldungUebernehmen, 
 // Meldung hier oder in der Abrechnung und übernehmen sie ins Aufmaß.
 
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
-const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 10px", background: "var(--surface)", color: "var(--text)",
-  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 15 };
-const knopf = (haupt = false) => ({ height: 40, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
-  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
+const feld = { boxSizing: "border-box", width: "100%", height: 40, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
+  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
+const knopf = (haupt = false) => ({ height: 40, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const titel = { fontSize: 13, color: "var(--text2)", margin: "20px 0 8px" };
 const STATUS_FARBE = { offen: "var(--akzent, #b45309)", uebernommen: "var(--green)", abgelehnt: "var(--red)" };
@@ -109,17 +109,17 @@ export function AbschnitteView({ projekt, rolle, session, firmaId, speicherVorga
   if (plan === undefined) return <div style={{ padding: 20, color: "var(--text2)" }}>Lädt …</div>;
 
   return (
-    <div style={{ padding: "16px 14px 100px" }}>
+    <div style={{ padding: "16px 16px 100px" }}>
       <div style={{ fontSize: 18, fontWeight: 500 }}>Abschnitt fertig melden</div>
-      {fehler && <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
-      {info && <div role="status" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 14 }}>{info}</div>}
+      {fehler && <div role="alert" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--rbg)", color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
+      {info && <div role="status" style={{ marginTop: 12, padding: "12px 12px", borderRadius: 8, background: "var(--surface2)", fontSize: 14 }}>{info}</div>}
 
       {!plan ? (
         <div style={{ marginTop: 12, color: "var(--text2)", fontSize: 14, lineHeight: 1.5 }}>
           Für diese Baustelle ist noch kein Plan mit Achsen hinterlegt. Das Büro richtet ihn in der Kalkulation unter Abrechnung › Abschnitte ein.
         </div>
       ) : <>
-        <div style={{ marginTop: 6, fontSize: 13, color: "var(--text2)" }}>Achsen im Plan: <span style={zahl}>{achsenText}</span></div>
+        <div style={{ marginTop: 8, fontSize: 13, color: "var(--text2)" }}>Achsen im Plan: <span style={zahl}>{achsenText}</span></div>
         <label style={{ display: "block", fontSize: 13, color: "var(--text2)", margin: "16px 0 4px" }} htmlFor="abschnitt-satz">Was ist fertig?</label>
         <input id="abschnitt-satz" value={satz} onChange={e => setSatz(e.target.value)} placeholder="z. B. S–T / 13–15 Abdichtung fertig" style={feld} autoComplete="off" />
         <div style={{ minHeight: 20, marginTop: 4, fontSize: 13 }}>
@@ -136,32 +136,32 @@ export function AbschnitteView({ projekt, rolle, session, firmaId, speicherVorga
         <div style={titel}>{buero ? "Meldungen dieser Baustelle" : "Meine Meldungen"}</div>
         {!meldungen.length && <div style={{ fontSize: 14, color: "var(--muted)" }}>Noch keine Meldungen.</div>}
         {meldungen.map(m => (
-          <div key={m.id} style={{ borderTop: "1px solid var(--border)", padding: "10px 0" }}>
+          <div key={m.id} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
             <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
               <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: STATUS_FARBE[m.status], flexShrink: 0, alignSelf: "center" }} />
-              <span style={{ flex: 1, fontSize: 15 }}>{m.satz}</span>
+              <span style={{ flex: 1, fontSize: 16 }}>{m.satz}</span>
               <span style={{ fontSize: 12, color: "var(--muted)" }}>{MELDUNG_STATUS_LABEL[m.status] || m.status}</span>
             </div>
-            <div style={{ fontSize: 12, color: "var(--muted)", marginLeft: 14, marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginLeft: 16, marginTop: 2 }}>
               <span style={zahl}>{datumDe(m.gemeldet_am)}</span>{buero && m.gemeldet_name ? ` · ${m.gemeldet_name}` : ""}{m.notiz ? ` · ${m.notiz}` : ""}
             </div>
-            {m.antwort && m.status !== "offen" && <div style={{ fontSize: 13, color: "var(--text2)", marginLeft: 14, marginTop: 2 }}>Büro: {m.antwort}</div>}
-            {buero && m.status === "offen" && <div style={{ display: "flex", gap: 8, marginLeft: 14, marginTop: 8 }}>
+            {m.antwort && m.status !== "offen" && <div style={{ fontSize: 13, color: "var(--text2)", marginLeft: 16, marginTop: 2 }}>Büro: {m.antwort}</div>}
+            {buero && m.status === "offen" && <div style={{ display: "flex", gap: 8, marginLeft: 16, marginTop: 8 }}>
               <button onClick={() => pruefen(m)} style={knopf(offen?.id === m.id)}>{offen?.id === m.id ? "Prüfung schließen" : "Mengen prüfen"}</button>
               <button onClick={() => ablehnen(m)} style={{ ...knopf(), border: "none", color: "var(--text2)" }}>Ablehnen</button>
             </div>}
-            {offen?.id === m.id && (!ergebnis ? <div style={{ marginLeft: 14, marginTop: 8, fontSize: 13, color: "var(--text2)" }}>Lädt Auftrag und Aufmaß …</div> : (
-              <div style={{ marginLeft: 14, marginTop: 10 }}>
+            {offen?.id === m.id && (!ergebnis ? <div style={{ marginLeft: 16, marginTop: 8, fontSize: 13, color: "var(--text2)" }}>Lädt Auftrag und Aufmaß …</div> : (
+              <div style={{ marginLeft: 16, marginTop: 12 }}>
                 {ergebnis.fehler?.map(f => <div key={f} style={{ fontSize: 13, color: "var(--red)" }}>{f}</div>)}
-                {ergebnis.hinweise?.length > 0 && <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 6 }}>{ergebnis.hinweise.join(" ")}</div>}
+                {ergebnis.hinweise?.length > 0 && <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>{ergebnis.hinweise.join(" ")}</div>}
                 {ergebnis.zeilen?.map(z => (
-                  <label key={z.key} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", fontSize: 14, opacity: ab.has(z.key) ? 0.45 : 1 }}>
+                  <label key={z.key} style={{ display: "flex", gap: 12, alignItems: "center", padding: "8px 0", fontSize: 14, opacity: ab.has(z.key) ? 0.45 : 1 }}>
                     <input type="checkbox" checked={!ab.has(z.key)} onChange={e => setAb(s => { const n = new Set(s); e.target.checked ? n.delete(z.key) : n.add(z.key); return n; })} />
                     <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ ...zahl, color: "var(--muted)" }}>{z.oz}</span> {z.kurztext}</span>
                     <span style={{ ...zahl, whiteSpace: "nowrap" }}>{mengeFmt(z.menge)} {z.einheit}</span>
                   </label>))}
                 {ergebnis.zeilen?.some(z => !ab.has(z.key)) && <>
-                  <div style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 10px" }}>Mengen nachträglich anpassen geht in der Webansicht unter Abrechnung › Abschnitte.</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 12px" }}>Mengen nachträglich anpassen geht in der Webansicht unter Abrechnung › Abschnitte.</div>
                   <button onClick={uebernehmen} disabled={sendet} style={{ ...knopf(true), width: "100%" }}><Check size={16} strokeWidth={1.5} /> Ins Aufmaß übernehmen</button>
                 </>}
               </div>))}

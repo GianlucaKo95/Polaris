@@ -13,7 +13,7 @@ const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums
 const eur = n => n == null ? "–" : n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const knopf = (haupt = false) => ({ height: 36, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)", fontWeight: haupt ? 500 : 400 });
-const feld = { height: 36, padding: "0 10px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box", width: "100%" };
+const feld = { height: 36, padding: "0 12px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box", width: "100%" };
 const LEER = { name: "", art: "ids", url: "", kundennummer: "", benutzer: "", passwort: "" };
 
 export function GrosshandelDialog({ modus = "preise", positionen = [], onPreiseUebernehmen, onRueckgabe, onSchliessen }) {
@@ -73,7 +73,7 @@ export function GrosshandelDialog({ modus = "preise", positionen = [], onPreiseU
           <div style={{ fontSize: 16, fontWeight: 500, flex: 1 }}>{modus === "bestellen" ? "Beim Großhandel anfragen und bestellen" : "Preise aus dem Großhandels-Shop"}</div>
           <button onClick={onSchliessen} aria-label="Schließen" style={{ ...knopf(), border: "none", background: "none" }}><X size={18} strokeWidth={1.5} /></button>
         </div>
-        <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, overflow: "auto" }}>
+        <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16, overflow: "auto" }}>
           {fehler && <div role="alert" style={{ color: "var(--red)", fontSize: 14 }}>{fehler}</div>}
 
           {!bearbeiten && <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -117,8 +117,8 @@ export function GrosshandelDialog({ modus = "preise", positionen = [], onPreiseU
               <tbody>{korb.positionen.map((p, i) => (
                 <tr key={i} style={{ borderTop: "1px solid var(--border)" }}>
                   {modus === "preise" && <td><input type="checkbox" aria-label={`${p.artikelnummer || p.bezeichnung} übernehmen`} checked={auswahl.has(i)} disabled={p.preisNetto == null} onChange={e => setAuswahl(s => { const n = new Set(s); e.target.checked ? n.add(i) : n.delete(i); return n; })} /></td>}
-                  <td style={{ ...zahl, color: "var(--text2)", padding: "6px 8px 6px 0", whiteSpace: "nowrap" }}>{p.artikelnummer}</td>
-                  <td style={{ padding: "6px 8px 6px 0" }}>{p.bezeichnung}</td>
+                  <td style={{ ...zahl, color: "var(--text2)", padding: "8px 8px 8px 0", whiteSpace: "nowrap" }}>{p.artikelnummer}</td>
+                  <td style={{ padding: "8px 8px 8px 0" }}>{p.bezeichnung}</td>
                   <td style={{ ...zahl, textAlign: "right", whiteSpace: "nowrap" }}>{p.menge} {p.einheit}</td>
                   <td style={{ ...zahl, textAlign: "right" }}>{eur(p.preisNetto)}</td>
                 </tr>))}</tbody>

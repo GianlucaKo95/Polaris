@@ -12,9 +12,9 @@ export function Co2Panel({ positionen = [], kalkulationspreise = [], eigeneFakto
   if (!b.zeilen.length) return null;
   const mit = b.zeilen.filter(z => z.quelle).sort((x, y) => Math.abs(y.kg) - Math.abs(x.kg));
   return (
-    <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"10px 12px", marginBottom:12 }}>
+    <div style={{ background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:12, padding:"12px 12px", marginBottom:12 }}>
       <button onClick={() => setOffen(o => !o)} style={{ all:"unset", cursor:"pointer", width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <span style={{ color:"var(--muted)", fontSize:11, fontWeight:700, textTransform:"uppercase", display:"flex", alignItems:"center", gap:5 }}>
+        <span style={{ color:"var(--muted)", fontSize:12, fontWeight: 600, display:"flex", alignItems:"center", gap:4 }}>
           <Leaf size={12} /> CO₂-Bilanz (Herstellung)
         </span>
         <b style={{ fontSize:13 }}>{t(b.summe)} t CO₂-Äq.</b>
@@ -22,23 +22,23 @@ export function Co2Panel({ positionen = [], kalkulationspreise = [], eigeneFakto
       {offen && (
         <div style={{ marginTop:8, fontSize:12 }}>
           {mit.map((z, i) => (
-            <div key={i} style={{ borderTop:"1px solid var(--border)", padding:"5px 0" }}>
+            <div key={i} style={{ borderTop:"1px solid var(--border)", padding:"4px 0" }}>
               <div style={{ display:"flex", justifyContent:"space-between", gap:8 }}>
                 <span>{z.oz ? `${z.oz} ` : ""}{z.bez}</span><b style={{ whiteSpace:"nowrap" }}>{t(z.kg)} t</b>
               </div>
-              <div style={{ color:"var(--muted)", fontSize:11 }}>
+              <div style={{ color:"var(--muted)", fontSize:12 }}>
                 {z.details.map(d => `${d.menge.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ${d.einheit} ${d.faktor.name} × ${d.faktor.faktor.toLocaleString("de-DE")} kg/${d.faktor.einheit}`).join(" · ")}
                 {z.quelle === "position" && " (aus Positionstext)"}
               </div>
             </div>
           ))}
           {b.ohne > 0 && <div style={{ color:"var(--muted)", marginTop:4 }}>{b.ohne} Position(en) ohne zuordenbaren Baustoff (Lohn, Schalung, Geräte …).</div>}
-          <div style={{ color:"var(--muted)", fontSize:11, marginTop:4 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
             Richtwerte = Branchendurchschnitt. Für Nachweise die EPD des Lieferanten unter Admin → CO₂ eintragen.
           </div>
           <button onClick={() => navigator.clipboard?.writeText(co2AlsText(b)).then(() => setKopiert(true))}
-            style={{ marginTop:6, background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:9, padding:"6px 10px",
-              fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:5 }}>
+            style={{ marginTop:8, background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text)", borderRadius:9, padding:"8px 12px",
+              fontSize:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", display:"inline-flex", alignItems:"center", gap:4 }}>
             <Copy size={12} /> {kopiert ? "Kopiert" : "Als Text kopieren"}
           </button>
         </div>

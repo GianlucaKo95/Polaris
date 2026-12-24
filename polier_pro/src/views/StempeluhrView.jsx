@@ -326,40 +326,40 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           <span aria-hidden="true" style={{ width:8, height:8, borderRadius:4, background: status === "ein" ? "var(--green)" : status === "pause" ? "var(--akzent)" : "var(--muted)" }} />
           { status === "aus" ? "Nicht eingestempelt" : status === "ein" ? `Eingestempelt · ${laufzeitStr}` : `Pause · ${laufzeitStr}` }
         </div>
-        {gps && <div style={{ marginTop:8, fontSize:13, color:"var(--text2)", display:"flex", alignItems:"center", gap:6 }}><MapPin size={14} strokeWidth={1.5} />{gps.adresse} · ±{gps.genauigkeit} m</div>}
+        {gps && <div style={{ marginTop:8, fontSize:13, color:"var(--text2)", display:"flex", alignItems:"center", gap:8 }}><MapPin size={14} strokeWidth={1.5} />{gps.adresse} · ±{gps.genauigkeit} m</div>}
         {gpsError && <div style={{ marginTop:8, fontSize:13, color:"var(--red)" }}>{gpsError}</div>}
         {geoWarnung && <div style={{ marginTop:8, fontSize:13, color:"var(--akzent)" }}>{geoWarnung}</div>}
         {aktionsFehler && <div style={{ marginTop:8, fontSize:13, color:"var(--red)" }}>{aktionsFehler}</div>}
         <div style={{ display:"flex", gap:8, marginTop:20 }}>
           {status === "aus" && (
             <button onClick={einstempeln} disabled={gpsLaden || aktionLaeuft || !aktivProjekt}
-              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--green)", color:"#fff", fontFamily:"inherit", fontSize:15, fontWeight:500,
+              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--green)", color:"#fff", fontFamily:"inherit", fontSize:16, fontWeight:500,
                 display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", opacity: gpsLaden || aktionLaeuft || !aktivProjekt ? 0.6 : 1 }}>
               <Play size={16} strokeWidth={1.5} />{gpsLaden || aktionLaeuft ? "Ermittle Standort" : "Einstempeln"}
             </button>
           )}
           {status === "ein" && <>
             <button onClick={pauseStart} disabled={aktionLaeuft}
-              style={{ flex:1, height:44, borderRadius:8, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontFamily:"inherit", fontSize:15,
+              style={{ flex:1, height:44, borderRadius:8, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)", fontFamily:"inherit", fontSize:16,
                 display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", opacity: aktionLaeuft ? 0.6 : 1 }}>
               <Pause size={16} strokeWidth={1.5} />Pause
             </button>
             <button onClick={ausstempeln} disabled={gpsLaden || aktionLaeuft}
-              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--text)", color:"var(--surface)", fontFamily:"inherit", fontSize:15, fontWeight:500,
+              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--text)", color:"var(--surface)", fontFamily:"inherit", fontSize:16, fontWeight:500,
                 display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer", opacity: gpsLaden || aktionLaeuft ? 0.6 : 1 }}>
               <Square size={14} strokeWidth={1.5} />{gpsLaden || aktionLaeuft ? "Ermittle Standort" : "Ausstempeln"}
             </button>
           </>}
           {status === "pause" && (
             <button onClick={pauseEnde} disabled={aktionLaeuft}
-              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--text)", color:"var(--surface)", fontFamily:"inherit", fontSize:15, fontWeight:500,
+              style={{ flex:1, height:44, borderRadius:8, border:"none", background:"var(--text)", color:"var(--surface)", fontFamily:"inherit", fontSize:16, fontWeight:500,
                 display:"flex", alignItems:"center", justifyContent:"center", gap:8, cursor:"pointer" }}>
               <Play size={16} strokeWidth={1.5} />Weiterarbeiten
             </button>
           )}
         </div>
         {status === "aus" && (
-          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:12, color:"var(--muted)", fontSize:13 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:12, color:"var(--muted)", fontSize:13 }}>
             <SatelliteDish size={14} strokeWidth={1.5} />{aktivProjekt ? "Der Standort wird beim Stempeln erfasst" : "Erst ein Projekt wählen"}
           </div>
         )}
@@ -368,9 +368,9 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {aktiveBuchung && status !== "aus" && (
         <div style={{ background:"var(--surface)", padding:12,
           marginBottom:12, border:"1px solid var(--border)" }}>
-          <div style={{ color:"var(--muted)", fontSize:11, marginBottom:4, fontWeight:700,
-            textTransform:"uppercase", letterSpacing:0.6 }}>Aktuelle Buchung</div>
-          <div style={{ color:"var(--text)", fontSize:14, fontWeight:700 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4, fontWeight: 600,
+            letterSpacing:0.6 }}>Aktuelle Buchung</div>
+          <div style={{ color:"var(--text)", fontSize:14, fontWeight: 600 }}>
             {projekte.find(p=>p.id===aktiveBuchung.projekt_id)?.name || "—"}
           </div>
           {aktiveBuchung.aufgabe_id && (
@@ -385,12 +385,12 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
             </div>
           )}
           {aktiveBuchung.ein_adresse && (
-            <div style={{ color:"var(--muted)", fontSize:11, marginTop:6, display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, display:"flex", alignItems:"center", gap:4 }}>
               <MapPin size={12} />Eingestempelt: {aktiveBuchung.ein_adresse}
             </div>
           )}
           {aktiveBuchung.notiz && (
-            <div style={{ color:"var(--muted)", fontSize:11, marginTop:2 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
               {aktiveBuchung.notiz}
             </div>
           )}
@@ -415,15 +415,15 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {/* Projekt Auswahl */}
       {status === "aus" && (
         <>
-          <div style={{ marginBottom:9 }}>
+          <div style={{ marginBottom:8 }}>
             <Label>Projekt</Label>
-            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:6 }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:8 }}>
               {projekte.map(p => (
                 <button key={p.id} onClick={() => { setAktivProjekt(p.id); setAufgabeId(null); }}
                   style={{ background:"var(--surface)",
                     border:`1px solid ${'var(--border)'}`,
                     borderLeft:`4px solid ${aktivProjekt===p.id ? "var(--yellow)" : "var(--border)"}`,
-                    padding:"13px 15px", cursor:"pointer",
+                    padding:"12px 16px", cursor:"pointer",
                     fontFamily:"inherit", textAlign:"left",
                     display:"flex", alignItems:"center", gap:12 }}>
                   <div style={{ width:22, height:22, flex:"none",
@@ -432,7 +432,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     display:"flex", alignItems:"center", justifyContent:"center", color:"var(--surface)" }}>
                     {aktivProjekt===p.id && <Check size={14} strokeWidth={3} />}
                   </div>
-                  <span style={{ color:"var(--text)", fontSize:14.5,
+                  <span style={{ color:"var(--text)", fontSize:14,
                     fontWeight: aktivProjekt===p.id ? 700 : 600 }}>{p.name}</span>
                 </button>
               ))}
@@ -444,17 +444,17 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
               <div onClick={() => setTaetigkeitEingeklappt(false)}
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
                   background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
-                  cursor:"pointer", marginTop:6 }}>
-                <span style={{ fontSize:12.5, fontWeight:700 }}>
+                  cursor:"pointer", marginTop:8 }}>
+                <span style={{ fontSize:13, fontWeight: 600 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
                   <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
                   </span>
                 </span>
-                <span style={{ fontSize:11.5, fontWeight:700, textDecoration:"underline" }}>Ändern</span>
+                <span style={{ fontSize:12, fontWeight: 600, textDecoration:"underline" }}>Ändern</span>
               </div>
             ) : (
-              <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:6 }}>
+              <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:8 }}>
                 {sichtbareTaetigkeiten.map(([key, t]) => (
                   <button key={key} onClick={() => setTaetigkeit(key)}
                     style={{ background: taetigkeit===key ? "var(--text)" : "var(--surface)",
@@ -490,7 +490,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     setTaetigkeitEingeklappt(false);
                   }
                 }}
-                style={{ ...inputStyle(), padding:"11px 12px" }}>
+                style={{ ...inputStyle(), padding:"12px 12px" }}>
                 <option value="">— keine bestimmte Aufgabe —</option>
                 {offeneAufgaben.map(a => (
                   <option key={a.id} value={a.id}>{a.titel}</option>
@@ -514,23 +514,23 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           </h2>
           {buchungen.filter(b=>b.status==="abgeschlossen").map(b => (
             <div key={b.id} style={{ background:"var(--surface)",
-              padding:"9px 16px", marginBottom:6, border:"1px solid var(--border)",
+              padding:"8px 16px", marginBottom:8, border:"1px solid var(--border)",
               display:"flex", alignItems:"center", gap:12 }}>
               <Clock3 size={18} color="var(--muted)" />
               <div style={{ flex:1 }}>
-                <div className="num" style={{ fontSize:13.5, fontWeight:700, color:"var(--text)" }}>
+                <div className="num" style={{ fontSize:14, fontWeight: 600, color:"var(--text)" }}>
                   {new Date(b.eingestempelt_at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
                   {" → "}
                   {b.ausgestempelt_at ? new Date(b.ausgestempelt_at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) : "—"}
                 </div>
-                {b.ein_adresse && <div style={{ fontSize:10, color:"var(--muted)", marginTop:2 }}>{b.ein_adresse}</div>}
+                {b.ein_adresse && <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>{b.ein_adresse}</div>}
                 {b.taetigkeit && (
-                  <div style={{ fontSize:10, color:"var(--ydark)", marginTop:2, fontWeight:600 }}>
+                  <div style={{ fontSize:12, color:"var(--ydark)", marginTop:2, fontWeight:600 }}>
                     {taetigkeitAnzeige(b.taetigkeit)?.icon} {taetigkeitAnzeige(b.taetigkeit)?.label}
                   </div>
                 )}
               </div>
-              <div className="num" style={{ fontWeight:800, color:"var(--text)", fontSize:15 }}>
+              <div className="num" style={{ fontWeight: 600, color:"var(--text)", fontSize:16 }}>
                 {b.netto_minuten ? `${Math.floor(b.netto_minuten/60)}h ${b.netto_minuten%60}min` : "—"}
               </div>
             </div>
@@ -600,15 +600,15 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {/* Projekt Auswahl */}
       {status === "aus" && (
         <>
-          <div style={{ marginBottom:9 }}>
+          <div style={{ marginBottom:8 }}>
             <Label>Projekt</Label>
-            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:6 }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:8 }}>
               {projekte.map(p => (
                 <button key={p.id} onClick={() => { setAktivProjekt(p.id); setAufgabeId(null); }}
                   style={{ background:"var(--surface)",
                     border:`1px solid ${'var(--border)'}`,
                     borderLeft:`4px solid ${aktivProjekt===p.id ? "var(--yellow)" : "var(--border)"}`,
-                    padding:"13px 15px", cursor:"pointer",
+                    padding:"12px 16px", cursor:"pointer",
                     fontFamily:"inherit", textAlign:"left",
                     display:"flex", alignItems:"center", gap:12 }}>
                   <div style={{ width:22, height:22, flex:"none",
@@ -617,7 +617,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     display:"flex", alignItems:"center", justifyContent:"center", color:"var(--surface)" }}>
                     {aktivProjekt===p.id && <Check size={14} strokeWidth={3} />}
                   </div>
-                  <span style={{ color:"var(--text)", fontSize:14.5,
+                  <span style={{ color:"var(--text)", fontSize:14,
                     fontWeight: aktivProjekt===p.id ? 700 : 600 }}>{p.name}</span>
                 </button>
               ))}
@@ -629,17 +629,17 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
               <div onClick={() => setTaetigkeitEingeklappt(false)}
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
                   background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
-                  cursor:"pointer", marginTop:6 }}>
-                <span style={{ fontSize:12.5, fontWeight:700 }}>
+                  cursor:"pointer", marginTop:8 }}>
+                <span style={{ fontSize:13, fontWeight: 600 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
                   <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
                   </span>
                 </span>
-                <span style={{ fontSize:11.5, fontWeight:700, textDecoration:"underline" }}>Ändern</span>
+                <span style={{ fontSize:12, fontWeight: 600, textDecoration:"underline" }}>Ändern</span>
               </div>
             ) : (
-              <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:6 }}>
+              <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:8 }}>
                 {sichtbareTaetigkeiten.map(([key, t]) => (
                   <button key={key} onClick={() => setTaetigkeit(key)}
                     style={{ background: taetigkeit===key ? "var(--text)" : "var(--surface)",
@@ -675,7 +675,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                     setTaetigkeitEingeklappt(false);
                   }
                 }}
-                style={{ ...inputStyle(), padding:"11px 12px" }}>
+                style={{ ...inputStyle(), padding:"12px 12px" }}>
                 <option value="">— keine bestimmte Aufgabe —</option>
                 {offeneAufgaben.map(a => (
                   <option key={a.id} value={a.id}>{a.titel}</option>
@@ -695,9 +695,9 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {aktiveBuchung && status !== "aus" && (
         <div style={{ background:"var(--surface)", padding:12,
           marginBottom:12, border:"1px solid var(--border)" }}>
-          <div style={{ color:"var(--muted)", fontSize:11, marginBottom:4, fontWeight:700,
-            textTransform:"uppercase", letterSpacing:0.6 }}>Aktuelle Buchung</div>
-          <div style={{ color:"var(--text)", fontSize:14, fontWeight:700 }}>
+          <div style={{ color:"var(--muted)", fontSize:12, marginBottom:4, fontWeight: 600,
+            letterSpacing:0.6 }}>Aktuelle Buchung</div>
+          <div style={{ color:"var(--text)", fontSize:14, fontWeight: 600 }}>
             {projekte.find(p=>p.id===aktiveBuchung.projekt_id)?.name || "—"}
           </div>
           {aktiveBuchung.aufgabe_id && (
@@ -712,12 +712,12 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
             </div>
           )}
           {aktiveBuchung.ein_adresse && (
-            <div style={{ color:"var(--muted)", fontSize:11, marginTop:6, display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:8, display:"flex", alignItems:"center", gap:4 }}>
               <MapPin size={12} />Eingestempelt: {aktiveBuchung.ein_adresse}
             </div>
           )}
           {aktiveBuchung.notiz && (
-            <div style={{ color:"var(--muted)", fontSize:11, marginTop:2 }}>
+            <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
               {aktiveBuchung.notiz}
             </div>
           )}
@@ -759,7 +759,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
         )}
       </div>
       {status === "aus" && (
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6,
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8,
           marginBottom:16, color:"var(--text2)", fontSize:14 }}>
           <SatelliteDish size={16} strokeWidth={1.5} />Der Standort wird beim Stempeln mitgespeichert
         </div>
@@ -768,28 +768,28 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {/* Heutige Buchungen */}
       {buchungen.filter(b=>b.status==="abgeschlossen").length > 0 && (
         <div style={{ marginTop: status==="aus" ? 4 : 20 }}>
-          <div style={{ color:"var(--text)", fontWeight:800, fontSize:13, marginBottom:7 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
             Heute erfasst
           </div>
           {buchungen.filter(b=>b.status==="abgeschlossen").map(b => (
             <div key={b.id} style={{ background:"var(--surface)",
-              padding:"9px 16px", marginBottom:6, border:"1px solid var(--border)",
+              padding:"8px 16px", marginBottom:8, border:"1px solid var(--border)",
               display:"flex", alignItems:"center", gap:12 }}>
               <Clock3 size={18} color="var(--muted)" />
               <div style={{ flex:1 }}>
-                <div className="num" style={{ fontSize:13.5, fontWeight:700, color:"var(--text)" }}>
+                <div className="num" style={{ fontSize:14, fontWeight: 600, color:"var(--text)" }}>
                   {new Date(b.eingestempelt_at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}
                   {" → "}
                   {b.ausgestempelt_at ? new Date(b.ausgestempelt_at).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) : "—"}
                 </div>
-                {b.ein_adresse && <div style={{ fontSize:10, color:"var(--muted)", marginTop:2 }}>{b.ein_adresse}</div>}
+                {b.ein_adresse && <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>{b.ein_adresse}</div>}
                 {b.taetigkeit && (
-                  <div style={{ fontSize:10, color:"var(--ydark)", marginTop:2, fontWeight:600 }}>
+                  <div style={{ fontSize:12, color:"var(--ydark)", marginTop:2, fontWeight:600 }}>
                     {taetigkeitAnzeige(b.taetigkeit)?.icon} {taetigkeitAnzeige(b.taetigkeit)?.label}
                   </div>
                 )}
               </div>
-              <div className="num" style={{ fontWeight:800, color:"var(--text)", fontSize:15 }}>
+              <div className="num" style={{ fontWeight: 600, color:"var(--text)", fontSize:16 }}>
                 {b.netto_minuten ? `${Math.floor(b.netto_minuten/60)}h ${b.netto_minuten%60}min` : "—"}
               </div>
             </div>

@@ -20,14 +20,14 @@ import { regelPruefung, kiPruefen, sortieren, zaehlen } from "../lib/kalkulation
 
 const eur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const zahl = { fontFamily: "var(--font-zahl)", fontVariantNumeric: "tabular-nums" };
-const knopf = (haupt = false) => ({ height: 36, padding: "0 14px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
+const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
   display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
-const klein = { ...knopf(), height: 30, padding: "0 10px", fontSize: 13 };
-const feld = { boxSizing: "border-box", height: 34, padding: "0 10px", border: "1px solid var(--border2)", borderRadius: 8,
+const klein = { ...knopf(), height: 30, padding: "0 12px", fontSize: 13 };
+const feld = { boxSizing: "border-box", height: 34, padding: "0 12px", border: "1px solid var(--border2)", borderRadius: 8,
   background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14, width: "100%" };
 const karte = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, marginBottom: 16 };
-const h2 = { fontSize: 15, fontWeight: 500, margin: "0 0 8px" };
+const h2 = { fontSize: 16, fontWeight: 500, margin: "0 0 8px" };
 const FARBE = { hoch: "var(--green)", mittel: "var(--akzent)", niedrig: "var(--red)" };
 const BEFUND_FARBE = { hoch: "var(--red)", mittel: "var(--akzent)", hinweis: "var(--muted)" };
 const LAUF_TEXT = {
@@ -155,7 +155,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
       <div style={karte}>
         <h2 style={h2}>Verstanden</h2>
         <textarea value={v.zusammenfassung} onChange={e => setV({ zusammenfassung: e.target.value })} rows={3}
-          style={{ ...feld, height: "auto", padding: "8px 10px", lineHeight: 1.5, resize: "vertical" }} />
+          style={{ ...feld, height: "auto", padding: "8px 12px", lineHeight: 1.5, resize: "vertical" }} />
       </div>
       {v.rueckfragen.length > 0 && (
         <div style={karte}>
@@ -163,7 +163,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
           <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 8 }}>Vorgeschlagene Antworten sind eingetragen. Ändern, was du besser weißt</div>
           {v.rueckfragen.map((f, i) => (
             <div key={f.id} style={{ padding: "8px 0", borderTop: "1px solid var(--border)" }}>
-              <div style={{ marginBottom: 6 }}>{f.frage}</div>
+              <div style={{ marginBottom: 8 }}>{f.frage}</div>
               <input value={f.antwort} onChange={e => listeAendern("rueckfragen", i, { ...f, antwort: e.target.value })} aria-label={f.frage} style={feld} />
             </div>
           ))}
@@ -172,13 +172,13 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
       <div style={karte}>
         <h2 style={h2}>Bauteile</h2>
         {v.bauteile.map((b, i) => (
-          <div key={b.id} style={{ display: "flex", gap: 8, padding: "6px 0" }}>
+          <div key={b.id} style={{ display: "flex", gap: 8, padding: "8px 0" }}>
             <input value={b.bez} onChange={e => listeAendern("bauteile", i, { ...b, bez: e.target.value })} aria-label="Bauteil" style={{ ...feld, flex: "0 0 30%" }} />
             <input value={b.beschreibung} onChange={e => listeAendern("bauteile", i, { ...b, beschreibung: e.target.value })} aria-label="Beschreibung" placeholder="Aufbau, Material" style={{ ...feld, flex: 1 }} />
             <button aria-label="Bauteil entfernen" onClick={() => setV({ bauteile: v.bauteile.filter((_, j) => j !== i) })} style={{ ...klein, width: 34, height: 34, padding: 0, justifyContent: "center" }}><Trash2 size={14} strokeWidth={1.5} /></button>
           </div>
         ))}
-        <button onClick={() => setV({ bauteile: [...v.bauteile, { id: `b${Date.now()}`, bez: "", beschreibung: "" }] })} style={{ ...klein, marginTop: 6 }}><Plus size={14} strokeWidth={1.5} /> Bauteil</button>
+        <button onClick={() => setV({ bauteile: [...v.bauteile, { id: `b${Date.now()}`, bez: "", beschreibung: "" }] })} style={{ ...klein, marginTop: 8 }}><Plus size={14} strokeWidth={1.5} /> Bauteil</button>
       </div>
       <div style={karte}>
         <h2 style={h2}>Annahmen</h2>
@@ -188,7 +188,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
             <button aria-label="Annahme entfernen" onClick={() => setV({ annahmen: v.annahmen.filter((_, j) => j !== i) })} style={{ ...klein, width: 34, height: 34, padding: 0, justifyContent: "center" }}><Trash2 size={14} strokeWidth={1.5} /></button>
           </div>
         ))}
-        <button onClick={() => setV({ annahmen: [...v.annahmen, ""] })} style={{ ...klein, marginTop: 6 }}><Plus size={14} strokeWidth={1.5} /> Annahme</button>
+        <button onClick={() => setV({ annahmen: [...v.annahmen, ""] })} style={{ ...klein, marginTop: 8 }}><Plus size={14} strokeWidth={1.5} /> Annahme</button>
       </div>
     </>
   );
@@ -208,7 +208,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
               <button onClick={() => setAufmassBauteil(b.id)} style={klein}><Ruler size={14} strokeWidth={1.5} /> Im Plan oder Foto messen</button>
             </div>
             {zeilen.map(z => (
-              <div key={z.id} style={{ display: "grid", gridTemplateColumns: "minmax(140px, 1.3fr) minmax(140px, 1.2fr) 84px 64px 72px 30px", gap: 6, alignItems: "center", padding: "4px 0" }}>
+              <div key={z.id} style={{ display: "grid", gridTemplateColumns: "minmax(140px, 1.3fr) minmax(140px, 1.2fr) 84px 64px 72px 30px", gap: 8, alignItems: "center", padding: "4px 0" }}>
                 <input value={z.bez} onChange={e => zeilenSetzen(b.id, zeilen.map(x => x.id === z.id ? zeileAendern(x, { bez: e.target.value }) : x))} aria-label="Bezeichnung" style={{ ...feld, height: 30, fontSize: 13 }} />
                 <input value={z.formel} onChange={e => zeilenSetzen(b.id, zeilen.map(x => x.id === z.id ? zeileAendern(x, { formel: e.target.value }) : x))} aria-label="Formel" style={{ ...feld, ...zahl, height: 30, fontSize: 13 }} />
                 <span style={{ ...zahl, textAlign: "right", fontSize: 13 }}>{z.abzug ? "−" : ""}{zahlDe(z.menge, 3)}</span>
@@ -222,7 +222,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
                 </div>}
               </div>
             ))}
-            <button onClick={() => zeilenSetzen(b.id, [...zeilen, neueZeile({ einheit: zeilen[0]?.einheit || "m²" })])} style={{ ...klein, marginTop: 6 }}><Plus size={14} strokeWidth={1.5} /> Zeile</button>
+            <button onClick={() => zeilenSetzen(b.id, [...zeilen, neueZeile({ einheit: zeilen[0]?.einheit || "m²" })])} style={{ ...klein, marginTop: 8 }}><Plus size={14} strokeWidth={1.5} /> Zeile</button>
           </div>
         );
       })}
@@ -234,26 +234,26 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
   const positionenAnsicht = pos && v && (
     <div style={{ ...karte, padding: 0, overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: 760 }}>
-        <thead><tr>{["Position", "Einheit", "Menge", "Herkunft der Menge", ""].map((t, i) => <th key={i} style={{ textAlign: i === 2 ? "right" : "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "10px 12px", borderBottom: "1px solid var(--border2)" }}>{t}</th>)}</tr></thead>
+        <thead><tr>{["Position", "Einheit", "Menge", "Herkunft der Menge", ""].map((t, i) => <th key={i} style={{ textAlign: i === 2 ? "right" : "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "12px 12px", borderBottom: "1px solid var(--border2)" }}>{t}</th>)}</tr></thead>
         <tbody>
           {pos.map((p, i) => (<Fragment key={p.id}>
             {p.titel && p.titel !== pos[i - 1]?.titel && <tr><td colSpan={5} style={{ padding: "12px 12px 4px", fontWeight: 500 }}>{p.titel}</td></tr>}
             <tr>
-              <td style={{ padding: "6px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
+              <td style={{ padding: "8px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
                 <input value={p.bez} onChange={e => posAendern(p.id, { bez: e.target.value })} aria-label="Kurztext" style={{ ...feld, height: 30 }} />
                 <button onClick={() => setOffenLang(offenLang === p.id ? null : p.id)} style={{ background: "none", border: "none", padding: "4px 0 0", color: "var(--text2)", fontFamily: "inherit", fontSize: 12, cursor: "pointer" }}>
                   {offenLang === p.id ? "Langtext schließen" : p.langtext ? "Langtext" : "Langtext ergänzen"}
                 </button>
                 {offenLang === p.id && <textarea value={p.langtext} onChange={e => posAendern(p.id, { langtext: e.target.value })} rows={4}
-                  style={{ ...feld, height: "auto", padding: "8px 10px", lineHeight: 1.45, marginTop: 4, fontSize: 13 }} />}
+                  style={{ ...feld, height: "auto", padding: "8px 12px", lineHeight: 1.45, marginTop: 4, fontSize: 13 }} />}
               </td>
-              <td style={{ padding: "6px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}><input value={p.einheit} onChange={e => posAendern(p.id, { einheit: e.target.value })} aria-label="Einheit" style={{ ...feld, height: 30, width: 64 }} /></td>
+              <td style={{ padding: "8px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}><input value={p.einheit} onChange={e => posAendern(p.id, { einheit: e.target.value })} aria-label="Einheit" style={{ ...feld, height: 30, width: 64 }} /></td>
               <td style={{ padding: "12px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>
                 {p.mengeAus ? zahlDe(positionMenge(p, m), 3)
                   : <input value={String(p.mengeDirekt ?? "").replace(".", ",")} inputMode="decimal" onChange={e => posAendern(p.id, { mengeDirekt: Number(e.target.value.replace(",", ".")) || 0 })} aria-label="Menge" style={{ ...feld, ...zahl, height: 30, width: 84, textAlign: "right" }} />}
               </td>
               <td style={{ padding: "12px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top", fontSize: 13, color: "var(--text2)" }}>{mengenHerkunft(p, v)}</td>
-              <td style={{ padding: "6px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
+              <td style={{ padding: "8px 12px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
                 <button aria-label="Position entfernen" onClick={() => geaendert("positionen", { positionen: pos.filter(x => x.id !== p.id) })} style={{ ...klein, width: 30, padding: 0, justifyContent: "center" }}><Trash2 size={13} strokeWidth={1.5} /></button>
               </td>
             </tr>
@@ -267,7 +267,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
   const kalkulationAnsicht = s.kalkulation && (
     <div style={{ ...karte, padding: 0, overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: 860 }}>
-        <thead><tr>{["", "Position", "Vorschlag", "h/E", "EP", "GP", "Sicherheit"].map((t, i) => <th key={i} style={{ textAlign: i >= 3 && i <= 5 ? "right" : "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "10px 8px", borderBottom: "1px solid var(--border2)" }}>{t}</th>)}</tr></thead>
+        <thead><tr>{["", "Position", "Vorschlag", "h/E", "EP", "GP", "Sicherheit"].map((t, i) => <th key={i} style={{ textAlign: i >= 3 && i <= 5 ? "right" : "left", fontWeight: 400, fontSize: 13, color: "var(--text2)", padding: "12px 8px", borderBottom: "1px solid var(--border2)" }}>{t}</th>)}</tr></thead>
         <tbody>
           {angebotspositionen.map(p => {
             if (String(p.bez).startsWith("──")) return <tr key={p.id}><td colSpan={7} style={{ padding: "12px 8px 4px", fontWeight: 500 }}>{p.bez.replace(/─/g, "").trim()}</td></tr>;
@@ -276,22 +276,22 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
             const offen = !vs || vs.art === "offen";
             return (
               <tr key={p.id}>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top" }}>
                   {!offen && <input type="checkbox" aria-label={`${p.bez} übernehmen`} checked={auswahl.has(p.id)} onChange={() => setze({ auswahl: auswahl.has(p.id) ? [...auswahl].filter(x => x !== p.id) : [...auswahl, p.id] })} />}
                 </td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", maxWidth: 260 }}>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", maxWidth: 260 }}>
                   <div>{p.bez}</div><div style={{ ...zahl, fontSize: 13, color: "var(--muted)" }}>{zahlDe(p.menge, 3)} {p.einheit}</div>
                 </td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", maxWidth: 360 }}>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", maxWidth: 360 }}>
                   <div>{offen ? <span style={{ color: "var(--text2)" }}>Offen</span> : vs.art === "katalog" ? vor.quelle : rezepturText(vs.rezeptur, kalkulationspreise)}</div>
                   {vs?.begruendung && <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 2, lineHeight: 1.45 }}>{vs.begruendung}</div>}
                   {vs?.fehlt?.length > 0 && <div style={{ fontSize: 13, color: "var(--akzent)", marginTop: 2 }}>Fehlt: {vs.fehlt.join(", ")}</div>}
                 </td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl }}>{vor.stunden != null ? zahlDe(vor.stunden, 3) : "–"}</td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{offen ? "–" : eur(vor.ep)}</td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{offen ? "–" : eur(vor.ep * p.menge)}</td>
-                <td style={{ padding: "10px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", fontSize: 13 }}>
-                  {!offen && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: FARBE[vs.sicherheit] }} />{vs.sicherheit}</span>}
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl }}>{vor.stunden != null ? zahlDe(vor.stunden, 3) : "–"}</td>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{offen ? "–" : eur(vor.ep)}</td>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{offen ? "–" : eur(vor.ep * p.menge)}</td>
+                <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", verticalAlign: "top", fontSize: 13 }}>
+                  {!offen && <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span style={{ width: 6, height: 6, borderRadius: 3, background: FARBE[vs.sicherheit] }} />{vs.sicherheit}</span>}
                 </td>
               </tr>
             );
@@ -314,7 +314,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
       {s.pruefungKi?.fehlend?.length > 0 && (
         <div style={karte}>
           <h2 style={h2}>Möglicherweise fehlende Leistungen</h2>
-          {s.pruefungKi.fehlend.map(f => <div key={f.text} style={{ padding: "6px 0", borderTop: "1px solid var(--border)" }}>{f.text}<div style={{ fontSize: 13, color: "var(--text2)" }}>{f.begruendung}</div></div>)}
+          {s.pruefungKi.fehlend.map(f => <div key={f.text} style={{ padding: "8px 0", borderTop: "1px solid var(--border)" }}>{f.text}<div style={{ fontSize: 13, color: "var(--text2)" }}>{f.begruendung}</div></div>)}
         </div>
       )}
       <div style={karte}>
@@ -323,7 +323,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
         {befunde.map(b => {
           const p = endPositionen.find(x => x.id === b.posId);
           return (
-            <div key={b.id} style={{ display: "flex", gap: 12, padding: "10px 0", borderTop: "1px solid var(--border)" }}>
+            <div key={b.id} style={{ display: "flex", gap: 12, padding: "12px 0", borderTop: "1px solid var(--border)" }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, background: BEFUND_FARBE[b.schwere], marginTop: 8, flexShrink: 0 }} />
               <div>{p && <div style={{ fontSize: 13, color: "var(--text2)" }}>{p.bez}</div>}<div>{b.text}</div>{b.vorschlag && <div style={{ fontSize: 13, color: "var(--text2)" }}>{b.vorschlag}</div>}</div>
             </div>
@@ -356,7 +356,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
             const fertig = i < idx && vorhanden;
             return (
               <button key={x.key} disabled={!vorhanden || !!lauf} onClick={() => setze({ schritt: x.key })} aria-current={aktiv ? "step" : undefined}
-                style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", height: 36, padding: "0 8px", border: "none", borderRadius: 8, marginBottom: 2,
+                style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", height: 36, padding: "0 8px", border: "none", borderRadius: 8, marginBottom: 2,
                   background: aktiv ? "var(--bg)" : "transparent", boxShadow: aktiv ? "inset 0 0 0 1px var(--border2)" : "none", cursor: vorhanden ? "pointer" : "default",
                   fontFamily: "inherit", fontSize: 14, color: vorhanden ? "var(--text)" : "var(--muted)", textAlign: "left" }}>
                 <span style={{ ...zahl, width: 20, height: 20, borderRadius: 10, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 12,
@@ -380,7 +380,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
                   <button onClick={() => setze({ veraltet: { ...veraltet, [schritt]: false } })} style={klein}>So lassen</button>
                 </div>
               )}
-              {lauf ? <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--text2)", padding: "24px 0" }}><Spinner size={16} /> {LAUF_TEXT[lauf]}</div> : inhalt}
+              {lauf ? <div style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text2)", padding: "24px 0" }}><Spinner size={16} /> {LAUF_TEXT[lauf]}</div> : inhalt}
               {fehler && <div role="alert" style={{ color: "var(--red)", background: "var(--rbg)", borderRadius: 8, padding: "8px 12px", fontSize: 14 }}>{fehler}</div>}
             </div>
           </div>

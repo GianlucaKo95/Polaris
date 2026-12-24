@@ -9,12 +9,12 @@ import { indexText, PLANART_LABEL, groesseText } from "../lib/kalk/plaene.js";
 const datumDe = s => (s ? new Date(String(s).length <= 10 ? `${s}T12:00:00` : s).toLocaleDateString("de-DE") : "");
 const zeitDe = s => (s ? new Date(s).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");
 const feld = { boxSizing: "border-box", width: "100%", maxWidth: 320, height: 40, padding: "0 12px", background: "var(--surface)", color: "var(--text)",
-  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 15 };
-const knopf = haupt => ({ height: 40, padding: "0 18px", borderRadius: 8, fontFamily: "inherit", fontSize: 15, cursor: "pointer", fontWeight: haupt ? 500 : 400,
+  border: "1px solid var(--border2)", borderRadius: 8, fontFamily: "inherit", fontSize: 16 };
+const knopf = haupt => ({ height: 40, padding: "0 20px", borderRadius: 8, fontFamily: "inherit", fontSize: 16, cursor: "pointer", fontWeight: haupt ? 500 : 400,
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)",
   display: "inline-flex", alignItems: "center", textDecoration: "none" });
 const th = { textAlign: "left", fontWeight: 400, color: "var(--text2)", fontSize: 13, padding: "8px", borderBottom: "1px solid var(--border2)" };
-const td = { padding: "10px 8px", borderBottom: "1px solid var(--border)", verticalAlign: "top" };
+const td = { padding: "12px 8px", borderBottom: "1px solid var(--border)", verticalAlign: "top" };
 
 export function PlanPortalScreen({ token }) {
   const [daten, setDaten] = useState(null);
@@ -41,7 +41,7 @@ export function PlanPortalScreen({ token }) {
   if (!daten && !fehler) return rahmen(<div style={{ color: "var(--text2)" }}>Pläne werden geladen</div>);
   if (!daten) return rahmen(
     <div style={{ paddingTop: "15vh" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 500, margin: "0 0 8px" }}>Link nicht gültig</h1>
       <p style={{ color: "var(--text2)", margin: 0, lineHeight: 1.5 }}>Der Link stimmt nicht oder wurde zurückgezogen. Bitte beim Absender einen neuen Link anfordern.</p>
     </div>
   );
@@ -59,7 +59,7 @@ export function PlanPortalScreen({ token }) {
 
   return rahmen(<>
     <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 4 }}>{firma?.name}{demo ? " · Demo" : ""}</div>
-    <h1 style={{ fontSize: 26, fontWeight: 500, margin: "0 0 6px" }}>Planlieferung{projekt?.name ? ` · ${projekt.name}` : ""}</h1>
+    <h1 style={{ fontSize: 28, fontWeight: 500, margin: "0 0 8px" }}>Planlieferung{projekt?.name ? ` · ${projekt.name}` : ""}</h1>
     <p style={{ color: "var(--text2)", margin: "0 0 24px", lineHeight: 1.5 }}>
       {[projekt?.ort, daten.empfaenger?.name ? `für ${daten.empfaenger.name}` : null, `verschickt am ${datumDe(daten.versendet_am)}`, daten.gueltig_bis && !abgelaufen ? `Link gültig bis ${datumDe(daten.gueltig_bis)}` : null].filter(Boolean).join(" · ")}
     </p>
@@ -75,8 +75,8 @@ export function PlanPortalScreen({ token }) {
         <tbody>{plaene.map(p => (
           <tr key={p.stand_id} style={{ opacity: p.status === "ueberholt" ? 0.55 : 1 }}>
             <td style={{ ...td, fontFamily: "var(--font-zahl)", whiteSpace: "nowrap" }}>{p.nummer}</td>
-            <td style={td}>{p.titel}<div style={{ fontSize: 12.5, color: "var(--text2)" }}>{[PLANART_LABEL[p.art], p.geschoss, p.massstab].filter(Boolean).join(" · ")}</div></td>
-            <td style={{ ...td, fontFamily: "var(--font-zahl)" }}>{indexText(p.index)}{p.status === "ueberholt" ? <div style={{ fontSize: 12.5, color: "var(--red)" }}>überholt</div> : p.status === "vorabzug" ? <div style={{ fontSize: 12.5, color: "var(--text2)" }}>Vorabzug</div> : null}</td>
+            <td style={td}>{p.titel}<div style={{ fontSize: 13, color: "var(--text2)" }}>{[PLANART_LABEL[p.art], p.geschoss, p.massstab].filter(Boolean).join(" · ")}</div></td>
+            <td style={{ ...td, fontFamily: "var(--font-zahl)" }}>{indexText(p.index)}{p.status === "ueberholt" ? <div style={{ fontSize: 13, color: "var(--red)" }}>überholt</div> : p.status === "vorabzug" ? <div style={{ fontSize: 13, color: "var(--text2)" }}>Vorabzug</div> : null}</td>
             <td style={td}>{datumDe(p.datum)}</td>
             <td style={{ ...td, color: "var(--text2)" }}>{p.aenderung || ""}</td>
             <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>{p.url
@@ -98,9 +98,9 @@ export function PlanPortalScreen({ token }) {
               onKeyDown={e => { if (e.key === "Enter" && name.trim().length >= 2) bestaetigen(); }} />
             <button type="button" style={knopf(true)} disabled={laeuft || name.trim().length < 2} onClick={bestaetigen}>{laeuft ? "Wird bestätigt" : "Empfang bestätigen"}</button>
           </div>
-          {meldung && <p role="alert" style={{ color: "var(--red)", margin: "10px 0 0" }}>{meldung}</p>}
+          {meldung && <p role="alert" style={{ color: "var(--red)", margin: "12px 0 0" }}>{meldung}</p>}
         </>}
     </section>
-    <p style={{ color: "var(--muted)", fontSize: 12.5, marginTop: 24 }}>Fragen zu den Plänen: {[firma?.name, firma?.email, firma?.telefon].filter(Boolean).join(" · ")}</p>
+    <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 24 }}>Fragen zu den Plänen: {[firma?.name, firma?.email, firma?.telefon].filter(Boolean).join(" · ")}</p>
   </>);
 }

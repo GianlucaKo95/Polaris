@@ -13,8 +13,8 @@ export function PDFExportButton({ bericht, feld, projekt, eigeneFirma, wetter, k
   return (
     <button onClick={handleExport}
       style={{ background: "var(--red)", color:"#fff", border:"none", borderRadius:8,
-        padding:"6px 14px", fontWeight:700, cursor:"pointer", fontSize:13,
-        display:"flex", alignItems:"center", gap:6 }}>
+        padding:"8px 16px", fontWeight: 600, cursor:"pointer", fontSize:13,
+        display:"flex", alignItems:"center", gap:8 }}>
       <FileText size={14} /> PDF
     </button>
   );

@@ -24,12 +24,12 @@ export function FirmaGesperrtScreen({ onAbmelden, rolle }) {
   return (
     <div style={{ background:"var(--bg)", minHeight:"100dvh", display:"flex",
       flexDirection:"column", alignItems:"center", justifyContent:"center",
-      padding:"17px 20px",
-      paddingTop:"calc(17px + env(safe-area-inset-top))",
-      paddingBottom:"calc(17px + env(safe-area-inset-bottom))" }}>
-      <div style={{ textAlign:"center", marginBottom:23 }}>
-        <div style={{ fontWeight:900, fontSize:28, letterSpacing:-1.5, color:"var(--text)" }}>
-          {document.documentElement.dataset.layout === "desktop" ? <PolarisMarke groesse={32} wortGroesse={24} /> : <><span style={{ color:"var(--yellow)" }}>★</span> POLARIS</>}
+      padding:"16px 20px",
+      paddingTop:"calc(16px + env(safe-area-inset-top))",
+      paddingBottom:"calc(16px + env(safe-area-inset-bottom))" }}>
+      <div style={{ textAlign:"center", marginBottom:24 }}>
+        <div style={{ fontWeight: 600, fontSize:28, letterSpacing:-1.5, color:"var(--text)" }}>
+          <PolarisMarke groesse={32} wortGroesse={24} />
         </div>
       </div>
       <div style={{ background:"var(--surface)", borderRadius:20, padding:24,
@@ -37,10 +37,10 @@ export function FirmaGesperrtScreen({ onAbmelden, rolle }) {
         <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--red)" }}>
           <LockKeyhole size={36} />
         </div>
-        <div style={{ fontWeight:800, fontSize:18, color:"var(--text)", marginBottom:8 }}>
+        <div style={{ fontWeight: 600, fontSize:18, color:"var(--text)", marginBottom:8 }}>
           Zugang gesperrt
         </div>
-        <div style={{ color:"var(--muted)", fontSize:13.5, lineHeight:1.6, marginBottom:20 }}>
+        <div style={{ color:"var(--muted)", fontSize:14, lineHeight:1.6, marginBottom:20 }}>
           {kannHandeln
             ? "Der Zugang deines Unternehmens zu Polaris wurde vorübergehend gesperrt — vermutlich wegen eines offenen Zahlungs- oder Vertragsthemas. Bitte wende dich an den Polaris-Support, um das zu klären."
             : "Der Zugang deines Unternehmens zu Polaris wurde vorübergehend gesperrt. Bitte wende dich an deinen Administrator oder Geschäftsführer, um das zu klären."}
@@ -48,20 +48,20 @@ export function FirmaGesperrtScreen({ onAbmelden, rolle }) {
 
         {kannHandeln && (
           <a href={`mailto:${SUPPORT_MAIL}?subject=Zugang%20gesperrt`}
-            style={{ width:"100%", boxSizing:"border-box", background:"var(--yellow)", color:"#1a1200",
-              border:"none", borderRadius:12, padding:14, fontWeight:800, fontSize:14,
+            style={{ width:"100%", boxSizing:"border-box", background:"var(--yellow)", color:"var(--auf-haupt)",
+              border:"none", borderRadius:12, padding:16, fontWeight: 600, fontSize:14,
               fontFamily:"inherit", textDecoration:"none",
-              display:"flex", alignItems:"center", justifyContent:"center", gap:7,
-              marginBottom:10 }}>
+              display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+              marginBottom:12 }}>
             <Mail size={15} /> Support kontaktieren
           </a>
         )}
 
         <button onClick={onAbmelden}
           style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:12, padding:14,
-            fontWeight:700, fontSize:14, cursor:"pointer", fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+            border:"1.5px solid var(--border)", borderRadius:12, padding:16,
+            fontWeight: 600, fontSize:14, cursor:"pointer", fontFamily:"inherit",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
           <LogOut size={15} /> Abmelden
         </button>
       </div>

@@ -160,7 +160,7 @@ function WebhookDialog({ w, onSchliessen, onSpeichern, onLoeschen }) {
       fuss={<>{onLoeschen && <Knopf leise Icon={Trash2} onClick={onLoeschen} style={{ marginRight: "auto" }}>Löschen</Knopf>}
         <Knopf onClick={onSchliessen}>Abbrechen</Knopf><Knopf haupt disabled={!gueltig || !f.ereignisse.length} onClick={() => onSpeichern(f)}>Speichern</Knopf></>}>
       <Feld label="Adresse (https)"><input className="kb-eingabe kb-zahl" value={f.url} onChange={e => setF({ ...f, url: e.target.value })} autoFocus /></Feld>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         {EREIGNISSE.map(([k, l]) => <label key={k} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
           <input type="checkbox" checked={f.ereignisse.includes(k)} onChange={() => umschalten(k)} />{l}</label>)}
       </div>

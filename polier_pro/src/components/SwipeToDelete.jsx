@@ -46,7 +46,7 @@ export function SwipeToDelete({ onDelete, onClick, disabled, children, style }) 
             background:"var(--red)", color:"#fff", border:"none", cursor:"pointer",
             display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2 }}>
           <Trash2 size={18} />
-          <span style={{ fontSize:10, fontWeight:700 }}>Löschen</span>
+          <span style={{ fontSize:12, fontWeight: 600 }}>Löschen</span>
         </button>
       )}
       <div onClick={handleClick}

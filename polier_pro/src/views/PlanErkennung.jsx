@@ -83,29 +83,29 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
       background:"var(--bg)", zIndex:500, overflowY:"auto",
       WebkitOverflowScrolling:"touch" }}>
 
-      <div style={{ background:"var(--surface)", padding:"10px 18px",
-        paddingTop:"calc(14px + env(safe-area-inset-top))",
+      <div style={{ background:"var(--surface)", padding:"12px 20px",
+        paddingTop:"calc(16px + env(safe-area-inset-top))",
         borderBottom:"3px solid var(--yellow)", position:"sticky", top:0,
         zIndex:10, display:"flex", justifyContent:"space-between",
         alignItems:"center" }}>
-        <div style={{ color:"var(--yellow)", fontWeight:700, fontSize:17,
+        <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:18,
           display:"flex", alignItems:"center", gap:8 }}>
           <Ruler size={16} /> DXF-Plan hochladen
         </div>
         <button onClick={onZurueck || onClose}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)",
-            color:"var(--text)", borderRadius:8, padding:"6px 14px",
+            color:"var(--text)", borderRadius:8, padding:"8px 16px",
             cursor:"pointer", fontSize:14, fontFamily:"inherit", display:"flex" }}>
           {onZurueck ? <ArrowLeft size={15} /> : <X size={15} />}
         </button>
       </div>
 
-      <div style={{ padding:"18px 16px 100px" }}>
+      <div style={{ padding:"20px 16px 100px" }}>
 
         {/* IDLE: Datei wählen */}
         {phase === "idle" && (
           <div>
-            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:13,
+            <div style={{ color:"var(--muted)", fontSize:13, marginBottom:12,
               lineHeight:1.6 }}>
               Lade eine DXF-Datei aus deinem CAD-Programm hoch — die App
               erkennt automatisch geschlossene Flächen (Polylinien, Blöcke,
@@ -116,18 +116,18 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
               style={{ display:"none" }} onChange={e => handleFile(e.target.files[0])} />
             <div onClick={() => fileRef.current.click()}
               style={{ border:"2px dashed var(--yellow)", borderRadius:20,
-                padding:"35px 20px", textAlign:"center", cursor:"pointer",
+                padding:"36px 20px", textAlign:"center", cursor:"pointer",
                 background:"var(--ybg)" }}>
-              <div style={{ display:"flex", justifyContent:"center", marginBottom:9, color:"var(--ydark)" }}><Ruler size={40} /></div>
-              <div style={{ color:"var(--ydark)", fontWeight:700, fontSize:16 }}>
+              <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--ydark)" }}><Ruler size={40} /></div>
+              <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize:16 }}>
                 DXF-Datei hochladen
               </div>
-              <div style={{ color:"var(--muted)", fontSize:13, marginTop:6 }}>
+              <div style={{ color:"var(--muted)", fontSize:13, marginTop:8 }}>
                 Antippen zum Auswählen
               </div>
             </div>
             <div style={{ background:"var(--surface)", borderRadius:10,
-              padding:"7px 12px", marginTop:14, fontSize:11, color:"var(--muted)",
+              padding:"8px 12px", marginTop:16, fontSize:12, color:"var(--muted)",
               border:"1px solid var(--border)", lineHeight:1.5 }}>
               Unterstützt: LWPOLYLINE, POLYLINE (inkl. Bögen), HATCH, CIRCLE,
               ARC, verkettete LINE-Segmente sowie INSERT-Blockreferenzen
@@ -142,14 +142,14 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
           <div>
             <div style={{ background:"var(--rbg)", borderRadius:12, padding:12,
               marginBottom:12, border:"1px solid var(--red)" }}>
-              <div style={{ color:"var(--red)", fontWeight:700, fontSize:14,
-                marginBottom:4, display:"flex", alignItems:"center", gap:6 }}><TriangleAlert size={14} /> Datei konnte nicht verarbeitet werden</div>
+              <div style={{ color:"var(--red)", fontWeight: 600, fontSize:14,
+                marginBottom:4, display:"flex", alignItems:"center", gap:8 }}><TriangleAlert size={14} /> Datei konnte nicht verarbeitet werden</div>
               <div style={{ color:"var(--text)", fontSize:13 }}>{fehler}</div>
             </div>
             <button onClick={reset}
-              style={{ width:"100%", background:"var(--yellow)", color:"#1a1200",
-                border:"none", borderRadius:12, padding:14, fontWeight:800,
-                cursor:"pointer", fontSize:15, fontFamily:"inherit" }}>
+              style={{ width:"100%", background:"var(--yellow)", color:"var(--auf-haupt)",
+                border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                cursor:"pointer", fontSize:16, fontFamily:"inherit" }}>
               Erneut versuchen
             </button>
           </div>
@@ -159,8 +159,8 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
         {phase === "result" && ergebnis && (
           <div>
             <div style={{ display:"flex", justifyContent:"space-between",
-              alignItems:"center", marginBottom:10 }}>
-              <div style={{ color:"var(--text)", fontWeight:700, fontSize:14 }}>
+              alignItems:"center", marginBottom:12 }}>
+              <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14 }}>
                 {ergebnis.felder.length} Fläche{ergebnis.felder.length!==1?"n":""} erkannt
               </div>
               <div style={{ color:"var(--muted)", fontSize:12 }}>
@@ -170,33 +170,33 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
 
             {ergebnis.felder.map((f, i) => (
               <div key={i} style={{ background:"var(--surface)", borderRadius:12,
-                padding:"9px 14px", marginBottom:6,
+                padding:"8px 16px", marginBottom:8,
                 border:`1.5px solid ${ausgewaehlt[i] ? "var(--yellow)" : "var(--border)"}`,
                 opacity: ausgewaehlt[i] ? 1 : 0.5 }}>
-                <div style={{ display:"flex", alignItems:"flex-start", gap:10 }}>
+                <div style={{ display:"flex", alignItems:"flex-start", gap:12 }}>
                   <div onClick={() => setAusgewaehlt(p=>({...p,[i]:!p[i]}))}
                     style={{ width:24, height:24, borderRadius:6, flexShrink:0,
                       background: ausgewaehlt[i] ? "var(--yellow)" : "var(--surface2)",
                       border:`1.5px solid ${ausgewaehlt[i] ? "var(--yellow)" : "var(--border)"}`,
                       display:"flex", alignItems:"center", justifyContent:"center",
-                      cursor:"pointer", fontSize:14, color:"#1a1200", marginTop:2 }}>
+                      cursor:"pointer", fontSize:14, color:"var(--auf-haupt)", marginTop:2 }}>
                     {ausgewaehlt[i] && <Check size={14} />}
                   </div>
                   <div style={{ flex:1 }}>
                     <input
                       value={bearbeitet[i]?.name ?? f.name}
                       onChange={e => setBearbeitet(p=>({...p,[i]:{...p[i], name:e.target.value}}))}
-                      style={{ ...inputStyle(), padding:"6px 10px", fontSize:13,
-                        fontWeight:700, marginBottom:6 }} />
-                    <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                      <span style={{ color:"var(--muted)", fontSize:11 }}>Fläche:</span>
+                      style={{ ...inputStyle(), padding:"8px 12px", fontSize:13,
+                        fontWeight: 600, marginBottom:8 }} />
+                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                      <span style={{ color:"var(--muted)", fontSize:12 }}>Fläche:</span>
                       <input type="number"
                         value={bearbeitet[i]?.m2 ?? f.m2}
                         onChange={e => setBearbeitet(p=>({...p,[i]:{...p[i], m2:Number(e.target.value)}}))}
                         style={{ ...inputStyle(), padding:"4px 8px", fontSize:12,
                           width:70 }} />
-                      <span style={{ color:"var(--muted)", fontSize:11 }}>m²</span>
-                      <span style={{ color:"var(--muted)", fontSize:10, marginLeft:"auto" }}>
+                      <span style={{ color:"var(--muted)", fontSize:12 }}>m²</span>
+                      <span style={{ color:"var(--muted)", fontSize:12, marginLeft:"auto" }}>
                         {f.quelle}
                       </span>
                     </div>
@@ -205,19 +205,19 @@ export function PlanErkennung({ onSave, onClose, onZurueck }) {
               </div>
             ))}
 
-            <div style={{ display:"flex", gap:10, marginTop:16 }}>
+            <div style={{ display:"flex", gap:12, marginTop:16 }}>
               <button onClick={reset}
                 style={{ flex:1, background:"var(--surface2)", color:"var(--muted)",
-                  border:"1px solid var(--border)", borderRadius:12, padding:14,
+                  border:"1px solid var(--border)", borderRadius:12, padding:16,
                   cursor:"pointer", fontFamily:"inherit" }}>Verwerfen</button>
               <button onClick={uebernehmen} disabled={anzahlAusgewaehlt===0}
                 style={{ flex:2,
                   background: anzahlAusgewaehlt>0 ? "var(--yellow)" : "var(--surface2)",
-                  color: anzahlAusgewaehlt>0 ? "#1a1200" : "var(--muted)",
-                  border:"none", borderRadius:12, padding:14, fontWeight:800,
-                  cursor: anzahlAusgewaehlt>0 ? "pointer" : "default", fontSize:15,
+                  color: anzahlAusgewaehlt>0 ? "var(--auf-haupt)" : "var(--muted)",
+                  border:"none", borderRadius:12, padding:16, fontWeight: 600,
+                  cursor: anzahlAusgewaehlt>0 ? "pointer" : "default", fontSize:16,
                   fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:7 }}>
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
                 <Save size={15} /> {anzahlAusgewaehlt} Feld{anzahlAusgewaehlt!==1?"er":""} übernehmen
               </button>
             </div>
