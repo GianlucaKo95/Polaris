@@ -454,7 +454,7 @@ export function OnboardingFlow({ onComplete, session, onAbmelden }) {
           <div style={{ textAlign:"center", paddingTop:24 }}>
             <div style={{ display:"flex", justifyContent:"center", marginBottom:12, color:"var(--yellow)" }}><PartyPopper size={60} /></div>
             <div style={{ fontWeight: 600, fontSize:28, color:"var(--green)",
-              marginBottom:8 }}>Alles bereit!</div>
+              marginBottom:8 }}>Alles bereit</div>
             <div style={{ color:"var(--text2)", fontSize:14, lineHeight:1.7,
               maxWidth:300, margin:"0 auto 28px" }}>
               Polaris ist eingerichtet. Du kannst jetzt deine

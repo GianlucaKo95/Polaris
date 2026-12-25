@@ -34,7 +34,7 @@ export function Aktenregister({ projekte, aktivId, onSelect, onNeu }) {
                 </div>
                 <span style={{ fontSize:12, color: aktiv ? "var(--text2)" : "var(--muted)",
                   paddingBottom:8, whiteSpace:"nowrap" }}>
-                  {PROJEKTTYPEN[p.typ]?.icon || "🏗️"} {PROJEKTTYPEN[p.typ]?.label || p.typ}
+                  {PROJEKTTYPEN[p.typ]?.icon || ""} {PROJEKTTYPEN[p.typ]?.label || p.typ}
                 </span>
               </button>
             </div>

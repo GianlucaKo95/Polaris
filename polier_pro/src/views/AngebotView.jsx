@@ -308,10 +308,10 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
         const netto   = nettoSumme(a.positionen);
         const gesamt  = netto * (1 - (a.rabatt||0)/100) * (1 + (a.mwst||19)/100);
         const STATUS  = {
-          entwurf:    { label:"📝 Entwurf",    farbe:"var(--muted)", bg:"var(--surface2)" },
-          versendet:  { label:"📤 Versendet",  farbe:"var(--blue)",  bg:"var(--bbg)" },
-          angenommen: { label:"✅ Angenommen", farbe:"var(--green)", bg:"var(--gbg)" },
-          abgelehnt:  { label:"❌ Abgelehnt",  farbe:"var(--red)",   bg:"var(--rbg)" },
+          entwurf:    { label:"Entwurf",    farbe:"var(--muted)", bg:"var(--surface2)" },
+          versendet:  { label:"Versendet",  farbe:"var(--blue)",  bg:"var(--bbg)" },
+          angenommen: { label:"Angenommen", farbe:"var(--green)", bg:"var(--gbg)" },
+          abgelehnt:  { label:"Abgelehnt",  farbe:"var(--red)",   bg:"var(--rbg)" },
         };
         const statusInfo = STATUS[a.status] || { label:a.status, farbe:"var(--muted)", bg:"var(--surface2)" };
         return (
@@ -347,9 +347,9 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
             {a.interne_freigabe?.status && (
               <div style={{ fontSize:12, marginTop:4, fontWeight: 600,
                 color: a.interne_freigabe.status === "freigegeben" ? "var(--green)" : a.interne_freigabe.status === "zurueckgewiesen" ? "var(--red)" : "var(--ydark)" }}>
-                {a.interne_freigabe.status === "angefragt" && "⏳ Wartet auf Freigabe durch die Geschäftsführung"}
-                {a.interne_freigabe.status === "freigegeben" && `✔ Intern freigegeben von ${a.interne_freigabe.von || "GF"}`}
-                {a.interne_freigabe.status === "zurueckgewiesen" && `↩ Zurückgewiesen: ${a.interne_freigabe.notiz || "bitte überarbeiten"}`}
+                {a.interne_freigabe.status === "angefragt" && "Wartet auf Freigabe durch die Geschäftsführung"}
+                {a.interne_freigabe.status === "freigegeben" && `Intern freigegeben von ${a.interne_freigabe.von || "GF"}`}
+                {a.interne_freigabe.status === "zurueckgewiesen" && `Zurückgewiesen: ${a.interne_freigabe.notiz || "bitte überarbeiten"}`}
               </div>
             )}
             {a.nachtrag_zu && (

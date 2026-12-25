@@ -48,7 +48,7 @@ export function usePushNotifications(projekte, eigeneFirma, session) {
       if (stunde === 6 && !schonHeuteBenachrichtigt("morgen-wetter")) {
         const heute = projekte.filter(p => p.felder?.some(f => f.status === "in_progress"));
         if (heute.length > 0) {
-          lokaleNotification("☀️ Guten Morgen!", `${heute.length} aktive Baustelle${heute.length > 1 ? "n" : ""} — Wetter checken!`, "morgen-wetter");
+          lokaleNotification("Guten Morgen", `${heute.length} aktive Baustelle${heute.length > 1 ? "n" : ""} — Wetter checken!`, "morgen-wetter");
         }
       }
 
@@ -58,7 +58,7 @@ export function usePushNotifications(projekte, eigeneFirma, session) {
           (p.felder || []).filter(f => f.status !== "done" && f.geplant && new Date(f.geplant) < now)
         );
         if (verzug.length > 0) {
-          lokaleNotification("⚠️ Felder in Verzug", `${verzug.length} Feld${verzug.length > 1 ? "er" : ""} hinter dem Zeitplan!`, "verzug");
+          lokaleNotification("Felder in Verzug", `${verzug.length} Feld${verzug.length > 1 ? "er" : ""} hinter dem Zeitplan!`, "verzug");
         }
       }
 
@@ -69,7 +69,7 @@ export function usePushNotifications(projekte, eigeneFirma, session) {
           (p.berichte || []).some(b => b.datum === heuteStr)
         );
         if (!heuteBericht) {
-          lokaleNotification("📋 Tagesbericht fehlt", "Bitte noch den Tagesbericht für heute erfassen.", "tagesbericht");
+          lokaleNotification("Tagesbericht fehlt", "Bitte noch den Tagesbericht für heute erfassen.", "tagesbericht");
         }
       }
     }
@@ -90,7 +90,7 @@ export function usePushNotifications(projekte, eigeneFirma, session) {
     const ok = await pushBerechtigung();
     setErlaubt(ok);
     if (ok) {
-      lokaleNotification("✅ Polaris", "Erinnerungen aktiv!", "setup");
+      lokaleNotification("Polaris", "Erinnerungen sind aktiv", "setup");
       // Läuft im Hintergrund weiter, auch wenn kein echter Push konfiguriert
       // ist (dann macht synchronisierePushAbo nichts) oder das Speichern
       // fehlschlägt — lokale Erinnerungen sind davon unabhängig.

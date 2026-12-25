@@ -201,7 +201,7 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
             return (
               <div key={`${p.art}${p.id}`} style={{ ...karte, padding:12 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", gap:8, fontSize:13 }}>
-                  <b>{p.art === "forderung" ? "↗" : "↘"} {p.partner || "—"} · {p.nummer}</b>
+                  <b>{p.art === "forderung" ? "" : ""} {p.partner || "—"} · {p.nummer}</b>
                   <b style={{ color: ueber ? "var(--red)" : "var(--text)", whiteSpace:"nowrap" }}>{eur(p.offen)}</b>
                 </div>
                 <div style={{ color:"var(--muted)", fontSize:12, marginTop:2 }}>
@@ -232,7 +232,7 @@ export function FinanzenView({ session, firmaId, projekte = [], eigeneFirma, dat
             <div style={karte}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}><b style={{ fontSize:13 }}>Eingangsrechnung</b>
                 <button onClick={() => setForm(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}><X size={15} /></button></div>
-              {scan.hinweise.map(h => <div key={h} style={{ color:"var(--ydark)", fontSize:12, marginBottom:4 }}>⚠ {h}</div>)}
+              {scan.hinweise.map(h => <div key={h} style={{ color:"var(--ydark)", fontSize:12, marginBottom:4 }}>{h}</div>)}
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
                 {f("Lieferant / Subunternehmer", "lieferant")}{f("Rechnungsnummer", "rechnungsnr")}
                 {f("Rechnungsdatum", "datum", { type: "date" })}{f("Fällig am", "faellig_am", { type: "date" })}

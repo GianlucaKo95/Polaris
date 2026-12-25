@@ -1,21 +1,36 @@
-// Bildmarke von Polaris: der Nordpfeil, wie er auf jedem Lageplan steht.
-// Kreis, darin ein Pfeil nach Norden, links gefüllt, rechts als Kontur.
-// Polaris ist der Nordstern, der Pfeil zeigt dorthin. Dazu das Wort in der
-// Oberflächenschrift. Dieselbe Form liegt als SVG-Text für Drucke und als
-// App-Symbol vor (MARKE unten, scripts/app-symbol.py).
+// Bildmarke von Polaris: ein Zirkel, dessen Griff der Polarstern ist. Der Ring
+// ist der Kreis, den er zieht; Nadel und Mine stehen auf dem Ring. Polaris ist
+// der Nordstern, der Zirkel steht für Plan und Bau. Dieselbe Form liegt als
+// SVG-Text für Drucke und als App-Symbol vor (MARKE unten, scripts/app-symbol.py).
 export const MARKE = {
-  ring: { cx: 12, cy: 12, r: 8.75 },
-  voll: "12,5.5 7.6,17 12,14.25",
-  kontur: "12,5.5 16.4,17 12,14.25",
+  ring: "M15.2 3.9 A8.75 8.75 0 1 1 8.8 3.9",
+  stern: "12.00,-0.50 12.50,2.90 14.34,3.40 12.50,3.90 12.00,7.30 11.50,3.90 9.66,3.40 11.50,2.90",
+  stiel: "M12 6.4 V8.6",
+  gelenk: { cx: 12, cy: 9.6, r: 1.35 },
+  schenkel: "M11.4 10.8 L7.3 17.3 M12.6 10.8 L16.7 17.3",
+  nadel: "M7.3 17.3 L6.4 18.75",
+  mine: "16.15,17.05 17.45,17.75 17.6,18.85",
 };
 
-export function PolarisZeichen({ groesse = 24, linie = "var(--text)", pfeil = "var(--akzent)" }) {
-  const { ring, voll, kontur } = MARKE;
+function teile(linie, akzent) {
+  const m = MARKE;
+  return {
+    ring: { d: m.ring, fill: "none", stroke: linie, strokeWidth: 1.5 },
+    stern: { points: m.stern, fill: akzent },
+    stiel: { d: m.stiel, stroke: akzent, strokeWidth: 1.4 },
+    gelenk: { ...m.gelenk, fill: akzent },
+    schenkel: { d: m.schenkel, fill: "none", stroke: akzent, strokeWidth: 1.7 },
+    nadel: { d: m.nadel, stroke: linie, strokeWidth: 1 },
+    mine: { points: m.mine, fill: linie },
+  };
+}
+
+export function PolarisZeichen({ groesse = 24, linie = "var(--text)", akzent = "var(--akzent)" }) {
+  const t = teile(linie, akzent);
   return (
     <svg width={groesse} height={groesse} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>
-      <circle {...ring} fill="none" stroke={linie} strokeWidth="1.5" />
-      <polygon points={voll} fill={pfeil} stroke={pfeil} strokeWidth="1.1" strokeLinejoin="miter" />
-      <polygon points={kontur} fill="none" stroke={pfeil} strokeWidth="1.1" strokeLinejoin="miter" />
+      <path {...t.ring} /><polygon {...t.stern} /><path {...t.stiel} /><circle {...t.gelenk} />
+      <path {...t.schenkel} /><path {...t.nadel} /><polygon {...t.mine} />
     </svg>
   );
 }
@@ -29,11 +44,16 @@ export function PolarisMarke({ groesse = 24, wort = true, wortGroesse = 16 }) {
   );
 }
 
+export function zeichenSvg(linie = "#16181D", akzent = "#C2410C") {
+  const m = MARKE;
+  return `<path d="${m.ring}" fill="none" stroke="${linie}" stroke-width="1.5"/><polygon points="${m.stern}" fill="${akzent}"/>`
+    + `<path d="${m.stiel}" stroke="${akzent}" stroke-width="1.4"/><circle cx="12" cy="9.6" r="1.35" fill="${akzent}"/>`
+    + `<path d="${m.schenkel}" fill="none" stroke="${akzent}" stroke-width="1.7"/><path d="${m.nadel}" stroke="${linie}" stroke-width="1"/>`
+    + `<polygon points="${m.mine}" fill="${linie}"/>`;
+}
+
 // Für HTML-Drucke (Bautagebuch, Abschluss, Export): Zeichen plus Wort als Text
 export function polarisMarkeHtml(groesse = 18, linie = "#16181D", akzent = "#C2410C") {
-  const { ring, voll, kontur } = MARKE;
   return `<span style="display:inline-flex;align-items:center;gap:6px;vertical-align:middle">`
-    + `<svg width="${groesse}" height="${groesse}" viewBox="0 0 24 24"><circle cx="${ring.cx}" cy="${ring.cy}" r="${ring.r}" fill="none" stroke="${linie}" stroke-width="1.5"/>`
-    + `<polygon points="${voll}" fill="${akzent}" stroke="${akzent}" stroke-width="1.1" stroke-linejoin="miter"/><polygon points="${kontur}" fill="none" stroke="${akzent}" stroke-width="1.1" stroke-linejoin="miter"/></svg>`
-    + `<span>Polaris</span></span>`;
+    + `<svg width="${groesse}" height="${groesse}" viewBox="0 0 24 24">${zeichenSvg(linie, akzent)}</svg><span>Polaris</span></span>`;
 }

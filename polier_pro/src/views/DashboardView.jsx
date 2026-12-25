@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { WeatherView } from "./WeatherView.jsx";
+import { warnungKritisch } from "../lib/geo.js";
 import { terminprognose } from "../lib/terminkette.js";
 import { useIstDesktop } from "../hooks/useIstDesktop.js";
 
@@ -57,7 +58,7 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
   // weather:null — nur dann gilt das Risiko als tatsächlich eingeschätzt.
   const wetterVorhanden = !!wetterInfo?.weather;
   const wetterWarnungen = wetterInfo?.warn || [];
-  const betonageKritisch = wetterWarnungen.some(w => w.startsWith("🚫"));
+  const betonageKritisch = wetterWarnungen.some(warnungKritisch);
   const betonageVorsicht = wetterWarnungen.length > 0;
 
   return (

@@ -1,7 +1,7 @@
 import { dataUrlZuBild } from "./docxUtils.js";
 import { gp, nettoSumme, positionsart, istTitel, ART_LABEL } from "./lv.js";
 
-const GELB = "F5C400";
+const GELB = "C2410C"; // Signalorange (Name aus der Zeit vor 2.42)
 const DUNKEL = "1A1A1A";
 const GRAU = "666666";
 

@@ -214,7 +214,7 @@ export function LoginScreen({ auth, onDemoLogin, onRegistrieren }) {
             <div style={{ textAlign:"center" }}>
               <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--muted)" }}><Mail size={40} /></div>
               <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
-                marginBottom:8 }}>E-Mail gesendet!</div>
+                marginBottom:8 }}>E-Mail ist unterwegs</div>
               <div style={{ color:"var(--muted)", fontSize:13, lineHeight:1.6 }}>
                 Falls ein Konto mit dieser E-Mail existiert, erhältst du in
                 Kürze einen Link zum Zurücksetzen deines Passworts.

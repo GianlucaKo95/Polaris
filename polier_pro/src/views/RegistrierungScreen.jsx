@@ -245,7 +245,7 @@ export function RegistrierungScreen({ auth, onZurueck }) {
           <div style={{ textAlign:"center" }}>
             <div style={{ display:"flex", justifyContent:"center", marginBottom:8, color:"var(--green)" }}><PartyPopper size={48} /></div>
             <div style={{ fontWeight: 600, fontSize:20, color:"var(--green)",
-              marginBottom:8 }}>Willkommen bei Polaris!</div>
+              marginBottom:8 }}>Deine Firma ist angelegt</div>
             <div style={{ color:"var(--text2)", fontSize:14, lineHeight:1.6,
               marginBottom:16 }}>
               Dein Unternehmen <strong>{firmaName}</strong> wurde eingerichtet.

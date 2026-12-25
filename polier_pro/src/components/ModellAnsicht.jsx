@@ -4,7 +4,7 @@
 // markiert: Set der Element-IDs, die hervorgehoben werden; onKlick(id) beim Antippen.
 import { useEffect, useRef, useState } from "react";
 
-const GRAU = 0xc9ced8, MARKE = 0xf5c400;
+const GRAU = 0xc9ced8, MARKE = 0xc2410c;
 
 function faerben(w, markiert) {
   const aktiv = markiert && markiert.size > 0;

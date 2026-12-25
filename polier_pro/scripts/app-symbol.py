@@ -1,30 +1,33 @@
-# Erzeugt App-Symbole und Startbilder aus dem Nordpfeil (siehe src/components/PolarisMarke.jsx).
+# Erzeugt App-Symbole und Startbilder aus dem Zirkel mit Polarstern (siehe src/components/PolarisMarke.jsx).
 # Aufruf aus polier_pro/: python3 scripts/app-symbol.py   (braucht: pip install cairosvg pillow)
 import io, cairosvg
 from PIL import Image, ImageDraw
 
 DUNKEL, HELL, ORANGE_HELL, ORANGE = "#16181D", "#F5F5F2", "#F08A4B", "#C2410C"
 
-def marke(k, cx, cy, linie, akzent, strich=1.5):
-    # Nordpfeil; k = Pixel je Einheit der 24er-Marke, (cx, cy) = Kreismitte
+def marke(k, cx, cy, linie, akzent):
+    # Zirkel mit Polarstern als Griff (wie src/components/PolarisMarke.jsx); k = Pixel je Einheit, (cx, cy) = Kreismitte
     tx, ty = cx - 12 * k, cy - 12 * k
-    return (f'<g transform="translate({tx} {ty}) scale({k})"><circle cx="12" cy="12" r="8.75" fill="none" stroke="{linie}" stroke-width="{strich}"/>'
-            f'<polygon points="12,5.5 7.6,17 12,14.25" fill="{akzent}" stroke="{akzent}" stroke-width="1.1" stroke-linejoin="miter"/>'
-            f'<polygon points="12,5.5 16.4,17 12,14.25" fill="none" stroke="{akzent}" stroke-width="1.1" stroke-linejoin="miter"/></g>')
+    return (f'<g transform="translate({tx} {ty}) scale({k})">'
+            f'<path d="M15.2 3.9 A8.75 8.75 0 1 1 8.8 3.9" fill="none" stroke="{linie}" stroke-width="1.5"/>'
+            f'<polygon points="12.00,-0.50 12.50,2.90 14.34,3.40 12.50,3.90 12.00,7.30 11.50,3.90 9.66,3.40 11.50,2.90" fill="{akzent}"/>'
+            f'<path d="M12 6.4 V8.6" stroke="{akzent}" stroke-width="1.4"/><circle cx="12" cy="9.6" r="1.35" fill="{akzent}"/>'
+            f'<path d="M11.4 10.8 L7.3 17.3 M12.6 10.8 L16.7 17.3" fill="none" stroke="{akzent}" stroke-width="1.7"/>'
+            f'<path d="M7.3 17.3 L6.4 18.75" stroke="{linie}" stroke-width="1"/><polygon points="16.15,17.05 17.45,17.75 17.6,18.85" fill="{linie}"/></g>')
 
 def png(svg, w, h):
     return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=w, output_height=h))).convert("RGBA")
 
 def symbol(n=1024):
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="{DUNKEL}"/>{marke(30, 512, 512, HELL, ORANGE_HELL)}</svg>'
+    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="{DUNKEL}"/>{marke(30, 512, 540, HELL, ORANGE_HELL)}</svg>'
     return png(s, n, n)
 
 def vordergrund(n):  # adaptives Android-Symbol: Marke im sicheren Bereich, Hintergrund transparent
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080">{marke(19, 540, 540, HELL, ORANGE_HELL)}</svg>'
+    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080">{marke(19, 540, 560, HELL, ORANGE_HELL)}</svg>'
     return png(s, n, n)
 
 def startbild(w, h):
-    k = min(w, h) / 1024 * 10
+    k = min(w, h) / 1024 * 16
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="{HELL}"/>{marke(k, w / 2, h / 2, DUNKEL, ORANGE)}</svg>'
     return png(s, w, h).convert("RGB")
 

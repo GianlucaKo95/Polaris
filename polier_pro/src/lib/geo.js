@@ -1,14 +1,14 @@
 export const WMO_ICONS = {
-  0:"☀️",1:"🌤️",2:"⛅",3:"☁️",
-  45:"🌫️",48:"🌫️",
-  51:"🌦️",53:"🌦️",55:"🌧️",
-  61:"🌧️",63:"🌧️",65:"🌧️",
-  71:"🌨️",73:"🌨️",75:"❄️",
-  80:"🌦️",81:"🌧️",82:"⛈️",
-  95:"⛈️",96:"⛈️",99:"⛈️",
+  0:"",1:"",2:"",3:"",
+  45:"",48:"",
+  51:"",53:"",55:"",
+  61:"",63:"",65:"",
+  71:"",73:"",75:"",
+  80:"",81:"",82:"",
+  95:"",96:"",99:"",
 };
 
-export function wmoIcon(code) { return WMO_ICONS[code] || "🌡️"; }
+export function wmoIcon(code) { return WMO_ICONS[code] || ""; }
 
 // tempMin/tempMax erlauben die Prüfung einer ganzen Tagesspanne (z.B.
 // Morgenfrost trotz warmem Tageshöchstwert) — bei einem einzelnen
@@ -18,13 +18,16 @@ export function betonCheck(w) {
   if (!w) return warn;
   const tempMin = w.tempMin ?? w.temp;
   const tempMax = w.tempMax ?? w.temp;
-  if (tempMin < 5)   warn.push("🚫 Temperatur unter 5°C – Frostschutzmaßnahmen erforderlich");
-  if (tempMax > 30)  warn.push("⚠️ Hitze über 30°C – Nachbehandlung intensivieren");
-  if (w.wind > 40)   warn.push("🚫 Wind über 40 km/h – Betonage nicht empfohlen");
-  if (w.rain > 5)    warn.push("🚫 Starkregen – Betonage stoppen");
-  if (w.humidity>90) warn.push("⚠️ Sehr hohe Luftfeuchtigkeit");
+  if (tempMin < 5)   warn.push("Temperatur unter 5°C – Frostschutzmaßnahmen erforderlich");
+  if (tempMax > 30)  warn.push("Hitze über 30°C – Nachbehandlung intensivieren");
+  if (w.wind > 40)   warn.push("Wind über 40 km/h – Betonage nicht empfohlen");
+  if (w.rain > 5)    warn.push("Starkregen – Betonage stoppen");
+  if (w.humidity>90) warn.push("Sehr hohe Luftfeuchtigkeit");
   return warn;
 }
+// Warnungen, bei denen nicht betoniert werden sollte (die übrigen heißen „mit Vorsicht“)
+const KRITISCH = ["Temperatur unter", "Wind über", "Starkregen"];
+export function warnungKritisch(w) { return KRITISCH.some(k => String(w).startsWith(k)); }
 
 // Einmalige 7-Tage-Vorhersage für einen Standort (Ort/PLZ) — dieselbe
 // Geocoding- + Open-Meteo-Logik wie WeatherView, aber als einzelner Abruf

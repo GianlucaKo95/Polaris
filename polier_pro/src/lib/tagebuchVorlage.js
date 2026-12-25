@@ -1,6 +1,6 @@
 import { dataUrlZuBild } from "./docxUtils.js";
 
-const GELB = "F5C400";
+const GELB = "C2410C"; // Signalorange (Name aus der Zeit vor 2.42)
 const GRAU = "666666";
 
 // Generiert das Bautagebuch komplett neu aus sauberen Bausteinen (Firmen-

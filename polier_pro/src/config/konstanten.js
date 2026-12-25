@@ -26,16 +26,15 @@ export const C = {
   _blue:      "#1D4ED8",
 };
 
-export const STATUS_COLOR = { done:"#16A34A", in_progress:"#F5C400", planned:"#64748B", blocked:"#DC2626" };
+export const STATUS_COLOR = { done:"#16A34A", in_progress:"#B45309", planned:"#64748B", blocked:"#DC2626" };
 
 export const STATUS_BG    = { done:"#DCFCE7",  in_progress:"#FFF3CC",  planned:"#F1F5F9",   blocked:"#FEE2E2" };
 
-export const STATUS_LABEL = { done:"✅ Fertig", in_progress:"🔄 Läuft", planned:"📅 Geplant", blocked:"🚫 Blockiert" };
+export const STATUS_LABEL = { done:"Fertig", in_progress:"Läuft", planned:"Geplant", blocked:"Blockiert" };
 
 export const HOCHBAU_GEWERKE = {
   rohbau: {
     label: "Rohbau / Beton",
-    icon: "🏗️",
     einheitLabel: "Betonfeld",
     einheitenPl: "Felder",
     feldTypen: ["Fundament", "Bodenplatte", "Wand", "Stütze", "Decke", "Treppe", "Balkon", "Fertigteil"],
@@ -50,7 +49,6 @@ export const HOCHBAU_GEWERKE = {
   },
   elektro: {
     label: "Elektroinstallation",
-    icon: "⚡",
     einheitLabel: "Bereich",
     einheitenPl: "Bereiche",
     feldTypen: ["Unterverteilung", "Leitungsverlegung", "Steckdosen / Schalter", "Beleuchtung", "Kabeltrasse", "Hausanschluss", "Zähleranlage", "Blitzschutz", "Photovoltaik-Anbindung"],
@@ -66,7 +64,6 @@ export const HOCHBAU_GEWERKE = {
   },
   sanitaer: {
     label: "Sanitärinstallation",
-    icon: "🚿",
     einheitLabel: "Einheit",
     einheitenPl: "Einheiten",
     feldTypen: ["Trinkwasser kalt", "Trinkwasser warm", "Abwasser", "Regenwasser", "Badezimmer", "Küche", "WC", "Technikraum", "Außenzapfstelle"],
@@ -82,7 +79,6 @@ export const HOCHBAU_GEWERKE = {
   },
   heizung: {
     label: "Heizung / HLKS",
-    icon: "🔥",
     einheitLabel: "Bereich",
     einheitenPl: "Bereiche",
     feldTypen: ["Heizkessel / Wärmepumpe", "Verteilung / Verteiler", "Heizkörper", "Fußbodenheizung", "Lüftungsanlage", "Kälteanlage", "Solar-Thermie", "Übergabestation"],
@@ -98,7 +94,6 @@ export const HOCHBAU_GEWERKE = {
   },
   estrich: {
     label: "Estrich",
-    icon: "🪨",
     einheitLabel: "Fläche",
     einheitenPl: "Flächen",
     feldTypen: ["Zementestrich", "Anhydritestrich", "Trockenestrich", "Heizestrich (FBH)", "Gefälleestrich", "Industrieestrich"],
@@ -115,7 +110,6 @@ export const HOCHBAU_GEWERKE = {
   },
   innenausbau: {
     label: "Innenausbau / Trockenbau",
-    icon: "🪚",
     einheitLabel: "Bereich",
     einheitenPl: "Bereiche",
     feldTypen: ["Trennwand GK", "Unterdecke", "Vorsatzschale", "Bekleidung", "Brandschutzwand", "Schachtverkleidung", "Fensterbänke", "Türen / Zargen"],
@@ -130,7 +124,6 @@ export const HOCHBAU_GEWERKE = {
   },
   fliesen: {
     label: "Fliesen / Beläge",
-    icon: "🟫",
     einheitLabel: "Fläche",
     einheitenPl: "Flächen",
     feldTypen: ["Bodenfliesen", "Wandfliesen", "Außenfliesen", "Naturstein", "Parkett", "Laminat", "Teppich", "Vinyl / LVT"],
@@ -149,7 +142,6 @@ export const HOCHBAU_GEWERKE = {
 export const PROJEKTTYPEN = {
   hochbau: {
     label: "Hausbau / Hochbau",
-    icon: "🏠",
     einheitLabel: "Position",
     einheitenPl: "Positionen",
     feldTypen: Object.values(HOCHBAU_GEWERKE).flatMap(g => g.feldTypen),
@@ -165,7 +157,6 @@ export const PROJEKTTYPEN = {
   },
   tiefgarage: {
     label: "Tiefgarage / Parkdeck",
-    icon: "🅿️",
     einheitLabel: "Abschnitt",
     einheitenPl: "Abschnitte",
     feldTypen: ["Bodenplatte", "Wand", "Stütze", "Decke", "Rampe", "Widerlager", "Entwässerung"],
@@ -177,7 +168,6 @@ export const PROJEKTTYPEN = {
   },
   tiefbau: {
     label: "Tiefbau / Straße",
-    icon: "🛣️",
     einheitLabel: "Abschnitt",
     einheitenPl: "Abschnitte",
     feldTypen: ["Fahrbahn", "Gehweg", "Randstreifen", "Bordstein", "Entwässerungsrinne", "Kreuzungsbereich", "Brückenkappe"],
@@ -189,7 +179,6 @@ export const PROJEKTTYPEN = {
   },
   dach: {
     label: "Dach",
-    icon: "🏚️",
     einheitLabel: "Fläche",
     einheitenPl: "Flächen",
     feldTypen: ["Hauptfläche", "Gaube", "Traufe", "First", "Ortgang", "Kehle", "Dachflächenfenster", "Kaminanschluss"],
@@ -205,7 +194,6 @@ export const PROJEKTTYPEN = {
   },
   pv: {
     label: "PV-Anlage",
-    icon: "☀️",
     einheitLabel: "Modul-Reihe",
     einheitenPl: "Reihen",
     feldTypen: ["Modulreihe", "Wechselrichter", "DC-Verkabelung", "AC-Verkabelung", "Einspeisepunkt", "Montagegestell", "Erdung"],
@@ -223,21 +211,21 @@ export const PROJEKTTYPEN = {
 };
 
 export const ALLE_GEWERKE = [
-  { key:"rohbau",       label:"Rohbau / Beton",           icon:"🏗️" },
-  { key:"elektro",      label:"Elektroinstallation",       icon:"⚡" },
-  { key:"sanitaer",     label:"Sanitärinstallation",       icon:"🚿" },
-  { key:"heizung",      label:"Heizung / HLKS",            icon:"🔥" },
-  { key:"estrich",      label:"Estrich",                   icon:"🪨" },
-  { key:"innenausbau",  label:"Innenausbau / Trockenbau",  icon:"🪚" },
-  { key:"fliesen",      label:"Fliesen / Beläge",          icon:"🟫" },
-  { key:"tiefbau",      label:"Tiefbau / Straße",          icon:"🛣️" },
-  { key:"dach",         label:"Dach",                      icon:"🏚️" },
-  { key:"pv",           label:"PV-Anlage",                 icon:"☀️" },
-  { key:"maler",        label:"Maler / Putz",              icon:"🖌️" },
-  { key:"schreiner",    label:"Schreiner / Fenster",       icon:"🪟" },
-  { key:"abbruch",      label:"Abbruch / Rückbau",         icon:"⛏️" },
-  { key:"vermessung",   label:"Vermessung",                icon:"📐" },
-  { key:"garten",       label:"Garten / Außenanlagen",     icon:"🌿" },
+  { key:"rohbau",       label:"Rohbau / Beton" },
+  { key:"elektro",      label:"Elektroinstallation" },
+  { key:"sanitaer",     label:"Sanitärinstallation" },
+  { key:"heizung",      label:"Heizung / HLKS" },
+  { key:"estrich",      label:"Estrich" },
+  { key:"innenausbau",  label:"Innenausbau / Trockenbau" },
+  { key:"fliesen",      label:"Fliesen / Beläge" },
+  { key:"tiefbau",      label:"Tiefbau / Straße" },
+  { key:"dach",         label:"Dach" },
+  { key:"pv",           label:"PV-Anlage" },
+  { key:"maler",        label:"Maler / Putz" },
+  { key:"schreiner",    label:"Schreiner / Fenster" },
+  { key:"abbruch",      label:"Abbruch / Rückbau" },
+  { key:"vermessung",   label:"Vermessung" },
+  { key:"garten",       label:"Garten / Außenanlagen" },
 ];
 
 // inklusiveBaustellen/preisJeWeitere sind reine Anzeige-Werte für die
@@ -270,7 +258,7 @@ export const PLAN_STATUS_LABEL = {
 // tatsächlich freischalten (KI-Funktionen/Kundenportal ab Pro, siehe
 // ki-proxy/kundenportal_freigabe_plan_pruefen), nichts Zusätzliches.
 export const PLAN_CONFIG = {
-  trial:      { label:"Testversion", preis:"kostenlos · 14 Tage", farbe:"#64748B", icon:"⏱️",
+  trial:      { label:"Testversion", preis:"kostenlos · 14 Tage", farbe:"#64748B",
                 inklusiveBaustellen:null, preisJeWeitere:null },
   starter:    { label:"Starter",     preis:"149 € / Monat netto", preisJahr:"1.490 € / Jahr netto", farbe:"#2563EB", icon:"",
                 inklusiveBaustellen:5,    preisJeWeitere:"29 € / Monat",
@@ -279,7 +267,7 @@ export const PLAN_CONFIG = {
                   "Kalkulation, Angebote, Abrechnung",
                   "5 Baustellen inklusive, je weitere 29 € / Monat",
                 ] },
-  pro:        { label:"Pro",         preis:"449 € / Monat netto", preisJahr:"4.490 € / Jahr netto", farbe:"#F5C400", icon:"",
+  pro:        { label:"Pro",         preis:"449 € / Monat netto", preisJahr:"4.490 € / Jahr netto", farbe:"#C2410C", icon:"",
                 inklusiveBaustellen:10,   preisJeWeitere:"25 € / Monat",
                 features:[
                   "Alles aus Starter",
@@ -292,7 +280,7 @@ export const PLAN_CONFIG = {
                   "Alles aus Pro",
                   "25 Baustellen inklusive, je weitere 19 € / Monat",
                 ] },
-  enterprise: { label:"Enterprise",  preis:"individuell",         farbe:"#7C3AED", icon:"🏢",
+  enterprise: { label:"Enterprise",  preis:"individuell",         farbe:"#7C3AED",
                 inklusiveBaustellen:null, preisJeWeitere:null,
                 features:[
                   "Alles aus Pro",
@@ -319,7 +307,6 @@ export const NUR_WEB_TABS = ["kosten", "lohn", "rechnungen", "finanzen", "friste
 export const ROLLEN = {
   administrator: {
     label: "Administrator",
-    icon: "🔑",
     farbe: "#7C3AED",
     tabs: ["dashboard","felder","gantt","editor","scanner","wetter","kolonnen","tagebuch","zeiten","firmen"],
     kannBearbeiten: true,
@@ -335,7 +322,6 @@ export const ROLLEN = {
   // Nutzerverwaltung und kein Kolonnen-Löschen.
   geschaeftsfuehrer: {
     label: "Geschäftsführer",
-    icon: "💼",
     farbe: "#0F766E",
     tabs: ["dashboard","gantt","kosten","wetter","kolonnen","tagebuch","zeiten","angebot"],
     kannBearbeiten: true,
@@ -347,7 +333,6 @@ export const ROLLEN = {
   },
   bauleiter: {
     label: "Bauleiter",
-    icon: "📋",
     farbe: "#2563EB",
     tabs: ["dashboard","felder","gantt","wetter","kolonnen","tagebuch","zeiten"],
     kannBearbeiten: false,
@@ -359,7 +344,6 @@ export const ROLLEN = {
   },
   polier: {
     label: "Polier",
-    icon: "⚒️",
     farbe: "#F5C400",
     tabs: ["dashboard","felder","gantt","editor","scanner","wetter","kolonnen","tagebuch","zeiten"],
     kannBearbeiten: true,
@@ -379,7 +363,6 @@ export const ROLLEN = {
   // und Projektdaten bearbeiten (kannBearbeiten), nur eben keine Aufgaben.
   vorarbeiter: {
     label: "Vorarbeiter",
-    icon: "👷",
     farbe: "#EA580C",
     tabs: ["dashboard","felder","kolonnen","stempeln"],
     kannBearbeiten: true,
@@ -394,7 +377,6 @@ export const ROLLEN = {
   },
   facharbeiter: {
     label: "Facharbeiter",
-    icon: "🔨",
     farbe: "#64748B",
     tabs: ["stempeln"],
     kannBearbeiten: false,
@@ -408,25 +390,25 @@ export const ROLLEN = {
 };
 
 export const TAETIGKEITEN = {
-  beton:      { label:"Betonage",       icon:"🏗️" },
-  schalung:   { label:"Schalung",       icon:"🪵"  },
-  bewehrung:  { label:"Bewehrung",      icon:"🔩"  },
-  abdichtung: { label:"Abdichtung",     icon:"💧"  },
-  estrich:    { label:"Estrich",        icon:"🪣"  },
-  aufraeumen: { label:"Aufräumen",      icon:"🧹"  },
-  transport:  { label:"Transport",      icon:"🚚"  },
-  vorarbeit:  { label:"Vorbereitung",   icon:"📐"  },
-  sonstiges:  { label:"Sonstiges",      icon:"📋"  },
+  beton:      { label:"Betonage" },
+  schalung:   { label:"Schalung" },
+  bewehrung:  { label:"Bewehrung" },
+  abdichtung: { label:"Abdichtung" },
+  estrich:    { label:"Estrich" },
+  aufraeumen: { label:"Aufräumen" },
+  transport:  { label:"Transport" },
+  vorarbeit:  { label:"Vorbereitung" },
+  sonstiges:  { label:"Sonstiges" },
 };
 
 export const AUFGABEN_TYPEN = {
-  beton:      { label:"Betonage",    icon:"🏗️", farbe:"#F5C400" },
-  schalung:   { label:"Schalung",    icon:"🪵",  farbe:"#C2410C" },
-  bewehrung:  { label:"Bewehrung",   icon:"🔩",  farbe:"#4A9EE0" },
-  abdichtung: { label:"Abdichtung",  icon:"💧",  farbe:"#0891B2" },
-  estrich:    { label:"Estrich",     icon:"🪣",  farbe:"#7C3AED" },
-  allgemein:  { label:"Allgemein",   icon:"📋",  farbe:"#64748B" },
-  mangel:     { label:"Mangel",      icon:"⚠️",  farbe:"#DC2626" },
+  beton:      { label:"Betonage", farbe:"#B45309" },
+  schalung:   { label:"Schalung",  farbe:"#C2410C" },
+  bewehrung:  { label:"Bewehrung",  farbe:"#4A9EE0" },
+  abdichtung: { label:"Abdichtung",  farbe:"#0891B2" },
+  estrich:    { label:"Estrich",  farbe:"#7C3AED" },
+  allgemein:  { label:"Allgemein",  farbe:"#64748B" },
+  mangel:     { label:"Mangel",  farbe:"#DC2626" },
 };
 
 // zeitbuchungen.taetigkeit trägt entweder einen TAETIGKEITEN-Schlüssel
@@ -447,7 +429,7 @@ export function taetigkeitAnzeige(key) {
 
 export const AUFGABEN_STATUS = {
   offen:         { label:"Offen",       icon:"○",  farbe:"#64748B", bg:"var(--surface2)" },
-  in_arbeit:     { label:"In Arbeit",   icon:"◑",  farbe:"#F5C400", bg:"var(--ybg)" },
+  in_arbeit:     { label:"In Arbeit",   icon:"◑",  farbe:"#B45309", bg:"var(--ybg)" },
   zur_pruefung:  { label:"Zur Prüfung", icon:"◐",  farbe:"#1D4ED8", bg:"var(--bbg)" },
   abgeschlossen: { label:"Fertig",      icon:"●",  farbe:"#15803D", bg:"var(--gbg)" },
   blockiert:     { label:"Blockiert",   icon:"✕",  farbe:"#DC2626", bg:"var(--rbg)" },
@@ -455,27 +437,27 @@ export const AUFGABEN_STATUS = {
 
 export const AUFGABEN_PRIO = {
   niedrig:  { label:"Niedrig",  icon:"↓", farbe:"#64748B" },
-  mittel:   { label:"Mittel",   icon:"→", farbe:"#F5C400" },
+  mittel:   { label:"Mittel",   icon:"→", farbe:"#B45309" },
   hoch:     { label:"Hoch",     icon:"↑", farbe:"#EA580C" },
-  kritisch: { label:"Kritisch", icon:"‼", farbe:"#DC2626" },
+  kritisch: { label:"Kritisch", farbe:"#DC2626" },
 };
 
 // Reihenfolge entspricht dem tatsächlichen Bauablauf (Baugrube vor
 // Bewehrung vor Betonage vor Ausschalen usw.), damit die Vorlagenliste
 // auch als grobe Checkliste von oben nach unten abgearbeitet werden kann.
 export const AUFGABEN_VORLAGEN = [
-  { name:"Baugrube ausheben",     typ:"allgemein",  betonsorte:"",       icon:"⛏️" },
-  { name:"Sauberkeitsschicht",    typ:"beton",      betonsorte:"C12/15", icon:"🏗️" },
-  { name:"Schalung stellen",      typ:"schalung",   betonsorte:"",       icon:"🪵" },
-  { name:"Bewehrung verlegen",    typ:"bewehrung",  betonsorte:"",       icon:"🔩" },
-  { name:"Einbauteile setzen",    typ:"allgemein",  betonsorte:"",       icon:"🔧" },
-  { name:"Bodenplatte",           typ:"beton",      betonsorte:"C25/30", icon:"🏗️" },
-  { name:"Fundament",             typ:"beton",      betonsorte:"C25/30", icon:"🏗️" },
-  { name:"Kellerwand WU",         typ:"beton",      betonsorte:"C30/37", icon:"🏗️" },
-  { name:"Ausschalen",            typ:"schalung",   betonsorte:"",       icon:"🪵" },
-  { name:"Nachbehandlung Beton",  typ:"beton",      betonsorte:"",       icon:"🏗️" },
-  { name:"Abdichtung 2-lagig",    typ:"abdichtung", betonsorte:"",       icon:"💧" },
-  { name:"Estrich einbringen",    typ:"estrich",    betonsorte:"",       icon:"🪣" },
+  { name:"Baugrube ausheben",     typ:"allgemein",  betonsorte:"" },
+  { name:"Sauberkeitsschicht",    typ:"beton",      betonsorte:"C12/15" },
+  { name:"Schalung stellen",      typ:"schalung",   betonsorte:"" },
+  { name:"Bewehrung verlegen",    typ:"bewehrung",  betonsorte:"" },
+  { name:"Einbauteile setzen",    typ:"allgemein",  betonsorte:"" },
+  { name:"Bodenplatte",           typ:"beton",      betonsorte:"C25/30" },
+  { name:"Fundament",             typ:"beton",      betonsorte:"C25/30" },
+  { name:"Kellerwand WU",         typ:"beton",      betonsorte:"C30/37" },
+  { name:"Ausschalen",            typ:"schalung",   betonsorte:"" },
+  { name:"Nachbehandlung Beton",  typ:"beton",      betonsorte:"" },
+  { name:"Abdichtung 2-lagig",    typ:"abdichtung", betonsorte:"" },
+  { name:"Estrich einbringen",    typ:"estrich",    betonsorte:"" },
 ];
 
 // Schnellerstellungs-Vorlagen je Projekttyp — ohne das hier würde die
@@ -492,54 +474,54 @@ export const AUFGABEN_VORLAGEN_NACH_TYP = {
   // Rohbau ab, sondern das komplette Haus bis zur Übergabe — deshalb eine
   // eigene, deutlich längere Phasenliste statt der reinen Beton-Vorlagen.
   hochbau: [
-    { name:"Baustelleneinrichtung",                  typ:"allgemein",  betonsorte:"",       icon:"🚧" },
-    { name:"Baugrube ausheben",                       typ:"allgemein",  betonsorte:"",       icon:"⛏️" },
-    { name:"Sauberkeitsschicht",                      typ:"beton",      betonsorte:"C12/15", icon:"🏗️" },
-    { name:"Fundament / Bodenplatte",                 typ:"beton",      betonsorte:"C25/30", icon:"🏗️" },
-    { name:"Kellerwände",                             typ:"beton",      betonsorte:"C30/37", icon:"🏗️" },
-    { name:"Kellerabdichtung",                        typ:"abdichtung", betonsorte:"",       icon:"💧" },
-    { name:"Rohbau Erdgeschoss",                      typ:"beton",      betonsorte:"C25/30", icon:"🏗️" },
-    { name:"Rohbau Obergeschoss",                     typ:"beton",      betonsorte:"C25/30", icon:"🏗️" },
-    { name:"Dachstuhl aufrichten",                    typ:"allgemein",  betonsorte:"",       icon:"🏚️" },
-    { name:"Dach eindecken",                          typ:"allgemein",  betonsorte:"",       icon:"🏚️" },
-    { name:"Fenster und Außentüren einbauen",         typ:"allgemein",  betonsorte:"",       icon:"🪟" },
-    { name:"Elektro-Rohinstallation",                 typ:"allgemein",  betonsorte:"",       icon:"⚡" },
-    { name:"Sanitär-Rohinstallation",                 typ:"allgemein",  betonsorte:"",       icon:"🚿" },
-    { name:"Heizung-Rohinstallation",                 typ:"allgemein",  betonsorte:"",       icon:"🔥" },
-    { name:"Estrich einbringen",                      typ:"estrich",    betonsorte:"",       icon:"🪣" },
-    { name:"Innenputz / Trockenbau",                  typ:"allgemein",  betonsorte:"",       icon:"🪚" },
-    { name:"Fliesenarbeiten",                         typ:"allgemein",  betonsorte:"",       icon:"🟫" },
-    { name:"Malerarbeiten",                           typ:"allgemein",  betonsorte:"",       icon:"🖌️" },
-    { name:"Endinstallation Elektro/Sanitär/Heizung", typ:"allgemein",  betonsorte:"",       icon:"🔌" },
-    { name:"Bodenbeläge verlegen",                    typ:"allgemein",  betonsorte:"",       icon:"🧱" },
-    { name:"Außenanlagen",                            typ:"allgemein",  betonsorte:"",       icon:"🌳" },
-    { name:"Abnahme / Übergabe",                      typ:"allgemein",  betonsorte:"",       icon:"✅" },
+    { name:"Baustelleneinrichtung",                  typ:"allgemein",  betonsorte:"" },
+    { name:"Baugrube ausheben",                       typ:"allgemein",  betonsorte:"" },
+    { name:"Sauberkeitsschicht",                      typ:"beton",      betonsorte:"C12/15" },
+    { name:"Fundament / Bodenplatte",                 typ:"beton",      betonsorte:"C25/30" },
+    { name:"Kellerwände",                             typ:"beton",      betonsorte:"C30/37" },
+    { name:"Kellerabdichtung",                        typ:"abdichtung", betonsorte:"" },
+    { name:"Rohbau Erdgeschoss",                      typ:"beton",      betonsorte:"C25/30" },
+    { name:"Rohbau Obergeschoss",                     typ:"beton",      betonsorte:"C25/30" },
+    { name:"Dachstuhl aufrichten",                    typ:"allgemein",  betonsorte:"" },
+    { name:"Dach eindecken",                          typ:"allgemein",  betonsorte:"" },
+    { name:"Fenster und Außentüren einbauen",         typ:"allgemein",  betonsorte:"" },
+    { name:"Elektro-Rohinstallation",                 typ:"allgemein",  betonsorte:"" },
+    { name:"Sanitär-Rohinstallation",                 typ:"allgemein",  betonsorte:"" },
+    { name:"Heizung-Rohinstallation",                 typ:"allgemein",  betonsorte:"" },
+    { name:"Estrich einbringen",                      typ:"estrich",    betonsorte:"" },
+    { name:"Innenputz / Trockenbau",                  typ:"allgemein",  betonsorte:"" },
+    { name:"Fliesenarbeiten",                         typ:"allgemein",  betonsorte:"" },
+    { name:"Malerarbeiten",                           typ:"allgemein",  betonsorte:"" },
+    { name:"Endinstallation Elektro/Sanitär/Heizung", typ:"allgemein",  betonsorte:"" },
+    { name:"Bodenbeläge verlegen",                    typ:"allgemein",  betonsorte:"" },
+    { name:"Außenanlagen",                            typ:"allgemein",  betonsorte:"" },
+    { name:"Abnahme / Übergabe",                      typ:"allgemein",  betonsorte:"" },
   ],
   dach: [
-    { name:"Gerüst stellen",          typ:"allgemein",  betonsorte:"",               icon:"🪜" },
-    { name:"Lattung prüfen",          typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Unterspannbahn verlegen", typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Traufe",                  typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Hauptfläche eindecken",   typ:"allgemein",  betonsorte:"Dachziegel Ton", icon:"🏚️" },
-    { name:"Ortgang",                 typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"First schließen",         typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Kehle abdichten",         typ:"abdichtung", betonsorte:"",               icon:"💧" },
-    { name:"Dachflächenfenster",      typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Dämmung verlegen",        typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Dachrinne montieren",     typ:"allgemein",  betonsorte:"",               icon:"🏚️" },
-    { name:"Gerüst abbauen",          typ:"allgemein",  betonsorte:"",               icon:"🪜" },
+    { name:"Gerüst stellen",          typ:"allgemein",  betonsorte:"" },
+    { name:"Lattung prüfen",          typ:"allgemein",  betonsorte:"" },
+    { name:"Unterspannbahn verlegen", typ:"allgemein",  betonsorte:"" },
+    { name:"Traufe",                  typ:"allgemein",  betonsorte:"" },
+    { name:"Hauptfläche eindecken",   typ:"allgemein",  betonsorte:"Dachziegel Ton" },
+    { name:"Ortgang",                 typ:"allgemein",  betonsorte:"" },
+    { name:"First schließen",         typ:"allgemein",  betonsorte:"" },
+    { name:"Kehle abdichten",         typ:"abdichtung", betonsorte:"" },
+    { name:"Dachflächenfenster",      typ:"allgemein",  betonsorte:"" },
+    { name:"Dämmung verlegen",        typ:"allgemein",  betonsorte:"" },
+    { name:"Dachrinne montieren",     typ:"allgemein",  betonsorte:"" },
+    { name:"Gerüst abbauen",          typ:"allgemein",  betonsorte:"" },
   ],
   pv: [
-    { name:"Gerüst stellen",             typ:"allgemein", betonsorte:"", icon:"🪜" },
-    { name:"Unterkonstruktion montieren",typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Schienen montieren",         typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Module verlegen",            typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"DC-Verkabelung",             typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Wechselrichter setzen",      typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"AC-Verkabelung",             typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Einspeisepunkt anschließen", typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Inbetriebnahme / Abnahme",   typ:"allgemein", betonsorte:"", icon:"☀️" },
-    { name:"Gerüst abbauen",             typ:"allgemein", betonsorte:"", icon:"🪜" },
+    { name:"Gerüst stellen",             typ:"allgemein", betonsorte:"" },
+    { name:"Unterkonstruktion montieren",typ:"allgemein", betonsorte:"" },
+    { name:"Schienen montieren",         typ:"allgemein", betonsorte:"" },
+    { name:"Module verlegen",            typ:"allgemein", betonsorte:"" },
+    { name:"DC-Verkabelung",             typ:"allgemein", betonsorte:"" },
+    { name:"Wechselrichter setzen",      typ:"allgemein", betonsorte:"" },
+    { name:"AC-Verkabelung",             typ:"allgemein", betonsorte:"" },
+    { name:"Einspeisepunkt anschließen", typ:"allgemein", betonsorte:"" },
+    { name:"Inbetriebnahme / Abnahme",   typ:"allgemein", betonsorte:"" },
+    { name:"Gerüst abbauen",             typ:"allgemein", betonsorte:"" },
   ],
 };
 

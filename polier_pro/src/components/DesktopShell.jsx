@@ -14,7 +14,7 @@ export function DesktopShell({
 }) {
   const [suche, setSuche] = useState(false);
 
-  // Emojis entfernt App.jsx (useOhneEmoji) für Office-Version und Handy-App
+  // Emojis sind seit 2.56 aus dem Quelltext entfernt (kein Laufzeit-Filter mehr)
 
   useEffect(() => {
     const taste = e => {

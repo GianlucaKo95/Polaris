@@ -113,7 +113,7 @@ export function PlanAbschnitteDialog({ projekt, zeilen, aufmass, darf, onProjekt
     setHinweis(n ? `${n} Positionen mit Plangeometrie versehen. „Einrichtung speichern“ nicht vergessen.` : "Nichts übernommen — alle gewählten Positionen haben schon Geometrie (Häkchen „ersetzen“).");
   };
 
-  // Meter ↔ Bildpunkte (PDF-Punkte über die Viewport-Matrix)
+  // Meter Bildpunkte (PDF-Punkte über die Viewport-Matrix)
   const zuPx = p => { const t = bild.transform, x = p.x / bild.f, y = p.y / bild.f; return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]; };
   const ausPx = (px, py) => {
     const t = bild.transform, det = t[0] * t[3] - t[1] * t[2];

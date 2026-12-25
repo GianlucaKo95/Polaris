@@ -57,26 +57,26 @@ export function RevisionssichererExport({ bericht, projekt, eigeneFirma, wetter,
 body { font-family:Arial,sans-serif; font-size:11pt; color:#1a1a1a; }
 .page { width:210mm; padding:14mm 18mm; }
 .header { display:flex; justify-content:space-between; align-items:flex-start;
-  border-bottom:3px solid #F5C400; padding-bottom:10px; margin-bottom:14px; }
+  border-bottom:3px solid #C2410C; padding-bottom:10px; margin-bottom:14px; }
 .logo { font-size:22pt; font-weight:900; letter-spacing:-1px; flex-shrink:0; }
-.logo span { color:#F5C400; }
+.logo span { color:#C2410C; }
 .firma { font-size:9pt; color:#666; margin-top:3px; }
 .doc-title { text-align:right; max-width:55%; min-width:0; }
 .doc-title h1 { font-size:14pt; font-weight:bold; }
 .doc-title .meta { font-size:9pt; color:#666; margin-top:3px; }
-.hash-badge { background:#1a1a1a; color:#F5C400; padding:4px 10px;
+.hash-badge { background:#1a1a1a; color:#C2410C; padding:4px 10px;
   border-radius:4px; font-size:9pt; font-family:monospace; margin-top:4px; display:inline-block;
   max-width:100%; word-break:break-all; }
 .kennzahlen { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
 .kz { background:#f8f8f8; border-radius:6px; padding:9px 10px 8px; position:relative; overflow:hidden; }
-.kz::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:#F5C400; }
+.kz::before { content:""; position:absolute; top:0; left:0; right:0; height:3px; background:#C2410C; }
 .kz.warn::before { background:#DC2626; }
 .kz-val { font-size:19pt; font-weight:900; line-height:1; }
 .kz.warn .kz-val { color:#DC2626; }
 .kz-label { font-size:7.5pt; color:#888; text-transform:uppercase; letter-spacing:0.3px; margin-top:4px; font-weight:bold; }
 .section { margin-bottom:14px; }
-.section-title { font-size:10pt; font-weight:bold; color:#F5C400;
-  border-left:3px solid #F5C400; padding-left:8px; margin-bottom:8px;
+.section-title { font-size:10pt; font-weight:bold; color:#C2410C;
+  border-left:3px solid #C2410C; padding-left:8px; margin-bottom:8px;
   text-transform:uppercase; letter-spacing:0.5px; }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }

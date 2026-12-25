@@ -338,7 +338,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                     }}>
                       <span style={{ color:"#fff", fontSize:12, fontWeight: 600, whiteSpace:"nowrap",
                         display:"flex", alignItems:"center", gap:4 }}>
-                        {f.status === "in_arbeit" ? "▶ " : ""}{f.titel}
+                        {f.status === "in_arbeit" ? "" : ""}{f.titel}
                         {(isLate || info?.terminkonflikt) ? <TriangleAlert size={11} /> : null}
                       </span>
                     </div>

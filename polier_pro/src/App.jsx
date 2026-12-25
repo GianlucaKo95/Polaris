@@ -16,7 +16,6 @@ import { AngeboteListeView } from "./views/AngeboteListeView.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useBackButton } from "./hooks/useBackButton.js";
-import { useOhneEmoji } from "./hooks/useOhneEmoji.js";
 import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS, VERWALTUNGS_TABS } from "./config/konstanten.js";
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
@@ -259,7 +258,6 @@ export default function PolierApp() {
   // nächsten Öffnen nicht wieder sofort sehen
   useEffect(() => { if (!unterseite) setStartModus(null); }, [unterseite]);
   // Handy-App und Office-Version ohne Emoji-Symbole (ältere Ansichten)
-  useOhneEmoji();
   // Ein gemeinsamer Verlaufseintrag für Blatt und Unterseite: Zurück schließt
   // zuerst das Blatt, sonst die Unterseite. Getrennte Einträge würden beim
   // Wechsel Blatt → Unterseite die neue Unterseite sofort wieder schließen.

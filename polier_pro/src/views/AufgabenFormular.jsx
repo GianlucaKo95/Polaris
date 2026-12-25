@@ -517,7 +517,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
           <div style={{ background:"var(--bbg)", border:"1px solid var(--blue)", borderRadius:12,
             padding:12, marginBottom:12 }}>
             <div style={{ color:"var(--blue)", fontWeight: 600, fontSize:13, marginBottom: darfEntscheiden ? 8 : 0 }}>
-              ⏳ Wartet auf Bestätigung
+              Wartet auf Bestätigung
               {a.ist_mangel && !a.behebung_fotos?.length && (
                 <span style={{ display:"block", color:"var(--red)", fontWeight:600, marginTop:4, fontSize:12 }}>
                   Kein Nachweisfoto vorhanden — vor dem Bestätigen prüfen.

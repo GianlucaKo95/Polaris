@@ -21,16 +21,16 @@ export function buildBerichtHTML(bericht, projekt, eigeneFirma, wetter) {
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family: Arial, sans-serif; font-size: 11pt; color: #1a1a1a; }
   .page { width:210mm; min-height:297mm; padding:15mm 18mm; }
-  .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #F5C400; padding-bottom:10px; margin-bottom:16px; }
+  .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #C2410C; padding-bottom:10px; margin-bottom:16px; }
   .logo { width:60px; height:60px; object-fit:contain; }
-  .logo-placeholder { width:60px; height:60px; background:#F5C400; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .logo-placeholder { width:60px; height:60px; background:#C2410C; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; }
   .firma-name { font-size:16pt; font-weight:bold; color:#1C2027; }
   .firma-sub { font-size:9pt; color:#666; margin-top:2px; }
   .doc-title { text-align:right; }
   .doc-title h1 { font-size:14pt; font-weight:bold; color:#1C2027; }
   .doc-title .datum { font-size:10pt; color:#666; margin-top:4px; }
   .section { margin-bottom:16px; }
-  .section-title { font-size:10pt; font-weight:bold; color:#F5C400; text-transform:uppercase; letter-spacing:0.5px; border-left:3px solid #F5C400; padding-left:8px; margin-bottom:8px; }
+  .section-title { font-size:10pt; font-weight:bold; color:#C2410C; text-transform:uppercase; letter-spacing:0.5px; border-left:3px solid #C2410C; padding-left:8px; margin-bottom:8px; }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
   .field { background:#f8f8f8; border-radius:6px; padding:8px 10px; }
@@ -58,7 +58,7 @@ export function buildBerichtHTML(bericht, projekt, eigeneFirma, wetter) {
     <div style="display:flex;gap:14px;align-items:center;">
       ${logo
         ? `<img class="logo" src="${logo}" alt="Logo"/>`
-        : `<div class="logo-placeholder">⚒</div>`}
+        : `<div class="logo-placeholder"></div>`}
       <div>
         <div class="firma-name">${escapeHtml(eigeneFirma?.name) || "Polaris"}</div>
         ${firmaAdresszeile ? `<div class="firma-sub">${escapeHtml(firmaAdresszeile)}</div>` : ""}
@@ -94,7 +94,7 @@ export function buildBerichtHTML(bericht, projekt, eigeneFirma, wetter) {
       <div class="field"><div class="field-label">Luftfeuchte</div><div class="field-value">${wetter.humidity}%</div></div>
       <div class="field"><div class="field-label">Betonierbarkeit</div>
         <div class="field-value ${wetter.temp >= 5 && wetter.wind <= 40 && wetter.rain <= 5 ? "wetter-ok" : "wetter-warn"}">
-          ${wetter.temp >= 5 && wetter.wind <= 40 && wetter.rain <= 5 ? "✓ Möglich" : "⚠ Eingeschränkt"}
+          ${wetter.temp >= 5 && wetter.wind <= 40 && wetter.rain <= 5 ? "✓ Möglich" : "Eingeschränkt"}
         </div>
       </div>
     </div>
@@ -134,7 +134,7 @@ export function buildBerichtHTML(bericht, projekt, eigeneFirma, wetter) {
         <span>${k.mitarbeiter?.length || 0} Personen</span>
         <span style="font-weight:bold;">${k.stunden ? k.stunden.toFixed(1) + " h" : "—"}</span>
       </div>`).join("")}
-    <div class="kolonne-row" style="background:#F5C400;margin-top:4px;">
+    <div class="kolonne-row" style="background:#C2410C;margin-top:4px;">
       <span style="font-weight:bold;">Gesamt</span>
       <span>${bericht.arbeiter || 0} Personen</span>
       <span style="font-weight:bold;">${bericht.kolonnen.reduce((s,k) => s + (k.stunden || 0), 0).toFixed(1)} h</span>
@@ -198,17 +198,17 @@ export function buildBetonprotokollHTML(feld, projekt, eigeneFirma, wetter) {
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family: Arial, sans-serif; font-size:11pt; color:#1a1a1a; }
   .page { width:210mm; min-height:297mm; padding:15mm 18mm; }
-  .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #F5C400; padding-bottom:10px; margin-bottom:16px; }
+  .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #C2410C; padding-bottom:10px; margin-bottom:16px; }
   .logo { width:55px; height:55px; object-fit:contain; }
-  .logo-placeholder { width:55px; height:55px; background:#F5C400; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .logo-placeholder { width:55px; height:55px; background:#C2410C; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; }
   .firma-name { font-size:14pt; font-weight:bold; }
-  .section-title { font-size:10pt; font-weight:bold; color:#F5C400; text-transform:uppercase; letter-spacing:0.5px; border-left:3px solid #F5C400; padding-left:8px; margin:14px 0 8px; }
+  .section-title { font-size:10pt; font-weight:bold; color:#C2410C; text-transform:uppercase; letter-spacing:0.5px; border-left:3px solid #C2410C; padding-left:8px; margin:14px 0 8px; }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
   .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px; }
   .field { background:#f8f8f8; border-radius:5px; padding:8px 10px; }
   .field-label { font-size:8pt; color:#888; text-transform:uppercase; }
   .field-value { font-size:12pt; font-weight:bold; margin-top:2px; }
-  .timeline { border-left:3px solid #F5C400; padding-left:14px; margin:8px 0; }
+  .timeline { border-left:3px solid #C2410C; padding-left:14px; margin:8px 0; }
   .timeline-item { margin-bottom:10px; }
   .timeline-time { font-size:9pt; color:#666; }
   .timeline-text { font-size:11pt; }
@@ -226,7 +226,7 @@ export function buildBetonprotokollHTML(feld, projekt, eigeneFirma, wetter) {
 <div class="page">
   <div class="header">
     <div style="display:flex;gap:12px;align-items:center;">
-      ${logo ? `<img class="logo" src="${logo}" alt="Logo"/>` : `<div class="logo-placeholder">⚒</div>`}
+      ${logo ? `<img class="logo" src="${logo}" alt="Logo"/>` : `<div class="logo-placeholder"></div>`}
       <div>
         <div class="firma-name">${escapeHtml(eigeneFirma?.name) || "Polaris"}</div>
         ${firmaAdresszeile ? `<div style="font-size:9pt;color:#666;">${escapeHtml(firmaAdresszeile)}</div>` : ""}

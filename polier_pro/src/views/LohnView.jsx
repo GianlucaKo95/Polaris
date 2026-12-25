@@ -115,7 +115,7 @@ export function LohnView({ session, firmaId, projekte = [], einstellungen: gespe
               ))}
             </div>
           </div>
-          <div style={{ fontWeight: 600, margin:"8px 0 4px" }}>Lohnarten (mit dem Lohnbüro abstimmen!)</div>
+          <div style={{ fontWeight: 600, margin:"8px 0 4px" }}>Lohnarten (mit dem Lohnbüro abstimmen)</div>
           {LOHNARTEN.map(l => (
             <div key={l.key} style={{ display:"grid", gridTemplateColumns:"1fr 70px 50px", gap:4, alignItems:"center", marginBottom:4 }}>
               <span>{l.bez} ({l.einheit})</span>
@@ -129,7 +129,7 @@ export function LohnView({ session, firmaId, projekte = [], einstellungen: gespe
       {daten && (
         <>
           {hinweise.concat(auswertung.flatMap(m => m.hinweise.map(h => `${m.name}: ${h}`))).map(h => (
-            <div key={h} style={{ color:"var(--ydark)", fontSize:12, marginBottom:4 }}>⚠ {h}</div>
+            <div key={h} style={{ color:"var(--ydark)", fontSize:12, marginBottom:4 }}>{h}</div>
           ))}
           {!auswertung.length && <div style={{ color:"var(--muted)", fontSize:13, padding:20, textAlign:"center" }}>Keine Buchungen in diesem Monat.</div>}
           {auswertung.length > 0 && (

@@ -619,9 +619,9 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
 body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
 .page { width:210mm; padding:14mm 18mm; }
 .header { display:flex; justify-content:space-between; align-items:flex-start;
-  border-bottom:3px solid #F5C400; padding-bottom:12px; margin-bottom:16px; }
+  border-bottom:3px solid #C2410C; padding-bottom:12px; margin-bottom:16px; }
 .logo-img { width:56px; height:56px; object-fit:contain; flex-shrink:0; }
-.logo-mark { width:56px; height:56px; background:#F5C400; border-radius:50%;
+.logo-mark { width:56px; height:56px; background:#C2410C; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:24px;
   color:#1a1a1a; flex-shrink:0; }
 .firma-name { font-size:16pt; font-weight:900; letter-spacing:-0.5px; }
@@ -633,14 +633,14 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
 .betrag-banner { background:#1a1a1a; border-radius:12px; padding:14px 18px;
   margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; }
 .betrag-label { color:#999; font-size:9pt; }
-.betrag-val { color:#F5C400; font-weight:900; font-size:22pt; margin-top:2px; line-height:1; }
+.betrag-val { color:#C2410C; font-weight:900; font-size:22pt; margin-top:2px; line-height:1; }
 .betrag-meta { text-align:right; }
 .betrag-meta div { color:#ccc; font-size:9.5pt; margin-top:4px; }
 .betrag-meta div:first-child { margin-top:0; }
 .empfaenger { background:#f8f8f8; border-radius:6px; padding:12px 14px; margin-bottom:16px; }
 .empfaenger-label { font-size:8pt; color:#888; margin-bottom:4px; }
 .table { width:100%; border-collapse:collapse; margin-bottom:16px; }
-.table th { background:#1a1a1a; color:#F5C400; padding:8px 10px;
+.table th { background:#1a1a1a; color:#C2410C; padding:8px 10px;
   text-align:left; font-size:9pt; }
 .table th:last-child, .table td:last-child { text-align:right; }
 .table td { padding:8px 10px; border-bottom:1px solid #eee; font-size:10pt; }
@@ -650,12 +650,12 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
   padding:5px 0; font-size:10pt; }
 .summen-row.gesamt { border-top:2px solid #1a1a1a; margin-top:4px;
   padding-top:8px; font-weight:900; font-size:12pt; }
-.summen-row.gesamt span:last-child { color:#F5C400; }
+.summen-row.gesamt span:last-child { color:#C2410C; }
 .footer-text { background:#f8f8f8; border-radius:6px; padding:10px 14px;
   font-size:9pt; color:#666; margin-top:16px; line-height:1.6; }
 .sig-section { margin-top:18px; page-break-inside:avoid; }
-.sig-title { font-size:10pt; font-weight:bold; color:#F5C400; text-transform:uppercase;
-  letter-spacing:0.5px; border-left:3px solid #F5C400; padding-left:8px; margin-bottom:10px; }
+.sig-title { font-size:10pt; font-weight:bold; color:#C2410C; text-transform:uppercase;
+  letter-spacing:0.5px; border-left:3px solid #C2410C; padding-left:8px; margin-bottom:10px; }
 .sig-banner { border-radius:10px; padding:12px 16px; }
 .sig-banner.ok { background:#DCFCE7; color:#15803D; }
 .sig-banner.nok { background:#FEE2E2; color:#B91C1C; }
@@ -763,7 +763,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
   <div class="sig-title">Annahme des Angebots</div>
   ${a.entschieden_am ? `
     <div class="sig-banner ${nachweis?.entscheidung !== "abgelehnt" ? "ok" : "nok"}">
-      <div class="big">${nachweis?.entscheidung === "abgelehnt" ? "❌ Digital abgelehnt" : "✅ Digital angenommen"}</div>
+      <div class="big">${nachweis?.entscheidung === "abgelehnt" ? "Digital abgelehnt" : "Digital angenommen"}</div>
       <div class="sub">${escapeHtml(a.entschieden_von)} · ${new Date(a.entschieden_am).toLocaleString("de-DE")}</div>
       ${nachweis?.ablehnungsgrund ? `<div class="meta-row" style="margin-top:8px;"><strong>Grund:</strong> ${escapeHtml(nachweis.ablehnungsgrund)}</div>` : ""}
       ${nachweis?.entschieden_signatur ? `<img class="sig-img" src="${nachweis.entschieden_signatur}" alt="Unterschrift"/>` : ""}
@@ -1423,7 +1423,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
           <div style={{ background:"var(--gbg)", border:"1.5px solid var(--green)", borderRadius:10,
             padding:"8px 16px", marginBottom:12, color:"var(--green)", fontSize:13, fontWeight:600,
             display:"flex", alignItems:"center", gap:8 }}>
-            {layoutText("🔒 Digital angenommen und gesperrt — keine Änderungen mehr möglich.")}
+            {layoutText("Digital angenommen und gesperrt — keine Änderungen mehr möglich.")}
           </div>
         )}
 
@@ -1958,9 +1958,9 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                     </>
                   )}
                   {!freigabe?.status && !istPolier && "Keine Freigabe angefragt."}
-                  {freigabe?.status === "angefragt" && "⏳ Freigabe angefragt."}
-                  {freigabe?.status === "freigegeben" && `✔ Freigegeben von ${freigabe.von || "GF"} am ${new Date(freigabe.am).toLocaleDateString("de-DE")}.`}
-                  {freigabe?.status === "zurueckgewiesen" && `↩ Zurückgewiesen${freigabe.notiz ? `: ${freigabe.notiz}` : ""}.`}
+                  {freigabe?.status === "angefragt" && "Freigabe angefragt."}
+                  {freigabe?.status === "freigegeben" && `Freigegeben von ${freigabe.von || "GF"} am ${new Date(freigabe.am).toLocaleDateString("de-DE")}.`}
+                  {freigabe?.status === "zurueckgewiesen" && `Zurückgewiesen${freigabe.notiz ? `: ${freigabe.notiz}` : ""}.`}
                   {freigabe?.status === "geaendert" && "Nach der Freigabe geändert — bitte erneut freigeben lassen."}
                 </div>
                 {istPolier && pflicht.pflicht && freigabe?.status !== "angefragt" && freigabe?.status !== "freigegeben" && (

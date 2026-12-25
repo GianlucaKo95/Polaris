@@ -41,26 +41,26 @@ function erstelleAbschlussHtml({ projekt, eigeneFirma, akte, chronologie, hash }
 body { font-family:Arial,sans-serif; font-size:11pt; color:#1a1a1a; }
 .page { width:210mm; padding:14mm 18mm; }
 .header { display:flex; justify-content:space-between; align-items:flex-start;
-  border-bottom:3px solid #F5C400; padding-bottom:10px; margin-bottom:14px; }
+  border-bottom:3px solid #C2410C; padding-bottom:10px; margin-bottom:14px; }
 .logo { font-size:22pt; font-weight:900; letter-spacing:-1px; flex-shrink:0; }
-.logo span { color:#F5C400; }
+.logo span { color:#C2410C; }
 .firma { font-size:9pt; color:#666; margin-top:3px; }
 .doc-title { text-align:right; max-width:55%; min-width:0; }
 .doc-title h1 { font-size:14pt; font-weight:bold; }
 .doc-title .meta { font-size:9pt; color:#666; margin-top:3px; }
-.hash-badge { background:#1a1a1a; color:#F5C400; padding:4px 10px;
+.hash-badge { background:#1a1a1a; color:#C2410C; padding:4px 10px;
   border-radius:4px; font-size:9pt; font-family:monospace; margin-top:4px; display:inline-block;
   max-width:100%; word-break:break-all; }
 .section { margin-bottom:14px; }
-.section-title { font-size:10pt; font-weight:bold; color:#F5C400;
-  border-left:3px solid #F5C400; padding-left:8px; margin-bottom:8px;
+.section-title { font-size:10pt; font-weight:bold; color:#C2410C;
+  border-left:3px solid #C2410C; padding-left:8px; margin-bottom:8px;
   text-transform:uppercase; letter-spacing:0.5px; }
 .text-block { background:#f8f8f8; border-radius:5px; padding:10px 12px;
   font-size:11pt; line-height:1.6; min-height:40px; }
 .chron-row { padding:6px 0; border-bottom:1px solid #eee; font-size:10.5pt; }
 .chron-datum { font-weight:bold; font-size:9.5pt; color:#666; }
 .liste li { font-size:10.5pt; line-height:1.6; margin-left:16px; }
-.restpunkt { background:#fff8e1; border-left:3px solid #F5C400;
+.restpunkt { background:#fff8e1; border-left:3px solid #C2410C;
   padding:6px 12px; margin-bottom:6px; border-radius:0 5px 5px 0; font-size:10.5pt; }
 .footer { border-top:1px solid #ddd; margin-top:16px; padding-top:8px;
   font-size:7.5pt; color:#aaa; display:flex; justify-content:space-between; font-family:monospace; }

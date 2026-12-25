@@ -13,9 +13,9 @@ import {
 const EUR = n => (n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const STATUS_RECHNUNG = {
-  entwurf:   { label: "📝 Entwurf",   farbe: "var(--muted)", bg: "var(--surface2)" },
-  versendet: { label: "📤 Versendet", farbe: "var(--blue)",  bg: "var(--bbg)" },
-  bezahlt:   { label: "✅ Bezahlt",   farbe: "var(--green)", bg: "var(--gbg)" },
+  entwurf:   { label: "Entwurf",   farbe: "var(--muted)", bg: "var(--surface2)" },
+  versendet: { label: "Versendet", farbe: "var(--blue)",  bg: "var(--bbg)" },
+  bezahlt:   { label: "Bezahlt",   farbe: "var(--green)", bg: "var(--gbg)" },
 };
 
 // Baut dasselbe HTML-Dokument-Layout wie der Angebots-PDF-Export (siehe
@@ -37,9 +37,9 @@ function rechnungHtml({ r, auftrag, projekt, eigeneFirma }) {
 body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
 .page { width:210mm; padding:14mm 18mm; }
 .header { display:flex; justify-content:space-between; align-items:flex-start;
-  border-bottom:3px solid #F5C400; padding-bottom:12px; margin-bottom:16px; }
+  border-bottom:3px solid #C2410C; padding-bottom:12px; margin-bottom:16px; }
 .logo-img { width:56px; height:56px; object-fit:contain; flex-shrink:0; }
-.logo-mark { width:56px; height:56px; background:#F5C400; border-radius:50%;
+.logo-mark { width:56px; height:56px; background:#C2410C; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:24px;
   color:#1a1a1a; flex-shrink:0; }
 .firma-name { font-size:16pt; font-weight:900; letter-spacing:-0.5px; }
@@ -51,11 +51,11 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
 .betrag-banner { background:#1a1a1a; border-radius:12px; padding:14px 18px;
   margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; }
 .betrag-label { color:#999; font-size:9pt; }
-.betrag-val { color:#F5C400; font-weight:900; font-size:22pt; margin-top:2px; line-height:1; }
+.betrag-val { color:#C2410C; font-weight:900; font-size:22pt; margin-top:2px; line-height:1; }
 .empfaenger { background:#f8f8f8; border-radius:6px; padding:12px 14px; margin-bottom:16px; }
 .empfaenger-label { font-size:8pt; color:#888; margin-bottom:4px; }
 .table { width:100%; border-collapse:collapse; margin-bottom:16px; }
-.table th { background:#1a1a1a; color:#F5C400; padding:8px 10px;
+.table th { background:#1a1a1a; color:#C2410C; padding:8px 10px;
   text-align:left; font-size:9pt; }
 .table th:last-child, .table td:last-child { text-align:right; }
 .table td { padding:8px 10px; border-bottom:1px solid #eee; font-size:10pt; }
@@ -65,7 +65,7 @@ body { font-family:Arial,sans-serif; font-size:10.5pt; color:#1a1a1a; }
   padding:5px 0; font-size:10pt; }
 .summen-row.gesamt { border-top:2px solid #1a1a1a; margin-top:4px;
   padding-top:8px; font-weight:900; font-size:12pt; }
-.summen-row.gesamt span:last-child { color:#F5C400; }
+.summen-row.gesamt span:last-child { color:#C2410C; }
 .footer-text { background:#f8f8f8; border-radius:6px; padding:10px 14px;
   font-size:9pt; color:#666; margin-top:16px; line-height:1.6; }
 .footer { border-top:1px solid #ddd; margin-top:14px; padding-top:6px;
@@ -352,7 +352,7 @@ function AuftragDetail({ auftrag, projekt, eigeneFirma, baufortschritt, rechnung
                 color: bestaetigung.entscheidung === "bestaetigt" ? "var(--green)" : "var(--red)" }}>
                 {bestaetigung.entscheidung === "bestaetigt"
                   ? `✓ Vom Kunden bestätigt (${bestaetigung.entschieden_name}, ${new Date(bestaetigung.entschieden_am).toLocaleDateString("de-DE")})`
-                  : `⚠ Vom Kunden beanstandet${bestaetigung.beanstandungsgrund ? ": " + bestaetigung.beanstandungsgrund : ""}`}
+                  : `Vom Kunden beanstandet${bestaetigung.beanstandungsgrund ? ": " + bestaetigung.beanstandungsgrund : ""}`}
               </div>
             )}
             <div style={{ display:"flex", gap:8, marginTop:8, flexWrap:"wrap" }}>
