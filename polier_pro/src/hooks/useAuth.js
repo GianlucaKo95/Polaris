@@ -18,6 +18,10 @@ import { planDateienLeeren } from "../lib/baustellePlaene.js";
 export const SSO_APP_RUECKSPRUNG = "de.koeven.polaris://login";
 
 const PROFIL_KEY = "polaris-profil";
+// Ablaufzeitpunkt (ms) aus dem Zugangs-Token; 0, wenn nicht lesbar
+export function tokenAblauf(token) {
+  try { return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch { return 0; }
+}
 function gemerktesProfil(uid) {
   if (!uid) return null;
   try {
@@ -231,10 +235,11 @@ export function useAuth() {
       timer = setTimeout(refreshSession, 30 * 1000);
     }
 
-    // Supabase Tokens laufen typischerweise nach 3600s ab.
-    // expires_in gibt die Gültigkeitsdauer in Sekunden an; wir erneuern 5 Minuten vorher.
-    const expiresInMs = (session.expires_in || 3600) * 1000;
-    const refreshInMs = Math.max(expiresInMs - 5 * 60 * 1000, 30 * 1000);
+    // Erneuern 5 Minuten vor dem echten Ablauf laut Token. Beim Start mit einer
+    // gespeicherten, schon abgelaufenen Sitzung also sofort, damit Firma und
+    // Baustellen nicht erst mit dem alten Token scheitern (kurze Fehlermeldung).
+    const ablauf = tokenAblauf(session.access_token) || (Date.now() + (session.expires_in || 3600) * 1000);
+    const refreshInMs = Math.max(ablauf - Date.now() - 5 * 60 * 1000, 0);
     timer = setTimeout(refreshSession, refreshInMs);
     return () => { abgebrochen = true; clearTimeout(timer); };
   }, [session?.access_token, session?.refresh_token]);
@@ -379,6 +384,8 @@ export function useAuth() {
       await offline().cacheLeeren(session.user.id).catch(() => {});
       await planDateienLeeren(session.user.id).catch(() => {});
     }
+    // Startspeicher (Profil, Firma, Baustellen) dieses Kontos vom Gerät löschen
+    try { if (session?.user?.id) localStorage.removeItem(`polaris-start-${session.user.id}`); localStorage.removeItem(PROFIL_KEY); } catch { /* privat */ }
     localStorage.removeItem("polaris-session");
     setSession(null); setProfil(null);
   }
@@ -400,7 +407,10 @@ export function useAuth() {
   // Sitzung vorhanden, Profil noch unterwegs (erster Start auf diesem Gerät)
   const profilLaedt = !!session?.access_token && !profil && !fehler;
 
-  return { session, profil, profilLaedt, rolle, rolleConfig, loading, fehler,
+  // Token noch mindestens 10 s gültig: erst dann laden Firma, Baustellen usw.
+  const tokenGueltig = !!session?.access_token && tokenAblauf(session.access_token) > Date.now() + 10000;
+
+  return { session, profil, profilLaedt, tokenGueltig, rolle, rolleConfig, loading, fehler,
     anmelden, abmelden, profilAktualisieren, supabaseKonfiguriert,
     inviteToken, inviteType, passwortSetzen, passwortVergessen, ssoAnmelden };
 }

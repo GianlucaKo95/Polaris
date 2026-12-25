@@ -126,7 +126,7 @@ function Kachel({ Icon, titel, zahl, zahlText, onClick }) {
   );
 }
 
-export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], rolle, ich, onBaustelleWaehlen, onOeffnen, onBearbeiten, zahlen = {} }) {
+export function BaustelleSeite({ projekt, laedt = false, aufgaben, tabs, icons, ohne = [], rolle, ich, onBaustelleWaehlen, onOeffnen, onBearbeiten, zahlen = {} }) {
   const [gruppenZu, setGruppenZu] = useState(zu);
   const erlaubt = new Map(tabs.map(t => [t.id, t]));
   const weg = new Set([...(AUSGEBLENDET[rolle] || []), ...ohne, ...OBEN]);
@@ -142,10 +142,10 @@ export function BaustelleSeite({ projekt, aufgaben, tabs, icons, ohne = [], roll
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <SeitenKopf ueber="Baustelle" titel={projekt?.name || "Keine Baustelle"}
+      <SeitenKopf ueber="Baustelle" titel={projekt?.name || (laedt ? "Baustelle wird geladen" : "Keine Baustelle")}
         unter={projekt ? [projekt.adresse, [projekt.plz, projekt.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") : undefined}
         onTitel={onBaustelleWaehlen} rechts={ich} />
-      {!projekt && (
+      {!projekt && !laedt && (
         <div style={{ ...KARTE, padding: 16, fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
           Dir ist noch keine Baustelle zugeordnet. Sobald das Büro das erledigt, findest du hier Stand, Pläne, Chat und alles zur Baustelle.
         </div>

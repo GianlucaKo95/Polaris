@@ -36,7 +36,7 @@ function Stempelkarte({ profil, session, projekt, onStempeluhr }) {
   const token = session?.access_token;
 
   const laden = useCallback(async () => {
-    try { setBuchungen(await heutigeBuchungenLaden(profil?.id, token)); setStand("ok"); }
+    try { const b = await heutigeBuchungenLaden(profil?.id, token); if (b === null) return; setBuchungen(b); setStand("ok"); }
     catch { setStand(s => s === "ok" ? "ok" : "fehler"); }
   }, [profil?.id, token]);
   useEffect(() => { laden(); }, [laden]);
@@ -125,7 +125,7 @@ function AufgabenKarte({ aufgaben, profil, rolle, onAlle }) {
   );
 }
 
-export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben, berichte, ich, oben,
+export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben, berichte, ich, oben, laedt = false,
   onBaustelleWaehlen, onOeffnen, onBaustelleOeffnen }) {
   // Bauleitung und Geschäftsführung: ihre Baustellen auf einen Blick
   if (rolle === "bauleiter" || rolle === "geschaeftsfuehrer") {
@@ -140,7 +140,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <SeitenKopf ueber={datumHeute()} titel="Heute"
-          unter={aktive.length ? `${aktive.length} ${aktive.length === 1 ? "Baustelle" : "Baustellen"}${imVerzug ? ` · ${imVerzug} im Verzug` : ""}` : "Keine laufenden Baustellen"} rechts={ich} />
+          unter={aktive.length ? `${aktive.length} ${aktive.length === 1 ? "Baustelle" : "Baustellen"}${imVerzug ? ` · ${imVerzug} im Verzug` : ""}` : laedt ? "Baustellen werden geladen" : "Keine laufenden Baustellen"} rechts={ich} />
         <div style={{ ...KARTE, overflow: "hidden" }}>
           {daten.length === 0 && <div style={{ padding: 16, fontSize: 14, color: "var(--text2)" }}>Noch keine Baustellen</div>}
           {daten.map(({ p, pct, verzug }, i) => (
@@ -188,7 +188,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
             unter={berichtHeute ? "Eintrag für heute ist da" : "Für heute noch kein Eintrag"} onClick={() => onOeffnen("tagebuch")} />
         </div>
       )}
-      {!projekt && (
+      {!projekt && !laedt && (
         <div style={{ ...KARTE, padding: 16, display: "flex", gap: 12, fontSize: 14, lineHeight: "20px", color: "var(--text2)" }}>
           <MapPin size={20} strokeWidth={1.5} style={{ flexShrink: 0 }} />
           Sobald das Büro dich einer Baustelle zuordnet, erscheint sie hier.

@@ -173,6 +173,23 @@ const PROJEKT_SORT_OPTIONEN = [
   { id:"nummer",  label:"Baustellen-Nr." },
 ];
 
+// Startspeicher je Konto: Firma und Baustellen vom letzten Start, damit die
+// App mit gespeicherter Sitzung nicht erst leer oder mit „keine Baustelle“
+// erscheint. Beim Abmelden leert useAuth den Speicher (polaris-start-*).
+function startSpeicher(uid) {
+  if (!uid) return null;
+  try { return JSON.parse(localStorage.getItem(`polaris-start-${uid}`) || "null"); } catch { return null; }
+}
+function startSpeichern(uid, teil) {
+  if (!uid) return;
+  try { localStorage.setItem(`polaris-start-${uid}`, JSON.stringify({ ...(startSpeicher(uid) || {}), ...teil })); } catch { /* voll oder privat */ }
+}
+function firmaAnzeige(d) {
+  if (!d) return {};
+  return { name: d.name || "", strasse: d.adresse || "", plz: d.plz || "", ort: d.ort || "", telefon: d.telefon || "", email: d.email || "",
+    steuernummer: d.steuernummer || "", logo: d.logo_url || null, geschaeftsfuehrer: d.geschaeftsfuehrer || "", gewerke: d.gewerke || [], pin_pflicht: d.pin_pflicht || false };
+}
+
 export default function PolierApp() {
   const theme   = useTheme();
   const auth    = useAuth();
@@ -184,7 +201,10 @@ export default function PolierApp() {
   // Desktop: aus der Angebotsliste ein bestimmtes Angebot öffnen; Startfrage aus der ⌘K-Suche
   const [angebotOeffnen, setAngebotOeffnen] = useState(null);
   const [kiStartFrage, setKiStartFrage] = useState("");
-  const [projekte,      setProjekte]    = useState([]);
+  // Zuletzt geladene Baustellen dieses Kontos sofort zeigen (wie das Profil in
+  // useAuth), der Server-Stand kommt im Hintergrund und ersetzt sie.
+  const [projekte,      setProjekte]    = useState(() => startSpeicher(auth.session?.user?.id)?.projekte || []);
+  const [projekteGeladen, setProjekteGeladen] = useState(() => !!startSpeicher(auth.session?.user?.id)?.projekte);
   const [projekteLaden, setProjekteLaden] = useState(false);
   // Firmenweite Angebote/Rechnungen für Cockpit und Listen — nur auf dem Desktop geladen
   const firmenDaten = useFirmenUebersicht(istDesktop ? auth.session : null, projekte);
@@ -244,7 +264,8 @@ export default function PolierApp() {
   const [editProjekt,   setEditProjekt] = useState(false);
   useBackButton(neuProjekt,  () => setNeuProjekt(false));
   useBackButton(editProjekt, () => setEditProjekt(false));
-  const [eigeneFirma,   setEigeneFirma] = useState({ name:"", strasse:"", plz:"", ort:"", telefon:"", email:"", geschaeftsfuehrer:"", steuernummer:"", gewerke:[], logo:null, pin_pflicht:false });
+  const [eigeneFirma,   setEigeneFirma] = useState(() => ({ name:"", strasse:"", plz:"", ort:"", telefon:"", email:"", geschaeftsfuehrer:"", steuernummer:"", gewerke:[], logo:null, pin_pflicht:false,
+    ...firmaAnzeige(startSpeicher(auth.session?.user?.id)?.firma) }));
   const [subs,          setSubs]        = useState([]);
   const [homeTab,       setHomeTab]     = useState("projekte");
   // Handy-App: Hauptseite (Navigation unten), Unterseite (ein Tab mit Zurück) und offenes Blatt
@@ -337,7 +358,7 @@ export default function PolierApp() {
   }
 
   const [zeigeRegistrierung, setZeigeRegistrierung] = useState(false);
-  const [firma,              setFirma]              = useState(null);
+  const [firma,              setFirma]              = useState(() => startSpeicher(auth.session?.user?.id)?.firma || null);
 
   // Einladungs-Token aus URL erkennen (sicher)
   const einladungsToken = typeof window !== "undefined"
@@ -408,11 +429,13 @@ export default function PolierApp() {
         .eq("id", auth.profil.firma_id)
         .then(({ data: d, error, status }) => {
           if (error) {
+            if (status === 401) return; // Token wird gerade erneuert, danach lädt der Effekt erneut
             setFirmaLadeFehler(`Firma konnte nicht geladen werden (HTTP ${status}): ${error.message?.slice(0,200) || ""}`);
             return;
           }
           if (d?.[0]) {
             setFirma(d[0]);
+            startSpeichern(auth.session?.user?.id, { firma: d[0] });
             setEigeneFirma(prev => ({
               ...prev,
               name:              d[0].name || "",
@@ -549,14 +572,17 @@ export default function PolierApp() {
       .eq("archiviert", false).order("created_at", { ascending: false })
       .then(({ data, error, status }) => {
         if (error) {
+          if (status === 401) { setProjekteLaden(false); return; }
           setProjekteLadeFehler(`Baustellen konnten nicht geladen werden (HTTP ${status}): ${error.message?.slice(0,200) || ""}`);
           setProjekteLaden(false);
           return;
         }
         if (Array.isArray(data)) {
           setProjekte(data.map(projektAusDb));
+          startSpeichern(auth.session?.user?.id, { projekte: data.map(projektAusDb) });
         }
         setProjekteLaden(false);
+        setProjekteGeladen(true);
       }).catch(e => {
         setProjekteLadeFehler("Netzwerkfehler beim Laden der Baustellen: " + e.message);
         setProjekteLaden(false);
@@ -628,6 +654,8 @@ export default function PolierApp() {
         .limit(40),
     ]).then(([aRes, kRes, bRes, zRes, anRes, bfRes, reRes, rbRes, koRes]) => {
       if (abgebrochen) return;
+      // Abgelaufener Token beim Start: nichts überschreiben, nach der Erneuerung lädt der Effekt erneut
+      if ([aRes, kRes, bRes, zRes, anRes].some(r => r.status === 401)) { setProjektDatenLaden(false); return; }
       const fehler = [];
       if (aRes.error) fehler.push(`Aufgaben: ${aRes.error.message}`);
       if (kRes.error) fehler.push(`Kolonnen: ${kRes.error.message}`);
@@ -1846,7 +1874,7 @@ export default function PolierApp() {
     );
   } else if (appSeite === "baustelle") {
     inhalt = (
-      <BaustelleSeite projekt={projekt} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} rolle={aktiveRolle} ich={ichKnopf}
+      <BaustelleSeite projekt={projekt} laedt={!projekteGeladen} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} rolle={aktiveRolle} ich={ichKnopf}
         onBaustelleWaehlen={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined}
         onOeffnen={oeffneUnterseite} zahlen={{ chat: chatNeu }}
         onBearbeiten={rolleConfig?.kannBearbeiten !== false && projekt && !projekt.archiviert ? () => setEditProjekt(true) : undefined} />
@@ -1870,7 +1898,7 @@ export default function PolierApp() {
   } else {
     inhalt = (
       <HeuteView rolle={aktiveRolle} profil={aktiveProfil} session={auth.session} projekt={projekt} projekte={projekte}
-        aufgaben={felder} berichte={berichte} ich={ichKnopf} oben={hinweise}
+        aufgaben={felder} berichte={berichte} ich={ichKnopf} oben={hinweise} laedt={!projekteGeladen}
         onBaustelleWaehlen={() => setAppBlatt("baustelle")} onOeffnen={id => (navIds.includes(id) ? waehleNav(id) : oeffneUnterseite(id))}
         onBaustelleOeffnen={baustelleOeffnenApp} />
     );

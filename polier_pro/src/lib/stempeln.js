@@ -10,10 +10,13 @@ export async function heutigeBuchungenLaden(profilId, token) {
   // Tagesbeginn nach Ortszeit (nicht UTC), dazu eine noch offene Buchung von
   // gestern. sbFetch kennt kein or=, daher direkt über den Client.
   const mitternacht = new Date(); mitternacht.setHours(0, 0, 0, 0);
-  const { data, error } = await sbClientMitToken({ access_token: token }).from("zeitbuchungen").select("*")
+  const { data, error, status } = await sbClientMitToken({ access_token: token }).from("zeitbuchungen").select("*")
     .eq("profil_id", profilId)
     .or(`eingestempelt_at.gte.${mitternacht.toISOString()},status.neq.abgeschlossen`)
     .order("eingestempelt_at", { ascending: true });
+  // Abgelaufener Token (Start nach langer Pause): kein Fehler zeigen, nach der
+  // Erneuerung lädt die Karte mit dem neuen Token erneut
+  if (status === 401) return null;
   if (error) throw error;
   return data || [];
 }
