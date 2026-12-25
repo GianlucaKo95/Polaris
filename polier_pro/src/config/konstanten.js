@@ -428,18 +428,18 @@ export function taetigkeitAnzeige(key) {
 }
 
 export const AUFGABEN_STATUS = {
-  offen:         { label:"Offen",       icon:"○",  farbe:"#64748B", bg:"var(--surface2)" },
-  in_arbeit:     { label:"In Arbeit",   icon:"◑",  farbe:"#B45309", bg:"var(--ybg)" },
-  zur_pruefung:  { label:"Zur Prüfung", icon:"◐",  farbe:"#1D4ED8", bg:"var(--bbg)" },
-  abgeschlossen: { label:"Fertig",      icon:"●",  farbe:"#15803D", bg:"var(--gbg)" },
-  blockiert:     { label:"Blockiert",   icon:"✕",  farbe:"#DC2626", bg:"var(--rbg)" },
+  offen:         { label:"Offen",       icon:"○",  farbe:"var(--text2)", bg:"var(--surface2)" },
+  in_arbeit:     { label:"In Arbeit",   icon:"◑",  farbe:"var(--ydark)", bg:"var(--ybg)" },
+  zur_pruefung:  { label:"Zur Prüfung", icon:"◐",  farbe:"var(--blue)", bg:"var(--bbg)" },
+  abgeschlossen: { label:"Fertig",      icon:"●",  farbe:"var(--green)", bg:"var(--gbg)" },
+  blockiert:     { label:"Blockiert",   icon:"✕",  farbe:"var(--red)", bg:"var(--rbg)" },
 };
 
 export const AUFGABEN_PRIO = {
-  niedrig:  { label:"Niedrig",  icon:"↓", farbe:"#64748B" },
-  mittel:   { label:"Mittel",   icon:"→", farbe:"#B45309" },
-  hoch:     { label:"Hoch",     icon:"↑", farbe:"#EA580C" },
-  kritisch: { label:"Kritisch", farbe:"#DC2626" },
+  niedrig:  { label:"Niedrig",  icon:"↓", farbe:"var(--text2)" },
+  mittel:   { label:"Mittel",   icon:"→", farbe:"var(--ydark)" },
+  hoch:     { label:"Hoch",     icon:"↑", farbe:"var(--akzent)" },
+  kritisch: { label:"Kritisch", farbe:"var(--red)" },
 };
 
 // Reihenfolge entspricht dem tatsächlichen Bauablauf (Baugrube vor

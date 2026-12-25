@@ -70,7 +70,7 @@ export function ErsteSchritte({ rolle, profilId, kontext, onZiel }) {
   );
 }
 
-const symbol = { flexShrink: 0, width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", border: "none", borderRadius: 8,
+const symbol = { flexShrink: 0, width: 44, height: 44, margin: -4, display: "flex", alignItems: "center", justifyContent: "center", border: "none", borderRadius: 8,
   background: "none", color: "var(--text2)", cursor: "pointer" };
 const knopf = haupt => ({ height: 36, padding: "0 12px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer",
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });

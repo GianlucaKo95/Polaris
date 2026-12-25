@@ -28,7 +28,7 @@ export function MangelBehebenDialog({ onBestaetigen, onAbbrechen }) {
           paddingBottom:"calc(20px + env(safe-area-inset-bottom))" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:4 }}>
           <div style={{ fontWeight: 600, fontSize:16, color:"var(--text)" }}>Mangel als behoben melden</div>
-          <button onClick={onAbbrechen}
+          <button aria-label="Abbrechen" onClick={onAbbrechen}
             style={{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", padding:4 }}>
             <X size={18} />
           </button>
@@ -52,7 +52,7 @@ export function MangelBehebenDialog({ onBestaetigen, onAbbrechen }) {
             {fotos.map((url, i) => (
               <div key={i} style={{ position:"relative" }}>
                 <img src={url} alt="" style={{ width:56, height:56, borderRadius:8, objectFit:"cover" }} />
-                <button onClick={() => setFotos(p => p.filter((_, j) => j !== i))}
+                <button aria-label="Foto entfernen" onClick={() => setFotos(p => p.filter((_, j) => j !== i))}
                   style={{ position:"absolute", top:-4, right:-4, width:18, height:18, borderRadius:9,
                     background:"var(--red)", color:"#fff", border:"none", cursor:"pointer", fontSize:12, padding:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={12} strokeWidth={2} /></button>
               </div>

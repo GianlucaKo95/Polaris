@@ -36,12 +36,7 @@ export async function sbFetch(path, opts = {}) {
     // setSession() ist hier bewusst nicht global, sondern pro Aufruf über
     // eine Kopfzeile — das entspricht dem bisherigen Verhalten, wo jeder
     // sbFetch-Call sein eigenes Bearer-Token mitbrachte.
-    const client = nutzeEchtenToken
-      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: false, autoRefreshToken: false },
-          global: { headers: { Authorization: `Bearer ${authToken}` }, fetch: offlineFetch },
-        })
-      : supabase;
+    const client = nutzeEchtenToken ? clientFuerToken(authToken) : supabase;
 
     const method = (opts.method || "GET").toUpperCase();
     let query = client.from(table);
@@ -124,12 +119,25 @@ export async function sbFetch(path, opts = {}) {
   }
 }
 
+// Ein Client je Anmelde-Token statt eines neuen bei jeder Abfrage (jeder
+// Client legt eigene Auth-Listener an). Gemerkt werden die letzten vier Tokens,
+// nach einer Token-Erneuerung kommt der neue dazu und der älteste fällt weg.
+const tokenClients = new Map();
+function clientFuerToken(token) {
+  let c = tokenClients.get(token);
+  if (c) return c;
+  c = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "sb-polaris-token-client" },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: offlineFetch },
+  });
+  tokenClients.set(token, c);
+  if (tokenClients.size > 4) tokenClients.delete(tokenClients.keys().next().value);
+  return c;
+}
+
 export function sbClientMitToken(session) {
   if (!session?.access_token) return supabase;
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${session.access_token}` }, fetch: offlineFetch },
-  });
+  return clientFuerToken(session.access_token);
 }
 
 // Ordnet einen fehlgeschlagenen Schreib-/Lösch-Versuch einer konkreten,

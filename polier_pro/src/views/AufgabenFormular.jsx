@@ -147,7 +147,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
         <div style={{ color:"var(--yellow)", fontWeight: 600, fontSize:18 }}>
           {!(alleAufgaben || []).some(x => x.id === initial?.id) ? (initial?.ist_mangel ? "Mangel melden" : "Neue Aufgabe") : initial.ist_mangel ? "Mangel bearbeiten" : "Aufgabe bearbeiten"}
         </div>
-        <button onClick={async () => { if (await schutz.pruefen()) onClose(); }}
+        <button aria-label="Schließen" onClick={async () => { if (await schutz.pruefen()) onClose(); }}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)",
             color:"var(--text)", borderRadius:8, padding:"8px 16px",
             cursor:"pointer", fontSize:14, fontFamily:"inherit", display:"flex" }}><X size={18} strokeWidth={1.5} /></button>
@@ -496,7 +496,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                     <div key={i} style={{ position:"relative" }}>
                       <img src={url} alt="" style={{ width:56, height:56,
                         borderRadius:8, objectFit:"cover" }} />
-                      <button onClick={() => setA(p=>({...p,
+                      <button aria-label="Foto entfernen" onClick={() => setA(p=>({...p,
                         behebung_fotos:p.behebung_fotos.filter((_,j)=>j!==i)}))}
                         style={{ position:"absolute", top:-4, right:-4,
                           width:18, height:18, borderRadius:9,
@@ -559,7 +559,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                 <div key={i} style={{ position:"relative" }}>
                   <img src={url} alt="" style={{ width:56, height:56,
                     borderRadius:8, objectFit:"cover" }} />
-                  <button onClick={() => setA(p=>({...p,
+                  <button aria-label="Foto entfernen" onClick={() => setA(p=>({...p,
                     fotos:p.fotos.filter((_,j)=>j!==i)}))}
                     style={{ position:"absolute", top:-4, right:-4,
                       width:18, height:18, borderRadius:9,

@@ -1443,7 +1443,7 @@ export default function PolierApp() {
             border:"1px solid var(--red)", display:"flex",
             justifyContent:"space-between", alignItems:"center", gap:12 }}>
             <span>{speicherFehler}</span>
-            <button onClick={() => setSpeicherFehler("")}
+            <button aria-label="Hinweis schließen" onClick={() => setSpeicherFehler("")}
               style={{ background:"none", border:"none", color:"var(--red)",
                 cursor:"pointer", fontSize:16, fontFamily:"inherit", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={18} strokeWidth={1.5} /></button>
           </div>

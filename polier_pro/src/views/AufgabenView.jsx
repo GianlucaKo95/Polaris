@@ -34,6 +34,7 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
     if (filter === "maengel")   return a.ist_mangel;
     if (filter === "offen")     return a.status === "offen";
     if (filter === "kritisch")  return a.prioritaet === "kritisch";
+    if (filter === "abgeschlossen") return a.status === "abgeschlossen";
     return a.typ === filter;
   });
 
@@ -136,14 +137,14 @@ export function AufgabenView({ aufgaben, setAufgaben, kolonnen, sbConnected, dar
         style={istDesktop ? { display:"flex", alignItems:"center", gap:4, marginBottom:16 } : { display:"grid", gridTemplateColumns:"repeat(4, minmax(0, 1fr))",
         gap:2, padding:2, background:"var(--surface2)", borderRadius:10, marginBottom:12 }}>
         {[["alle","Alle",stats.gesamt],["offen","Offen",stats.offen],["maengel","Mängel",stats.maengel],["abgeschlossen","Fertig",stats.abgeschlossen]].map(([k,l,v]) => istDesktop ? (
-          <button key={k} className="desk-nav" aria-pressed={filter===k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
+          <button key={k} className="desk-nav" aria-pressed={filter===k} onClick={() => setFilter(k)}
             style={{ height:32, padding:"0 12px", background: filter===k ? "var(--surface2)" : "none", color: filter===k ? "var(--text)" : "var(--text2)",
               border:"none", borderRadius:6, fontSize:14, fontWeight: filter===k ? 500 : 400, cursor:"pointer", fontFamily:"inherit", display:"flex", gap:8 }}>
             {l} <span style={{ fontFamily:"var(--font-zahl)", color:"var(--muted)" }}>{v}</span>
           </button>
         ) : (
-          <button key={k} role="tab" aria-selected={filter===k} onClick={() => setFilter(k === "abgeschlossen" ? "alle" : k)}
-            style={{ minHeight:40, background: filter===k ? "var(--surface)" : "transparent", color: filter===k ? "var(--text)" : "var(--text2)",
+          <button key={k} role="tab" aria-selected={filter===k} onClick={() => setFilter(k)}
+            style={{ minHeight:44, background: filter===k ? "var(--surface)" : "transparent", color: filter===k ? "var(--text)" : "var(--text2)",
               border:"none", borderRadius:8, boxShadow: filter===k ? "0 1px 2px rgba(22,24,29,0.08)" : "none", textAlign:"center",
               fontSize:14, fontWeight: filter===k ? 500 : 400, cursor:"pointer", fontFamily:"inherit" }}>
             {l} <span className="num" style={{ color:"var(--muted)" }}>{v}</span>
