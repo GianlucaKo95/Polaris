@@ -1,6 +1,6 @@
 {
   "name": "polier-pro",
-  "version": "2.57.1",
+  "version": "2.57.2",
   "private": true,
   "scripts": {
     "dev": "vite",
