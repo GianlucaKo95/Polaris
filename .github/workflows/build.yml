@@ -14,6 +14,9 @@ jobs:
   build:
     name: Build & Push
     runs-on: ubuntu-latest
+    # Der ARM-Build läuft über QEMU und bleibt gelegentlich hängen; normal sind
+    # wenige Minuten. Nach 30 Minuten abbrechen statt GitHubs 6-Stunden-Grenze.
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
