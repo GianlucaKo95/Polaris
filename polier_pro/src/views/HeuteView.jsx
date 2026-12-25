@@ -71,12 +71,12 @@ function Stempelkarte({ profil, session, projekt, onStempeluhr }) {
         </span>
         {taetigkeit && <span style={{ color: "var(--text)" }}>{taetigkeit}</span>}
       </div>
-      <div className="num" style={{ fontSize: 32, lineHeight: "40px", fontWeight: 600 }}>
+      <div className="num" style={{ fontSize: 32, lineHeight: "40px", fontWeight: 500 }}>
         {dauerText(summe)} <span style={{ fontSize: 16, fontWeight: 400, color: "var(--text2)" }}>Std. heute</span>
       </div>
       <Tagesleiste bloecke={bloeckeAus(buchungen, jetzt)} jetzt={jetzt} />
       {fehler && <div role="alert" style={{ fontSize: 14, color: "var(--red)" }}>{fehler}</div>}
-      {!aktiv && <Knopf haupt disabled={stand === null} onClick={onStempeluhr}>Einstempeln</Knopf>}
+      {!aktiv && <Knopf haupt onClick={onStempeluhr}>Einstempeln</Knopf>}
       {aktiv && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
           {aktiv.status === "pause"
@@ -141,7 +141,6 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <SeitenKopf ueber={datumHeute()} titel="Heute"
           unter={aktive.length ? `${aktive.length} ${aktive.length === 1 ? "Baustelle" : "Baustellen"}${imVerzug ? ` · ${imVerzug} im Verzug` : ""}` : "Keine laufenden Baustellen"} rechts={ich} />
-        {oben}
         <div style={{ ...KARTE, overflow: "hidden" }}>
           {daten.length === 0 && <div style={{ padding: 16, fontSize: 14, color: "var(--text2)" }}>Noch keine Baustellen</div>}
           {daten.map(({ p, pct, verzug }, i) => (
@@ -161,6 +160,7 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
             </button>
           ))}
         </div>
+        {oben}
       </div>
     );
   }
@@ -175,7 +175,6 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
       <SeitenKopf ueber={datumHeute()} titel={projekt?.name || "Heute"}
         unter={projekt ? ortZeile(projekt) : "Noch keiner Baustelle zugeordnet"}
         onTitel={mehrere ? onBaustelleWaehlen : undefined} rechts={ich} />
-      {oben}
       {kannStempeln && projekt && <Stempelkarte profil={profil} session={session} projekt={projekt} onStempeluhr={() => onOeffnen("stempeln")} />}
       {rolle === "vorarbeiter" && (
         <div style={{ ...KARTE, overflow: "hidden" }}>
@@ -195,6 +194,8 @@ export function HeuteView({ rolle, profil, session, projekt, projekte, aufgaben,
           Sobald das Büro dich einer Baustelle zuordnet, erscheint sie hier.
         </div>
       )}
+      {/* Hinweise (Erste Schritte, Erinnerungen) erst nach dem eigentlichen Tag */}
+      {oben}
     </div>
   );
 }

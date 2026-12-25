@@ -1,3 +1,4 @@
+import { X, Check, Camera, MapPin, User } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { leereAufgabe } from "../lib/utils.js";
@@ -149,7 +150,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
         <button onClick={async () => { if (await schutz.pruefen()) onClose(); }}
           style={{ background:"var(--surface2)", border:"1px solid var(--border)",
             color:"var(--text)", borderRadius:8, padding:"8px 16px",
-            cursor:"pointer", fontSize:14, fontFamily:"inherit", display:"flex" }}>✕</button>
+            cursor:"pointer", fontSize:14, fontFamily:"inherit", display:"flex" }}><X size={18} strokeWidth={1.5} /></button>
       </div>
 
       <div style={{ padding:"20px 16px 16px" }}>
@@ -337,7 +338,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
           <div style={{ background:"var(--ybg)", borderRadius:12, padding:12,
             marginBottom:12, border:"1px solid var(--yellow)" }}>
             <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize:12,
-              marginBottom:8 }}>🏗️ Details</div>
+              marginBottom:8 }}>Details</div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
               <div>
                 <Label>{extraLabel.m2}</Label>
@@ -360,7 +361,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
           <div style={{ background:"var(--rbg)", borderRadius:12, padding:12,
             marginBottom:12, border:"1px solid var(--red)" }}>
             <div style={{ color:"var(--red)", fontWeight: 600, fontSize:12,
-              marginBottom:8 }}>⚠️ Mangel-Details</div>
+              marginBottom:8 }}>Mangel</div>
 
             {/* Vom Bauherrn über das Kundenportal gemeldet (siehe
                 kundenportal_mangel_melden-RPC) — unverifizierte Quelle ohne
@@ -369,7 +370,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
             {a.gemeldet_von_kunde && (
               <div style={{ background:"var(--bbg)", color:"var(--blue)", border:"1px solid var(--blue)",
                 borderRadius:10, padding:"8px 12px", fontSize:12, fontWeight:600, marginBottom:8 }}>
-                👤 Vom Kunden über das Kundenportal gemeldet
+                <User size={14} strokeWidth={1.5} style={{ verticalAlign: "-2px" }} /> Vom Kunden über das Kundenportal gemeldet
                 {a.gemeldet_kontakt && <div style={{ marginTop:4, fontWeight: 600 }}>Kontakt: {a.gemeldet_kontakt}</div>}
               </div>
             )}
@@ -387,7 +388,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                   cursor: a.fotos?.length && !kiMangelLaedt ? "pointer" : "default", fontSize:13,
                   fontFamily:"inherit", display:"flex", alignItems:"center",
                   justifyContent:"center", gap:8 }}>
-                {kiMangelLaedt ? <><Spinner size={13} /> Analysiere Foto…</> : "📸 KI-Vorschlag aus Foto"}
+                {kiMangelLaedt ? <><Spinner size={13} /> Analysiere Foto…</> : <><Camera size={16} strokeWidth={1.5} /> Vorschlag aus Foto</>}
               </button>
               {!a.fotos?.length && (
                 <div style={{ color:"var(--muted)", fontSize:12, marginTop:4 }}>
@@ -395,7 +396,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                 </div>
               )}
               {kiMangelFehler && (
-                <div style={{ color:"var(--red)", fontSize:12, marginTop:8 }}>⚠️ {kiMangelFehler}</div>
+                <div style={{ color:"var(--red)", fontSize:12, marginTop:8 }}>{kiMangelFehler}</div>
               )}
             </div>
 
@@ -440,7 +441,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                   style={{ marginTop:8, background:"var(--red)", color:"#fff",
                     border:"none", borderRadius:8, padding:"8px 16px",
                     cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-                  📍 {a.plan_x ? "Neu verorten" : "Auf Plan verorten"}
+                  <MapPin size={16} strokeWidth={1.5} /> {a.plan_x ? "Neu verorten" : "Auf Plan verorten"}
                 </button>
                 {!nurLesen && (
                   <button onClick={() => setA(p => ({ ...p, plan_bild_url: null, plan_x: null, plan_y: null, ...(p.plan_id !== undefined ? { plan_id: null, plan_stand_id: null, plan_index: null } : {}) }))}
@@ -487,7 +488,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                   border:"1.5px dashed var(--red)", borderRadius:10,
                   padding:"8px 16px", cursor:"pointer", fontSize:12,
                   fontFamily:"inherit", marginTop:8 }}>
-                📷 Nachweisfoto hinzufügen
+                <Camera size={16} strokeWidth={1.5} /> Nachweisfoto hinzufügen
               </button>
               {a.behebung_fotos?.length > 0 && (
                 <div style={{ display:"flex", gap:8, marginTop:8, flexWrap:"wrap" }}>
@@ -500,7 +501,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                         style={{ position:"absolute", top:-4, right:-4,
                           width:18, height:18, borderRadius:9,
                           background:"var(--red)", color:"#fff", border:"none",
-                          cursor:"pointer", fontSize:12, padding:0 }}>✕</button>
+                          cursor:"pointer", fontSize:12, padding:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={12} strokeWidth={2} /></button>
                     </div>
                   ))}
                 </div>
@@ -528,12 +529,12 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                 <button onClick={() => entscheiden(false)}
                   style={{ flex:1, background:"var(--red)", color:"#fff", border:"none",
                     padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize:13 }}>
-                  ✕ Ablehnen
+                  <X size={16} strokeWidth={1.5} /> Ablehnen
                 </button>
                 <button onClick={() => entscheiden(true)}
                   style={{ flex:1, background:"var(--green)", color:"#fff", border:"none",
                     padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize:13 }}>
-                  ✓ Bestätigen
+                  <Check size={16} strokeWidth={1.5} /> Bestätigen
                 </button>
               </div>
             )}
@@ -550,7 +551,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
               border:"1.5px dashed var(--border)", borderRadius:10,
               padding:"8px 16px", cursor:"pointer", fontSize:12,
               fontFamily:"inherit", marginTop:8 }}>
-            📷 Fotos hinzufügen
+            <Camera size={16} strokeWidth={1.5} /> Fotos hinzufügen
           </button>
           {a.fotos?.length > 0 && (
             <div style={{ display:"flex", gap:8, marginTop:8, flexWrap:"wrap" }}>
@@ -563,7 +564,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                     style={{ position:"absolute", top:-4, right:-4,
                       width:18, height:18, borderRadius:9,
                       background:"var(--red)", color:"#fff", border:"none",
-                      cursor:"pointer", fontSize:12, padding:0 }}>✕</button>
+                      cursor:"pointer", fontSize:12, padding:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={12} strokeWidth={2} /></button>
                 </div>
               ))}
             </div>

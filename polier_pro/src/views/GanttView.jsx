@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Calendar, TriangleAlert, Zap, Info } from "lucide-react";
+import { Calendar, TriangleAlert, Zap, Info, Link2 } from "lucide-react";
 import { daysBetween } from "../lib/utils.js";
 import { terminprognose } from "../lib/terminkette.js";
 import { AUFGABEN_STATUS } from "../config/konstanten.js";
@@ -248,7 +248,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
             <span style={{ color: "var(--muted)" }}>Kritischer Pfad (kein Puffer)</span>
           </div>
           <div style={{ display:"flex", alignItems:"center", gap:4, fontSize:12 }}>
-            <span>⛓</span>
+            <Link2 size={14} strokeWidth={1.5} />
             <span style={{ color: "var(--muted)" }}>Wartet auf andere Aufgabe</span>
           </div>
         </div>
@@ -305,7 +305,7 @@ export function GanttView({ felder, onAufgabeKlick }) {
                     {wartetAuf.length > 0 && (
                       <div style={{ color:"var(--muted)", fontSize:12, marginTop:1 }}
                         title={`Wartet auf: ${wartetAuf.map(x=>x.titel).join(", ")}`}>
-                        ⛓ wartet auf {wartetAuf.length} Aufgabe{wartetAuf.length===1?"":"n"}
+                        <Link2 size={12} strokeWidth={1.5} style={{ verticalAlign: "-2px" }} /> wartet auf {wartetAuf.length} Aufgabe{wartetAuf.length===1?"":"n"}
                       </div>
                     )}
                   </div>

@@ -54,7 +54,7 @@ export function MangelBehebenDialog({ onBestaetigen, onAbbrechen }) {
                 <img src={url} alt="" style={{ width:56, height:56, borderRadius:8, objectFit:"cover" }} />
                 <button onClick={() => setFotos(p => p.filter((_, j) => j !== i))}
                   style={{ position:"absolute", top:-4, right:-4, width:18, height:18, borderRadius:9,
-                    background:"var(--red)", color:"#fff", border:"none", cursor:"pointer", fontSize:12, padding:0 }}>✕</button>
+                    background:"var(--red)", color:"#fff", border:"none", cursor:"pointer", fontSize:12, padding:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={12} strokeWidth={2} /></button>
               </div>
             ))}
           </div>

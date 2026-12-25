@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Play, Pause, Square, Check, MapPin, Users, SatelliteDish, Clock3 } from "lucide-react";
+import { Play, Pause, Square, Check, MapPin, Users, SatelliteDish, Clock3, Wrench } from "lucide-react";
 import { ROLLEN, TAETIGKEITEN, taetigkeitAnzeige } from "../config/konstanten.js";
 import { KolonnenSammelstempel } from "./KolonnenSammelstempel.jsx";
 import { sbFetch } from "../lib/supabase.js";
@@ -141,7 +141,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
 
     const distanz = haversineMeters(pos.lat, pos.lng, ziel.lat, ziel.lon);
     setGeoWarnung(distanz > GEO_WARNUNG_METER
-      ? `⚠️ Standort ist ${(distanz/1000).toFixed(1)} km von der Baustellenadresse entfernt`
+      ? `Standort ist ${(distanz/1000).toFixed(1)} km von der Baustellenadresse entfernt`
       : "");
   }
 
@@ -375,7 +375,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           </div>
           {aktiveBuchung.aufgabe_id && (
             <div style={{ color:"var(--text)", fontSize:12, marginTop:4 }}>
-              🔧 {aufgaben.find(a=>a.id===aktiveBuchung.aufgabe_id)?.titel || "Aufgabe"}
+              <Wrench size={14} strokeWidth={1.5} style={{ verticalAlign: "-2px" }} /> {aufgaben.find(a=>a.id===aktiveBuchung.aufgabe_id)?.titel || "Aufgabe"}
             </div>
           )}
           {aktiveBuchung.taetigkeit && (
@@ -702,7 +702,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           </div>
           {aktiveBuchung.aufgabe_id && (
             <div style={{ color:"var(--text)", fontSize:12, marginTop:4 }}>
-              🔧 {aufgaben.find(a=>a.id===aktiveBuchung.aufgabe_id)?.titel || "Aufgabe"}
+              <Wrench size={14} strokeWidth={1.5} style={{ verticalAlign: "-2px" }} /> {aufgaben.find(a=>a.id===aktiveBuchung.aufgabe_id)?.titel || "Aufgabe"}
             </div>
           )}
           {aktiveBuchung.taetigkeit && (

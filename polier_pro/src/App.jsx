@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon, FileChartColumn } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon, FileChartColumn, X } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -1339,53 +1339,53 @@ export default function PolierApp() {
   // ── Baustellen-Ansicht ──
   // Rollenbasierte Tabs
   const ALLE_TABS = [
-    { id:"dashboard",     icon:"📊",  label:"Übersicht",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"aufgaben",      icon:"✅",  label:"Aufgaben",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"dashboard",     label:"Übersicht",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"aufgaben",      label:"Aufgaben",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     // Chat je Baustelle (views/ChatView.jsx) und freigegebene Pläne (views/PlaeneView.jsx)
-    { id:"chat",          icon:"💬",  label:"Chat",        rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
-    { id:"plaene",        icon:"🗺️",  label:"Pläne",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"chat",          label:"Chat",        rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"plaene",        label:"Pläne",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
     // Checklisten ausfüllen (je Baustelle) und Vorlagen pflegen (Büro)
-    { id:"checklisten",   icon:"☑️",  label:"Checklisten", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
-    { id:"checklisten_vorlagen", icon:"☑️", label:"Checklisten-Vorlagen", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
+    { id:"checklisten",   label:"Checklisten", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"checklisten_vorlagen", label:"Checklisten-Vorlagen", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     // Besprechungsprotokolle und Berichtsbaukasten (Phase 5)
-    { id:"besprechungen", icon:"📝",  label:"Besprechungen", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"berichte",      icon:"📄",  label:"Berichte",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"gantt",         icon:"📅",  label:"Zeitplan",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"kosten",        icon:"💰",  label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
-    { id:"wetter",        icon:"🌤️", label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"kolonnen",      icon:"👷",  label:"Kolonnen",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"tagebuch",      icon:"📋",  label:"Tagebuch",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"besprechungen", label:"Besprechungen", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"berichte",      label:"Berichte",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"gantt",         label:"Zeitplan",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"kosten",        label:"Kosten",      rollen:["administrator","geschaeftsfuehrer"] },
+    { id:"wetter",        label:"Wetter",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"kolonnen",      label:"Kolonnen",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"tagebuch",      label:"Tagebuch",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Stundenlohnzettel nach § 15 VOB/B mit Unterschrift des AG (views/RegieView.jsx, lib/regie.js).
-    { id:"regie",         icon:"✍️",  label:"Regie",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"stempeln",      icon:"⏱️",  label:"Stempeln",    rollen:["administrator","polier","vorarbeiter","facharbeiter"] },
-    { id:"stunden",       icon:"📊",  label:"Stunden",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"regie",         label:"Regie",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"stempeln",      label:"Stempeln",    rollen:["administrator","polier","vorarbeiter","facharbeiter"] },
+    { id:"stunden",       label:"Stunden",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     // Monatliche Lohnvorerfassung für das Lohnbüro (views/LohnView.jsx).
-    { id:"lohn",          icon:"💶",  label:"Lohn",        rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
-    { id:"ki_frage",      icon:"💬",  label:"KI fragen",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"simulation",    icon:"🧪",  label:"Simulation",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"lohn",          label:"Lohn",        rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
+    { id:"ki_frage",      label:"KI fragen",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"simulation",    label:"Simulation",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Polier: erstellt Angebote (v.a. per KI-Assistent) und reicht sie zur
     // internen Freigabe beim GF ein — versenden darf er erst danach (siehe
     // interne_freigabe in AngebotEditor.jsx).
-    { id:"angebot",       icon:"📄",  label:"Angebot",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"rechnungen",    icon:"🧾",  label:"Rechnungen",  rollen:["administrator","geschaeftsfuehrer"] },
+    { id:"angebot",       label:"Angebot",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"rechnungen",    label:"Rechnungen",  rollen:["administrator","geschaeftsfuehrer"] },
     // Offene Posten, Eingangsrechnungen, Mahnungen, DATEV (views/FinanzenView.jsx).
-    { id:"finanzen",      icon:"🏦",  label:"Finanzen",    rollen:["administrator","geschaeftsfuehrer"] },
+    { id:"finanzen",      label:"Finanzen",    rollen:["administrator","geschaeftsfuehrer"] },
     // Bürgschaften, Einbehalte, Gewährleistung und Vertragsfristen (views/FristenView.jsx, lib/fristen.js).
-    { id:"fristen",       icon:"🛡️",  label:"Fristen",     rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
+    { id:"fristen",       label:"Fristen",     rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     // Kolonnen und Geräte je Kalenderwoche über alle Baustellen (views/PlanungView.jsx, lib/planung.js).
-    { id:"planung",       icon:"🗓️",  label:"Planung",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"arbeitsschutz", icon:"⛑️",  label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
+    { id:"planung",       label:"Planung",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"arbeitsschutz", label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter"] },
     // Inventar, Standort, Prüffristen, interne Miete (views/GeraeteView.jsx, lib/geraete.js).
-    { id:"geraete",       icon:"🚜",  label:"Geräte",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"geraete",       label:"Geräte",      rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Stunden je LV-Position, Leistungsstand, Soll-Ist und Prognose
     // (views/LeistungView.jsx, lib/arbeitskalkulation.js).
-    { id:"leistung",      icon:"📊",  label:"Soll-Ist",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"leistung",      label:"Soll-Ist",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Ein Vorarbeiter führt eine Kolonne, keine ganze Baustelle (siehe
     // Kommentar bei der vorarbeiter-Rolle weiter unten) — deshalb weder
     // Abschluss-Button noch Lese-Zugriff auf die Abschlussakte für ihn.
-    { id:"abschluss",     icon:"🗂️",  label:"Abschluss",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
-    { id:"admin_params",  icon:"⚙️",  label:"Parameter",   rollen:["administrator"] },
-    { id:"nutzer",        icon:"👥",  label:"Nutzer",      rollen:["administrator"] },
+    { id:"abschluss",     label:"Abschluss",   rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
+    { id:"admin_params",  label:"Parameter",   rollen:["administrator"] },
+    { id:"nutzer",        label:"Nutzer",      rollen:["administrator"] },
     // Fehlte bisher komplett in dieser Liste, obwohl ROLLEN.administrator.tabs
     // (konstanten.js) "firmen" längst als vorgesehenen Tab führt — dadurch
     // gab es innerhalb einer Baustelle überhaupt keinen Weg zu "Unternehmen"
@@ -1394,15 +1394,15 @@ export default function PolierApp() {
     // null gesetzt, um dorthin zurückzukommen — nur der native Zurück-Button
     // (Browser/Android) tat das zufällig mit, in einer installierten iOS-PWA
     // ganz ohne Browser-Chrome also faktisch nie.
-    { id:"firmen",        icon:"🏢",  label:"Unternehmen", rollen:["administrator"] },
+    { id:"firmen",        label:"Unternehmen", rollen:["administrator"] },
     // Abschnitt fertig melden (Polier) und im Büro übernehmen (views/AbschnitteView.jsx).
-    { id:"abschnitte",    icon:"📐",  label:"Abschnitte",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"abschnitte",    label:"Abschnitte",  rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     // Lieferungen zu Bestellungen der Kalkulation bestätigen (views/WareneingangView.jsx).
-    { id:"wareneingang",  icon:"🚚",  label:"Wareneingang", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"wareneingang",  label:"Wareneingang", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     // Unterweisung mit Unterschrift, Gefährdungsbeurteilung der Baustelle (views/BaustelleArbeitsschutzView.jsx).
-    { id:"sicherheit",    icon:"⛑️",  label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
-    { id:"abwesenheiten", icon:"🌴",  label:"Abwesenheit", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
-    { id:"profil",        icon:"👤",  label:"Mein Profil", rollen:["geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"sicherheit",    label:"Arbeitsschutz", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"abwesenheiten", label:"Abwesenheit", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
+    { id:"profil",        label:"Mein Profil", rollen:["geschaeftsfuehrer","bauleiter","polier","vorarbeiter","facharbeiter"] },
   ];
   // GF und Admin arbeiten Büro-Themen (Kosten, Rechnungen, Finanzen, Fristen,
   // Lohn, Stammdaten) in der Webansicht. In der App behalten sie Cockpit,
@@ -1447,7 +1447,7 @@ export default function PolierApp() {
             <span>{speicherFehler}</span>
             <button onClick={() => setSpeicherFehler("")}
               style={{ background:"none", border:"none", color:"var(--red)",
-                cursor:"pointer", fontSize:16, fontFamily:"inherit", flexShrink:0 }}>✕</button>
+                cursor:"pointer", fontSize:16, fontFamily:"inherit", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}><X size={18} strokeWidth={1.5} /></button>
           </div>
         )}
         {tab === "dashboard" && <DashboardView aufgaben={felder} kolonnen={kolonnen} sbConnected={sbConnected} projekt={projekt}
@@ -1842,7 +1842,7 @@ export default function PolierApp() {
     );
   } else if (appSeite === "baustelle") {
     inhalt = (
-      <BaustelleSeite projekt={projekt} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} ich={ichKnopf}
+      <BaustelleSeite projekt={projekt} aufgaben={felder} tabs={TABS} icons={TAB_ICONS} ohne={navIds} rolle={aktiveRolle} ich={ichKnopf}
         onBaustelleWaehlen={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined}
         onOeffnen={oeffneUnterseite} zahlen={{ chat: chatNeu }}
         onBearbeiten={rolleConfig?.kannBearbeiten !== false && projekt && !projekt.archiviert ? () => setEditProjekt(true) : undefined} />
