@@ -90,16 +90,13 @@ export function DashboardView({ aufgaben, kolonnen, sbConnected, onNavigate, pro
           hatOffeneBetonage={hatOffeneBetonage} deltaTage={deltaTage} />
       )}
 
-      {/* Kennzahlen — jede Kachel ist ein Sprungziel */}
-      <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", gap: istDesktop ? 16 : 8, marginBottom: 24 }}>
-        <KpiKachel label="Offene Aufgaben" wert={offeneAufgaben.length}
-          farbe="var(--yellow)" onClick={() => springeZu("aufgaben","offen")} />
-        <KpiKachel label="Kritisch" wert={kritisch}
-          farbe={kritisch>0 ? "var(--red)" : "var(--green)"} onClick={() => springeZu("aufgaben","kritisch")} />
-        <KpiKachel label="Mängel" wert={maengel}
-          farbe={maengel>0 ? "var(--red)" : "var(--green)"} onClick={() => springeZu("aufgaben","maengel")} />
-        <KpiKachel label="Überfällig" wert={ueberfaellig.length}
-          farbe={ueberfaellig.length>0 ? "var(--orange)" : "var(--green)"} onClick={() => springeZu("aufgaben","alle")} />
+      {/* Kennzahlen als eine Leiste, jede Zahl ist ein Sprungziel */}
+      <div style={{ display:"grid", gridTemplateColumns: istDesktop ? "repeat(4, minmax(0, 1fr))" : "1fr 1fr", marginBottom: 24,
+        background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, overflow:"hidden" }}>
+        <KpiKachel label="Offene Aufgaben" wert={offeneAufgaben.length} onClick={() => springeZu("aufgaben","offen")} />
+        <KpiKachel label="Kritisch" wert={kritisch} warnt={kritisch > 0} trenner onClick={() => springeZu("aufgaben","kritisch")} />
+        <KpiKachel label="Mängel" wert={maengel} warnt={maengel > 0} trenner={istDesktop} oben={!istDesktop} onClick={() => springeZu("aufgaben","maengel")} />
+        <KpiKachel label="Überfällig" wert={ueberfaellig.length} warnt={ueberfaellig.length > 0} trenner oben={!istDesktop} onClick={() => springeZu("aufgaben","alle")} />
       </div>
 
       {/* Heute dran */}
@@ -256,16 +253,13 @@ function initialen(name = "") {
 }
 
 // Kennzahl ohne Farbrand; ein Punkt nur, wenn die Zahl Handlung verlangt
-function KpiKachel({ label, wert, farbe, onClick }) {
-  const warnt = wert > 0 && (farbe === "var(--red)" || farbe === "var(--orange)");
+function KpiKachel({ label, wert, warnt, trenner, oben, onClick }) {
   return (
     <button onClick={onClick} className="desk-zeile tipp"
-      style={{ textAlign:"left", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:16,
-        cursor:"pointer", fontFamily:"inherit", color:"var(--text)" }}>
-      <div style={{ display:"flex", alignItems:"center", gap:8, color:"var(--text2)", fontSize:14 }}>
-        {label}{warnt && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: farbe }} />}
-      </div>
-      <div style={{ fontFamily:"var(--font-zahl)", fontVariantNumeric:"tabular-nums", fontSize:24, lineHeight:"32px", fontWeight:500, marginTop:8 }}>{wert}</div>
+      style={{ textAlign:"left", background:"none", border:"none", borderLeft: trenner ? "1px solid var(--border)" : "none",
+        borderTop: oben ? "1px solid var(--border)" : "none", borderRadius:0, padding:"16px 20px", cursor:"pointer", fontFamily:"inherit", color:"var(--text)" }}>
+      <div style={{ color:"var(--text2)", fontSize:14 }}>{label}</div>
+      <div style={{ fontVariantNumeric:"tabular-nums", fontSize:28, lineHeight:"36px", fontWeight:500, marginTop:4, color: warnt ? "var(--red)" : "var(--text)" }}>{wert}</div>
     </button>
   );
 }

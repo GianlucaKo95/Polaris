@@ -1436,7 +1436,7 @@ export default function PolierApp() {
   function tabInhalt() {
     return (
       <>
-        {tab === "dashboard" && (
+        {tab === "dashboard" && !desktopAnsicht && (
           <PushBanner erlaubt={push.erlaubt || !push.verfuegbar} berechtigung={() => push.berechtigung(auth.session)} />
         )}
         {speicherFehler && (
@@ -1627,9 +1627,13 @@ export default function PolierApp() {
     };
     const ersteSchritte = <ErsteSchritte rolle={istVerwalter ? "administrator" : aktiveRolle} profilId={aktiveProfil?.id} onZiel={z => zielOeffnenRef.current?.(z)}
       kontext={{ eigeneFirma, kalkulationsgrundlagen, stammpositionen, projekte, profil: aktiveProfil }} />;
+    // Sechs Hauptreiter, der Rest in Gruppen (Aufklappmenü in der Reiterleiste)
+    const REITER_GRUPPE = { checklisten: "Dokumentation", besprechungen: "Dokumentation", berichte: "Dokumentation", regie: "Dokumentation", abschluss: "Dokumentation",
+      abschnitte: "Material", wareneingang: "Material", leistung: "Zahlen", kosten: "Zahlen", angebot: "Zahlen", rechnungen: "Zahlen",
+      sicherheit: "Arbeitsschutz und Zeit", stempeln: "Arbeitsschutz und Zeit" };
     const projektReiter = (projekt?.archiviert ? ["abschluss"]
-      : ["dashboard", "aufgaben", "chat", "checklisten", "besprechungen", "berichte", "gantt", "tagebuch", "regie", "kolonnen", ...(istBuero ? [] : ["stempeln"]), "leistung", "abschnitte", "wareneingang", "sicherheit", "kosten", "angebot", "rechnungen", "abschluss"])
-      .filter(erlaubt).map(id => ({ id, label: label(id) }));
+      : ["dashboard", "aufgaben", "tagebuch", "gantt", "kolonnen", "chat", "checklisten", "besprechungen", "berichte", "regie", "abschluss", "abschnitte", "wareneingang", "leistung", "kosten", "angebot", "rechnungen", "sicherheit", ...(istBuero ? [] : ["stempeln"])])
+      .filter(erlaubt).map(id => ({ id, label: label(id), gruppe: projekt?.archiviert ? undefined : REITER_GRUPPE[id] }));
 
     const knopf = (text, onClick, haupt = false) => (
       <button onClick={onClick} style={{ height: 40, padding: "0 16px", borderRadius: 8, fontFamily: "inherit", fontSize: 14, fontWeight: 500, cursor: "pointer",

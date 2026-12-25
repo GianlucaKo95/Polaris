@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PolarisMarke } from "./PolarisMarke.jsx";
 import { verlassenBestaetigen } from "../lib/ungespeichert.js";
-import { LogOut, Moon, Sun, Search, User, Palmtree, CircleHelp } from "lucide-react";
+import { LogOut, Moon, Sun, Search, User, Palmtree, CircleHelp, ChevronDown } from "lucide-react";
 import { oeffneHilfe } from "../lib/hilfeStore.js";
 
 // Desktop-Rahmen (ab 1024 px): Seitenleiste nach Arbeitsbereichen, Kopf mit
@@ -94,25 +94,70 @@ export function DesktopShell({
               </div>
               {aktionen && <div data-navigation style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{aktionen}</div>}
             </div>
-            {reiter?.length > 0 && (
-              <div role="tablist" data-navigation style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 20, borderBottom: "1px solid var(--border)" }}>
-                {reiter.map(r => {
-                  const aktiv = aktiverReiter === r.id;
-                  return (
-                    <button key={r.id} role="tab" aria-selected={aktiv} onClick={() => onReiter(r.id)} className="desk-reiter"
-                      style={{ height: 40, padding: "0 12px", border: "none", background: "none", fontFamily: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1,
-                        color: aktiv ? "var(--text)" : "var(--text2)", fontWeight: aktiv ? 500 : 400,
-                        boxShadow: aktiv ? "inset 0 -2px 0 var(--text)" : "none", borderRadius: 0 }}>{r.label}</button>
-                  );
-                })}
-              </div>
-            )}
+            {reiter?.length > 0 && <ReiterLeiste reiter={reiter} aktiv={aktiverReiter} onWahl={onReiter} />}
           </header>
           {children}
         </div>
       </main>
 
       {suche && <Befehlspalette befehle={befehle} onSchliessen={() => setSuche(false)} />}
+    </div>
+  );
+}
+
+// Reiter einer Seite. Reiter mit „gruppe“ landen in einem Aufklappmenü je
+// Gruppe, damit lange Reiterlisten (Baustelle) in eine Zeile passen.
+function ReiterLeiste({ reiter, aktiv, onWahl }) {
+  const [offen, setOffen] = useState(null);
+  const leiste = useRef(null);
+  useEffect(() => {
+    if (!offen) return;
+    const zu = e => { if (e.type === "keydown" ? e.key === "Escape" : !leiste.current?.contains(e.target)) setOffen(null); };
+    window.addEventListener("mousedown", zu); window.addEventListener("keydown", zu);
+    return () => { window.removeEventListener("mousedown", zu); window.removeEventListener("keydown", zu); };
+  }, [offen]);
+  const eintraege = [];
+  for (const r of reiter) {
+    if (!r.gruppe) { eintraege.push(r); continue; }
+    let g = eintraege.find(e => e.gruppenName === r.gruppe);
+    if (!g) { g = { gruppenName: r.gruppe, kinder: [] }; eintraege.push(g); }
+    g.kinder.push(r);
+  }
+  const stil = an => ({ height: 40, padding: "0 12px", border: "none", background: "none", fontFamily: "inherit", fontSize: 14, cursor: "pointer", marginBottom: -1,
+    color: an ? "var(--text)" : "var(--text2)", fontWeight: an ? 500 : 400, boxShadow: an ? "inset 0 -2px 0 var(--text)" : "none", borderRadius: 0,
+    display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" });
+  return (
+    <div ref={leiste} role="tablist" data-navigation style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 20, borderBottom: "1px solid var(--border)" }}>
+      {eintraege.map(e => {
+        if (!e.gruppenName) return (
+          <button key={e.id} role="tab" aria-selected={aktiv === e.id} onClick={() => onWahl(e.id)} className="desk-reiter" style={stil(aktiv === e.id)}>{e.label}</button>
+        );
+        // Eine Gruppe mit nur einem Eintrag braucht kein Menü
+        if (e.kinder.length === 1) { const k = e.kinder[0]; return (
+          <button key={k.id} role="tab" aria-selected={aktiv === k.id} onClick={() => onWahl(k.id)} className="desk-reiter" style={stil(aktiv === k.id)}>{k.label}</button>
+        ); }
+        const drin = e.kinder.find(k => k.id === aktiv);
+        return (
+          <div key={e.gruppenName} style={{ position: "relative" }}>
+            <button role="tab" aria-selected={!!drin} aria-haspopup="menu" aria-expanded={offen === e.gruppenName} className="desk-reiter"
+              onClick={() => setOffen(o => o === e.gruppenName ? null : e.gruppenName)} style={stil(!!drin)}>
+              {drin ? <>{e.gruppenName}<span style={{ color: "var(--muted)" }}>·</span>{drin.label}</> : e.gruppenName}
+              <ChevronDown size={14} strokeWidth={1.5} style={{ color: "var(--muted)" }} />
+            </button>
+            {offen === e.gruppenName && (
+              <div role="menu" style={{ position: "absolute", top: 44, left: 0, zIndex: 50, minWidth: 220, padding: 4, background: "var(--surface)",
+                border: "1px solid var(--border)", borderRadius: 10, boxShadow: "0 8px 24px rgba(22,24,29,0.12)", animation: "desk-auf 120ms ease-out" }}>
+                {e.kinder.map(k => (
+                  <button key={k.id} role="menuitem" onClick={() => { onWahl(k.id); setOffen(null); }} className="desk-menue"
+                    style={{ display: "flex", width: "100%", height: 36, alignItems: "center", padding: "0 12px", border: "none", borderRadius: 6, cursor: "pointer",
+                      fontFamily: "inherit", fontSize: 14, textAlign: "left", background: k.id === aktiv ? "var(--surface2)" : "none",
+                      color: "var(--text)", fontWeight: k.id === aktiv ? 500 : 400 }}>{k.label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

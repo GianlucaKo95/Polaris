@@ -116,12 +116,13 @@ export function CockpitView({ session, projekte = [], firmenDaten, kalkulationsp
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       {fehler && <div style={{ color: "var(--red)" }}>{fehler}</div>}
-      <section aria-label="Kennzahlen" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16 }}>
-        {kpis.map(x => (
-          <div key={x.label} style={{ ...karte, padding: 20 }}>
+      {/* Kennzahlen als eine Leiste mit Haarlinien statt drei gleicher Kacheln */}
+      <section aria-label="Kennzahlen" style={{ ...karte, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", overflow: "hidden" }}>
+        {kpis.map((x, i) => (
+          <div key={x.label} style={{ padding: "20px 24px", borderLeft: i ? "1px solid var(--border)" : "none" }}>
             <div style={{ color: "var(--text2)" }}>{x.label}</div>
-            <div style={{ ...zahlFont, fontSize: 24, lineHeight: "32px", fontWeight: 500, marginTop: 8 }}>{laedt ? "…" : x.wert}</div>
-            <div style={{ fontSize: 13, color: x.farbe, marginTop: 4 }}>{x.sub}</div>
+            <div style={{ fontVariantNumeric: "tabular-nums", fontSize: 28, lineHeight: "36px", fontWeight: 500, marginTop: 4 }}>{laedt ? "…" : x.wert}</div>
+            <div style={{ fontSize: 13, color: x.farbe === "var(--green)" ? "var(--text2)" : x.farbe, marginTop: 4 }}>{x.sub}</div>
           </div>
         ))}
       </section>
@@ -136,7 +137,7 @@ export function CockpitView({ session, projekte = [], firmenDaten, kalkulationsp
             {laufend.length > 0 && <label>
               <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Baustelle für das Diagramm</span>
               <select value={gewaehlt ?? ""} onChange={e => setDiagrammId(e.target.value)}
-                style={{ height: 36, padding: "0 8px", borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 }}>
+                style={{ minHeight: 36, borderRadius: 8, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit", fontSize: 14 }}>
                 {laufend.map(b => <option key={b.projekt.id} value={b.projekt.id}>{b.projekt.name}</option>)}
               </select>
             </label>}
@@ -169,7 +170,7 @@ export function CockpitView({ session, projekte = [], firmenDaten, kalkulationsp
           </section>
           <section aria-label="Überfällige Forderungen" style={{ ...karte, padding: 20 }}>
             <h2 style={{ margin: 0, fontSize: 16, lineHeight: "24px", fontWeight: 500 }}>Überfällige Forderungen</h2>
-            <div style={{ ...zahlFont, fontSize: 20, lineHeight: "28px", marginTop: 8, color: k.ueberfaellig.anzahl ? "var(--red)" : "var(--text)" }}>{eur(k.ueberfaellig.summe)}</div>
+            <div style={{ fontVariantNumeric: "tabular-nums", fontSize: 20, lineHeight: "28px", fontWeight: 500, marginTop: 8, color: k.ueberfaellig.anzahl ? "var(--red)" : "var(--text)" }}>{eur(k.ueberfaellig.summe)}</div>
             <div style={{ fontSize: 13, color: "var(--text2)" }}>
               {k.ueberfaellig.anzahl ? `${k.ueberfaellig.anzahl} Rechnung${k.ueberfaellig.anzahl > 1 ? "en" : ""}, älteste seit ${k.ueberfaellig.aeltesteTage} Tagen fällig` : "Alle Rechnungen im Zahlungsziel"}
             </div>
