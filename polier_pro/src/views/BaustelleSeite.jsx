@@ -7,16 +7,16 @@ import { useState } from "react";
 import { Pencil, ChevronRight, ChevronDown, MessageCircleQuestion } from "lucide-react";
 import { KARTE, SeitenKopf, Zeile } from "../components/app/AppHuelle.jsx";
 
-const NAMEN = { dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz", gantt: "Zeitplan", leistung: "Soll-Ist" };
+const NAMEN = { angebot: "Nachträge und Angebote", dashboard: "Übersicht", stempeln: "Stempeluhr", sicherheit: "Arbeitsschutz", gantt: "Zeitplan", leistung: "Soll-Ist" };
 
 // Kacheln je Rolle in Reihenfolge der Wichtigkeit; nur erlaubte und nicht
 // schon unten in der Navigation stehende werden gezeigt, höchstens sechs.
 const KACHELN = {
   facharbeiter:      ["chat", "plaene", "checklisten", "stempeln", "sicherheit"],
   vorarbeiter:       ["chat", "plaene", "kolonnen", "checklisten", "abschnitte", "regie"],
-  polier:            ["chat", "plaene", "gantt", "kolonnen", "checklisten", "stunden"],
-  bauleiter:         ["chat", "aufgaben", "tagebuch", "plaene", "gantt", "leistung"],
-  geschaeftsfuehrer: ["chat", "aufgaben", "tagebuch", "plaene", "dashboard", "leistung"],
+  polier:            ["chat", "plaene", "angebot", "gantt", "kolonnen", "checklisten"],
+  bauleiter:         ["chat", "aufgaben", "tagebuch", "angebot", "plaene", "leistung"],
+  geschaeftsfuehrer: ["chat", "aufgaben", "tagebuch", "angebot", "plaene", "dashboard"],
   administrator:     ["chat", "aufgaben", "tagebuch", "plaene", "dashboard", "gantt"],
 };
 const GRUPPEN = [

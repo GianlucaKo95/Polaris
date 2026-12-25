@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { ClipboardList, X, CircleCheckBig, ChevronLeft, ChartColumn, FileText, Settings, Plus, Sparkles, TriangleAlert, Upload, Download } from "lucide-react";
+import { ClipboardList, X, CircleCheckBig, ChevronLeft, ChartColumn, FileText, Settings, Plus, Sparkles, TriangleAlert, Upload, Download, MessageSquareText } from "lucide-react";
 import { AUFGABEN_TYPEN } from "../config/konstanten.js";
 import { inputStyle, Label } from "../components/Label.jsx";
 import { escapeHtml, layoutText } from "../lib/utils.js";
@@ -68,7 +68,7 @@ import { ExcelVorschauModal } from "../components/ExcelVorschauModal.jsx";
 // der die für Beton erfasste Menge passt — Bewehrung braucht hier keinen
 // Eintrag, da der Katalog nur einen einzigen Bewehrung-Eintrag (t) kennt.
 const BEVORZUGTE_EINHEIT = { beton: "m²" };
-export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitspreise, lvVorlagen, angebotVorlage, kalkulationspreise: firmenpreise = [], stammpositionen = [], standardZuschlaege: firmenZuschlaege = null, angebote = [], nachtragZu = null, rolle = null, angebotRegeln = null, kalkulationsgrundlagen = null, onTerminplanErzeugen = null, co2Faktoren = [], projekt, eigeneFirma, firmaId, profil, session, onStammpositionenAendern = null }) {
+export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitspreise, lvVorlagen, angebotVorlage, kalkulationspreise: firmenpreise = [], stammpositionen = [], standardZuschlaege: firmenZuschlaege = null, angebote = [], nachtragZu = null, rolle = null, angebotRegeln = null, kalkulationsgrundlagen = null, onTerminplanErzeugen = null, co2Faktoren = [], projekt, eigeneFirma, firmaId, profil, session, onStammpositionenAendern = null, mitKI = false }) {
   const istDesktop = useIstDesktop();
   // Preisstand je Angebot (lib/preisstand.js): beim ersten Öffnen aus den
   // Firmenpreisen bzw. aus der Urkalkulation des Hauptauftrags kopiert.
@@ -87,7 +87,8 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
   const [rechts,    setRechts]    = useState("angebot");
   const [vonVorlage,setVonVorlage]= useState(false);
   const [vonAufgabe,setVonAufgabe]= useState(false);
-  const [vonKI,     setVonKI]     = useState(false);
+  const [exportOffen, setExportOffen] = useState(false);
+  const [vonKI,     setVonKI]     = useState(mitKI); // „Nachtrag kalkulieren“ öffnet direkt den KI-Assistenten
   const [vorkalkOffen, setVorkalkOffen] = useState(false);
   const [pruefOffen, setPruefOffen] = useState(false);
   const [kiPruefErgebnis, setKiPruefErgebnis] = useState(null);
@@ -1347,38 +1348,30 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
   return (
     <div>
       {aufmassOverlay}
-      {/* Header (Handy) — auf dem Desktop steht der Kopf im Inhalt */}
+      {/* Kopf (Handy): Zurück, Titel, Export als ein Knopf mit kleinem Menü — auf dem Desktop steht der Kopf im Inhalt */}
       {!istDesktop && (
-      <div style={{ background:"var(--surface)", padding:"12px 16px",
-        paddingTop:"calc(16px + env(safe-area-inset-top))",
-        borderBottom:"1px solid var(--border)", position:"sticky", top:0,
-        zIndex:10, display:"flex", justifyContent:"space-between",
-        alignItems:"center" }}>
-        <button onClick={schliessen}
-          style={{ background:"var(--surface2)", border:"1.5px solid var(--border)",
-            color:"var(--text)", borderRadius:10, padding:"8px 16px",
-            cursor:"pointer", fontFamily:"inherit", display:"flex" }}><ChevronLeft size={16} /></button>
-        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:14,
-          flex:1, textAlign:"center", margin:"0 12px" }}>{a.titel}</div>
-        <div style={{ display:"flex", gap:8 }}>
-          <button onClick={exportCSV}
-            style={{ background:"var(--surface2)", color:"var(--text)",
-              border:"1.5px solid var(--border)", borderRadius:8,
-              padding:"8px 12px", cursor:"pointer", fontSize:12,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}><ChartColumn size={12} /> CSV</button>
-          <button onClick={exportWord} disabled={wordLaedt}
-            style={{ background:"var(--surface2)", color:"var(--text)",
-              border:"1.5px solid var(--border)", borderRadius:8,
-              padding:"8px 12px", cursor: wordLaedt ? "default" : "pointer", fontSize:12,
-              fontFamily:"inherit", display:"flex", alignItems:"center", gap:4 }}>
-            {wordLaedt ? <Spinner size={12} /> : <FileText size={12} />} Word
-          </button>
-          <button onClick={exportPDF}
-            style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
-              borderRadius:8, padding:"8px 12px", fontWeight: 600,
-              cursor:"pointer", fontSize:12, fontFamily:"inherit",
-              display:"flex", alignItems:"center", gap:4 }}><FileText size={12} /> PDF</button>
+      <div style={{ background:"var(--surface)", padding:"8px 8px 8px 4px", borderBottom:"1px solid var(--border)", position:"sticky", top:0, zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:4 }}>
+          <button onClick={schliessen} aria-label="Angebot schließen"
+            style={{ width:44, height:44, flexShrink:0, background:"none", border:"none", color:"var(--text)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <ChevronLeft size={22} strokeWidth={1.5} /></button>
+          <div style={{ flex:1, minWidth:0, color:"var(--text)", fontWeight:500, fontSize:16, lineHeight:"20px",
+            display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{a.titel}</div>
+          <button onClick={() => setExportOffen(o => !o)} aria-expanded={exportOffen} aria-label="Exportieren"
+            style={{ height:44, flexShrink:0, padding:"0 12px", background:"none", border:"1px solid var(--border2)", borderRadius:10, color:"var(--text)",
+              cursor:"pointer", fontFamily:"inherit", fontSize:14, display:"flex", alignItems:"center", gap:8 }}>
+            <Download size={18} strokeWidth={1.5} /> Export</button>
         </div>
+        {exportOffen && (
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", gap:8, padding:"8px 4px 0 8px" }}>
+            {[["PDF", FileText, exportPDF, false], ["Word", FileText, exportWord, wordLaedt], ["CSV", ChartColumn, exportCSV, false]].map(([l, I, f, laedt]) => (
+              <button key={l} onClick={() => { f(); setExportOffen(false); }} disabled={laedt}
+                style={{ minHeight:44, background:"var(--surface2)", border:"none", borderRadius:10, color:"var(--text)", cursor: laedt ? "default" : "pointer",
+                  fontFamily:"inherit", fontSize:14, fontWeight:500, display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                {laedt ? <Spinner size={16} /> : <I size={16} strokeWidth={1.5} />} {l}</button>
+            ))}
+          </div>
+        )}
       </div>
       )}
 
@@ -1446,111 +1439,20 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
           <div style={istDesktop ? { flex:"2 1 0", minWidth:0 } : undefined}>
             {/* Import-Buttons */}
             {!gesperrt && !istDesktop && <div className="angebot-werkzeuge" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
-              <button onClick={() => setVonKI(true)}
-                style={{ background:"var(--ybg)", color:"var(--ydark)",
-                  border:"1.5px solid var(--yellow)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600,
-                  fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><Sparkles size={12} /> Per KI</button>
-              <button onClick={() => setVonVorlage(true)}
-                style={{ background:"var(--bbg)", color:"var(--blue)",
-                  border:"1.5px solid var(--blue)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600,
-                  fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><ClipboardList size={12} /> Aus Vorlage</button>
-              <button onClick={() => setVonAufgabe(true)}
-                style={{ background:"var(--gbg)", color:"var(--green)",
-                  border:"1.5px solid var(--green)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600,
-                  fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><CircleCheckBig size={12} /> Aus Aufgaben</button>
-              <button onClick={() => addPosition({ bez:"", einheit:"m²", menge:0, ep:0 })}
-                style={{ background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}><Plus size={12} /> Manuell</button>
-              <button onClick={() => gaebInputRef.current?.click()}
-                style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                <Upload size={12} /> GAEB-LV importieren (D81/D83/D85/D86)
+              {/* Handy: KI als Hauptweg, dann Vorlage, Aufgaben, Manuell. GAEB-Dateien gibt es nur am Desktop. */}
+              <button onClick={() => setVonKI(true)} className="tipp"
+                style={{ gridColumn:"1 / -1", minHeight:52, background:"var(--yellow)", color:"var(--auf-haupt)", border:"none", borderRadius:12,
+                  cursor:"pointer", fontSize:16, fontWeight:500, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                <MessageSquareText size={20} strokeWidth={1.5} /> {nachtragZu ? "Nachtrag beschreiben" : "Leistung beschreiben"}
               </button>
-              <button onClick={() => gaebXmlInputRef.current?.click()}
-                style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                <Upload size={12} /> GAEB-XML importieren (X83/X84/X86)
-              </button>
-              <button onClick={() => gaebPreisInputRef.current?.click()}
-                style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                  border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                  cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                  display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                <Upload size={12} /> GAEB-Preise einspielen (D84/D86)
-              </button>
-              {a.positionen.length > 0 && (
-                <button onClick={gaebExportieren}
-                  style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <ChartColumn size={12} /> GAEB-LV exportieren (unbepreist)
+              {[["Aus Vorlage", ClipboardList, () => setVonVorlage(true)], ["Aus Aufgaben", CircleCheckBig, () => setVonAufgabe(true)],
+                ["Position", Plus, () => addPosition({ bez:"", einheit:"m²", menge:0, ep:0 })], ["Titel", Plus, () => addPosition({ bez:"── Neuer Titel ──", einheit:"", menge:0, ep:0 })]].map(([l, I, f]) => (
+                <button key={l} onClick={f} className="tipp"
+                  style={{ minHeight:44, background:"var(--surface)", color:"var(--text)", border:"1px solid var(--border2)",
+                    borderRadius:12, cursor:"pointer", fontSize:14, fontWeight:500, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+                  <I size={18} strokeWidth={1.5} /> {l}
                 </button>
-              )}
-              {a.positionen.length > 0 && (
-                <button onClick={gaebPreiseExportieren}
-                  style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <ChartColumn size={12} /> GAEB-Angebot exportieren (D84, bepreist)
-                </button>
-              )}
-              {a.positionen.length > 0 && !gesperrt && (
-                <button onClick={() => setPreisspiegelOffen(true)}
-                  style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <ChartColumn size={12} /> NU-Preisspiegel
-                </button>
-              )}
-              {a.positionen.length > 0 && (
-                <button onClick={gaebX84Exportieren}
-                  style={{ background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <ChartColumn size={12} /> GAEB X84
-                </button>
-              )}
-              {a.positionen.length > 0 && (
-                <button onClick={efbExportieren}
-                  style={{ background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <FileText size={12} /> EFB 221/223
-                </button>
-              )}
-              {efbInfo?.warnungen.length > 0 && (
-                <div style={{ gridColumn:"1 / -1", background:"var(--ybg)", color:"var(--ydark)", borderRadius:10,
-                  padding:"8px 12px", fontSize:12, lineHeight:1.4 }}>
-                  EFB erstellt — {efbInfo.warnungen.length} Hinweis(e): {efbInfo.warnungen.slice(0, 3).join(" ")}
-                  {efbInfo.warnungen.length > 3 && " …"}
-                </div>
-              )}
-              {a.positionen.length > 0 && (
-                <button onClick={kalkulationExportieren}
-                  style={{ gridColumn:"1 / -1", background:"var(--surface2)", color:"var(--text)",
-                    border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-                    cursor:"pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-                    display:"flex", alignItems:"center", justifyContent:"center", gap:4 }}>
-                  <ChartColumn size={12} /> Kalkulation als Excel exportieren
-                </button>
-              )}
+              ))}
             </div>}
             <input ref={gaebInputRef} type="file" onChange={gaebImportieren}
               accept=".d81,.d83,.d85,.d86,.D81,.D83,.D85,.D86,.p81,.p83,.p85,.p86"
@@ -1697,7 +1599,7 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
                 )}
               </div>
             ) : (<>
-            {!gesperrt && (
+            {!gesperrt && istDesktop && (
               <div style={{ display:"flex", gap:8, marginBottom:8 }}>
                 <button onClick={() => addPosition({ bez:"── Neuer Titel ──", einheit:"", menge:0, ep:0 })}
                   style={{ flex:1, background:"var(--surface2)", color:"var(--text)", border:"1.5px solid var(--border)", borderRadius:10,

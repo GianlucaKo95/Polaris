@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { FileText, Plus, Link2, Upload, FilePlus2 } from "lucide-react";
+import { FileText, Plus, Link2, Upload, FilePlus2, Calculator } from "lucide-react";
 import { AngebotEditor } from "./AngebotEditor.jsx";
 import { nettoSumme } from "../lib/lv.js";
 import { nachtragUebersicht, nachtragStatus, STATUS_LABEL } from "../lib/nachtrag.js";
@@ -11,7 +11,7 @@ import { useIstDesktop } from "../hooks/useIstDesktop.js";
 import { Menue } from "../components/Menue.jsx";
 import { mutterLvIndexBauen, angebotAusAusschreibungAbgleichen, positionenMitKalkulationVorbereiten } from "../lib/mutterlv.js";
 
-export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, angebotVorlage, kalkulationspreise, standardZuschlaege, stammpositionen = [], onStammpositionenAendern = null, eigeneFirma, angebote = [], onAngebotSpeichern, firmaId, profil, rolle = null, angebotRegeln = null, kalkulationsgrundlagen = null, onTerminplanErzeugen, co2Faktoren = [], oeffneAngebotId = null, onGeoeffnet = null, session }) {
+export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, angebotVorlage, kalkulationspreise, standardZuschlaege, stammpositionen = [], onStammpositionenAendern = null, eigeneFirma, angebote = [], onAngebotSpeichern, firmaId, profil, rolle = null, angebotRegeln = null, kalkulationsgrundlagen = null, onTerminplanErzeugen, co2Faktoren = [], oeffneAngebotId = null, onGeoeffnet = null, session, startModus = null, onStartEnde = null }) {
   const istDesktop = useIstDesktop();
   const [aktAngebot,  setAktAngebot]  = useState(null);
   // Aus der Angebotsliste (Desktop) direkt ein bestimmtes Angebot öffnen
@@ -21,6 +21,9 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
     if (a) { setAktAngebot(a); onGeoeffnet?.(); }
   }, [oeffneAngebotId, angebote]);
   const [fehler,      setFehler]      = useState("");
+  const [mitKI,       setMitKI]       = useState(false);
+  const [auftragWahl, setAuftragWahl] = useState(false); // mehrere Aufträge: erst wählen
+  const auftraege = angebote.filter(x => x.status === "angenommen" && !x.nachtrag_zu);
   const [info,        setInfo]        = useState(null); // { titel, treffer, gesamt, fehlend } — letztes aus Ausschreibung generiertes Angebot
   const [generiertLaedt, setGeneriertLaedt] = useState(false);
   const ausschreibungStructRef = useRef(null);
@@ -62,6 +65,32 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
     if (!gespeichert) { setFehler("Nachtrag konnte nicht angelegt werden."); return; }
     setAktAngebot(gespeichert);
   }
+
+  // Schneller Weg auf der Baustelle: Nachtrag zum Auftrag dieser Baustelle
+  // anlegen und den KI-Assistenten gleich öffnen (Leistung diktieren). Ohne
+  // angenommenes Angebot wird es ein eigenes Angebot „Nachtrag …“.
+  async function nachtragKalkulieren(auftrag) {
+    setAuftragWahl(false); setMitKI(true);
+    if (auftrag) return nachtragAnlegen(auftrag);
+    if (auftraege.length === 1) return nachtragAnlegen(auftraege[0]);
+    if (auftraege.length > 1) { setMitKI(false); setAuftragWahl(true); return; }
+    setFehler(""); setInfo(null);
+    const a = {
+      titel: `Nachtrag ${new Date().toLocaleDateString("de-DE")}`, empfaenger: projekt?.auftraggeber || "",
+      datum: new Date().toLocaleDateString("sv-SE"), gueltig_bis: new Date(Date.now()+30*864e5).toISOString().slice(0,10),
+      positionen: [], rabatt: 0, mwst: 19, status: "entwurf",
+    };
+    const gespeichert = await onAngebotSpeichern?.(a, true);
+    if (!gespeichert) { setFehler("Nachtrag konnte nicht angelegt werden."); setMitKI(false); return; }
+    setAktAngebot(gespeichert);
+  }
+  // Aus „Erfassen“ gestartet: beim Schließen des Editors zurück, wo man herkam
+  const vomStart = useRef(false);
+  useEffect(() => {
+    if (startModus !== "nachtrag" || vomStart.current) return;
+    vomStart.current = true;
+    nachtragKalkulieren();
+  }, [startModus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Aus einer hochgeladenen Ausschreibung/Anfrage (GAEB90 D81/D83 oder
   // GAEB-DA-XML X83, unbepreist) automatisch ein Angebot erzeugen: die
@@ -142,7 +171,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
         setAktAngebot(gespeichert || a);
         return gespeichert || a;
       }}
-      onClose={() => setAktAngebot(null)}
+      onClose={() => { setAktAngebot(null); setMitKI(false); if (vomStart.current) { vomStart.current = false; onStartEnde?.(); } }}
       aufgaben={aufgaben}
       einheitspreise={einheitspreise}
       lvVorlagen={lvVorlagen}
@@ -153,6 +182,7 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
       standardZuschlaege={standardZuschlaege}
       angebote={angebote}
       nachtragZu={aktAngebot.nachtrag_zu ? angebote.find(x => x.id === aktAngebot.nachtrag_zu) || null : null}
+      mitKI={mitKI}
       rolle={rolle}
       angebotRegeln={angebotRegeln}
       kalkulationsgrundlagen={kalkulationsgrundlagen}
@@ -187,42 +217,37 @@ export function AngebotView({ projekt, aufgaben, einheitspreise, lvVorlagen, ang
           </div>
         </div>
       )}
-      {!istDesktop && <>
-      <div style={{ display:"flex", justifyContent:"space-between",
-        alignItems:"center", marginBottom:12 }}>
-        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:16,
-          display:"flex", alignItems:"center", gap:8 }}>
-          <FileText size={16} /> Angebote
+      {!istDesktop && (
+        <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
+          <button onClick={() => nachtragKalkulieren()} className="tipp"
+            style={{ minHeight:52, borderRadius:12, border:"none", background:"var(--yellow)", color:"var(--auf-haupt)", fontFamily:"inherit",
+              fontSize:16, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+            <Calculator size={20} strokeWidth={1.5} /> Nachtrag kalkulieren
+          </button>
+          <div style={{ fontSize:13, lineHeight:"18px", color:"var(--text2)", textAlign:"center" }}>
+            {auftraege.length === 1 ? `Zum Auftrag „${auftraege[0].titel}“, Leistung einfach diktieren`
+              : auftraege.length > 1 ? "Du wählst den Auftrag, dann diktierst du die Leistung"
+              : "Noch kein angenommenes Angebot auf dieser Baustelle, der Nachtrag wird ein eigenes Angebot"}
+          </div>
+          <button onClick={neuesAngebot} className="tipp"
+            style={{ minHeight:44, borderRadius:12, border:"1px solid var(--border2)", background:"var(--surface)", color:"var(--text)",
+              fontFamily:"inherit", fontSize:14, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
+            <Plus size={18} strokeWidth={1.5} /> Neues Angebot
+          </button>
         </div>
-        <button onClick={neuesAngebot}
-          style={{ background:"var(--yellow)", color:"var(--auf-haupt)", border:"none",
-            borderRadius:10, padding:"8px 16px", fontWeight: 600,
-            cursor:"pointer", fontSize:13, fontFamily:"inherit",
-            display:"flex", alignItems:"center", gap:4 }}>
-          <Plus size={14} /> Angebot
-        </button>
-      </div>
-
-      {/* Aus Ausschreibung/Anfrage generieren — siehe lib/mutterlv.js. */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
-        <button onClick={() => ausschreibungStructRef.current?.click()} disabled={generiertLaedt}
-          style={{ background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:4,
-            opacity: generiertLaedt ? 0.6 : 1 }}>
-          <Upload size={12} /> Aus Ausschreibung (D81/D83)
-        </button>
-        <button onClick={() => ausschreibungXmlRef.current?.click()} disabled={generiertLaedt}
-          style={{ background:"var(--surface2)", color:"var(--text)",
-            border:"1.5px solid var(--border)", borderRadius:10, padding:"8px 0",
-            cursor: generiertLaedt ? "default" : "pointer", fontSize:12, fontWeight: 600, fontFamily:"inherit",
-            display:"flex", alignItems:"center", justifyContent:"center", gap:4,
-            opacity: generiertLaedt ? 0.6 : 1 }}>
-          <Upload size={12} /> Aus Ausschreibung (X83)
-        </button>
-      </div>
-      </>}
+      )}
+      {auftragWahl && (
+        <div role="dialog" aria-label="Auftrag für den Nachtrag wählen" style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, marginBottom:16, overflow:"hidden" }}>
+          <div style={{ padding:"12px 16px", fontSize:14, color:"var(--text2)" }}>Zu welchem Auftrag gehört der Nachtrag?</div>
+          {auftraege.map(x => (
+            <button key={x.id} onClick={() => nachtragKalkulieren(x)} className="tipp"
+              style={{ display:"block", width:"100%", minHeight:52, padding:"0 16px", textAlign:"left", border:"none", borderTop:"1px solid var(--border)",
+                background:"none", fontFamily:"inherit", fontSize:16, color:"var(--text)", cursor:"pointer" }}>{x.titel}</button>
+          ))}
+          <button onClick={() => setAuftragWahl(false)} className="tipp"
+            style={{ display:"block", width:"100%", minHeight:44, border:"none", borderTop:"1px solid var(--border)", background:"none", fontFamily:"inherit", fontSize:14, color:"var(--text2)", cursor:"pointer" }}>Abbrechen</button>
+        </div>
+      )}
       <input ref={ausschreibungStructRef} type="file" onChange={ausschreibungStrukturImportieren}
         accept=".d81,.d83,.d85,.d86,.D81,.D83,.D85,.D86,.p81,.p83,.p85,.p86" style={{ display:"none" }} />
       <input ref={ausschreibungXmlRef} type="file" onChange={ausschreibungXmlImportieren}
