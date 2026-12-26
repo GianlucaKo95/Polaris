@@ -5,7 +5,8 @@ import { Ruler, Bluetooth } from "lucide-react";
 import { aufLaser, laserVerbinden, laserTrennen, laserWiederverbinden } from "../lib/laser.js";
 import { istNativ } from "../lib/plattform.js";
 
-const unterstuetzt = () => istNativ() || (typeof navigator !== "undefined" && !!navigator.bluetooth);
+// Nur in der App auf dem Handy oder Tablet: am Desktop wird nicht vor Ort gemessen
+const unterstuetzt = () => istNativ();
 
 export function LaserGeraet() {
   const [z, setZ] = useState({ verbunden: false, name: "" });

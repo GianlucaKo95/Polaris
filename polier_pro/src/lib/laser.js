@@ -1,8 +1,8 @@
 // Lasermessgeräte per Bluetooth (2.58): Bosch GLM (C-Modelle) und Leica DISTO.
 // Ist ein Gerät verbunden, landet jede Messung im gerade ausgewählten
 // Zahlenfeld der App (Aufmaß, Menge, Fläche …), ohne dass jedes Feld einzeln
-// umgebaut werden muss. Auf dem Handy über @capacitor-community/bluetooth-le,
-// am Desktop über Web Bluetooth (Chrome, Edge).
+// umgebaut werden muss. Nur in der App (Handy, Tablet) über
+// @capacitor-community/bluetooth-le; am Desktop bewusst nicht angeboten.
 //
 // Protokolle (öffentlich dokumentiert durch Nutzer, nicht vom Hersteller):
 //   Bosch GLM 50 C / 100 C / 120 C: Service 02a6c0d0-…, Merkmal 02a6c0d1-…

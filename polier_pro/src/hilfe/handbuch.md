@@ -564,7 +564,7 @@ Voraussetzung ist ein Stand der Art Auftrag. Fehlt er, legt „Auftragsstand anl
 
 Das Aufmaß lässt sich als GAEB X31 an den Auftraggeber geben und von dort einlesen.
 
-**Mit Lasermessgerät:** Unter **Mein Profil → Lasermessgerät** ein Bosch GLM (C-Modelle, etwa GLM 50 C, 100 C, 120 C) oder ein Leica DISTO mit Bluetooth verbinden. Danach landet jede Messung im gerade ausgewählten Zahlenfeld, überall in Polaris. Im Rechenansatz wird angehängt: erste Messung, dann „× zweite Messung“. In der App verbindet sich das zuletzt genutzte Gerät beim Start von selbst; am Desktop geht es in Chrome und Edge. Die Gerätedaten stammen aus öffentlich dokumentierten Protokollen, nicht vom Hersteller; neue Modelle können abweichen.
+**Mit Lasermessgerät (App):** Unter **Mein Profil → Lasermessgerät** ein Bosch GLM (C-Modelle, etwa GLM 50 C, 100 C, 120 C) oder ein Leica DISTO mit Bluetooth verbinden. Danach landet jede Messung im gerade ausgewählten Zahlenfeld, überall in Polaris. Im Rechenansatz wird angehängt: erste Messung, dann „× zweite Messung“. Das geht nur in der App auf Handy oder Tablet; dort verbindet sich das zuletzt genutzte Gerät beim Start von selbst. Die Gerätedaten stammen aus öffentlich dokumentierten Protokollen, nicht vom Hersteller; neue Modelle können abweichen.
 
 ### Nachträge
 
