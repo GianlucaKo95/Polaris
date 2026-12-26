@@ -75,19 +75,19 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
             {aufgabe.fotos?.length > 0 && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontSize:12, color:"var(--muted)" }}><Camera size={12} strokeWidth={1.5} />{aufgabe.fotos.length}</span>}
           </span>
           {aufgabe.beschreibung && !erledigt && (
-            <span style={{ display:"block", fontSize:13, color:"var(--muted)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{aufgabe.beschreibung}</span>
+            <span style={{ display:"block", fontSize: 14, color:"var(--muted)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{aufgabe.beschreibung}</span>
           )}
         </span>
         <span style={{ color:"var(--text2)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{aufgabe.zustaendig || "–"}</span>
-        <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color: ueberfaellig ? "var(--red)" : "var(--text2)" }}>
+        <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize: 14, color: ueberfaellig ? "var(--red)" : "var(--text2)" }}>
           {aufgabe.faellig_am ? new Date(aufgabe.faellig_am).toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" }) : "–"}
         </span>
         <span className="num" title={produktivitaet ? produktivitaet.label : undefined}
-          style={{ fontFamily:"var(--font-zahl)", fontSize:13, textAlign:"right",
+          style={{ fontFamily:"var(--font-zahl)", fontSize: 14, textAlign:"right",
             color: produktivitaet && abweichungProzent > 15 ? "var(--red)" : produktivitaet && abweichungProzent > 0 ? "var(--akzent)" : "var(--text2)" }}>
           {sollStunden > 0 ? `${istStunden.toLocaleString("de-DE", { maximumFractionDigits:1 })} / ${sollStunden} h` : "–"}
         </span>
-        <span style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:13, color:"var(--text2)", whiteSpace:"nowrap" }}>
+        <span style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize: 14, color:"var(--text2)", whiteSpace:"nowrap" }}>
           <span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background: statusFarbe, flexShrink:0 }} />{status.label}
         </span>
       </div>
@@ -187,7 +187,7 @@ export function AufgabenKarte({ aufgabe, onClick, kolonnen, onDelete, onToggleEr
 export const AUFGABEN_SPALTEN = "40px minmax(0, 1fr) 200px 96px 112px 104px";
 export function AufgabenTabellenKopf() {
   return (
-    <div aria-hidden="true" style={{ display:"grid", gridTemplateColumns: AUFGABEN_SPALTEN, gap:16, fontSize:13, color:"var(--text2)" }}>
+    <div aria-hidden="true" style={{ display:"grid", gridTemplateColumns: AUFGABEN_SPALTEN, gap:16, fontSize: 14, color:"var(--text2)" }}>
       <span /><span>Aufgabe</span><span>Zuständig</span><span>Fällig</span><span style={{ textAlign:"right" }}>Ist / Soll</span><span>Status</span>
     </div>
   );

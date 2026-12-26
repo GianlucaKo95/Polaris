@@ -30,8 +30,8 @@ const knopf = (haupt = false) => ({ height: 36, padding: "0 16px", borderRadius:
   border: haupt ? "none" : "1px solid var(--border2)", background: haupt ? "var(--text)" : "var(--surface)", color: haupt ? "var(--surface)" : "var(--text)" });
 const leise = { ...knopf(), border: "none", background: "none", color: "var(--text2)", padding: "0 8px" };
 const abschnitt = { borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 };
-const titel = { fontSize: 13, color: "var(--text2)", marginBottom: 8 };
-const label = { display: "block", fontSize: 13, color: "var(--text2)", marginBottom: 4 };
+const titel = { fontSize: 14, color: "var(--text2)", marginBottom: 8 };
+const label = { display: "block", fontSize: 14, color: "var(--text2)", marginBottom: 4 };
 
 function Punkt({ stand }) {
   return <span aria-hidden="true" style={{ display: "inline-block", width: 6, height: 6, borderRadius: 3, background: STAND_FARBE[stand], flexShrink: 0 }} />;
@@ -46,7 +46,7 @@ function Zeilen({ spalten, zeilen, onAendern, gesperrt, neu, hinzuLabel, extra }
         <div style={{ display: "grid", gridTemplateColumns: spalten.map(s => s.breite).join(" ") + " 28px", gap: 8, alignItems: "center" }}>
           {spalten.map(s => <div key={s.k} style={{ fontSize: 12, color: "var(--muted)", textAlign: s.rechts ? "right" : "left" }}>{s.l}</div>)}<div />
           {zeilen.map((z, i) => [
-            ...spalten.map(s => s.render ? <div key={s.k + i} style={{ textAlign: "right", ...zahl, fontSize: 13 }}>{s.render(z)}</div> : s.optionen ? (
+            ...spalten.map(s => s.render ? <div key={s.k + i} style={{ textAlign: "right", ...zahl, fontSize: 14 }}>{s.render(z)}</div> : s.optionen ? (
               <select key={s.k + i} value={z[s.k] ?? ""} disabled={gesperrt} onChange={e => setze(i, s.k, e.target.value)} style={{ ...feld, padding: "0 8px" }} aria-label={s.l}>
                 {s.optionen.map(o => <option key={o}>{o}</option>)}
               </select>
@@ -168,8 +168,8 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
         {darfAbrechnen && <button onClick={() => { setSaetze(einst); setSaetzeGeltung(einst.quelle); setSaetzeOffen(o => !o); setAuswahlId(null); }} style={knopf()}>Verrechnungssätze</button>}
         {darfErfassen && <button onClick={neu} style={knopf(true)}><Plus size={16} strokeWidth={1.5} /> Regiebericht</button>}
       </div>
-      {einst.quelle === "baustelle" && <div style={{ fontSize: 13, color: "var(--text2)", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><Punkt stand="offen" />Für diese Baustelle gelten eigene Verrechnungssätze</div>}
-      {fehler && <div role="alert" style={{ color: "var(--red)", background: "var(--rbg)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 13 }}>{fehler}</div>}
+      {einst.quelle === "baustelle" && <div style={{ fontSize: 14, color: "var(--text2)", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}><Punkt stand="offen" />Für diese Baustelle gelten eigene Verrechnungssätze</div>}
+      {fehler && <div role="alert" style={{ color: "var(--red)", background: "var(--rbg)", borderRadius: 8, padding: "8px 12px", marginBottom: 12, fontSize: 14 }}>{fehler}</div>}
       {darfAbrechnen && einst.lohnsaetze.every(l => !Number(l.satz)) && (
         <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 16px", marginBottom: 12, color: "var(--text2)" }}>
           Noch keine Verrechnungssätze hinterlegt. Unter „Verrechnungssätze“ den Stundensatz je Lohngruppe und den Materialzuschlag eintragen
@@ -183,7 +183,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, tableLayout: istDesktop ? "fixed" : "auto" }}>
             {istDesktop && <colgroup>{darfAbrechnen && <col style={{ width: 40 }} />}<col style={{ width: 48 }} /><col style={{ width: 104 }} /><col /><col style={{ width: 120 }} /><col style={{ width: 196 }} /></colgroup>}
             {istDesktop && (
-              <thead><tr style={{ textAlign: "left", color: "var(--text2)", fontSize: 13 }}>
+              <thead><tr style={{ textAlign: "left", color: "var(--text2)", fontSize: 14 }}>
                 {darfAbrechnen && <th style={{ width: 40, borderBottom: "1px solid var(--border2)" }} />}
                 {["Nr.", "Datum", "Leistung", "Netto", "Stand"].map((h, i) => (
                   <th key={h} style={{ padding: "12px 8px", paddingLeft: i === 0 && !darfAbrechnen ? 16 : 8, fontWeight: 400, whiteSpace: "nowrap",
@@ -208,13 +208,13 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
                       </td>
                     )}
                     <td style={{ padding: "12px 8px", paddingLeft: darfAbrechnen ? 8 : 16, ...zahl, color: "var(--text2)" }}>{b.nummer}</td>
-                    <td style={{ padding: "12px 8px", ...zahl, fontSize: 13, whiteSpace: "nowrap" }}>{datumDe(b.datum)}</td>
+                    <td style={{ padding: "12px 8px", ...zahl, fontSize: 14, whiteSpace: "nowrap" }}>{datumDe(b.datum)}</td>
                     <td style={{ padding: "12px 8px", maxWidth: istDesktop ? undefined : 320 }}>
                       <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.beschreibung || "–"}</div>
-                      <div style={{ fontSize: 13, color: "var(--muted)", ...zahl }}>{zahlFmt(s.stunden)} h{!istDesktop && ` · ${eur(s.netto)}`}</div>
+                      <div style={{ fontSize: 14, color: "var(--muted)", ...zahl }}>{zahlFmt(s.stunden)} h{!istDesktop && ` · ${eur(s.netto)}`}</div>
                     </td>
                     {istDesktop && <td style={{ padding: "12px 8px", textAlign: "right", ...zahl, whiteSpace: "nowrap" }}>{eur(s.netto)}</td>}
-                    <td style={{ padding: "12px 16px 12px 8px", fontSize: 13, whiteSpace: "nowrap" }}>
+                    <td style={{ padding: "12px 16px 12px 8px", fontSize: 14, whiteSpace: "nowrap" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8, color: st.stand === "entwurf" ? "var(--text2)" : "var(--text)" }}><Punkt stand={st.stand} />{st.text}</span>
                     </td>
                   </tr>
@@ -225,7 +225,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
         )}
         {darfAbrechnen && abrechenbare.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
-            <span style={{ color: "var(--text2)", fontSize: 13, flex: 1 }}>
+            <span style={{ color: "var(--text2)", fontSize: 14, flex: 1 }}>
               {markiert.length
                 ? <>{markiert.length} markiert, <span style={zahl}>{eur(abrechenbare.filter(b => markiert.includes(b.id)).reduce((s, b) => s + regieSummen(b, einst).netto, 0))}</span> netto</>
                 : `${abrechenbare.length} anerkannte Berichte noch nicht abgerechnet`}
@@ -237,7 +237,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
           </div>
         )}
       </div>
-      {meldung && !entwurf && <div style={{ marginTop: 12, color: "var(--text2)", fontSize: 13 }}>{meldung}</div>}
+      {meldung && !entwurf && <div style={{ marginTop: 12, color: "var(--text2)", fontSize: 14 }}>{meldung}</div>}
     </div>
   );
 
@@ -251,12 +251,12 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
             setSaetzeGeltung(k);
             // Beim Wechsel die Sätze der jeweiligen Ebene als Ausgangspunkt zeigen
             setSaetze(k === "firma" ? regieSaetzeFuer(einstellungen, null) : regieSaetzeFuer(einstellungen, projekt));
-          }} style={{ height: 30, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 13, cursor: "pointer",
+          }} style={{ height: 30, padding: "0 12px", border: "none", borderRadius: 6, fontFamily: "inherit", fontSize: 14, cursor: "pointer",
             background: saetzeGeltung === k ? "var(--bg)" : "transparent", color: saetzeGeltung === k ? "var(--text)" : "var(--text2)",
             boxShadow: saetzeGeltung === k ? "inset 0 0 0 1px var(--border2)" : "none" }}>{l}</button>
         ))}
       </div>
-      <div style={{ color: "var(--text2)", fontSize: 13, marginBottom: 16 }}>
+      <div style={{ color: "var(--text2)", fontSize: 14, marginBottom: 16 }}>
         {saetzeGeltung === "firma"
           ? `Standard der Firma für alle Baustellen${einst.quelle === "baustelle" ? ", diese Baustelle hat eigene Sätze" : ""}. Bestehende Berichte behalten ihre Sätze`
           : "Z. B. die Stundenlohnsätze aus dem LV des Auftrags. Nicht Eingetragenes kommt von der Firma. Bestehende Berichte behalten ihre Sätze"}
@@ -268,7 +268,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
             <input value={String(l.satz || "").replace(".", ",")} inputMode="decimal" aria-label={`${l.bez}: € je Stunde`} placeholder="€/h"
               onChange={e => setSaetze(s => ({ ...s, lohnsaetze: s.lohnsaetze.map((x, j) => j === i ? { ...x, satz: e.target.value } : x) }))}
               style={{ ...feld, ...zahl, textAlign: "right", paddingRight: 40 }} />
-            <span style={{ position: "absolute", right: 10, top: 9, fontSize: 13, color: "var(--muted)" }}>€/h</span>
+            <span style={{ position: "absolute", right: 10, top: 9, fontSize: 14, color: "var(--muted)" }}>€/h</span>
           </label>
           <button onClick={() => setSaetze(s => ({ ...s, lohnsaetze: s.lohnsaetze.filter((_, j) => j !== i) }))} aria-label="Lohngruppe entfernen"
             style={{ ...leise, width: 28, padding: 0, justifyContent: "center", color: "var(--muted)" }}><X size={16} strokeWidth={1.5} /></button>
@@ -326,9 +326,9 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
         {!istDesktop && <button onClick={() => waehlen(null)} style={{ ...leise, paddingLeft: 0, marginBottom: 8 }}><ArrowLeft size={16} strokeWidth={1.5} /> Alle Regieberichte</button>}
         <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
           <div style={{ fontSize: 18, fontWeight: 500 }}>Regiebericht <span style={zahl}>{b.nummer}</span></div>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text2)" }}><Punkt stand={st.stand} />{st.text}</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, color: "var(--text2)" }}><Punkt stand={st.stand} />{st.text}</span>
         </div>
-        {b.status === "beanstandet" && b.beanstandung && <div style={{ marginTop: 8, fontSize: 13, color: "var(--red)" }}>Beanstandet: {b.beanstandung}</div>}
+        {b.status === "beanstandet" && b.beanstandung && <div style={{ marginTop: 8, fontSize: 14, color: "var(--red)" }}>Beanstandet: {b.beanstandung}</div>}
 
         <div style={{ display: "grid", gridTemplateColumns: "140px 1fr", gap: 8, marginTop: 16 }}>
           <div><label style={label}>Datum</label><input type="date" value={b.datum} disabled={gesperrt} onChange={e => aendern({ datum: e.target.value })} style={{ ...feld, ...zahl, padding: "0 8px" }} /></div>
@@ -424,7 +424,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
           <div style={abschnitt}>
             <div style={titel}>Unterschrift Auftraggeber</div>
             {b.unterschrift.bild && <img src={b.unterschrift.bild} alt={`Unterschrift ${b.unterschrift.name}`} style={{ height: 56, background: "#fff", borderRadius: 6, border: "1px solid var(--border)" }} />}
-            <div style={{ fontSize: 13, color: "var(--text2)", marginTop: 4 }}>{b.unterschrift.name}, {new Date(b.unterschrift.am).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}{b.unterschrift.per === "link" ? ", über den Link" : ""}</div>
+            <div style={{ fontSize: 14, color: "var(--text2)", marginTop: 4 }}>{b.unterschrift.name}, {new Date(b.unterschrift.am).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}{b.unterschrift.per === "link" ? ", über den Link" : ""}</div>
           </div>
         )}
 
@@ -444,7 +444,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
                   style={{ ...leise, marginLeft: "auto" }}>Zurückziehen</button>
               )}
             </div>
-            <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8 }}>Der Auftraggeber braucht kein Konto. Zum Ändern den Link zurückziehen</div>
+            <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 8 }}>Der Auftraggeber braucht kein Konto. Zum Ändern den Link zurückziehen</div>
           </div>
         )}
 
@@ -485,7 +485,7 @@ export function RegieView({ projekt, api, geraete = [], grundlagen, kolonnen = [
             <button onClick={async () => { if (window.confirm(`Regiebericht ${b.nummer} löschen?`) && await loeschen(b.id)) setAuswahlId(null); }} style={{ ...leise, marginLeft: "auto", color: "var(--muted)" }}>Löschen</button>
           )}
         </div>
-        {meldung && <div style={{ marginTop: 8, fontSize: 13, color: "var(--text2)" }}>{meldung}</div>}
+        {meldung && <div style={{ marginTop: 8, fontSize: 14, color: "var(--text2)" }}>{meldung}</div>}
       </div>
     );
   })();

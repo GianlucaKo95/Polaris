@@ -12,6 +12,7 @@
 //  3. Android-Zurück-Taste: erst Blätter/Unterseiten schließen (über den
 //     Verlauf, wie im Browser), auf der Startseite die App in den
 //     Hintergrund legen statt sie zu beenden.
+import { registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -154,4 +155,25 @@ export async function nativEinrichten() {
   downloadsAbfangen();
   if (plattform() === "android") zurueckTaste();
   await diktatEinrichten();
+}
+
+// ── Abschrift fertiger Sprachnachrichten (2.58) ──────────────────────────
+// iOS: native Erweiterung PolarisSprache (ios/App/App/SceneDelegate.swift),
+// Spracherkennung des Geräts auf der Audiodatei. Nach höchstens 20 Sekunden
+// oder bei einem Fehler kommt "" zurück; die Nachricht geht dann ohne Abschrift.
+const Sprache = registerPlugin("PolarisSprache");
+export async function abschriftAusAudio(blob, typ = "") {
+  if (!istNativ() || !blob?.size || blob.size > 15 * 1024 * 1024) return "";
+  const daten = await new Promise((ok, nein) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1] || "");
+    r.onerror = nein;
+    r.readAsDataURL(blob);
+  }).catch(() => "");
+  if (!daten) return "";
+  const zeit = new Promise(ok => setTimeout(() => ok({ text: "" }), 20000));
+  try {
+    const r = await Promise.race([Sprache.abschrift({ daten, typ: typ || blob.type || "" }), zeit]);
+    return String(r?.text || "").trim();
+  } catch { return ""; }
 }

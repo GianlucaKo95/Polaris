@@ -20,7 +20,7 @@ const KACHELN = {
   administrator:     ["chat", "aufgaben", "tagebuch", "plaene", "dashboard", "gantt"],
 };
 const GRUPPEN = [
-  ["Dokumentation", ["tagebuch", "aufgaben", "regie", "besprechungen", "berichte", "checklisten", "abschluss"]],
+  ["Dokumentation", ["tagebuch", "aufgaben", "regie", "schreiben", "besprechungen", "berichte", "checklisten", "abschluss"]],
   ["Material und Geräte", ["wareneingang", "abschnitte", "geraete"]],
   ["Zahlen und Planung", ["dashboard", "gantt", "kolonnen", "stunden", "leistung", "planung", "angebot", "simulation"]],
   ["Sicherheit und Zeit", ["sicherheit", "stempeln", "wetter"]],

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { zurueckAbfangen } from "../lib/zurueck.js";
 import { createPortal } from "react-dom";
 import { ClipboardList, X, CircleCheckBig, ChevronLeft, ChartColumn, FileText, Settings, Plus, Sparkles, TriangleAlert, Upload, Download, MessageSquareText } from "lucide-react";
 import { AUFGABEN_TYPEN } from "../config/konstanten.js";
@@ -600,6 +601,10 @@ export function AngebotEditor({ angebot, onSave, onClose, aufgaben, einheitsprei
     return () => window.removeEventListener("keydown", taste);
   });
   const schliessen = async () => { if (await verlassenBestaetigen()) onClose(); };
+  // Handy: der Zurück-Pfeil im Kopf der App schließt zuerst den Editor (mit Rückfrage bei Ungespeichertem)
+  const schliessenRef = useRef(schliessen);
+  schliessenRef.current = schliessen;
+  useEffect(() => (istDesktop ? undefined : zurueckAbfangen(() => schliessenRef.current())), [istDesktop]);
   const speicherStatus = speicherFehler ? <span role="alert" style={{ color:"var(--red)" }}>{speicherFehler}</span>
     : speichertLaedt ? "Speichert …"
     : geaendert ? <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:3, background:"var(--akzent)" }} />Nicht gespeichert</span>
@@ -1348,13 +1353,10 @@ ${anschreibenHtml(a.anschreiben, escapeHtml).nachSummen}
   return (
     <div>
       {aufmassOverlay}
-      {/* Kopf (Handy): Zurück, Titel, Export als ein Knopf mit kleinem Menü — auf dem Desktop steht der Kopf im Inhalt */}
+      {/* Kopf (Handy): Titel und Export als ein Knopf mit kleinem Menü (Zurück übernimmt der Kopf der App, lib/zurueck.js) — auf dem Desktop steht der Kopf im Inhalt */}
       {!istDesktop && (
-      <div style={{ background:"var(--surface)", padding:"8px 8px 8px 4px", borderBottom:"1px solid var(--border)", position:"sticky", top:0, zIndex:10 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:4 }}>
-          <button onClick={schliessen} aria-label="Angebot schließen"
-            style={{ width:44, height:44, flexShrink:0, background:"none", border:"none", color:"var(--text)", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
-            <ChevronLeft size={22} strokeWidth={1.5} /></button>
+      <div style={{ background:"var(--surface)", padding:"8px 8px 8px 16px", borderBottom:"1px solid var(--border)", position:"sticky", top:0, zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           <div style={{ flex:1, minWidth:0, color:"var(--text)", fontWeight:500, fontSize:16, lineHeight:"20px",
             display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{a.titel}</div>
           <button onClick={() => setExportOffen(o => !o)} aria-expanded={exportOffen} aria-label="Exportieren"

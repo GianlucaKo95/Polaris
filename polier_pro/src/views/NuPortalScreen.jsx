@@ -121,7 +121,7 @@ export function NuPortalScreen({ token }) {
 
     <Nachrichten token={token} firmaName={daten.firma?.name} />
 
-    <footer style={{ fontSize: 13, color: "var(--muted)", lineHeight: "18px" }}>
+    <footer style={{ fontSize: 14, color: "var(--muted)", lineHeight: "18px" }}>
       Fragen zur Baustelle: {[daten.firma?.name, daten.firma?.telefon, daten.firma?.email].filter(Boolean).join(" · ")}
     </footer>
 
@@ -249,7 +249,7 @@ function Nachrichten({ token, firmaName }) {
     <section aria-label="Nachrichten" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
       <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
         <div style={{ fontSize: 16, fontWeight: 500 }}>Nachrichten</div>
-        <div style={{ fontSize: 13, color: "var(--text2)" }}>Direkt an Polier und Bauleitung von {firmaName || "Ihrem Auftraggeber"}.</div>
+        <div style={{ fontSize: 14, color: "var(--text2)" }}>Direkt an Polier und Bauleitung von {firmaName || "Ihrem Auftraggeber"}.</div>
       </div>
       <div ref={box} role="log" aria-live="polite" style={{ maxHeight: 360, overflowY: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
         {liste === null && <div style={{ fontSize: 14, color: "var(--text2)" }}>Wird geladen …</div>}

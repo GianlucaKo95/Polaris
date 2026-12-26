@@ -1,3 +1,4 @@
+import { LaserGeraet } from "../components/LaserGeraet.jsx";
 import { useState, useEffect } from "react";
 import { MapPin, Landmark, Send, Clock, CircleCheckBig, Ban, Lock, LockOpen } from "lucide-react";
 import { sbFetch } from "../lib/supabase.js";
@@ -175,7 +176,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
           borderRadius:12, padding:"12px 16px", marginBottom:16, cursor:"pointer" }}>
           <input type="checkbox" checked={mailAn} onChange={e => mailUmschalten(e.target.checked)} style={{ marginTop:4 }} />
           <span>
-            <span style={{ display:"block", color:"var(--text)", fontWeight: 600, fontSize:13 }}>Erinnerungen per E-Mail</span>
+            <span style={{ display:"block", color:"var(--text)", fontWeight: 600, fontSize: 14 }}>Erinnerungen per E-Mail</span>
             <span style={{ display:"block", color:"var(--muted)", fontSize:12, marginTop:2 }}>
               Fällige Fristen, Bürgschaften, Geräteprüfungen und Regieberichte, sofern die Firma die Erinnerung eingeschaltet hat
             </span>
@@ -188,7 +189,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
       <div style={{ background:"var(--surface)", border:"1px solid var(--border)",
         borderRadius:12, padding:"12px 16px", marginBottom:16 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13,
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize: 14,
             display:"flex", alignItems:"center", gap:8 }}>
             {pinAktiv ? <Lock size={14} /> : <LockOpen size={14} />} App-Sperre
           </div>
@@ -261,7 +262,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
         <div style={{ background:"var(--ybg)", border:"1.5px solid var(--yellow)",
           borderRadius:12, padding:"12px 16px", marginBottom:16 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-            <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize:13,
+            <div style={{ color:"var(--ydark)", fontWeight: 600, fontSize: 14,
               display:"flex", alignItems:"center", gap:8 }}>
               <Clock size={14} /> Änderungsanfrage ausstehend
             </div>
@@ -285,7 +286,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
       {/* Formular */}
       <fieldset disabled={!!offeneAnfrage || senden}
         style={{ border:"none", padding:0, margin:0, opacity: offeneAnfrage ? 0.5 : 1 }}>
-        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize: 14, marginBottom:8,
           display:"flex", alignItems:"center", gap:8 }}>
           <MapPin size={14} /> Adresse
         </div>
@@ -307,7 +308,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
           </div>
         </div>
 
-        <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8,
+        <div style={{ color:"var(--text)", fontWeight: 600, fontSize: 14, marginBottom:8,
           display:"flex", alignItems:"center", gap:8 }}>
           <Landmark size={14} /> Bankverbindung
         </div>
@@ -365,6 +366,7 @@ export function MeinProfilView({ profil, session, onProfilAktualisiert, pinPflic
           })}
         </div>
       )}
+      <LaserGeraet />
     </div>
   );
 }

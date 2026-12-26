@@ -247,7 +247,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
           {istDesktop && <button onClick={() => setOpen(true)}
             className="desk-knopf-auto"
             style={{ background: "var(--yellow)", color:"#1C2027", border:"none",
-              padding:"8px 16px", fontWeight: istDesktop ? 500 : 700, cursor:"pointer", fontSize:13,
+              padding:"8px 16px", fontWeight: istDesktop ? 500 : 700, cursor:"pointer", fontSize: 14,
               alignItems:"center", gap:8 }}>
             <Plus size={16} strokeWidth={1.5} /> Bericht
           </button>}
@@ -262,20 +262,20 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
       )}
       {istDesktop && berichte.length > 0 && (
         <div className="listen-gruppe">
-          <div aria-hidden="true" style={{ display:"grid", gridTemplateColumns: TAGEBUCH_SPALTEN, gap:16, fontSize:13, color:"var(--text2)" }}>
+          <div aria-hidden="true" style={{ display:"grid", gridTemplateColumns: TAGEBUCH_SPALTEN, gap:16, fontSize: 14, color:"var(--text2)" }}>
             <span>Datum</span><span>Tätigkeit</span><span>Wetter</span><span style={{ textAlign:"right" }}>Personen</span><span /><span />
           </div>
           {berichte.map(mitCl).map((b, i) => (
             <div key={i} onClick={() => setDetail(b)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setDetail(b); }}
               style={{ display:"grid", gridTemplateColumns: TAGEBUCH_SPALTEN, gap:16, alignItems:"center", cursor:"pointer" }}>
-              <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13 }}>{datumDe(b.datumRaw || b.datum)}</span>
+              <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize: 14 }}>{datumDe(b.datumRaw || b.datum)}</span>
               <span style={{ minWidth:0 }}>
                 <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{b.taetigkeit || "–"}</span>
                 {b.maengel > 0 && <span style={{ fontSize:12, color:"var(--red)" }}>{b.maengel} Mängel</span>}
                 {b._checklisten?.length > 0 && <span style={{ fontSize:12, color:"var(--text2)", marginLeft: b.maengel > 0 ? 8 : 0 }}>{b._checklisten.length} {b._checklisten.length === 1 ? "Checkliste" : "Checklisten"}</span>}
               </span>
               <span style={{ color:"var(--text2)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{b.wetter || "–"}</span>
-              <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:13, color:"var(--text2)", textAlign:"right" }}>{b.arbeiter || "–"}</span>
+              <span className="num" style={{ fontFamily:"var(--font-zahl)", fontSize: 14, color:"var(--text2)", textAlign:"right" }}>{b.arbeiter || "–"}</span>
               <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontSize:12, color:"var(--muted)" }}>
                 {b.bilder?.length > 0 && <><Camera size={14} strokeWidth={1.5} />{b.bilder.length}</>}
               </span>
@@ -385,7 +385,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
               <div key={k} style={{ marginBottom:12 }}>
                 <div style={{ color: "var(--muted)", fontSize:12, marginBottom:4 }}>{k}</div>
                 <div style={{ background: "var(--border)", borderRadius:8, padding:"8px 12px",
-                  color: "var(--text2)", fontSize:13, lineHeight:1.5 }}>{v}</div>
+                  color: "var(--text2)", fontSize: 14, lineHeight:1.5 }}>{v}</div>
               </div>
             ))}
 
@@ -419,7 +419,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
                         </div>
                       )}
                       {m.beschreibung && (
-                        <div style={{ color: "var(--text2)", fontSize:13, marginTop:4, lineHeight:1.4 }}>
+                        <div style={{ color: "var(--text2)", fontSize: 14, marginTop:4, lineHeight:1.4 }}>
                           {m.beschreibung}
                         </div>
                       )}
@@ -440,7 +440,7 @@ export function TagesbuchView({ berichte, setBerichte, sbConnected, projekt, eig
             {/* Bilder Galerie */}
             {detail._checklisten?.length > 0 && (
               <div style={{ marginBottom:12 }}>
-                <div style={{ color:"var(--text2)", fontSize:13, fontWeight:500, marginBottom:8 }}>Checklisten ({detail._checklisten.length})</div>
+                <div style={{ color:"var(--text2)", fontSize: 14, fontWeight:500, marginBottom:8 }}>Checklisten ({detail._checklisten.length})</div>
                 {detail._checklisten.map(c => (
                   <div key={c.id} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px", borderRadius:8, background:"var(--surface2)", marginBottom:8, fontSize:14, lineHeight:"20px" }}>
                     <ClipboardCheck size={16} strokeWidth={1.5} color="var(--text2)" style={{ flexShrink:0 }} />

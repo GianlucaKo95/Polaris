@@ -705,3 +705,83 @@ Antworte NUR mit JSON ohne Markdown: { "punkte": [ { "art": "...", "text": "..."
     })).filter(p => p.text);
   } catch { throw new Error("Das Diktat konnte nicht gegliedert werden. Bitte die Punkte von Hand eintragen."); }
 }
+
+// ── Sprache zu Mangel (2.58) ────────────────────────────────────────────────
+// Freies Diktat eines Mangels („im Treppenhaus B ein Riss in der Wand, ca.
+// 30 cm, war der Rohbau, bis Freitag beheben“) → Felder des Mangel-Formulars.
+// Liegt ein Foto vor, sieht die KI es mit. Unsicheres bleibt leer.
+export async function kiMangelAusDiktat(text, { namen = [], foto = null } = {}, session) {
+  const heute = new Date().toLocaleDateString("sv-SE");
+  const prompt = `Du bist Bauleiter und machst aus dem gesprochenen Diktat eines Poliers einen Mangel für die Mängelliste. Heute ist ${heute}.
+
+Regeln:
+- Nur übernehmen, was gesagt wurde (und, falls ein Foto dabei ist, was darauf eindeutig zu sehen ist). Nichts erfinden.
+- "titel": kurz und fachlich, mit Ort, falls genannt (z. B. "Riss in Wand Treppenhaus B, ca. 30 cm").
+- "beschreibung": sauber formulierte Beschreibung in 1 bis 3 Sätzen, mit Ort, Maßen und Umständen aus dem Diktat.
+- "verursacher": Gewerk oder Firma, die den Mangel verursacht hat, nur wenn genannt.
+- "zustaendig": wer ihn beheben soll, nur wenn genannt; bekannte Namen: ${namen.slice(0, 40).join(", ") || "keine"}. Sonst leer.
+- "prioritaet": niedrig, mittel, hoch oder kritisch. Gefahr für Personen oder Folgeschäden: kritisch. Sonst nach Gesagtem, im Zweifel mittel.
+- "frist": nur wenn ein Termin genannt wurde, als JJJJ-MM-TT (relative Angaben wie "bis Freitag" ab heute umrechnen), sonst leer.
+
+Diktat:
+"""
+${String(text || "").slice(0, 6000)}
+"""
+
+Antworte NUR mit JSON ohne Markdown: { "titel": "", "beschreibung": "", "verursacher": "", "zustaendig": "", "prioritaet": "", "frist": "" }`;
+  const treffer = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(foto || "");
+  const content = treffer
+    ? [{ type: "image", source: { type: "base64", media_type: treffer[1], data: treffer[2] } }, { type: "text", text: prompt }]
+    : prompt;
+  const data = await rufeKiProxyAuf({ messages: [{ role: "user", content }], maxTokens: 800 }, session,
+    "Bitte den Mangel noch einmal anders beschreiben oder die Felder von Hand ausfüllen.");
+  const t = data.content?.find(b => b.type === "text")?.text || "{}";
+  try {
+    const r = JSON.parse(t.replace(/```json|```/g, "").trim());
+    return {
+      titel: String(r.titel || "").slice(0, 200),
+      beschreibung: String(r.beschreibung || "").slice(0, 3000),
+      verursacher: String(r.verursacher || "").slice(0, 120),
+      zustaendig: String(r.zustaendig || "").slice(0, 120),
+      prioritaet: GUELTIGE_MANGEL_PRIO.includes(r.prioritaet) ? r.prioritaet : "mittel",
+      frist: /^\d{4}-\d{2}-\d{2}$/.test(r.frist || "") ? r.frist : "",
+    };
+  } catch { throw new Error("Das Diktat konnte nicht ausgewertet werden. Bitte die Felder von Hand ausfüllen."); }
+}
+
+// ── Bedenken und Behinderung von der Baustelle (2.58) ───────────────────────
+// Diktat → Felder der Bedenkenanmeldung (§ 4 Abs. 3 VOB/B) bzw.
+// Behinderungsanzeige (§ 6 Abs. 1 VOB/B), wie in lib/kalk/schriftverkehr.js.
+export async function kiSchreibenAusDiktat(art, text, session) {
+  const heute = new Date().toLocaleDateString("sv-SE");
+  const felder = art === "bedenken"
+    ? `"leistung": betroffene Leistung oder Position, "bedenken": was ist bedenklich und warum (gegen Art der Ausführung, gelieferte Stoffe oder Bauteile oder Vorleistungen anderer), "folgen": mögliche Folgen, wenn so ausgeführt wird, "vorschlag": Vorschlag zur Abhilfe`
+    : `"ursache": Ursache der Behinderung, "seit": seit wann behindert als JJJJ-MM-TT, "auswirkung": betroffene Arbeiten und Auswirkungen, "dauer": voraussichtliche Dauer, "massnahmen": was der Auftraggeber tun muss oder was wir vorschlagen`;
+  const prompt = `Du formulierst für eine Baufirma aus dem gesprochenen Diktat eines Poliers die Angaben für eine ${art === "bedenken" ? "Bedenkenanmeldung nach § 4 Abs. 3 VOB/B" : "Behinderungsanzeige nach § 6 Abs. 1 VOB/B"}. Heute ist ${heute}.
+
+Regeln:
+- Sachlich und klar formulieren, wie in einem Schreiben an den Auftraggeber, aber ohne Anrede und Grußformel.
+- Nur verwenden, was gesagt wurde. Nichts erfinden, keine Rechtsfolgen ausmalen. Was nicht gesagt wurde, bleibt leer.
+- Relative Datumsangaben ("seit gestern") ab heute umrechnen.
+- "betreff": kurzer Betreff (z. B. "Bedenken gegen Abdichtung Bodenplatte Achse 3").
+
+Felder: ${felder}.
+
+Diktat:
+"""
+${String(text || "").slice(0, 6000)}
+"""
+
+Antworte NUR mit JSON ohne Markdown, nur mit diesen Schlüsseln und "betreff".`;
+  const data = await rufeKiProxyAuf({ messages: [{ role: "user", content: prompt }], maxTokens: 1200 }, session,
+    "Bitte noch einmal anders formulieren oder die Felder von Hand ausfüllen.");
+  const t = data.content?.find(b => b.type === "text")?.text || "{}";
+  const erlaubt = art === "bedenken" ? ["leistung", "bedenken", "folgen", "vorschlag"] : ["ursache", "seit", "auswirkung", "dauer", "massnahmen"];
+  try {
+    const r = JSON.parse(t.replace(/```json|```/g, "").trim());
+    const aus = { betreff: String(r.betreff || "").slice(0, 200) };
+    for (const k of erlaubt) aus[k] = String(r[k] || "").slice(0, 4000);
+    if (aus.seit && !/^\d{4}-\d{2}-\d{2}$/.test(aus.seit)) aus.seit = "";
+    return aus;
+  } catch { throw new Error("Das Diktat konnte nicht ausgewertet werden. Bitte die Felder von Hand ausfüllen."); }
+}

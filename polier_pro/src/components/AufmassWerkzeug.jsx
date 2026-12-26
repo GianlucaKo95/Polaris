@@ -294,7 +294,7 @@ export function AufmassWerkzeug({ ziel = {}, initial = null, session, onUeberneh
                   <button onClick={() => loeschen(z.id)} aria-label="Zeile löschen" style={{ ...knopf(), width: 30, padding: 0, justifyContent: "center", color: "var(--text2)" }}><Trash2 size={14} strokeWidth={1.5} /></button>
                 </div>
                 <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
-                  <input value={z.formel} onChange={e => aendern(z.id, { formel: e.target.value })} aria-label="Formel" style={{ ...feld, ...zahl, flex: 1, minWidth: 0 }} />
+                  <input data-laser="anhaengen" value={z.formel} onChange={e => aendern(z.id, { formel: e.target.value })} aria-label="Formel" style={{ ...feld, ...zahl, flex: 1, minWidth: 0 }} />
                   <span style={{ ...zahl, width: 76, textAlign: "right", fontSize: 14, color: z.abzug ? "var(--text2)" : "var(--text)" }}>{z.abzug ? "−" : ""}{zahlDe(z.menge, 3)}</span>
                   <select value={z.einheit} onChange={e => aendern(z.id, { einheit: e.target.value })} aria-label="Einheit" style={{ ...feld, width: 62 }}>
                     {["m", "m²", "m³", "Stk"].map(e => <option key={e}>{e}</option>)}

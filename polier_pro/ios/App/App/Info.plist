@@ -40,10 +40,12 @@
 	<string>Polaris braucht den Standort, um Stempelungen (Ein-/Ausstempeln) mit dem Einsatzort zu verknüpfen.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Polaris braucht die Kamera, um Baustellenfotos für Tagesberichte und Mängel aufzunehmen.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Polaris verbindet sich mit deinem Lasermessgerät (Bosch GLM, Leica DISTO) und trägt Messwerte direkt ins Aufmaß ein.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Polaris braucht das Mikrofon für Diktat und Sprachnachrichten im Baustellen-Chat.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Polaris wandelt dein Diktat für Tagesberichte, Mängel und Regieberichte in Text um.</string>
+	<string>Polaris wandelt dein Diktat für Tagesberichte, Mängel und Regieberichte sowie Sprachnachrichten im Baustellen-Chat in Text um.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Polaris braucht Zugriff auf Fotos, um bestehende Bilder zu Tagesberichten und Mängeln hinzuzufügen.</string>
 	<key>UIApplicationSceneManifest</key>

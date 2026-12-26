@@ -237,7 +237,7 @@ function AufmassBereich({ speicher, projekt, auftrag, darf, sd, kiAktiv, onFehle
                   <td><input className="am-feld" value={z.blatt || ""} disabled={!darf} onChange={e => aendern(z, { blatt: e.target.value })} aria-label="Blatt" /></td>
                   <td><input className="am-feld" value={z.ort || ""} disabled={!darf} onChange={e => aendern(z, { ort: e.target.value })} aria-label="Ort" /></td>
                   <td><input className="am-feld" value={z.bezeichnung || ""} disabled={!darf} onChange={e => aendern(z, { bezeichnung: e.target.value })} aria-label="Bezeichnung" /></td>
-                  <td><input className="am-feld kb-zahl" value={z.formel || ""} disabled={!darf} aria-label="Rechenansatz" aria-invalid={!!formelFehler(z)} title={formelFehler(z) || ""}
+                  <td><input className="am-feld kb-zahl" data-laser="anhaengen" value={z.formel || ""} disabled={!darf} aria-label="Rechenansatz" aria-invalid={!!formelFehler(z)} title={formelFehler(z) || ""}
                     onChange={e => aendern(z, { formel: e.target.value })} autoFocus={i === aktivZeilen.length - 1 && !z.formel}
                     onKeyDown={e => { if (e.key === "Enter" && darf) { e.preventDefault(); neu(); } }} /></td>
                   <td className="r kb-zahl" style={{ color: z.abzug ? "var(--red)" : undefined }}>{z.abzug ? "−" : ""}{mengeText(z.menge)}</td>

@@ -121,7 +121,7 @@ function PlanAnsicht({ projekt, session, stand, onSchliessen, onGeladen }) {
         <button onClick={onSchliessen} aria-label="Schließen" style={{ ...runder, border: "none", background: "none" }}><X size={24} strokeWidth={1.5} /></button>
         <div style={{ flexGrow: 1, minWidth: 0 }}>
           <div style={{ fontSize: 16, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{stand.nummer} {stand.titel}</div>
-          <div style={{ fontSize: 13, color: "var(--text2)" }}>{stand.index ? `Index ${stand.index}` : ""}{seiten > 1 ? ` · Seite ${seite} von ${seiten}` : ""}</div>
+          <div style={{ fontSize: 14, color: "var(--text2)" }}>{stand.index ? `Index ${stand.index}` : ""}{seiten > 1 ? ` · Seite ${seite} von ${seiten}` : ""}</div>
         </div>
       </div>
       <div style={{ flexGrow: 1, overflow: "auto", background: "var(--surface2)", WebkitOverflowScrolling: "touch" }}>

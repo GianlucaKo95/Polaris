@@ -4,7 +4,7 @@ import { Bell, LogOut, Plus, MapPin, Hash, TriangleAlert, LayoutGrid, Calculator
   CircleCheckBig, NotebookPen, Users, Clock, Ellipsis, ChevronRight, ChevronLeft,
   Building2, Calendar, Euro, CloudSun, ChartColumn, FileText, Settings,
   UserCog, RefreshCw, User, Sparkles, FlaskConical, Check, Palmtree, Archive,
-  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon, FileChartColumn, X } from "lucide-react";
+  ChartLine, Receipt, Landmark, Wallet, Database, Forklift, FileSignature, CalendarRange, ShieldCheck, Grid3x3, Truck, HardHat, Sun, Moon, CircleHelp, ClipboardCheck, MessagesSquare, Map as KarteIcon, FileChartColumn, X, ShieldAlert } from "lucide-react";
 import { useIstDesktop, setzeNurApp } from "./hooks/useIstDesktop.js";
 import { useGeraete } from "./hooks/useGeraete.js";
 import { useFirmaTabelle } from "./hooks/useFirmaTabelle.js";
@@ -16,6 +16,7 @@ import { AngeboteListeView } from "./views/AngeboteListeView.jsx";
 import { useTheme } from "./hooks/useTheme.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useBackButton } from "./hooks/useBackButton.js";
+import { zurueckAbgefangen } from "./lib/zurueck.js";
 import { DEFAULT_EINHEITSPREISE, DEFAULT_LV_VORLAGEN, ONBOARDING_KEY, ROLLEN, PROJEKTTYPEN, WEB_ROLLEN, NUR_WEB_TABS, VERWALTUNGS_TABS } from "./config/konstanten.js";
 import { usePWA } from "./hooks/usePWA.js";
 import { usePushNotifications } from "./hooks/usePushNotifications.js";
@@ -34,6 +35,7 @@ const PlanPortalScreen = lazy(() => import("./views/PlanPortalScreen.jsx").then(
 import { AngebotAkzeptierenScreen } from "./views/AngebotAkzeptierenScreen.jsx";
 import { RegistrierungScreen } from "./views/RegistrierungScreen.jsx";
 import { LoginScreen } from "./views/LoginScreen.jsx";
+import { SchreibenMeldenView } from "./views/SchreibenMeldenView.jsx";
 import { AppStart } from "./components/AppStart.jsx";
 import { PinSperreScreen } from "./views/PinSperreScreen.jsx";
 import { RollenBadge } from "./components/RollenBadge.jsx";
@@ -1383,6 +1385,7 @@ export default function PolierApp() {
     { id:"tagebuch",      label:"Tagebuch",    rollen:["administrator","geschaeftsfuehrer","bauleiter","polier"] },
     // Stundenlohnzettel nach § 15 VOB/B mit Unterschrift des AG (views/RegieView.jsx, lib/regie.js).
     { id:"regie",         label:"Regie",       rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
+    { id:"schreiben",     label:"Bedenken und Behinderung", rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     { id:"stempeln",      label:"Stempeln",    rollen:["administrator","polier","vorarbeiter","facharbeiter"] },
     { id:"stunden",       label:"Stunden",     rollen:["administrator","geschaeftsfuehrer","bauleiter","polier","vorarbeiter"] },
     // Monatliche Lohnvorerfassung für das Lohnbüro (views/LohnView.jsx).
@@ -1456,7 +1459,7 @@ export default function PolierApp() {
   const TAB_ICONS = { chat:MessagesSquare, plaene:KarteIcon, checklisten:ClipboardCheck, checklisten_vorlagen:ClipboardCheck, besprechungen:NotebookPen, berichte:FileChartColumn, dashboard:LayoutGrid, aufgaben:CircleCheckBig, tagebuch:NotebookPen,
     kolonnen:Users, stempeln:Clock, gantt:Calendar, kosten:Euro, wetter:CloudSun,
     stunden:ChartColumn, angebot:FileText, admin_params:Settings, nutzer:UserCog, firmen:Building2, profil:User, ki_frage:Sparkles, simulation:FlaskConical, abwesenheiten:Palmtree, abschluss:Archive,
-    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
+    leistung:ChartLine, rechnungen:Receipt, finanzen:Landmark, lohn:Wallet, geraete:Forklift, regie:FileSignature, schreiben:ShieldAlert, planung:CalendarRange, fristen:ShieldCheck, abschnitte:Grid3x3, wareneingang:Truck, arbeitsschutz:HardHat, sicherheit:HardHat };
 
   // Inhalt des aktiven Tabs — von der Handy-Ansicht und vom Desktop-Rahmen genutzt.
   function tabInhalt() {
@@ -1569,6 +1572,8 @@ export default function PolierApp() {
         {tab === "berichte" && projekt && <BerichteView key={projekt.id} projekt={projekt} aufgaben={felder} berichte={aktProjektBerichte} firma={firma} />}
         {tab === "checklisten_vorlagen" && <ChecklistenVorlagenView session={auth.session} firmaId={firma?.id} />}
         {tab === "plaene" && projekt && <PlaeneView key={projekt.id} projekt={projekt} session={auth.session} />}
+        {tab === "schreiben"     && <SchreibenMeldenView key={`${projekt?.id}-${startModus?.tab === "schreiben" ? startModus.modus : ""}`} projekt={projekt} session={auth.session}
+            startArt={startModus?.tab === "schreiben" ? startModus.modus : "bedenken"} onFertig={startEnde} />}
         {tab === "wareneingang"  && <WareneingangView key={projekt?.id} projekt={projekt} session={auth.session} firmaId={firma?.id} />}
         {tab === "sicherheit"    && <BaustelleArbeitsschutzView key={projekt?.id} projekt={projekt} kolonnen={kolonnen} api={asApi} rolle={aktiveRolle}
             nutzerName={[aktiveProfil?.vorname, aktiveProfil?.nachname].filter(Boolean).join(" ")} firmaName={eigeneFirma?.name || firma?.name || ""} />}
@@ -1782,7 +1787,7 @@ export default function PolierApp() {
       ? [["aufgaben:mangel", "Mangel melden", TriangleAlert], ["aufgaben:aufgabe", "Aufgabe anlegen", CircleCheckBig]]
       : [["aufgaben", "Aufgabe fertig melden", CircleCheckBig]]),
     ["tagebuch:neu", "Bautagebuch-Eintrag", NotebookPen],
-    ["regie:neu", "Regiebericht", FileSignature], ["angebot:nachtrag", "Nachtrag kalkulieren", Calculator],
+    ["regie:neu", "Regiebericht", FileSignature], ["angebot:nachtrag", "Nachtrag kalkulieren", Calculator], ["schreiben:bedenken", "Bedenken oder Behinderung melden", ShieldAlert],
     ["abschnitte", "Abschnitt fertig melden", Grid3x3],
     ["wareneingang", "Lieferung bestätigen", Truck], ["sicherheit", "Unterweisung oder Gefährdung", HardHat],
     ["stempeln", "Stempeluhr", Clock],
@@ -1915,7 +1920,7 @@ export default function PolierApp() {
   return (
     <div style={{ height: "100dvh", width: "100%", display: "flex", flexDirection: "column", overflow: "hidden",
       background: "var(--bg)", color: "var(--text)" }}>
-      {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => setUnterseite(null)} />}
+      {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => { if (!zurueckAbgefangen()) setUnterseite(null); }} />}
       <PlanGuard firma={firma} ressource="app" rolle={aktiveRolle} session={auth.session}>
         <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: unterseite === "chat" ? "hidden" : "auto", WebkitOverflowScrolling: "touch",
           overscrollBehaviorY: "contain", padding: unterseite === "chat" ? 0 : unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>

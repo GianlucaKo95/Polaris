@@ -10,7 +10,8 @@ import { AufgabenKommentare } from "../components/AufgabenKommentare.jsx";
 import { NuZuweisung } from "../components/NuZuweisung.jsx";
 import { MangelPlanRegister } from "../components/MangelPlanRegister.jsx";
 import { sbAufgabeSpeichern } from "../lib/supabase.js";
-import { kiMangelAusFoto } from "../lib/ai.js";
+import { kiMangelAusFoto, kiMangelAusDiktat } from "../lib/ai.js";
+import { Einsprechen } from "../components/Einsprechen.jsx";
 import { useFormularSchutz } from "../hooks/useUngespeichert.js";
 
 const zugangName = a => a?._nu_name || "";
@@ -86,6 +87,31 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
       }));
     } catch (err) {
       setKiMangelFehler(err.message || "KI-Anfrage fehlgeschlagen.");
+    } finally {
+      setKiMangelLaedt(false);
+    }
+  }
+
+  // Sprache zu Mangel: frei eingesprochen, die KI füllt die Felder (mit dem
+  // letzten Foto, falls schon eins da ist). Bereits Eingetragenes bleibt,
+  // wo die KI nichts erkannt hat.
+  async function mangelAusDiktat(text) {
+    setKiMangelLaedt(true); setKiMangelFehler("");
+    try {
+      const namen = (kolonnen || []).map(k => k.name).filter(Boolean);
+      const r = await kiMangelAusDiktat(text, { namen, foto: a.fotos?.[a.fotos.length - 1] || null }, session);
+      setA(p => ({
+        ...p,
+        titel: r.titel || p.titel,
+        beschreibung: r.beschreibung || p.beschreibung,
+        mangel_verursacher: r.verursacher || p.mangel_verursacher,
+        zustaendig: r.zustaendig || p.zustaendig,
+        prioritaet: r.prioritaet || p.prioritaet,
+        faellig_am: r.frist || p.faellig_am,
+      }));
+    } catch (err) {
+      setKiMangelFehler(err.message || "Die Auswertung hat nicht geklappt.");
+      setA(p => ({ ...p, beschreibung: [p.beschreibung, text].filter(Boolean).join(" ") }));
     } finally {
       setKiMangelLaedt(false);
     }
@@ -168,6 +194,15 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
         )}
 
         <div style={nurLesen ? { pointerEvents:"none", opacity:0.75 } : undefined}>
+        {/* Sprache zu Mangel: einsprechen statt tippen, füllt Titel, Beschreibung, Verursacher, Zuständig, Priorität und Frist */}
+        {a.ist_mangel && !nurLesen && (
+          <div style={{ marginBottom:16 }}>
+            <Einsprechen titel="Mangel einsprechen" laedt={kiMangelLaedt} laedtText="Mangel wird ausgefüllt"
+              hinweis="Sag, wo der Mangel ist, was du siehst, wer ihn verursacht hat und bis wann er behoben sein muss. Die Felder füllen sich dann von selbst."
+              onFertig={mangelAusDiktat} />
+            {kiMangelFehler && <div role="alert" style={{ marginTop:8, fontSize: 14, color:"var(--red)" }}>{kiMangelFehler}</div>}
+          </div>
+        )}
 
         {/* Typ */}
         <div style={{ marginBottom:12 }}>
@@ -328,7 +363,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
             placeholder="Details zur Aufgabe…"
             style={{ width:"100%", background:"var(--surface2)", color:"var(--text)",
               border:"1.5px solid var(--border)", borderRadius:10, padding:12,
-              fontSize:13, resize:"none", boxSizing:"border-box", fontFamily:"inherit" }} />
+              fontSize: 14, resize:"none", boxSizing:"border-box", fontFamily:"inherit" }} />
         </div>
 
         {/* Zusatzfelder (m²/Sorte) — bei Beton-Projekten nur für Betonage-
@@ -385,7 +420,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
                 style={{ width:"100%", background: a.fotos?.length ? "var(--red)" : "var(--surface2)",
                   color: a.fotos?.length ? "#fff" : "var(--muted)",
                   border:"none", borderRadius:10, padding:12, fontWeight: 600,
-                  cursor: a.fotos?.length && !kiMangelLaedt ? "pointer" : "default", fontSize:13,
+                  cursor: a.fotos?.length && !kiMangelLaedt ? "pointer" : "default", fontSize: 14,
                   fontFamily:"inherit", display:"flex", alignItems:"center",
                   justifyContent:"center", gap:8 }}>
                 {kiMangelLaedt ? <><Spinner size={13} /> Analysiere Foto…</> : <><Camera size={16} strokeWidth={1.5} /> Vorschlag aus Foto</>}
@@ -516,7 +551,7 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
         {a.status === "zur_pruefung" && (
           <div style={{ background:"var(--bbg)", border:"1px solid var(--blue)", borderRadius:12,
             padding:12, marginBottom:12 }}>
-            <div style={{ color:"var(--blue)", fontWeight: 600, fontSize:13, marginBottom: darfEntscheiden ? 8 : 0 }}>
+            <div style={{ color:"var(--blue)", fontWeight: 600, fontSize: 14, marginBottom: darfEntscheiden ? 8 : 0 }}>
               Wartet auf Bestätigung
               {a.ist_mangel && !a.behebung_fotos?.length && (
                 <span style={{ display:"block", color:"var(--red)", fontWeight:600, marginTop:4, fontSize:12 }}>
@@ -528,12 +563,12 @@ export function AufgabenFormular({ initial, kolonnen, alleAufgaben = [], onSave,
               <div style={{ display:"flex", gap:12 }}>
                 <button onClick={() => entscheiden(false)}
                   style={{ flex:1, background:"var(--red)", color:"#fff", border:"none",
-                    padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize:13 }}>
+                    padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize: 14 }}>
                   <X size={16} strokeWidth={1.5} /> Ablehnen
                 </button>
                 <button onClick={() => entscheiden(true)}
                   style={{ flex:1, background:"var(--green)", color:"#fff", border:"none",
-                    padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize:13 }}>
+                    padding:12, fontWeight: 600, cursor:"pointer", fontFamily:"inherit", fontSize: 14 }}>
                   <Check size={16} strokeWidth={1.5} /> Bestätigen
                 </button>
               </div>

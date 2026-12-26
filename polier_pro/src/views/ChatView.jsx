@@ -10,6 +10,7 @@ import { nachrichtenLaden, nachrichtSenden, nachrichtAusblenden, chatAbonnieren,
 import { nuZugaengeLaden } from "../lib/nachunternehmer.js";
 import { istWartend } from "../lib/offline.js";
 import { istNativ } from "../lib/plattform.js";
+import { abschriftAusAudio } from "../lib/nativ.js";
 
 const LEITUNG = ["geschaeftsfuehrer", "bauleiter", "polier"];
 const uhr = iso => (iso ? new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "");
@@ -114,10 +115,10 @@ function AudioNachricht({ audio, session, eigen }) {
         <span style={{ flexGrow: 1, height: 4, borderRadius: 2, background: eigen ? "rgba(255,255,255,0.3)" : "var(--surface2)", position: "relative", overflow: "hidden" }}>
           <span style={{ position: "absolute", inset: 0, width: `${dauer ? Math.min(100, pos / dauer * 100) : 0}%`, background: eigen ? "var(--surface)" : "var(--text)" }} />
         </span>
-        <span className="num" style={{ fontSize: 13, opacity: 0.8, flexShrink: 0 }}>{dauerText(spielt || pos ? pos : dauer)}</span>
+        <span className="num" style={{ fontSize: 14, opacity: 0.8, flexShrink: 0 }}>{dauerText(spielt || pos ? pos : dauer)}</span>
       </span>
       {audio.abschrift && <span style={{ fontSize: 14, lineHeight: "20px", opacity: 0.85, fontStyle: "normal" }}>„{audio.abschrift}“</span>}
-      {fehler && <span style={{ fontSize: 13, color: eigen ? "inherit" : "var(--red)" }}>{fehler}</span>}
+      {fehler && <span style={{ fontSize: 14, color: eigen ? "inherit" : "var(--red)" }}>{fehler}</span>}
       <audio ref={el} preload="none" onPlay={() => setSpielt(true)} onPause={() => setSpielt(false)}
         onEnded={() => { setSpielt(false); setPos(0); }} onTimeUpdate={e => setPos(e.currentTarget.currentTime)} style={{ display: "none" }} />
     </span>
@@ -191,6 +192,8 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
     if (!a) return;
     setSendet(true); setFehler("");
     try {
+      // iPhone: Abschrift nach der Aufnahme auf dem Gerät (während der Aufnahme belegt sie das Mikrofon)
+      if (!a.abschrift && istNativ()) a.abschrift = await abschriftAusAudio(a.blob, a.blob.type);
       const { pfad, typ } = await sprachnachrichtHochladen(a.blob, { firmaId: firmaId ?? profil?.firma_id, projektId: projekt.id }, session);
       const n = await nachrichtSenden({ projektId: projekt.id, text: "", audio: { pfad, typ, dauer: a.dauer, abschrift: a.abschrift || "" },
         antwortAuf: antwort?.id, autorName: [profil?.vorname, profil?.nachname].filter(Boolean).join(" "), kanal }, session);
@@ -301,7 +304,7 @@ export function ChatView({ projekt, session, profil, rolle, firmaId, darfMangel 
                       background: eigen ? "var(--text)" : "var(--surface)", color: eigen ? "var(--surface)" : "var(--text)",
                       border: eigen ? "none" : "1px solid var(--border)", overflowWrap: "anywhere" }}>
                     {bezug && (
-                      <span style={{ display: "block", fontSize: 13, lineHeight: "18px", padding: "4px 8px", marginBottom: 8, borderRadius: 8,
+                      <span style={{ display: "block", fontSize: 14, lineHeight: "18px", padding: "4px 8px", marginBottom: 8, borderRadius: 8,
                         borderLeft: `3px solid ${eigen ? "var(--surface)" : "var(--border2)"}`, opacity: 0.8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {name(bezug, ich)}: {bezug.geloescht_am ? "ausgeblendet" : bezug.text || (bezug.audio ? "Sprachnachricht" : "Foto")}
                       </span>

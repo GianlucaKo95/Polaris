@@ -210,7 +210,7 @@ export function KalkulationsCopilot({ projekt, eigeneFirma, stammpositionen = []
             {zeilen.map(z => (
               <div key={z.id} style={{ display: "grid", gridTemplateColumns: "minmax(140px, 1.3fr) minmax(140px, 1.2fr) 84px 64px 72px 30px", gap: 8, alignItems: "center", padding: "4px 0" }}>
                 <input value={z.bez} onChange={e => zeilenSetzen(b.id, zeilen.map(x => x.id === z.id ? zeileAendern(x, { bez: e.target.value }) : x))} aria-label="Bezeichnung" style={{ ...feld, height: 30, fontSize: 13 }} />
-                <input value={z.formel} onChange={e => zeilenSetzen(b.id, zeilen.map(x => x.id === z.id ? zeileAendern(x, { formel: e.target.value }) : x))} aria-label="Formel" style={{ ...feld, ...zahl, height: 30, fontSize: 13 }} />
+                <input data-laser="anhaengen" value={z.formel} onChange={e => zeilenSetzen(b.id, zeilen.map(x => x.id === z.id ? zeileAendern(x, { formel: e.target.value }) : x))} aria-label="Formel" style={{ ...feld, ...zahl, height: 30, fontSize: 13 }} />
                 <span style={{ ...zahl, textAlign: "right", fontSize: 13 }}>{z.abzug ? "−" : ""}{zahlDe(z.menge, 3)}</span>
                 <span style={{ fontSize: 13, color: "var(--text2)" }}>{z.einheit}</span>
                 <label style={{ fontSize: 12, color: "var(--text2)", display: "inline-flex", gap: 4, alignItems: "center" }}>

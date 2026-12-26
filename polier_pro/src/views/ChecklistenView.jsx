@@ -224,7 +224,7 @@ function Feld({ f, wert, setze, nurLesen, fehlt }) {
   const kopf = (
     <div style={{ fontSize: 16, lineHeight: "22px", marginBottom: 8 }}>
       {f.label}{f.pflicht && !nurLesen ? <span style={{ color: "var(--muted)" }}> *</span> : null}
-      {fehlt && <span style={{ display: "block", fontSize: 13, color: "var(--red)" }}>Pflichtfeld</span>}
+      {fehlt && <span style={{ display: "block", fontSize: 14, color: "var(--red)" }}>Pflichtfeld</span>}
     </div>
   );
   const rahmen = inhalt => (
@@ -244,7 +244,7 @@ function Feld({ f, wert, setze, nurLesen, fehlt }) {
       <div style={{ display: "flex", gap: 8 }}>{wahl("ja", "Ja")}{wahl("nein", "Nein")}{wahl("entfaellt", "Entfällt")}</div>
       {w.wert === "nein" && (
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-          {f.mangel_bei_nein && !nurLesen && <div style={{ fontSize: 13, color: "var(--text2)" }}>Wird beim Abschließen als Mangel angelegt.</div>}
+          {f.mangel_bei_nein && !nurLesen && <div style={{ fontSize: 14, color: "var(--text2)" }}>Wird beim Abschließen als Mangel angelegt.</div>}
           <textarea value={w.bemerkung || ""} readOnly={nurLesen} onChange={e => setze({ ...w, bemerkung: e.target.value })} rows={2}
             placeholder="Was ist nicht in Ordnung?" aria-label={`${f.label}: Bemerkung`} style={{ ...inputStyle(), fontSize: 16, resize: "vertical" }} />
           <Fotos liste={w.fotos || []} setze={l => setze({ ...w, fotos: l })} nurLesen={nurLesen} />

@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import Speech
 import Capacitor
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -31,6 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class PolarisBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(PolarisDarstellung())
+        bridge?.registerPluginInstance(PolarisSprache())
     }
 
     override func viewDidLoad() {
@@ -77,5 +79,52 @@ public class PolarisDarstellung: CAPPlugin, CAPBridgedPlugin {
         if h.hasPrefix("#") { h.removeFirst() }
         guard h.count == 6, let wert = UInt32(h, radix: 16) else { return nil }
         return UIColor(red: CGFloat((wert >> 16) & 0xFF) / 255, green: CGFloat((wert >> 8) & 0xFF) / 255, blue: CGFloat(wert & 0xFF) / 255, alpha: 1)
+    }
+}
+
+// Abschrift fertiger Sprachnachrichten mit der Spracherkennung von iOS. Die
+// Web-App schickt die Aufnahme als Base64 (m4a/mp4 aus dem MediaRecorder), wir
+// schreiben sie in eine temporäre Datei und erkennen sie, wenn möglich auf dem
+// Gerät (kostenlos, ohne Server). Während der Aufnahme selbst geht das nicht,
+// weil sie das Mikrofon belegt.
+@objc(PolarisSprache)
+public class PolarisSprache: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "PolarisSprache"
+    public let jsName = "PolarisSprache"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "abschrift", returnType: CAPPluginReturnPromise)
+    ]
+    private var aufgabe: SFSpeechRecognitionTask?
+
+    @objc func abschrift(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("daten"), let daten = Data(base64Encoded: b64) else {
+            call.reject("Keine Audiodaten"); return
+        }
+        let endung = (call.getString("typ") ?? "").contains("webm") ? "webm" : "m4a"
+        SFSpeechRecognizer.requestAuthorization { status in
+            guard status == .authorized else { call.reject("Spracherkennung nicht erlaubt"); return }
+            guard let erkenner = SFSpeechRecognizer(locale: Locale(identifier: "de-DE")), erkenner.isAvailable else {
+                call.reject("Spracherkennung nicht verfügbar"); return
+            }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("polaris-abschrift-\(UUID().uuidString).\(endung)")
+            do { try daten.write(to: url) } catch { call.reject("Datei nicht geschrieben"); return }
+            let anfrage = SFSpeechURLRecognitionRequest(url: url)
+            anfrage.shouldReportPartialResults = false
+            if erkenner.supportsOnDeviceRecognition { anfrage.requiresOnDeviceRecognition = true }
+            var erledigt = false
+            self.aufgabe = erkenner.recognitionTask(with: anfrage) { ergebnis, fehler in
+                if erledigt { return }
+                if let ergebnis = ergebnis, ergebnis.isFinal {
+                    erledigt = true
+                    try? FileManager.default.removeItem(at: url)
+                    call.resolve(["text": ergebnis.bestTranscription.formattedString])
+                } else if fehler != nil {
+                    erledigt = true
+                    try? FileManager.default.removeItem(at: url)
+                    // Keine Sprache erkannt ist kein Fehler, nur leer
+                    call.resolve(["text": ""])
+                }
+            }
+        }
     }
 }

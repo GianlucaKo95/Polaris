@@ -144,7 +144,7 @@ Die App ist bewusst schlanker als die Büroansicht. Unten liegt eine Leiste, je 
 | Bauleiter, Geschäftsführer | Heute · Freigaben · Plus · Baustelle |
 
 - **Heute** zeigt die aktuelle Baustelle mit der Tagesleiste von 6 bis 18 Uhr: gestempelte Zeit als Balken, der orange Strich ist jetzt. Pause und Ausstempeln gehen direkt hier, dazu die Aufgaben, die heute dran sind. Bauleitung und Geschäftsführung sehen stattdessen alle laufenden Baustellen mit Fortschritt und Verzug.
-- **Das orange Plus** erfasst etwas Neues und öffnet das Formular sofort: Mangel melden, Aufgabe anlegen, Bautagebuch-Eintrag, Regiebericht, Nachtrag kalkulieren, Abschnitt fertig melden, Lieferung bestätigen, Unterweisung oder Gefährdung, Stempeluhr. Was die Rolle nicht darf, erscheint nicht.
+- **Das orange Plus** erfasst etwas Neues und öffnet das Formular sofort: Mangel melden, Aufgabe anlegen, Bautagebuch-Eintrag, Regiebericht, Nachtrag kalkulieren, Bedenken oder Behinderung melden, Abschnitt fertig melden, Lieferung bestätigen, Unterweisung oder Gefährdung, Stempeluhr. Was die Rolle nicht darf, erscheint nicht.
 - **Nachtrag kalkulieren** (Polier, Bauleitung, Geschäftsführung) legt einen Nachtrag zum angenommenen Angebot der Baustelle an und öffnet gleich den KI-Nachtrag: Leistung tippen oder diktieren, Fotos oder Pläne anhängen, die KI bepreist zuerst aus der Urkalkulation des Auftrags. Gibt es mehrere Aufträge, wählst du vorher einen; gibt es noch keinen, wird es ein eigenes Angebot. Auf der Baustelle-Seite führt die Kachel „Nachträge und Angebote“ zur Liste. Import und Export von GAEB-Dateien, EFB-Blätter und der NU-Preisspiegel stehen nur in der Büroansicht.
 - **Baustelle** zeigt oben den Stand der Aufgaben als Planstreifen: ein Feld je Aufgabe zwischen zwei Achskreisen, schwarz erledigt, rot ein offener Mangel. Sind Mängel auf einem Plan verortet, erscheint der Plan mit den Markierungen. Darunter liegen bis zu sechs Kacheln mit dem, was die Rolle am häufigsten braucht (beim Polier etwa Chat, Pläne, Zeitplan, Kolonnen, Checklisten, Stunden), und der Rest in zuklappbaren Gruppen: Dokumentation, Material und Geräte, Zahlen und Planung, Sicherheit und Zeit. Was eine Rolle nicht braucht, erscheint gar nicht, der Vorarbeiter sieht zum Beispiel keine Übersicht und kein Soll-Ist.
 - **Freigaben** sammelt für Bauleitung und Geschäftsführung, was auf eine Entscheidung wartet: von der Kolonne fertig gemeldete Aufgaben, Urlaubsanträge und Abschnitt-Meldungen, über alle Baustellen. Die Zahl an der Leiste zeigt, wie viele offen sind.
@@ -225,11 +225,25 @@ Eigene Prüflisten, etwa Dachabnahme, Betonage, Gerüstfreigabe oder Übergabe a
 
 Jede Baustelle hat einen eigenen Chat, zu finden unter **Baustelle → Chat**. Darin sind alle, die die Baustelle sehen dürfen. Er ersetzt die WhatsApp-Gruppe und bleibt mit der Baustelle in der Akte.
 
-- Text, Fotos (bis zu sechs auf einmal) und Sprachnachrichten: Mikrofon antippen, sprechen, mit dem Pfeil senden oder mit dem Papierkorb verwerfen (höchstens 5 Minuten). Im Browser steht unter der Sprachnachricht eine Abschrift, in der App nicht. Ohne Netz aufgenommene und geschriebene Nachrichten gehen später raus.
+- Text, Fotos (bis zu sechs auf einmal) und Sprachnachrichten: Mikrofon antippen, sprechen, mit dem Pfeil senden oder mit dem Papierkorb verwerfen (höchstens 5 Minuten). Unter der Sprachnachricht steht eine Abschrift: im Browser während der Aufnahme erstellt, in der iPhone-App direkt danach mit der Spracherkennung des Geräts (kostenlos, wenn möglich ohne Server). Das Senden dauert dadurch ein, zwei Sekunden länger. Ohne Netz aufgenommene und geschriebene Nachrichten gehen später raus.
 - Auf eine Nachricht tippen: **Antworten**, **Als Mangel** (legt einen Mangel mit Text und Fotos an) oder **Ausblenden**.
 - Ausblenden darf jeder seine eigenen Nachrichten; Geschäftsführung, Bauleitung und Polier alle Nachrichten der Baustelle. Ausgeblendete Nachrichten bleiben in der Datenbank erhalten.
 - Sind Nachunternehmer eingebunden, stehen oben Reiter: **Intern** für die eigenen Leute und ein eigener Kanal je Nachunternehmer. Was im Kanal eines Nachunternehmers steht, sieht er über seinen Link und kann dort antworten; den internen Chat sieht er nie. Sprachnachrichten gibt es nur intern. Schreibt ihr ihm, bekommt er höchstens alle 30 Minuten eine E-Mail mit Link.
 - Neue Nachrichten zeigt die Zahl an **Baustelle**. Mit der Glocke oben im Chat schaltest du die Mitteilungen für diese Baustelle stumm.
+
+### Mangel einsprechen
+
+Im Formular **Mangel melden** steht oben **Mangel einsprechen**. Einfach sagen, wo der Mangel ist, was du siehst, wer ihn verursacht hat und bis wann er behoben sein muss, dann **Fertig**. Die KI füllt Titel, Beschreibung, Verursacher, Zuständig, Priorität und Frist aus; ist schon ein Foto dabei, schaut sie es mit an. Bitte prüfen, dann speichern. Was die KI nicht erkannt hat, bleibt leer.
+
+### Bedenken und Behinderungen von der Baustelle
+
+Über das orange Plus → **Bedenken oder Behinderung melden** (oder **Baustelle → Dokumentation**) gibt der Polier eine Bedenkenanmeldung nach § 4 Abs. 3 VOB/B oder eine Behinderungsanzeige nach § 6 Abs. 1 VOB/B ans Büro.
+
+1. Oben **Bedenken** oder **Behinderung** wählen.
+2. **Einsprechen**: was betroffen ist, was dich stört oder was euch aufhält, seit wann, welche Folgen, was du vorschlägst. Die KI verteilt das auf die Felder; alles lässt sich danach tippen oder diktieren.
+3. **An das Büro geben** legt einen Entwurf im Schriftverkehr der Baustelle an (Kalkulation → Schriftverkehr). Die Bauleitung prüft, versendet und hält die Frist nach.
+
+Gibt es für die Baustelle noch kein Kalkulationsprojekt, geht das nicht; dann mit dem Teilen-Knopf den Text an die Bauleitung schicken. Behinderungen zusätzlich im Bautagebuch mit Fotos festhalten.
 
 ### Besprechungsprotokolle
 
@@ -549,6 +563,8 @@ Voraussetzung ist ein Stand der Art Auftrag. Fehlt er, legt „Auftragsstand anl
 5. Polaris markiert Positionen, deren Menge mehr als 10 % vom LV abweicht. Das ist der Hinweis auf eine Preisanpassung nach § 2 Abs. 3 VOB/B.
 
 Das Aufmaß lässt sich als GAEB X31 an den Auftraggeber geben und von dort einlesen.
+
+**Mit Lasermessgerät:** Unter **Mein Profil → Lasermessgerät** ein Bosch GLM (C-Modelle, etwa GLM 50 C, 100 C, 120 C) oder ein Leica DISTO mit Bluetooth verbinden. Danach landet jede Messung im gerade ausgewählten Zahlenfeld, überall in Polaris. Im Rechenansatz wird angehängt: erste Messung, dann „× zweite Messung“. In der App verbindet sich das zuletzt genutzte Gerät beim Start von selbst; am Desktop geht es in Chrome und Edge. Die Gerätedaten stammen aus öffentlich dokumentierten Protokollen, nicht vom Hersteller; neue Modelle können abweichen.
 
 ### Nachträge
 

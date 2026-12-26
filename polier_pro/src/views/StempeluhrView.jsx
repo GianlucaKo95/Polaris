@@ -316,7 +316,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       <div>
       {/* Desktop: Uhr als ruhige Tafel mit den Stempel-Knöpfen darunter */}
       <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:12, padding:"20px", marginBottom:16 }}>
-        <div style={{ fontSize:13, color:"var(--text2)" }}>
+        <div style={{ fontSize: 14, color:"var(--text2)" }}>
           {jetzt.toLocaleDateString("de-DE", { weekday:"long", day:"2-digit", month:"long" })}
         </div>
         <div className="num" style={{ fontFamily:"var(--font-zahl)", fontSize:48, lineHeight:"56px", marginTop:4 }}>
@@ -326,10 +326,10 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           <span aria-hidden="true" style={{ width:8, height:8, borderRadius:4, background: status === "ein" ? "var(--green)" : status === "pause" ? "var(--akzent)" : "var(--muted)" }} />
           { status === "aus" ? "Nicht eingestempelt" : status === "ein" ? `Eingestempelt · ${laufzeitStr}` : `Pause · ${laufzeitStr}` }
         </div>
-        {gps && <div style={{ marginTop:8, fontSize:13, color:"var(--text2)", display:"flex", alignItems:"center", gap:8 }}><MapPin size={14} strokeWidth={1.5} />{gps.adresse} · ±{gps.genauigkeit} m</div>}
-        {gpsError && <div style={{ marginTop:8, fontSize:13, color:"var(--red)" }}>{gpsError}</div>}
-        {geoWarnung && <div style={{ marginTop:8, fontSize:13, color:"var(--akzent)" }}>{geoWarnung}</div>}
-        {aktionsFehler && <div style={{ marginTop:8, fontSize:13, color:"var(--red)" }}>{aktionsFehler}</div>}
+        {gps && <div style={{ marginTop:8, fontSize: 14, color:"var(--text2)", display:"flex", alignItems:"center", gap:8 }}><MapPin size={14} strokeWidth={1.5} />{gps.adresse} · ±{gps.genauigkeit} m</div>}
+        {gpsError && <div style={{ marginTop:8, fontSize: 14, color:"var(--red)" }}>{gpsError}</div>}
+        {geoWarnung && <div style={{ marginTop:8, fontSize: 14, color:"var(--akzent)" }}>{geoWarnung}</div>}
+        {aktionsFehler && <div style={{ marginTop:8, fontSize: 14, color:"var(--red)" }}>{aktionsFehler}</div>}
         <div style={{ display:"flex", gap:8, marginTop:20 }}>
           {status === "aus" && (
             <button onClick={einstempeln} disabled={gpsLaden || aktionLaeuft || !aktivProjekt}
@@ -359,7 +359,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
           )}
         </div>
         {status === "aus" && (
-          <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:12, color:"var(--muted)", fontSize:13 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:12, color:"var(--muted)", fontSize: 14 }}>
             <SatelliteDish size={14} strokeWidth={1.5} />{aktivProjekt ? "Der Standort wird beim Stempeln erfasst" : "Erst ein Projekt wählen"}
           </div>
         )}
@@ -445,7 +445,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
                   background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
                   cursor:"pointer", marginTop:8 }}>
-                <span style={{ fontSize:13, fontWeight: 600 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
                   <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
@@ -630,7 +630,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
                   background:"var(--surface2)", color:"var(--text)", padding:"12px 16px", borderRadius:8, minHeight:48, boxSizing:"border-box",
                   cursor:"pointer", marginTop:8 }}>
-                <span style={{ fontSize:13, fontWeight: 600 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>
                   {taetigkeitAnzeige(taetigkeit)?.icon} {taetigkeitAnzeige(taetigkeit)?.label}
                   <span style={{ fontWeight:500, color:"var(--text2)", marginLeft:8 }}>
                     · von Aufgabe übernommen
@@ -768,7 +768,7 @@ export function StempeluhrView({ profil, projekte, session, kolonnen = [], aufga
       {/* Heutige Buchungen */}
       {buchungen.filter(b=>b.status==="abgeschlossen").length > 0 && (
         <div style={{ marginTop: status==="aus" ? 4 : 20 }}>
-          <div style={{ color:"var(--text)", fontWeight: 600, fontSize:13, marginBottom:8 }}>
+          <div style={{ color:"var(--text)", fontWeight: 600, fontSize: 14, marginBottom:8 }}>
             Heute erfasst
           </div>
           {buchungen.filter(b=>b.status==="abgeschlossen").map(b => (
