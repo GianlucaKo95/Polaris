@@ -40,6 +40,13 @@ test("Excel (.xlsx) mit gemeinsamen Texten und Zahlen", () => {
   assert.deepEqual(e[0].anteile, { stoffe: 4.5 });
 });
 
+test("Excel: Umlaute als Zeichenreferenz (z. B. aus openpyxl)", () => {
+  const ss = `<sst><si><t>Ger&#228;te</t></si><si><t>R&#xFC;ckbau &amp; Entsorgung</t></si></sst>`;
+  const blatt = `<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row></sheetData></worksheet>`;
+  const z = xlsxLesen(zipSync({ "xl/sharedStrings.xml": strToU8(ss), "xl/worksheets/sheet1.xml": strToU8(blatt) }));
+  assert.deepEqual(z[0], ["Geräte", "Rückbau & Entsorgung"]);
+});
+
 const GAEB = `<GAEB><Award><BoQ><BoQInfo><UPCompLbl1>Lohn</UPCompLbl1><UPCompLbl2>Stoffe</UPCompLbl2><UPCompLbl3>Nachunternehmer</UPCompLbl3></BoQInfo><BoQBody>
 <BoQCtgy RNoPart="01"><LblTx><p><span>Dachabdichtung</span></p></LblTx><BoQBody><Itemlist>
 <Item RNoPart="0010"><Qty>1</Qty><QU>m2</QU><UP>40.00</UP><UPComp1>26.00</UPComp1><UPComp2>12.50</UPComp2><UPComp3>1.50</UPComp3>

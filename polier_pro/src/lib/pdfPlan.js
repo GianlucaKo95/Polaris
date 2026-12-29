@@ -70,7 +70,11 @@ export function pdfOperatorenAuswerten(ops, OPS) {
           if (pkt.length >= 3 && pkt.length <= 24) umrisse.push(pkt);
         }
         if (gefuellt && pf.punkte.length >= 3) flaechen.push({ layer: `Füllfarbe ${fuell}`, farbe: fuell, punkte: pf.punkte });
-        else if (gestrichen) for (let k = 0; k + 1 < pf.punkte.length; k++) linien.push({ layer: "", p1: pf.punkte[k], p2: pf.punkte[k + 1] });
+        else if (gestrichen) {
+          for (let k = 0; k + 1 < pf.punkte.length; k++) linien.push({ layer: "", p1: pf.punkte[k], p2: pf.punkte[k + 1] });
+          // closePath zieht die letzte Kante zurück zum Anfang (Rechtecke aus CAD und jsPDF)
+          if (pf.zu && Math.hypot(ende.x - anf.x, ende.y - anf.y) >= 0.01) linien.push({ layer: "", p1: ende, p2: anf });
+        }
       }
     }
   }

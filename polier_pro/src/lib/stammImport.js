@@ -57,7 +57,9 @@ export function csvLesen(text) {
   return zeilen.filter(z => z.some(x => String(x).trim()));
 }
 
-const xmlText = s => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+// Zeichenreferenzen (&#228; &#xE4;) schreiben manche Programme statt UTF-8 (z. B. openpyxl)
+const xmlText = s => String(s).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&amp;/g, "&");
 const spalteIndex = ref => { let n = 0; for (const ch of ref.replace(/\d+$/, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
 // Erstes Tabellenblatt einer .xlsx (Office Open XML) als Zeilen mit Texten
 export function xlsxLesen(bytes) {

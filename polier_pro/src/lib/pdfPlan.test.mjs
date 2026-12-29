@@ -50,3 +50,12 @@ test("Raumstempel: Name und Fläche in einer Zeile, NGF-Kennung", () => {
   assert.deepEqual(r.map(x => [x.raum, x.flaeche]), [["Bad", 6.8], ["Flur", 8.25]]);
   assert.equal(r[0].art, "NGF");
 });
+
+test("PDF: geschlossener Pfad (Rechteck mit closePath) liefert alle vier Kanten", () => {
+  const OPS = pdfjs.OPS;
+  const ops = { fnArray: [OPS.constructPath], argsArray: [[OPS.stroke, [[0, 0, 0, 1, 100, 0, 1, 100, 50, 1, 0, 50, 4]], null]] };
+  const g = pdfOperatorenAuswerten(ops, OPS);
+  assert.equal(g.linien.length, 4);
+  assert.ok(g.linien.some(l => l.p1.x === 0 && l.p1.y === 50 && l.p2.x === 0 && l.p2.y === 0));
+  assert.equal(g.umrisse.length, 1);
+});
