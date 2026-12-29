@@ -115,6 +115,13 @@ async function firmaBearbeiten(firma: { id: number; name: string; erinnerung_ein
   return { gesendet, punkte: punkte.length, fehler };
 }
 
+function tokenRolle(token: string): string {
+  try {
+    const teil = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(teil + "=".repeat((4 - teil.length % 4) % 4))).role || "";
+  } catch { return ""; }
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -132,7 +139,9 @@ Deno.serve(async req => {
     }
 
     // Täglicher Lauf: nur mit dem Service-Role-Key, damit niemand von außen Mails auslösen kann
-    if (token !== SERVICE_ROLE_KEY) return antwort({ fehler: "Nicht erlaubt" }, 401);
+    // Signatur prüft Supabase vorab (verify_jwt); der Textvergleich mit
+    // SUPABASE_SERVICE_ROLE_KEY lehnte den gültigen Vault-Schlüssel ab
+    if (token !== SERVICE_ROLE_KEY && tokenRolle(token) !== "service_role") return antwort({ fehler: "Nicht erlaubt" }, 401);
     const { data: firmen } = await supabase.from("firmen").select("id,name,erinnerung_einstellungen,lohn_einstellungen,regie_einstellungen")
       .filter("erinnerung_einstellungen->>aktiv", "eq", "true");
     const ergebnis: Record<string, unknown> = {};
