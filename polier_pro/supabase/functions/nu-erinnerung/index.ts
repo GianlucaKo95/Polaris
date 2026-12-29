@@ -37,8 +37,21 @@ async function einmalHeute(zugangId: string, tag: string, art: string) {
   return !error;   // Konflikt = heute schon gesendet
 }
 
+// Nur der Cron mit dem Service-Key darf auslösen. Die Signatur prüft Supabase
+// vorab (verify_jwt an); hier zählt die Rolle im Token. Der reine Textvergleich
+// mit SUPABASE_SERVICE_ROLE_KEY schlug fehl, weil die Funktion den Schlüssel
+// in einem anderen Format bekommt als der im Vault.
+function istServiceRolle(req: Request) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (token && token === SERVICE_ROLE_KEY) return true;
+  try {
+    const teil = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(teil + "=".repeat((4 - teil.length % 4) % 4))).role === "service_role";
+  } catch { return false; }
+}
+
 Deno.serve(async (req: Request) => {
-  if ((req.headers.get("Authorization") || "") !== `Bearer ${SERVICE_ROLE_KEY}`) return new Response("Nicht erlaubt", { status: 401 });
+  if (!istServiceRolle(req)) return new Response("Nicht erlaubt", { status: 401 });
   if (!RESEND_API_KEY || !ABSENDER) return new Response(JSON.stringify({ fehler: "RESEND_API_KEY oder ERINNERUNG_ABSENDER fehlt" }), { status: 500 });
 
   const heute = tagBerlin();
