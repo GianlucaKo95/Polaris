@@ -1767,20 +1767,24 @@ export default function PolierApp() {
   // Unten eine Navigation je Rolle, „Heute“ als Startseite, alle weiteren
   // Funktionen als Unterseiten mit Zurück. Die Inhalte kommen aus tabInhalt().
   const NAV_JE_ROLLE = {
-    facharbeiter:      ["heute", "aufgaben", "erfassen", "baustelle"],
-    vorarbeiter:       ["heute", "aufgaben", "erfassen", "baustelle"],
+    facharbeiter:      ["heute", "aufgaben", "erfassen", "chat", "baustelle"],
+    vorarbeiter:       ["heute", "aufgaben", "erfassen", "chat", "baustelle"],
     polier:            ["heute", "aufgaben", "erfassen", "tagebuch", "baustelle"],
-    bauleiter:         ["heute", "freigaben", "erfassen", "baustelle"],
-    geschaeftsfuehrer: ["heute", "freigaben", "erfassen", "baustelle"],
+    bauleiter:         ["heute", "freigaben", "erfassen", "chat", "baustelle"],
+    geschaeftsfuehrer: ["heute", "freigaben", "erfassen", "chat", "baustelle"],
     administrator:     ["heute", "erfassen", "baustelle"],
   };
   const NAV_DEF = {
     heute: { label: "Heute", Icon: Sun }, aufgaben: { label: "Aufgaben", Icon: CircleCheckBig },
-    erfassen: { label: "Erfassen" }, freigaben: { label: "Freigaben", Icon: ClipboardCheck }, tagebuch: { label: "Tagebuch", Icon: NotebookPen }, baustelle: { label: "Baustelle", Icon: Building2 },
+    erfassen: { label: "Erfassen" }, freigaben: { label: "Freigaben", Icon: ClipboardCheck }, tagebuch: { label: "Tagebuch", Icon: NotebookPen }, chat: { label: "Chat", Icon: MessagesSquare }, baustelle: { label: "Baustelle", Icon: Building2 },
   };
   const tabErlaubt = id => TABS.some(x => x.id === id);
-  const navIds = nurVerwaltung ? [] : (NAV_JE_ROLLE[aktiveRolle] || NAV_JE_ROLLE.facharbeiter)
-    .filter(id => (!["aufgaben", "tagebuch"].includes(id) || tabErlaubt(id)) && (id !== "freigaben" || zeigtFreigaben));
+  const navRoh = nurVerwaltung ? [] : (NAV_JE_ROLLE[aktiveRolle] || NAV_JE_ROLLE.facharbeiter)
+    .filter(id => (!["aufgaben", "tagebuch", "chat"].includes(id) || tabErlaubt(id)) && (id !== "freigaben" || zeigtFreigaben));
+  // Links und rechts vom Plus gleich viele Reiter; fällt links einer weg, geht der Chat
+  // zurück auf die Baustelle-Seite (dort bleibt er als Kachel erreichbar)
+  const plusAn = navRoh.indexOf("erfassen");
+  const navIds = plusAn >= 0 && plusAn !== navRoh.length - 1 - plusAn ? navRoh.filter(id => id !== "chat") : navRoh;
   const darfAufgabenAnlegen = rolleConfig?.kannAufgabenBearbeiten !== false;
   const ERFASSEN = [
     ...(darfAufgabenAnlegen
@@ -1808,7 +1812,7 @@ export default function PolierApp() {
   const waehleNav = id => {
     if (id === "erfassen") { setAppBlatt("erfassen"); return; }
     setUnterseite(null); setAppSeite(id);
-    if (id === "aufgaben" || id === "tagebuch") setTab(id);
+    if (id === "aufgaben" || id === "tagebuch" || id === "chat") setTab(id);
   };
   const baustelleOeffnenApp = id => { setAktivId(id); setUnterseite(null); setAppSeite("baustelle"); };
 
@@ -1892,6 +1896,17 @@ export default function PolierApp() {
           ? { ...x, status: ok ? "abgeschlossen" : "offen", vorschlag_von: null, vorschlag_am: null } : x))}
         onAbschnitteOeffnen={pid => { if (pid) setAktivId(pid); oeffneUnterseite("abschnitte"); }} />
     );
+  } else if (appSeite === "chat") {
+    // Chat als Hauptseite: Kopf oben, Verlauf und Eingabe füllen den Rest (main ohne Rand, scrollt selbst)
+    inhalt = (
+      <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        <div style={{ padding: "calc(16px + env(safe-area-inset-top)) 16px 8px", flexShrink: 0, borderBottom: "1px solid var(--border)" }}>
+          <SeitenKopf ueber={projekt?.name} titel="Chat" rechts={ichKnopf}
+            onTitel={aktiveBaustellen.length > 1 ? () => setAppBlatt("baustelle") : undefined} />
+        </div>
+        <div style={{ flex: "1 1 0", minHeight: 0 }}>{projekt ? tabInhalt() : <div style={{ padding: 16 }}>{ohneBaustelle}</div>}</div>
+      </div>
+    );
   } else if (appSeite === "aufgaben" || appSeite === "tagebuch") {
     inhalt = (
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -1917,19 +1932,22 @@ export default function PolierApp() {
   ].filter(Boolean);
   const rollenText = [ROLLEN[aktiveProfil?.rolle]?.label, aktiveProfil?.zusatzrolle && ROLLEN[aktiveProfil.zusatzrolle]?.label].filter(Boolean).join(" und ");
 
+  const chatVoll = unterseite ? unterseite === "chat" : appSeite === "chat";
   return (
     <div style={{ height: "100dvh", width: "100%", display: "flex", flexDirection: "column", overflow: "hidden",
       background: "var(--bg)", color: "var(--text)" }}>
-      {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => { if (!zurueckAbgefangen()) setUnterseite(null); }} />}
+      {unterseite && <UnterKopf titel={unterTitel(unterseite)} onZurueck={() => { if (zurueckAbgefangen()) return; setUnterseite(null);
+        // Hauptseiten mit eigenem Inhalt (Aufgaben, Tagebuch, Chat) bekommen ihren Reiter zurück
+        if (["aufgaben", "tagebuch", "chat"].includes(appSeite)) setTab(appSeite); }} />}
       <PlanGuard firma={firma} ressource="app" rolle={aktiveRolle} session={auth.session}>
-        <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: unterseite === "chat" ? "hidden" : "auto", WebkitOverflowScrolling: "touch",
-          overscrollBehaviorY: "contain", padding: unterseite === "chat" ? 0 : unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
+        <main key={unterseite || appSeite} className="app-inhalt" style={{ flex: "1 1 0", minHeight: 0, overflowY: chatVoll ? "hidden" : "auto", WebkitOverflowScrolling: "touch",
+          overscrollBehaviorY: "contain", padding: chatVoll ? 0 : unterseite ? "16px 16px 24px" : "calc(16px + env(safe-area-inset-top)) 16px 24px" }}>
           <React.Suspense fallback={<TabLadeFallback />}>{inhalt}</React.Suspense>
         </main>
       </PlanGuard>
       {!unterseite && navIds.length > 1 && (
         <AppNav aktiv={appSeite} onWahl={waehleNav}
-          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id], zahl: id === "freigaben" ? freigabenAnzahl(freigaben) : id === "baustelle" ? chatNeu : 0 }))} />
+          eintraege={navIds.map(id => ({ id, ...NAV_DEF[id], zahl: id === "freigaben" ? freigabenAnzahl(freigaben) : id === "chat" || (id === "baustelle" && !navIds.includes("chat")) ? chatNeu : 0 }))} />
       )}
 
       {appBlatt === "ich" && (
