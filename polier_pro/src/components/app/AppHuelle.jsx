@@ -60,39 +60,55 @@ export function UnterKopf({ titel, onZurueck }) {
   );
 }
 
-// eintraege: [{ id, label, Icon, zahl? }], id "erfassen" = runder Knopf in der Mitte
+// eintraege: [{ id, label, Icon, zahl? }], id "erfassen" = runder Knopf in der Mitte.
+// Der Knopf steht immer in der Bildschirmmitte: Reiter davor teilen sich die linke,
+// Reiter danach die rechte Hälfte (bei 2 + 1 Reitern sonst nach rechts verrutscht).
 export function AppNav({ eintraege, aktiv, onWahl }) {
-  return (
+  const mitte = eintraege.findIndex(e => e.id === "erfassen");
+  const haelfte = liste => (
+    <div style={{ flex: "1 1 0", minWidth: 0, display: "grid", gridTemplateColumns: `repeat(${Math.max(liste.length, 1)}, minmax(0, 1fr))` }}>
+      {liste.map(knopf)}
+    </div>
+  );
+  function knopf(e) {
+    if (e.id === "erfassen") return (
+      <button key={e.id} className="tipp-rund" onClick={() => onWahl(e.id)} aria-label="Erfassen"
+        style={{ flex: 1, border: "none", background: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ width: 56, height: 56, borderRadius: 28, background: "var(--akzent)", display: "flex",
+          alignItems: "center", justifyContent: "center", color: "var(--auf-akzent)" }}>
+          <Plus size={28} strokeWidth={2} />
+        </span>
+      </button>
+    );
+    const an = e.id === aktiv;
+    return (
+      <button key={e.id} onClick={() => onWahl(e.id)} aria-current={an ? "page" : undefined}
+        style={{ border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", display: "flex",
+          flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 48,
+          color: an ? "var(--text)" : "var(--muted)", fontSize: 12, fontWeight: an ? 500 : 400 }}>
+        <span style={{ position: "relative", display: "flex" }}>
+          <e.Icon size={24} strokeWidth={1.5} />
+          {e.zahl > 0 && <span className="num" style={{ position: "absolute", top: -4, left: 16, minWidth: 20, height: 20,
+            padding: "0 4px", boxSizing: "border-box", borderRadius: 10, background: "var(--text)", color: "var(--surface)",
+            fontSize: 12, fontWeight: 500, lineHeight: "20px", textAlign: "center" }}>{e.zahl}</span>}
+        </span>
+        {e.label}
+      </button>
+    );
+  }
+  const rahmen = { flexShrink: 0, background: "var(--surface)", borderTop: "1px solid var(--border)", padding: "8px 4px",
+    paddingBottom: "max(8px, calc(env(safe-area-inset-bottom) - 8px))", minHeight: 64 };
+  if (mitte < 0) return (
     <nav aria-label="Hauptnavigation" data-navigation
-      style={{ flexShrink: 0, display: "grid", gridTemplateColumns: `repeat(${eintraege.length}, minmax(0, 1fr))`,
-        background: "var(--surface)", borderTop: "1px solid var(--border)", padding: "8px 4px",
-        paddingBottom: "max(8px, calc(env(safe-area-inset-bottom) - 8px))", minHeight: 64 }}>
-      {eintraege.map(e => {
-        if (e.id === "erfassen") return (
-          <button key={e.id} className="tipp-rund" onClick={() => onWahl(e.id)} aria-label="Erfassen"
-            style={{ border: "none", background: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ width: 56, height: 56, borderRadius: 28, background: "var(--akzent)", display: "flex",
-              alignItems: "center", justifyContent: "center", color: "var(--auf-akzent)" }}>
-              <Plus size={28} strokeWidth={2} />
-            </span>
-          </button>
-        );
-        const an = e.id === aktiv;
-        return (
-          <button key={e.id} onClick={() => onWahl(e.id)} aria-current={an ? "page" : undefined}
-            style={{ border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", display: "flex",
-              flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 48,
-              color: an ? "var(--text)" : "var(--muted)", fontSize: 12, fontWeight: an ? 500 : 400 }}>
-            <span style={{ position: "relative", display: "flex" }}>
-              <e.Icon size={24} strokeWidth={1.5} />
-              {e.zahl > 0 && <span className="num" style={{ position: "absolute", top: -4, left: 16, minWidth: 20, height: 20,
-                padding: "0 4px", boxSizing: "border-box", borderRadius: 10, background: "var(--text)", color: "var(--surface)",
-                fontSize: 12, fontWeight: 500, lineHeight: "20px", textAlign: "center" }}>{e.zahl}</span>}
-            </span>
-            {e.label}
-          </button>
-        );
-      })}
+      style={{ ...rahmen, display: "grid", gridTemplateColumns: `repeat(${eintraege.length}, minmax(0, 1fr))` }}>
+      {eintraege.map(knopf)}
+    </nav>
+  );
+  return (
+    <nav aria-label="Hauptnavigation" data-navigation style={{ ...rahmen, display: "flex", alignItems: "stretch" }}>
+      {haelfte(eintraege.slice(0, mitte))}
+      <div style={{ flex: "0 0 72px", display: "flex" }}>{knopf(eintraege[mitte])}</div>
+      {haelfte(eintraege.slice(mitte + 1))}
     </nav>
   );
 }
